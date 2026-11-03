@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Two post-probe author-scope corrections, developer coverage only; no formal/holdout success accounting.",
+  "sources": {
+    "IUPAC13-X01-CR": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "edition": "IUPAC Blue Book2013 official online",
+      "clauses": [
+        "P82.2.1",
+        "P82.2.4",
+        "P82.6.1.1",
+        "P82.6.1.3",
+        "P82.6.3.2",
+        "P82.6.4",
+        "P83.2/P83.3 distinct model"
+      ],
+      "read": true,
+      "scope": "Atom-specific substitution names and valid omission of redundant isotope locants; not enrichment-labeling claims."
+    },
+    "CCS17-X01-CR": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "clauses": [
+        "9.2.2",
+        "9.3.1–9.3.3 distinction",
+        "6.5.4.2"
+      ],
+      "pdfPages": [
+        467,
+        468,
+        255
+      ],
+      "read": true,
+      "scope": "中文核素描述符放在受影响名称部分前；不是英文反解证明中文。"
+    },
+    "IUPAC13-X01-ion-scope": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clauses": [
+        "P73.1.1.1–P73.1.1.2"
+      ],
+      "read": true,
+      "scope": "Mononuclear oxidanium/sulfanium parent words; separate product-batch single-charge bound."
+    },
+    "CCS17-X01-ion-scope": {
+      "edition": "CCS2017",
+      "pdfPages": [
+        289,
+        290
+      ],
+      "printedPages": [
+        263,
+        264
+      ],
+      "clauses": [
+        "6.7.2表6-13"
+      ],
+      "read": true,
+      "scope": "氧/硫正离子简名，普通取代和核素规则组合；不能推为任意多正离子均已实现。"
+    }
+  },
+  "rows": [
+    {
+      "id": "COV-X01-scope-correction-O18",
+      "package": "X01",
+      "population": "coverage",
+      "split": "dev",
+      "role": "target",
+      "expectedStatus": "name",
+      "smiles": "C[18O+](C)C",
+      "ruleFamily": "isotopic-oxonium",
+      "skeletonGroup": "04",
+      "en": {
+        "name": "trimethyl(¹⁸O)oxidanium",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-post-probe-independent-source-review",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-X01-ion-scope",
+          "CCS17-X01-ion-scope",
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Initial author wrongly excluded this I01 single q+1 O/S centre. After observing a name, independently reviewed IUPAC P73.1.1.2 parent hydride+ium and CCS2017 printed263–264/PDF289–290 table6-13; P82.2.4 and CCS9.2.2 put the mass descriptor before the affected parent word. Post-probe author correction, not an initially independent positive oracle or formal new success."
+      },
+      "zh": {
+        "name": "三甲基(¹⁸O)氧正离子",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-post-probe-independent-source-review",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-X01-ion-scope",
+          "CCS17-X01-ion-scope",
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Initial author wrongly excluded this I01 single q+1 O/S centre. After observing a name, independently reviewed IUPAC P73.1.1.2 parent hydride+ium and CCS2017 printed263–264/PDF289–290 table6-13; P82.2.4 and CCS9.2.2 put the mass descriptor before the affected parent word. Post-probe author correction, not an initially independent positive oracle or formal new success."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethyloxidanium",
+            "violation": "isotope",
+            "reason": "Drops specified isotope."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三甲基氧正离子",
+            "violation": "isotope",
+            "reason": "遗漏指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "post-probe-scope-author-correction",
+        "origin": "revise-boundary-commitment.mjs",
+        "selection": "Former mistaken rejection kept as developer coverage; never transferred into formal target or blind set"
+      },
+      "crossPackages": [
+        "I01"
+      ],
+      "oracleRevision": {
+        "initial": {
+          "id": "M0-X01-R04",
+          "package": "X01",
+          "population": "formal",
+          "split": "dev",
+          "role": "reject",
+          "expectedStatus": "refuse",
+          "smiles": "C[18O+](C)C",
+          "ruleFamily": "isotopic-oxonium",
+          "skeletonGroup": "04",
+          "en": null,
+          "zh": null,
+          "negativeAnswers": {
+            "en": [],
+            "zh": []
+          },
+          "refusalBoundary": "Three-coordinate18O oxonium, not the N-oxide O mass case and outside bounded ion classes.",
+          "provenance": {
+            "kind": "bounded-scope-real-nuclide-graph",
+            "origin": "author-controls.mjs; fixed unsupported chemical/model class",
+            "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+          }
+        },
+        "reason": "Initial author wrongly excluded this I01 single q+1 O/S centre. After observing a name, independently reviewed IUPAC P73.1.1.2 parent hydride+ium and CCS2017 printed263–264/PDF289–290 table6-13; P82.2.4 and CCS9.2.2 put the mass descriptor before the affected parent word. Post-probe author correction, not an initially independent positive oracle or formal new success."
+      }
+    },
+    {
+      "id": "COV-X01-scope-correction-S34",
+      "package": "X01",
+      "population": "coverage",
+      "split": "dev",
+      "role": "target",
+      "expectedStatus": "name",
+      "smiles": "C[34S+](C)C",
+      "ruleFamily": "isotopic-sulfonium",
+      "skeletonGroup": "05",
+      "en": {
+        "name": "trimethyl(³⁴S)sulfanium",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-post-probe-independent-source-review",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-X01-ion-scope",
+          "CCS17-X01-ion-scope",
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Initial author wrongly excluded this I01 single q+1 O/S centre. After observing a name, independently reviewed IUPAC P73.1.1.2 parent hydride+ium and CCS2017 printed263–264/PDF289–290 table6-13; P82.2.4 and CCS9.2.2 put the mass descriptor before the affected parent word. Post-probe author correction, not an initially independent positive oracle or formal new success."
+      },
+      "zh": {
+        "name": "三甲基(³⁴S)硫正离子",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-post-probe-independent-source-review",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-X01-ion-scope",
+          "CCS17-X01-ion-scope",
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Initial author wrongly excluded this I01 single q+1 O/S centre. After observing a name, independently reviewed IUPAC P73.1.1.2 parent hydride+ium and CCS2017 printed263–264/PDF289–290 table6-13; P82.2.4 and CCS9.2.2 put the mass descriptor before the affected parent word. Post-probe author correction, not an initially independent positive oracle or formal new success."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethylsulfanium",
+            "violation": "isotope",
+            "reason": "Drops specified isotope."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三甲基硫正离子",
+            "violation": "isotope",
+            "reason": "遗漏指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "post-probe-scope-author-correction",
+        "origin": "revise-boundary-commitment.mjs",
+        "selection": "Former mistaken rejection kept as developer coverage; never transferred into formal target or blind set"
+      },
+      "crossPackages": [
+        "I01"
+      ],
+      "oracleRevision": {
+        "initial": {
+          "id": "M0-X01-R05",
+          "package": "X01",
+          "population": "formal",
+          "split": "dev",
+          "role": "reject",
+          "expectedStatus": "refuse",
+          "smiles": "C[34S+](C)C",
+          "ruleFamily": "isotopic-sulfonium",
+          "skeletonGroup": "05",
+          "en": null,
+          "zh": null,
+          "negativeAnswers": {
+            "en": [],
+            "zh": []
+          },
+          "refusalBoundary": "Three-coordinate34S sulfonium, outside the current bounded ammonium/amidinium/guanidinium and S-anion work.",
+          "provenance": {
+            "kind": "bounded-scope-real-nuclide-graph",
+            "origin": "author-controls.mjs; fixed unsupported chemical/model class",
+            "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+          }
+        },
+        "reason": "Initial author wrongly excluded this I01 single q+1 O/S centre. After observing a name, independently reviewed IUPAC P73.1.1.2 parent hydride+ium and CCS2017 printed263–264/PDF289–290 table6-13; P82.2.4 and CCS9.2.2 put the mass descriptor before the affected parent word. Post-probe author correction, not an initially independent positive oracle or formal new success."
+      }
+    }
+  ]
+}

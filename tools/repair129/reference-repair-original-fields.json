@@ -1,0 +1,421 @@
+{
+  "scope": "Reference chain/present-tense metadata maintenance only. 121 existing resolvable entries are not removed; 16 shared-source entries restored. No independent certification of all553 names; no chemical gold/role/input/negative answer changes.",
+  "changedSourceObjects": 2,
+  "affectedSharedSourceRows": 16,
+  "stalePresentTenseRows": 17,
+  "pendingCaseIDs": [
+    "M0-F01-amidine",
+    "M0-F01-imidate",
+    "F01-hydrazonamide-N-substitution",
+    "F01-imidohydrazide-Ndoubleprime",
+    "F01-thioimidate",
+    "F01-isourea",
+    "F01-amidine-C1",
+    "F01-amidine-C6",
+    "F01-amidine-cyclohexane",
+    "F01-amidine-benzene",
+    "F01-amidine-N",
+    "F01-amidine-Nprime",
+    "F01-amidine-di",
+    "F01-amidrazone-hydrazonamide",
+    "F01-amidrazone-imidohydrazide",
+    "F01-isourea-N-imino-Me",
+    "F01-isourea-N-two"
+  ],
+  "beforeHashes": {
+    "f01-oracles.json": "ca88357b2b7f2c776e6ab03e01211f9fc085cc52c0f11f12bbfa3510561ad830",
+    "cases-dev.json": "a0e14683f38ee8e8f5f220ac9b0709c6d640545043daf4b40fa0575bc99883be",
+    "oracles-F01-dev.json": "51a3fecac289e3c9912de906b5f73b6e1b7a84ad508f9cb3023dec3cc6a2fdb1",
+    "oracles-F02-dev.json": "ac4bdbf75e91d6aa8e35b23ce86a7a39d93c7b709bb547afe16f6b4b53357b27"
+  },
+  "afterHashes": {
+    "f01-oracles.json": "2f301995f7668abe50bed79a885897d68fbffdc0a77632c0fde0ca9fb6184192",
+    "cases-dev.json": "ac01da1d7fba4cc12b2d4ae0c8180a3a24b6171412b0df5cb15504d9517f7262"
+  },
+  "changes": [
+    {
+      "file": "f01-oracles.json",
+      "pointer": "/provenance",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "pointer": "/sources/oracles-F01-dev.json:Chinese",
+      "before": {
+        "origin": "oracles-F01-dev.json",
+        "verificationOwner": "original oracle author; adapter does not verify chemistry"
+      },
+      "after": {
+        "origin": "oracles-F01-dev.json",
+        "evidence": [
+          {
+            "reference": "CCS2017 printed145/PDF171; existing organic parent and prefix chapters",
+            "scope": "Shared original-author source restored by the adapter; not a new independent review."
+          }
+        ],
+        "sharedSourceFallback": true,
+        "verificationOwner": "original oracle author; adapter does not verify chemistry"
+      },
+      "kind": "restore-shared-original-author-CCS-reference"
+    },
+    {
+      "file": "cases-dev.json",
+      "pointer": "/sources/oracles-F02-dev.json:Chinese",
+      "before": {
+        "origin": "oracles-F02-dev.json",
+        "verificationOwner": "original oracle author; adapter does not verify chemistry"
+      },
+      "after": {
+        "origin": "oracles-F02-dev.json",
+        "evidence": [
+          {
+            "reference": "CCS2017 printed210,229–230",
+            "scope": "Shared original-author source restored by the adapter; not a new independent review."
+          }
+        ],
+        "sharedSourceFallback": true,
+        "verificationOwner": "original oracle author; adapter does not verify chemistry"
+      },
+      "kind": "restore-shared-original-author-CCS-reference"
+    },
+    {
+      "file": "cases-dev.json",
+      "pointer": "/sources/f01-oracles.json:English/scope",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "M0-F01-amidine",
+      "pointer": "/cases/M0-F01-amidine/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "M0-F01-imidate",
+      "pointer": "/cases/M0-F01-imidate/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-hydrazonamide-N-substitution",
+      "pointer": "/cases/F01-hydrazonamide-N-substitution/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-hydrazonamide-N-substitution",
+      "pointer": "/cases/F01-hydrazonamide-N-substitution/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-imidohydrazide-Ndoubleprime",
+      "pointer": "/cases/F01-imidohydrazide-Ndoubleprime/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-imidohydrazide-Ndoubleprime",
+      "pointer": "/cases/F01-imidohydrazide-Ndoubleprime/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-thioimidate",
+      "pointer": "/cases/F01-thioimidate/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-thioimidate",
+      "pointer": "/cases/F01-thioimidate/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-isourea",
+      "pointer": "/cases/F01-isourea/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-isourea",
+      "pointer": "/cases/F01-isourea/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-C1",
+      "pointer": "/cases/F01-amidine-C1/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-C1",
+      "pointer": "/cases/F01-amidine-C1/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-C1",
+      "pointer": "/cases/F01-amidine-C1/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-C6",
+      "pointer": "/cases/F01-amidine-C6/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-C6",
+      "pointer": "/cases/F01-amidine-C6/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-C6",
+      "pointer": "/cases/F01-amidine-C6/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-cyclohexane",
+      "pointer": "/cases/F01-amidine-cyclohexane/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-cyclohexane",
+      "pointer": "/cases/F01-amidine-cyclohexane/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-cyclohexane",
+      "pointer": "/cases/F01-amidine-cyclohexane/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-benzene",
+      "pointer": "/cases/F01-amidine-benzene/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-benzene",
+      "pointer": "/cases/F01-amidine-benzene/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-benzene",
+      "pointer": "/cases/F01-amidine-benzene/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-N",
+      "pointer": "/cases/F01-amidine-N/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-N",
+      "pointer": "/cases/F01-amidine-N/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-N",
+      "pointer": "/cases/F01-amidine-N/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-Nprime",
+      "pointer": "/cases/F01-amidine-Nprime/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-Nprime",
+      "pointer": "/cases/F01-amidine-Nprime/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-Nprime",
+      "pointer": "/cases/F01-amidine-Nprime/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-di",
+      "pointer": "/cases/F01-amidine-di/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-di",
+      "pointer": "/cases/F01-amidine-di/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidine-di",
+      "pointer": "/cases/F01-amidine-di/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidrazone-hydrazonamide",
+      "pointer": "/cases/F01-amidrazone-hydrazonamide/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidrazone-hydrazonamide",
+      "pointer": "/cases/F01-amidrazone-hydrazonamide/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidrazone-hydrazonamide",
+      "pointer": "/cases/F01-amidrazone-hydrazonamide/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidrazone-imidohydrazide",
+      "pointer": "/cases/F01-amidrazone-imidohydrazide/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidrazone-imidohydrazide",
+      "pointer": "/cases/F01-amidrazone-imidohydrazide/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-amidrazone-imidohydrazide",
+      "pointer": "/cases/F01-amidrazone-imidohydrazide/languagePlan/zh/normativeExpected/independentEvidence/0/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-isourea-N-imino-Me",
+      "pointer": "/cases/F01-isourea-N-imino-Me/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-isourea-N-imino-Me",
+      "pointer": "/cases/F01-isourea-N-imino-Me/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-isourea-N-two",
+      "pointer": "/cases/F01-isourea-N-two/languagePlan/en/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    },
+    {
+      "file": "cases-dev.json",
+      "id": "F01-isourea-N-two",
+      "pointer": "/cases/F01-isourea-N-two/languagePlan/zh/normativeExpected/derivation",
+      "before": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages.",
+      "after": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+      "kind": "stale-present-tense-only"
+    }
+  ],
+  "protectedChemicalCommitmentsUnchanged": true,
+  "historicalFrozenPopulationsUntouched": true
+}

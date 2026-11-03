@@ -1,0 +1,47 @@
+# 测试
+
+测试结果只覆盖对应输入，不代表全部化学命名正确或所有 Office 环境均兼容。以下命令在源码根目录执行，输出放在被 `.gitignore` 排除的 `.test-output` 下；重复运行需选择新的输出目录。
+
+## Node 化学与排版
+
+Node.js 24；普通命名测试不需要安装额外 npm 包：
+
+```text
+node tools/test_naming.mjs
+node tools/test_masses.mjs
+node tools/test_molfile_v3000.mjs
+node tools/test_template_atoms.mjs
+node tools/test_aromatic_nh.mjs
+node tools/repair129/test-reference-metadata.mjs
+```
+
+真实前端测试需要 Playwright 1.62.1 和 Windows 上已安装的 Edge。`npm install --ignore-scripts` 安装开发依赖；`package.json` 的 `private` 只用于避免误发到 npm，不限制 GitHub 上的 MIT 源码使用。
+
+```text
+node tools/repair139/test-layout.cjs . .test-output/layout-1
+node tools/repair137/test-tabs.cjs . .test-output/tabs-1
+node tools/test_naming_native_payload.cjs capture .test-output/payload-1
+```
+
+测试从普通 `playwright` 包解析依赖；已有的 `PLAYWRIGHT_MODULE` / `OPENDRAW_PLAYWRIGHT_PATH` 参数仍可使用。部分历史脚本需要额外指定参数，先读其开头或目录说明。所有后台浏览器测试须与原生 EXE、真实 Office 分开记结果。
+
+## Windows Go 与合成预览
+
+```powershell
+go test -count=1 ./...
+go test -count=1 -tags desktop,production ./...
+go vet -tags desktop,production ./...
+```
+
+可选预览转换/缓存证明使用真正由代码生成的合成图，不使用研究PPT图：
+
+```powershell
+node tools/gen_preview_quality.mjs
+$env:OPENDRAW_PREVIEW_SOURCE = (Resolve-Path 'testdata/ole/quality127.emf').Path
+$env:OPENDRAW_PREVIEW_OUTPUT = Join-Path (Get-Location) '.test-output/preview-1'
+go test -count=1 -run 'TestPreview(Conversion|Cache)Proof' .
+```
+
+Go内存对象载荷测试校验当前前端模块哈希。修改前端后，必须通过实际页面重新capture，不能只改旧JSON里的版本号/哈希来让测试通过。可用 `OPENDRAW_NAMING_PAYLOAD_INPUT` 指向capture结果，`OPENDRAW_NAMING_PAYLOAD_OUTPUT` 指向新的Go返回JSON；之后用载荷脚本的reload模式验证回读。
+
+Go文件关联单元测试使用专用临时测试子键并清理，不应指向真实Classes键。真实Word/PPT诊断、系统关联切换和桌面操作不是以上后台测试的替代品；应使用独立测试文档，且不要把产生的用户路径、窗口信息或截图提交到公开仓库。

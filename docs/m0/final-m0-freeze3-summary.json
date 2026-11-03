@@ -1,0 +1,343 @@
+{
+  "createdUTC": "2026-10-31T05:22:18.564621+00:00",
+  "scope": "Final freeze3 isolated offline development/app-input verification. Not a Windows EXE or Office test, not new blind evaluation, not900 completed or18-class full coverage.",
+  "freeze": {
+    "path": "private-evidence/product-freeze-rule7-3.json",
+    "sha256": "faeb24ff835ad6f7b13a5fb3c07ede95ce1c018bc5d4f0d745df260b6e9184b2",
+    "productFiles": 931,
+    "engine": "OpenDraw 1.0.28",
+    "namingVersion": 7
+  },
+  "formal": {
+    "structures": 702,
+    "languages": {
+      "en": {
+        "counts": {
+          "correct": 558,
+          "correct-refusal": 132,
+          "model-gated": 12
+        },
+        "newSuccesses": 420,
+        "wrongAnswerChecks": 759,
+        "wrongAnswerLeaks": 0,
+        "permutationChecks": 5568,
+        "permutationDifferences": 0
+      },
+      "zh": {
+        "counts": {
+          "correct": 553,
+          "correct-refusal": 132,
+          "unimplemented": 5,
+          "model-gated": 12
+        },
+        "newSuccesses": 421,
+        "wrongAnswerChecks": 764,
+        "wrongAnswerLeaks": 0,
+        "permutationChecks": 5568,
+        "permutationDifferences": 0
+      }
+    }
+  },
+  "additionalCoverageExcludedFrom900": {
+    "structures": 118,
+    "languages": {
+      "en": {
+        "counts": {
+          "correct": 116,
+          "correct-refusal": 2
+        },
+        "newSuccesses": 103,
+        "wrongAnswerChecks": 164,
+        "wrongAnswerLeaks": 0,
+        "permutationChecks": 944,
+        "permutationDifferences": 0
+      },
+      "zh": {
+        "counts": {
+          "correct": 115,
+          "correct-refusal": 3
+        },
+        "newSuccesses": 107,
+        "wrongAnswerChecks": 162,
+        "wrongAnswerLeaks": 0,
+        "permutationChecks": 944,
+        "permutationDifferences": 0
+      }
+    }
+  },
+  "coverageChronology": {
+    "prior109": {
+      "structures": 109,
+      "languages": {
+        "en": {
+          "counts": {
+            "correct": 107,
+            "correct-refusal": 2
+          },
+          "wrongAnswerChecks": 146,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 872,
+          "permutationDifferences": 0
+        },
+        "zh": {
+          "counts": {
+            "correct": 106,
+            "correct-refusal": 3
+          },
+          "wrongAnswerChecks": 144,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 872,
+          "permutationDifferences": 0
+        }
+      }
+    },
+    "independentlyAuthoredPostExposureCNNeighbors9": {
+      "structures": 9,
+      "languages": {
+        "en": {
+          "counts": {
+            "correct": 9
+          },
+          "wrongAnswerChecks": 18,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 72,
+          "permutationDifferences": 0
+        },
+        "zh": {
+          "counts": {
+            "correct": 9
+          },
+          "wrongAnswerChecks": 18,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 72,
+          "permutationDifferences": 0
+        }
+      }
+    },
+    "neverNewBlindOrFormalSuccess": true
+  },
+  "remainingAllowedPBSi13": {
+    "exploratory": {
+      "structures": 13,
+      "languages": {
+        "en": {
+          "counts": {
+            "unimplemented": 13
+          },
+          "newSuccesses": 0,
+          "wrongAnswerChecks": 0,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 104,
+          "permutationDifferences": 0
+        },
+        "zh": {
+          "counts": {
+            "unimplemented": 13
+          },
+          "newSuccesses": 0,
+          "wrongAnswerChecks": 0,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 104,
+          "permutationDifferences": 0
+        }
+      }
+    }
+  },
+  "pendingFormalChinese5": [
+    {
+      "id": "M0-F07-hydroxyboranuide",
+      "package": "F07",
+      "language": "zh",
+      "reason": "该有机离子的中文盐名暂不支持",
+      "status": "unimplemented"
+    },
+    {
+      "id": "M0-F07-methoxyboranuide",
+      "package": "F07",
+      "language": "zh",
+      "reason": "该有机离子的中文盐名暂不支持",
+      "status": "unimplemented"
+    },
+    {
+      "id": "I02-repeated-partial-phosphate-pending",
+      "package": "I02",
+      "language": "zh",
+      "reason": "多个偏酯阴离子的中文计量暂不支持",
+      "status": "unimplemented"
+    },
+    {
+      "id": "X01-acid-hydroxy-O18",
+      "package": "X01",
+      "language": "zh",
+      "reason": "羧基单个氧核素的中文位次暂不支持",
+      "status": "unimplemented"
+    },
+    {
+      "id": "X01-acid-carbonyl-O18",
+      "package": "X01",
+      "language": "zh",
+      "reason": "羧基单个氧核素的中文位次暂不支持",
+      "status": "unimplemented"
+    }
+  ],
+  "modelGate": {
+    "structures": 12,
+    "completedModelOrNamingCapability": false,
+    "safeImportOrDisconnectedGraphGuardsAreNotFullCapability": true
+  },
+  "execution": {
+    "complete": false,
+    "errors": [],
+    "invariantFailures": [],
+    "sourceChanged": []
+  },
+  "schemaChecks": [
+    {
+      "kind": "validate-dev-freeze3-final.json",
+      "exitCode": 0,
+      "errors": 0,
+      "scope": "case schema, fixed structural budget and oracle readiness only; does not test product naming"
+    },
+    {
+      "kind": "validate-dev-release-freeze3-final.json",
+      "exitCode": 1,
+      "errors": 151,
+      "scope": "case schema, fixed structural budget and oracle readiness only; does not test product naming"
+    }
+  ],
+  "formal900Assembly": {
+    "createdUTC": "2026-10-31T05:22:08.877Z",
+    "formal900": 900,
+    "uniqueFormalGraphs": 900,
+    "packageBudgetErrors": [],
+    "productFilesVerified": 931,
+    "productChanges": [],
+    "originalSealedPreserved": true,
+    "originalFirstScoresPreserved": true,
+    "originalMetadataReleaseErrors": 14,
+    "sourceFixtures": [
+      {
+        "path": "private-evidence/formal900-population-freeze3-final-2.json",
+        "sha256": "d4d754824c485547dc5760def7047db064eee0951f34cc36e5e07faa1458be38",
+        "bytes": 1942415
+      },
+      {
+        "path": "private-evidence/combination-matrix-freeze3-final-2.json",
+        "sha256": "0e8954484d37c453a74afef183309071df677fce2bfb6fc8b2dfe68a213bad0d",
+        "bytes": 61099
+      },
+      {
+        "path": "private-evidence/final-population-and-combinations-freeze3-final-2.md",
+        "sha256": "b3c134e92f926b02ff9554d05955489e77c1b27632221ccb9efde7ee191bcdd5",
+        "bytes": 9105
+      },
+      {
+        "path": "private-evidence/dev702-freeze3-final-2.json",
+        "sha256": "bac45482829d042e5ce68498fed52cdc92fea633218ca59270f83dcf1fe2a47c",
+        "bytes": 2196345
+      },
+      {
+        "path": "private-evidence/holdout198-original-sealed2.json",
+        "sha256": "788f2a84964f027d083ce7bbe90fbf657d194476fce2e089858f8f3a677b5266",
+        "bytes": 1048855
+      },
+      {
+        "path": "private-evidence/exposure-after-first.json",
+        "sha256": "caef78c2dafa1eb20a0798419a01c63733eaf9fe845dc274b9bd956297f04a57",
+        "bytes": 52801
+      }
+    ],
+    "developmentTotals": {
+      "formal": {
+        "structures": 702,
+        "languages": {
+          "en": {
+            "counts": {
+              "correct": 558,
+              "correct-refusal": 132,
+              "model-gated": 12
+            },
+            "newSuccesses": 420,
+            "wrongAnswerChecks": 759,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 5568,
+            "permutationDifferences": 0
+          },
+          "zh": {
+            "counts": {
+              "correct": 553,
+              "correct-refusal": 132,
+              "unimplemented": 5,
+              "model-gated": 12
+            },
+            "newSuccesses": 421,
+            "wrongAnswerChecks": 764,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 5568,
+            "permutationDifferences": 0
+          }
+        }
+      },
+      "coverage": {
+        "structures": 118,
+        "languages": {
+          "en": {
+            "counts": {
+              "correct": 116,
+              "correct-refusal": 2
+            },
+            "newSuccesses": 103,
+            "wrongAnswerChecks": 164,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 944,
+            "permutationDifferences": 0
+          },
+          "zh": {
+            "counts": {
+              "correct": 115,
+              "correct-refusal": 3
+            },
+            "newSuccesses": 107,
+            "wrongAnswerChecks": 162,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 944,
+            "permutationDifferences": 0
+          }
+        }
+      }
+    },
+    "remainingTotals": {
+      "exploratory": {
+        "structures": 13,
+        "languages": {
+          "en": {
+            "counts": {
+              "unimplemented": 13
+            },
+            "newSuccesses": 0,
+            "wrongAnswerChecks": 0,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 104,
+            "permutationDifferences": 0
+          },
+          "zh": {
+            "counts": {
+              "unimplemented": 13
+            },
+            "newSuccesses": 0,
+            "wrongAnswerChecks": 0,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 104,
+            "permutationDifferences": 0
+          }
+        }
+      }
+    }
+  },
+  "historicalPolicy": [
+    "Original sealed198 and first raw scores are preserved byte-for-byte.",
+    "Any later replay of exposed198/120 is post-exposure development, not a fresh blind success.",
+    "Independent norm adjudication and exact alternative sidecars do not overwrite original raw scores.",
+    "English reverse parsing cannot establish PIN or Chinese normative approval."
+  ]
+}

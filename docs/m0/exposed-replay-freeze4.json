@@ -1,0 +1,807 @@
+{
+  "scope": "Already exposed original198/120 replay under final freeze4. NOT new blind. Original sealed bytes, oracles, roles, first raw reports and scores unchanged. Exact-name differences are not automatically product chemical errors; independent adjudication remains separate. Unknown120 oracles are not backfilled from output/OPSIN.",
+  "freezeSHA256": "ff0a949a69a01a5e61b2293b1355b84600ed1437613999656e0633c8a8a0d998",
+  "groups": [
+    {
+      "kind": "formal",
+      "structures": 198,
+      "originalInput": "holdout-sealed/blind198-sealed-20261031-2.json",
+      "originalInputSHA256": "788f2a84964f027d083ce7bbe90fbf657d194476fce2e089858f8f3a677b5266",
+      "originalFirstReport": "frozen-holdout198-first.json",
+      "originalFirstReportSHA256": "c89ca9bd4f7d4fa0b21f665467de92e97cce4df8c05d5d922e26351abf05d8d6",
+      "originalFirstRawStrictSummary": {
+        "en": {
+          "counts": {
+            "correct": 84,
+            "wrong": 73,
+            "correct-refusal": 27,
+            "unexpected-name": 5,
+            "unimplemented": 5,
+            "model-gated": 4
+          },
+          "newSuccesses": 51,
+          "roleContradictions": 25,
+          "wrongAnswerChecks": 162,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 1544,
+          "permutationDifferences": 0
+        },
+        "zh": {
+          "counts": {
+            "correct": 57,
+            "wrong": 85,
+            "correct-refusal": 27,
+            "unexpected-name": 5,
+            "unimplemented": 14,
+            "unconfirmed": 6,
+            "model-gated": 4
+          },
+          "newSuccesses": 30,
+          "roleContradictions": 28,
+          "wrongAnswerChecks": 154,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 1544,
+          "permutationDifferences": 0
+        }
+      },
+      "replayReport": "frozen-holdout198-freeze4-postexposure.json",
+      "replaySHA256": "1b29bd70f5cde34503250038f3cbf5ceb2af4f6b8a0ad06acd8d7c3787f004fb",
+      "replayRawStrictSummary": {
+        "en": {
+          "counts": {
+            "correct": 86,
+            "wrong": 75,
+            "correct-refusal": 27,
+            "unexpected-name": 5,
+            "unimplemented": 1,
+            "model-gated": 4
+          },
+          "newSuccesses": 53,
+          "roleContradictions": 25,
+          "wrongAnswerChecks": 162,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 1544,
+          "permutationDifferences": 0
+        },
+        "zh": {
+          "counts": {
+            "correct": 57,
+            "wrong": 90,
+            "correct-refusal": 27,
+            "unexpected-name": 5,
+            "unimplemented": 9,
+            "unconfirmed": 6,
+            "model-gated": 4
+          },
+          "newSuccesses": 30,
+          "roleContradictions": 28,
+          "wrongAnswerChecks": 154,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 1544,
+          "permutationDifferences": 0
+        }
+      },
+      "programErrors": [],
+      "sourceChanged": [],
+      "changedLanguageResults": [
+        {
+          "id": "BL128-F04-02",
+          "language": "en",
+          "first": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "amino(cyclopropylmethyl)sulfane",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          },
+          "freeze4": {
+            "status": "correct",
+            "result": {
+              "ok": true,
+              "name": "[(cyclopropylmethyl)sulfanyl]azane",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-F04-02",
+          "language": "zh",
+          "first": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "氨基(环丙基甲基)硫烷",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "[(环丙基甲基)硫基]氮烷",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-F04-07",
+          "language": "zh",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该硫酰二胺的中文规则尚未支持",
+              "zhOnly": true,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "[(环丙基氨基)二氧亚基-λ⁶-硫烷基]乙基氮烷",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-F07-05",
+          "language": "en",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该不同硼酸单元的硼氧桥组合暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "{[cyclopropyl(4-fluorophenyl)boranyl]oxy}(ethyl)(methyl)borane",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-F07-05",
+          "language": "zh",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该不同硼酸单元的硼氧桥组合暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "{[环丙基(4-氟苯基)硼烷基]氧基}乙基(甲基)硼烷",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-I01-01",
+          "language": "zh",
+          "first": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "氯化 3,3-二氟丙脒正离子",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "离子、两性离子与盐的写法"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "氯化-3,3-二氟丙脒正离子",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "离子、两性离子与盐的写法"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-I01-03",
+          "language": "zh",
+          "first": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "氯化 2-(2-氟乙基)-1-甲基肼-1-正离子",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "离子、两性离子与盐的写法"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "氯化-2-(2-氟乙基)-1-甲基肼-1-正离子",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "离子、两性离子与盐的写法"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-I01-08",
+          "language": "zh",
+          "first": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "溴化 2-氟-N,N-二甲基乙-1-铵",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "离子、两性离子与盐的写法"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "溴化-2-氟-N,N-二甲基乙-1-铵",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "离子、两性离子与盐的写法"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-R03-05",
+          "language": "en",
+          "first": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "6′-chlorospiro[1,3-dioxolane-2,1′-indene]",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          },
+          "freeze4": {
+            "status": "correct",
+            "result": {
+              "ok": true,
+              "name": "6′-chlorospiro[[1,3]dioxolane-2,1′-indene]",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-R05-08",
+          "language": "zh",
+          "first": {
+            "status": "unexpected-name",
+            "result": {
+              "ok": true,
+              "name": "二氯化 1-甲基[4,4′-联吡啶]-1,1′-双正离子",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "离子、两性离子与盐的写法",
+                  "环集合（联）写法",
+                  "杂环母体名"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          },
+          "freeze4": {
+            "status": "unexpected-name",
+            "result": {
+              "ok": true,
+              "name": "二氯化-1-甲基[4,4′-联吡啶]-1,1′-双正离子",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "离子、两性离子与盐的写法",
+                  "环集合（联）写法",
+                  "杂环母体名"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-X01-01",
+          "language": "en",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "含同位素标记，同位素在特性基团中的位置需要元素符号位次（如酯基中的 ¹⁸O），本阶段暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "2-fluoro(O-²H,¹⁸O)propanoic acid",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-X01-01",
+          "language": "zh",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "含同位素标记，同位素在特性基团中的位置需要元素符号位次（如酯基中的 ¹⁸O），本阶段暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "2-氟(O-²H,¹⁸O)丙酸",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-X01-02",
+          "language": "en",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "含同位素标记，同位素在特性基团中的位置需要元素符号位次（如酯基中的 ¹⁸O），本阶段暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "2-fluoro(¹⁸O-²H,¹⁸O)propanoic acid",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-X01-02",
+          "language": "zh",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "含同位素标记，同位素在特性基团中的位置需要元素符号位次（如酯基中的 ¹⁸O），本阶段暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "2-氟(¹⁸O-²H,¹⁸O)丙酸",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-X01-07",
+          "language": "en",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "含同位素标记，同位素在特性基团中的位置需要元素符号位次（如酯基中的 ¹⁸O），本阶段暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "(2R)-2-hydroxy(O-²H,¹⁸O)propanoic acid",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "BL128-X01-07",
+          "language": "zh",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "含同位素标记，同位素在特性基团中的位置需要元素符号位次（如酯基中的 ¹⁸O），本阶段暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "wrong",
+            "result": {
+              "ok": true,
+              "name": "(R)-2-羟基(O-²H,¹⁸O)丙酸",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        }
+      ],
+      "diagnosticTextOnlyChanges": [
+        {
+          "id": "BL128-F05-05",
+          "language": "zh",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该磷、硅组合的中文命名规则尚未实现",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该结构的中文名称暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          }
+        },
+        {
+          "id": "BL128-F07-03",
+          "language": "zh",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该磷、硅组合的中文命名规则尚未实现",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该结构的中文名称暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          }
+        },
+        {
+          "id": "BL128-F07-06",
+          "language": "zh",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该磷、硅组合的中文命名规则尚未实现",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该结构的中文名称暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          }
+        }
+      ],
+      "creditedNewBlindSuccesses": 0,
+      "creditedAdditionalFormalStructures": 0,
+      "expectedStrictExitCode": 1,
+      "rawCounterWarning": "Replay summary newSuccesses is the unchanged strict routine counter under historical roles/baseline, never new blind or additional formal success."
+    },
+    {
+      "kind": "coverage",
+      "structures": 120,
+      "originalInput": "organic-coverage-sealed/coverage120-sealed-20261031-2.json",
+      "originalInputSHA256": "d9841878d46a1ce6c5102e5ed5a53efded48befb051ae833267b3cbf6d16a60f",
+      "originalFirstReport": "frozen-coverage120-first.json",
+      "originalFirstReportSHA256": "64e73889059d0619cd9af16778658a95bd2484addf9b48b56cb3baa438b31222",
+      "originalFirstRawStrictSummary": {
+        "en": {
+          "counts": {
+            "unconfirmed": 87,
+            "correct": 19,
+            "unexpected-name": 3,
+            "correct-refusal": 3,
+            "model-gated": 2,
+            "unimplemented": 5,
+            "wrong": 1
+          },
+          "newSuccesses": 0,
+          "roleContradictions": 0,
+          "wrongAnswerChecks": 20,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 944,
+          "permutationDifferences": 0
+        },
+        "zh": {
+          "counts": {
+            "unconfirmed": 81,
+            "correct": 10,
+            "wrong": 10,
+            "unexpected-name": 3,
+            "unimplemented": 11,
+            "correct-refusal": 3,
+            "model-gated": 2
+          },
+          "newSuccesses": 0,
+          "roleContradictions": 0,
+          "wrongAnswerChecks": 20,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 944,
+          "permutationDifferences": 0
+        }
+      },
+      "replayReport": "frozen-coverage120-freeze4-postexposure.json",
+      "replaySHA256": "45533bea1b298233b39cdd87a67e229c15973e5857a293e6a46088a04ab3a15d",
+      "replayRawStrictSummary": {
+        "en": {
+          "counts": {
+            "unconfirmed": 87,
+            "correct": 19,
+            "unexpected-name": 3,
+            "correct-refusal": 3,
+            "model-gated": 2,
+            "unimplemented": 5,
+            "wrong": 1
+          },
+          "newSuccesses": 0,
+          "roleContradictions": 0,
+          "wrongAnswerChecks": 20,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 944,
+          "permutationDifferences": 0
+        },
+        "zh": {
+          "counts": {
+            "unconfirmed": 81,
+            "correct": 10,
+            "wrong": 10,
+            "unexpected-name": 3,
+            "unimplemented": 11,
+            "correct-refusal": 3,
+            "model-gated": 2
+          },
+          "newSuccesses": 0,
+          "roleContradictions": 0,
+          "wrongAnswerChecks": 20,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 944,
+          "permutationDifferences": 0
+        }
+      },
+      "programErrors": [],
+      "sourceChanged": [],
+      "changedLanguageResults": [
+        {
+          "id": "COV128-cross-rule-composition-09",
+          "language": "en",
+          "first": {
+            "status": "unconfirmed",
+            "result": {
+              "ok": true,
+              "name": "trimethylsilyl 3,3-diaminopropanoate",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          },
+          "freeze4": {
+            "status": "unconfirmed",
+            "result": {
+              "ok": true,
+              "name": "trimethylsilyl 3-amino-3-iminopropanoate",
+              "notes": [],
+              "meta": {
+                "zhUnverified": []
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        },
+        {
+          "id": "COV128-cross-rule-composition-09",
+          "language": "zh",
+          "first": {
+            "status": "unconfirmed",
+            "result": {
+              "ok": true,
+              "name": "3,3-二氨基丙酸(三甲基硅基)酯",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "含硅化合物的写法",
+                  "酰卤、酸酐、碳酸衍生物的写法"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          },
+          "freeze4": {
+            "status": "unconfirmed",
+            "result": {
+              "ok": true,
+              "name": "3-氨基-3-氨亚基丙酸(三甲基硅基)酯",
+              "notes": [],
+              "meta": {
+                "zhUnverified": [
+                  "亚胺、肟的写法",
+                  "含硅化合物的写法",
+                  "酰卤、酸酐、碳酸衍生物的写法"
+                ]
+              },
+              "version": 7,
+              "engine": "OpenDraw 1.0.28"
+            }
+          }
+        }
+      ],
+      "diagnosticTextOnlyChanges": [
+        {
+          "id": "COV128-P-B-Si-functional-06",
+          "language": "zh",
+          "first": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该磷、硅组合的中文命名规则尚未实现",
+              "zhOnly": false,
+              "version": 7
+            }
+          },
+          "freeze4": {
+            "status": "unimplemented",
+            "result": {
+              "ok": false,
+              "reason": "该结构的中文名称暂不支持",
+              "zhOnly": false,
+              "version": 7
+            }
+          }
+        }
+      ],
+      "creditedNewBlindSuccesses": 0,
+      "creditedAdditionalFormalStructures": 0,
+      "expectedStrictExitCode": 1,
+      "rawCounterWarning": "Replay summary newSuccesses is the unchanged strict routine counter under historical roles/baseline, never new blind or additional formal success."
+    }
+  ]
+}

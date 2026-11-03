@@ -1,0 +1,760 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Independent follow-up commitments before new branches are tuned; finite acyclic P/Si rule combinations, not PIN certification.",
+  "sources": {
+    "IUPAC13-P67.1.3.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.3.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit formulas and names of partial ester salts, P chloridates and amidates"
+    },
+    "IUPAC13-P67.3.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.3.1",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit mixed phosphoric/phosphonic two-P formula and name; acid parent precedence"
+    },
+    "IUPAC13-P72.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.3",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "uide parent for formal added hydride; explicit tetramethylboranuide example"
+    },
+    "IUPAC13-P63.1.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "hydroxy used as a prefix when a senior suffix/ionic parent is selected"
+    },
+    "IUPAC13-P63.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.2 and P-63.2.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "alkoxy prefixes for ether linkages; skeleton and atomic attachment retained"
+    },
+    "IUPAC13-P68.1.5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-68.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "substitutive treatment of organic boron parents; not a claim that the new four-coordinate formula is an explicit book example"
+    },
+    "IUPAC13-P63.1.3-5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.3 and P-63.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "heterol parent and its thiol analogue, applied to neutral tetracoordinate Si"
+    },
+    "IUPAC13-P72.2.2.2.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.2.2.2.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "anions from hydroxy groups by ol-to-olate change, applied to silanol"
+    },
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-77",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "separate cation plus anion naming; one sodium balances one negative charge"
+    },
+    "CCS17-access-gate": {
+      "url": "https://www.chemsoc.org.cn/read/?id=24",
+      "edition": "有机化合物命名原则2017",
+      "read": false,
+      "scope": "needed pages beyond public preview; awaiting lawful local/authorized source"
+    },
+    "CCS17-6.5.4": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.5.4.1–6.5.4.2",
+      "printedPages": [
+        228,
+        229,
+        230,
+        231
+      ],
+      "pdfPages": [
+        254,
+        255,
+        256,
+        257
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        255,
+        256
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "acid salt order, acidic hydrogen, partial ester/cation/organyl order; selected complete local pages, not full-book reproduction"
+    },
+    "CCS17-4.4-table4.3": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "4.4 表4-3；6.5.3.1 表6-10",
+      "printedPages": [
+        149,
+        227,
+        228
+      ],
+      "pdfPages": [
+        175,
+        253,
+        254
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        175
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "amido=氨基替, chlorido=氯替 and explicit P-phenyl replacement acid formulas"
+    },
+    "CCS17-Si-thiol-anion": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.3.1.1–6.3.1.2；6.6.1.1；6.7.3；6.5.4.1",
+      "printedPages": [
+        185,
+        189,
+        248,
+        249,
+        268,
+        229
+      ],
+      "pdfPages": [
+        211,
+        215,
+        274,
+        275,
+        294,
+        255
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        215,
+        275,
+        294,
+        255
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "silane hydrocarbon analogue + SH suffix; ol-derived anion and cation salt order; rule derivation, no claim of a literal trimethylSi example"
+    },
+    "IUPAC13-P16.5.1.3.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clause": "P-16.5.1.3.1",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "second/further simple substituent parentheses exclude di/tri multiplier"
+    }
+  },
+  "rows": [
+    {
+      "id": "M1-F05-hydrogen-methylphosphonate",
+      "package": "F05",
+      "smiles": "CP(=O)(O)[O-].[Na+]",
+      "ruleFamily": "P-V-monoanion-nonester",
+      "skeletonGroup": "P-C-not-O-C",
+      "en": {
+        "name": "sodium hydrogen methylphosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "甲基膦酸氢钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium hydrogen methylphosphate",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲基磷酸氢钠",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F05-disodium-methylphosphonate",
+      "package": "F05",
+      "smiles": "CP(=O)([O-])[O-].[Na+].[Na+]",
+      "ruleFamily": "P-V-dianion",
+      "skeletonGroup": "P-C-two-O-minus",
+      "en": {
+        "name": "disodium methylphosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "甲基膦酸二钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "disodium methylphosphate",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲基磷酸二钠",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F05-methylphosphinate",
+      "package": "F05",
+      "smiles": "C[PH](=O)[O-].[Na+]",
+      "ruleFamily": "P-V-PH-anion",
+      "skeletonGroup": "P-C-PH-one-O-minus",
+      "en": {
+        "name": "sodium methylphosphinate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "甲基次膦酸钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium methylphosphonate",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲基次磷酸钠",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F05-methylphosphinite",
+      "package": "F05",
+      "smiles": "C[PH][O-].[Na+]",
+      "ruleFamily": "P-III-PH-anion",
+      "skeletonGroup": "P-C-PH-no-oxo",
+      "en": {
+        "name": "sodium methylphosphinite",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "甲基次亚膦酸钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium methylphosphinate",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲基次亚磷酸钠",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F05-dimethyl-phosphate",
+      "package": "F05",
+      "smiles": "COP(=O)(OC)[O-].[Na+]",
+      "ruleFamily": "P-V-diester-anion",
+      "skeletonGroup": "two-O-methyl-one-O-minus",
+      "en": {
+        "name": "sodium dimethyl phosphate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "磷酸钠二甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium trimethyl phosphate",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "磷酸钠三甲酯",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-methyl-amidic-acid",
+      "package": "F06",
+      "smiles": "CP(=O)(N)O",
+      "ruleFamily": "P-amidic-acid",
+      "skeletonGroup": "P-C-amide-OH",
+      "en": {
+        "name": "P-methylphosphonamidic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "P-甲基氨基替膦酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4",
+          "CCS17-4.4-table4.3"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "P-methylphosphonic acid",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "P-甲基磷酸",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-hydrogen-amidate",
+      "package": "F06",
+      "smiles": "COP(=O)(O)N",
+      "ruleFamily": "P-amidate-partial-ester",
+      "skeletonGroup": "amide-OH-OR",
+      "en": {
+        "name": "methyl hydrogen phosphoramidate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "氨基替磷酸氢甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4",
+          "CCS17-4.4-table4.3"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl hydrogen phosphorate",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "磷酸氢甲酯",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-fluoridate",
+      "package": "F06",
+      "smiles": "COP(=O)(OC)F",
+      "ruleFamily": "P-fluoridate",
+      "skeletonGroup": "two-OR-one-F",
+      "en": {
+        "name": "dimethyl phosphorofluoridate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "氟替磷酸二甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4",
+          "CCS17-4.4-table4.3"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "dimethyl phosphorochloridate",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "氯替磷酸三甲酯",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-ethyl-phenyl-chloridate",
+      "package": "F06",
+      "smiles": "CCOP(=O)(Cl)c1ccccc1",
+      "ruleFamily": "P-aryl-chloridate",
+      "skeletonGroup": "P-phenyl-Cl-ethyl-ester",
+      "en": {
+        "name": "ethyl phenylphosphonochloridate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "苯基氯替膦酸乙酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4",
+          "CCS17-4.4-table4.3"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl phenylphosphonochloridate",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基氯替磷酸甲酯",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F08-methylsulfanyl-silane",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)SC",
+      "ruleFamily": "Si-S-C-substituent",
+      "skeletonGroup": "three-methyl-S-methyl",
+      "en": {
+        "name": "trimethyl(methylsulfanyl)silane",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P63.1.3-5",
+          "IUPAC13-P72.2.2.2.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "三甲基(甲硫基)硅烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-Si-thiol-anion"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethyl(methoxy)silane",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三甲基(甲氧基)硅烷",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F08-disilathiane",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)S[Si](C)(C)C",
+      "ruleFamily": "Si-S-Si-chain",
+      "skeletonGroup": "two-Si-one-shared-S",
+      "en": {
+        "name": "1,1,1,3,3,3-hexamethyldisilathiane",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P63.1.3-5",
+          "IUPAC13-P72.2.2.2.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "1,1,1,3,3,3-六甲基二硅硫烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-Si-thiol-anion"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "1,1,1,3,3,3-hexamethyldisiloxane",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "1,1,1,3,3,3-六甲基二硅氧烷",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F08-dimethyl-silanediolate",
+      "package": "F08",
+      "smiles": "C[Si](C)([O-])[O-].[Na+].[Na+]",
+      "ruleFamily": "Si-dianion",
+      "skeletonGroup": "one-Si-two-O-minus",
+      "en": {
+        "name": "disodium dimethylsilanebis(olate)",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P63.1.3-5",
+          "IUPAC13-P72.2.2.2.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Independently composed from the read class, actual attachment, H/charge and multiplying/locant rules before the corresponding product probe."
+      },
+      "zh": {
+        "name": "二甲基硅二醇二钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-Si-thiol-anion"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "disodium dimethylsilaneol",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二甲基硅醇二钠",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F08-hydroxy-silanolate",
+      "package": "F08",
+      "smiles": "C[Si](C)(O)[O-].[Na+]",
+      "ruleFamily": "Si-mixed-OH-anion",
+      "skeletonGroup": "one-OH-one-O-minus",
+      "en": {
+        "name": "sodium hydroxydi(methyl)silanolate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P63.1.3-5",
+          "IUPAC13-P72.2.2.2.2",
+          "IUPAC13-P16.5.1.3.1"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "P-16.5.1.3.1 requires the multiplier outside parentheses on the second simple substituent of a mononuclear hydride; independently re-read after the initial probe exposed a defect in the authored oracle. Previous oracle preserved, classifier unchanged.",
+        "previousOracle": "sodium hydroxy(dimethyl)silanolate"
+      },
+      "zh": {
+        "name": "羟基(二甲基)硅醇钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-Si-thiol-anion"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读CCS类别和盐/酯顺序规则独立推导；未从被测命名输出复制。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium trimethylsilanolate",
+            "violation": "connectivity",
+            "reason": "Deliberately substitutes the class, actual atom/bond attachment, acidic H/charge or carbon count."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三甲基硅醇钠",
+            "violation": "connectivity",
+            "reason": "错误类/连接或指定H、电荷、计数控制；不作为可接受变体。"
+          }
+        ]
+      }
+    }
+  ]
+}

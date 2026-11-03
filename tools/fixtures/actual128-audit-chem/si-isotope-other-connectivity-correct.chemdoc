@@ -1,0 +1,138 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 9,
+  "atoms": [
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -18.706491547341113,
+      "y": 3.600079202613696,
+      "id": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -6.235817189487271,
+      "y": -3.600079202613696,
+      "id": 2
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 13,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 6.235817189487271,
+      "y": 3.600079202613696,
+      "id": 3
+    },
+    {
+      "el": "Si",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 18.706491547341113,
+      "y": -3.600079202613696,
+      "id": 4
+    }
+  ],
+  "bonds": [
+    {
+      "id": 5,
+      "a": 1,
+      "b": 2,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 6,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 7,
+      "a": 3,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "left",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "src": {
+          "key": "2dd4e829669255f4",
+          "topo": "145c9d99238ba0b8",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CO[13CH2][SiH3]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 7,
+        "eng": "OpenDraw 1.0.28"
+      },
+      "x": 0,
+      "y": 80,
+      "text": "[methoxy(¹³C)methyl]silane",
+      "id": 8
+    }
+  ],
+  "arrows": [],
+  "records": [],
+  "checks": []
+}

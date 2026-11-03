@@ -1,0 +1,94 @@
+{
+  "package": "F01",
+  "provenance": "Post-first-blind development regression, not a new blind population. Actual cross-rule coverage exposed loss of a C=N bond when amidineN was rendered as amino. Correct names below derive independently from actual bond orders and P66.4.1.3.1/3.2 before the corrective product patch. Original first blind outputs and frozen product remain preserved.",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-66.4.1.3.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-66.4.1.3.2"
+  ],
+  "chineseSources": "CCS2017 printed145 table4-1 imino氨亚基/amino氨基, characteristic-group priority and printed229–231 ester construction. Preserve actual =NH versus –NH2; general systematic combinations, not quoted complete examples or PIN claims.",
+  "cases": [
+    {
+      "id": "POST-F01-imino-chain-silyl-ester",
+      "population": "coverage",
+      "smiles": "NC(=N)CC(=O)O[Si](C)(C)C",
+      "en": "trimethylsilyl 3-amino-3-iminopropanoate",
+      "zh": "3-氨基-3-氨亚基丙酸(三甲基硅基)酯",
+      "bad": [
+        "trimethylsilyl 3,3-diaminopropanoate"
+      ],
+      "badZh": [
+        "3,3-二氨基丙酸(三甲基硅基)酯"
+      ],
+      "family": "amidine-prefix-higher-ester",
+      "exposureNote": "Original COV128-cross-rule-composition-09, first observed as unknown-oracle coverage; actual structural error audited after freeze."
+    },
+    {
+      "id": "POST-F01-imino-chain-acid",
+      "population": "coverage",
+      "smiles": "NC(=N)CC(=O)O",
+      "en": "3-amino-3-iminopropanoic acid",
+      "zh": "3-氨基-3-氨亚基丙酸",
+      "bad": [
+        "3,3-diaminopropanoic acid"
+      ],
+      "badZh": [
+        "3,3-二氨基丙酸"
+      ],
+      "family": "amidine-prefix-higher-acid"
+    },
+    {
+      "id": "POST-F01-substituted-imino-chain",
+      "population": "coverage",
+      "smiles": "CN=C(N(C)C)CCC(=O)OC",
+      "en": "methyl 4-(dimethylamino)-4-(methylimino)butanoate",
+      "zh": "4-(二甲基氨基)-4-(甲基氨亚基)丁酸甲酯",
+      "bad": [
+        "methyl 4-(dimethylamino)-4-(methylamino)butanoate"
+      ],
+      "badZh": [
+        "4-(二甲基氨基)-4-甲基氨基丁酸甲酯"
+      ],
+      "family": "N-substituted-amidine-prefix",
+      "authorErratum": {
+        "originalChinese": "4-(二甲基氨基)-4-甲基氨亚基丁酸甲酯",
+        "reason": "CCS2017 printed18 1.3.5.5.1(1) brackets a modified characteristic group after its numeric locant. Original author omitted those optional/appropriate enclosing marks around methylimino; candidate enclosed it explicitly. Normative spelling correction only, not amino/imino or numeric equivalence."
+      }
+    },
+    {
+      "id": "POST-F01-imino-nuclear-N",
+      "population": "coverage",
+      "smiles": "NC(=[15NH])CC(=O)O[Si](C)(C)C",
+      "en": "trimethylsilyl 3-amino-3-(¹⁵N)iminopropanoate",
+      "zh": "3-氨基-3-(¹⁵N)氨亚基丙酸(三甲基硅基)酯",
+      "bad": [
+        "trimethylsilyl 3-amino-3-iminopropanoate",
+        "trimethylsilyl 3-amino-3-(¹⁵N)aminopropanoate"
+      ],
+      "badZh": [
+        "3-氨基-3-氨亚基丙酸(三甲基硅基)酯"
+      ],
+      "family": "amidine-prefix-isotope"
+    },
+    {
+      "id": "POST-F01-imino-aryl-acid",
+      "population": "coverage",
+      "smiles": "NC(=N)c1ccc(C(=O)O)cc1",
+      "en": "4-[amino(imino)methyl]benzoic acid",
+      "en_alt": [
+        "4-carbamimidoylbenzoic acid"
+      ],
+      "zh": "4-[氨基(氨亚基)甲基]苯甲酸",
+      "zh_alt": [
+        "4-甲脒基苯甲酸"
+      ],
+      "bad": [
+        "4-(diaminomethyl)benzoic acid"
+      ],
+      "badZh": [
+        "4-(二氨基甲基)苯甲酸"
+      ],
+      "family": "amidine-external-prefix",
+      "proof": "P66.4.1.3.1 explicitly permits carbamimidoyl or amino(imino)methyl compound prefix. These exact alternatives were committed before probing the corrective patch; no blanket parent-name or bracket equivalence."
+    }
+  ]
+}

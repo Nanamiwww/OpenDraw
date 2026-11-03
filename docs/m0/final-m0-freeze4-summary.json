@@ -1,0 +1,901 @@
+{
+  "createdUTC": "2026-10-31T06:36:14.644356+00:00",
+  "scope": "Final freeze4 isolated offline naming/application-input verification only. Not native Windows EXE, Office, display scaling, PIN proof,900 completed or18-class full coverage.",
+  "productFreeze": {
+    "file": "private-evidence/product-freeze-rule7-4.json",
+    "sha256": "ff0a949a69a01a5e61b2293b1355b84600ed1437613999656e0633c8a8a0d998",
+    "productFiles": 931,
+    "changed": [],
+    "engine": "OpenDraw 1.0.28",
+    "namingVersion": 7
+  },
+  "formal702": {
+    "structures": 702,
+    "languages": {
+      "en": {
+        "counts": {
+          "correct": 558,
+          "correct-refusal": 132,
+          "model-gated": 12
+        },
+        "newSuccesses": 420,
+        "wrongAnswerChecks": 759,
+        "wrongAnswerLeaks": 0,
+        "permutationChecks": 5568,
+        "permutationDifferences": 0
+      },
+      "zh": {
+        "counts": {
+          "correct": 553,
+          "correct-refusal": 132,
+          "unimplemented": 5,
+          "model-gated": 12
+        },
+        "newSuccesses": 421,
+        "wrongAnswerChecks": 765,
+        "wrongAnswerLeaks": 0,
+        "permutationChecks": 5568,
+        "permutationDifferences": 0
+      }
+    }
+  },
+  "formalComplete": false,
+  "formalChineseUnimplemented5": [
+    {
+      "id": "M0-F07-hydroxyboranuide",
+      "package": "F07",
+      "language": "zh",
+      "status": "unimplemented",
+      "reason": "该有机离子的中文盐名暂不支持"
+    },
+    {
+      "id": "M0-F07-methoxyboranuide",
+      "package": "F07",
+      "language": "zh",
+      "status": "unimplemented",
+      "reason": "该有机离子的中文盐名暂不支持"
+    },
+    {
+      "id": "I02-repeated-partial-phosphate-pending",
+      "package": "I02",
+      "language": "zh",
+      "status": "unimplemented",
+      "reason": "多个偏酯阴离子的中文计量暂不支持"
+    },
+    {
+      "id": "X01-acid-hydroxy-O18",
+      "package": "X01",
+      "language": "zh",
+      "status": "unimplemented",
+      "reason": "羧基单个氧核素的中文位次暂不支持"
+    },
+    {
+      "id": "X01-acid-carbonyl-O18",
+      "package": "X01",
+      "language": "zh",
+      "status": "unimplemented",
+      "reason": "羧基单个氧核素的中文位次暂不支持"
+    }
+  ],
+  "modelGate": {
+    "structures": 12,
+    "safeProtectionExecuted": true,
+    "relationshipModelOrNamingCompleted": false
+  },
+  "additionalCoverage122ExcludedFrom900": {
+    "structures": 122,
+    "languages": {
+      "en": {
+        "counts": {
+          "correct": 120,
+          "correct-refusal": 2
+        },
+        "newSuccesses": 107,
+        "wrongAnswerChecks": 173,
+        "wrongAnswerLeaks": 0,
+        "permutationChecks": 976,
+        "permutationDifferences": 0
+      },
+      "zh": {
+        "counts": {
+          "correct": 119,
+          "correct-refusal": 3
+        },
+        "newSuccesses": 111,
+        "wrongAnswerChecks": 171,
+        "wrongAnswerLeaks": 0,
+        "permutationChecks": 976,
+        "permutationDifferences": 0
+      }
+    }
+  },
+  "coverageComposition": {
+    "old109": 109,
+    "independentF04ChineseNeighbors9": 9,
+    "newUniquePBSiNeighbors4": 4,
+    "duplicateUnlabelledControlNotAdded": "PB-control-unlabelled-full-tetramethyl maps existing formal M1-F05-tetramethyl-diphosphate"
+  },
+  "original13CurrentExploratoryTotals": {
+    "exploratory": {
+      "structures": 13,
+      "languages": {
+        "en": {
+          "counts": {
+            "unimplemented": 3,
+            "correct": 10
+          },
+          "newSuccesses": 9,
+          "wrongAnswerChecks": 21,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 104,
+          "permutationDifferences": 0
+        },
+        "zh": {
+          "counts": {
+            "unimplemented": 6,
+            "correct": 7
+          },
+          "newSuccesses": 6,
+          "wrongAnswerChecks": 14,
+          "wrongAnswerLeaks": 0,
+          "permutationChecks": 104,
+          "permutationDifferences": 0
+        }
+      }
+    }
+  },
+  "original13CurrentRows": [
+    {
+      "id": "PB-pending-P2-gem-OR2",
+      "package": "F05",
+      "smiles": "COP(=O)(OC)OP(=O)(O)O",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "not-run",
+          "status": "unimplemented",
+          "result": {
+            "ok": false,
+            "reason": "该多磷偏酯的酯化位次暂不支持",
+            "zhOnly": false,
+            "version": 7
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "not-run",
+          "status": "unimplemented",
+          "result": {
+            "ok": false,
+            "reason": "该多磷偏酯的酯化位次暂不支持",
+            "zhOnly": false,
+            "version": 7
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        }
+      },
+      "normativeGap": {
+        "established": [
+          "Actual PH0 at both centres; oxo1 each; OH2/OR0 versus OH0/OR2.",
+          "Retained diphosphoric-acid parent and element/central-number locants are supported by P67.2 and P16.9.2."
+        ],
+        "unclosed": "Exact repeated oxygen-site locant convention for two OR on one P. P16.9.3 explicitly discusses N; P16.9.4 is a general prime rule illustrated for multiplied units, spiro compounds and ring assemblies. This review has not established whether repeated O3 or O3/Oprime3 is the certified construction here. Absence of a literal example is not a claim that no legal general name exists.",
+        "notProofThatNoLegalNameExists": true
+      }
+    },
+    {
+      "id": "PB-pending-P2-mixed-H-Ominus",
+      "package": "F05",
+      "smiles": "COP(=O)([O-])OP(=O)(O)O.[Na+]",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "not-run",
+          "status": "unimplemented",
+          "result": {
+            "ok": false,
+            "reason": "该多磷偏酯的酯化位次暂不支持",
+            "zhOnly": false,
+            "version": 7
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "not-run",
+          "status": "unimplemented",
+          "result": {
+            "ok": false,
+            "reason": "该多磷偏酯的酯化位次暂不支持",
+            "zhOnly": false,
+            "version": 7
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        }
+      },
+      "normativeGap": {
+        "established": [
+          "Na+1 and Ominus1, net0; PH0 at both P; OH2/OR0 versus OH0/OR1/Ominus1.",
+          "Generic hydrogen count alone does not establish the two actual H locations."
+        ],
+        "unclosed": "Exact explicit acid-H site locants and numbering tie/order against the anionic site have not been independently established. Neither total formula/charge nor a generic sodium methyl dihydrogen diphosphate text proves this drawn proton arrangement.",
+        "notProofThatNoLegalNameExists": true
+      }
+    },
+    {
+      "id": "PB-pending-P3-terminal-monoester",
+      "package": "F05",
+      "smiles": "COP(=O)(O)OP(=O)(O)OP(=O)(O)O",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "O⁵-methyl tetrahydrogen triphosphate",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "三磷酸四氢-O⁵-甲酯",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        }
+      },
+      "normativeGap": null
+    },
+    {
+      "id": "PB-pending-P3-central-monoester",
+      "package": "F05",
+      "smiles": "OP(=O)(O)OP(=O)(OC)OP(=O)(O)O",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "O³-methyl tetrahydrogen triphosphate",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "三磷酸四氢-O³-甲酯",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        }
+      },
+      "normativeGap": null
+    },
+    {
+      "id": "PB-pending-C-linker-vic-OR2",
+      "package": "F05",
+      "smiles": "COP(=O)(O)CCP(=O)(O)OC",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "methyl hydrogen {2-[hydroxy(methoxy)phosphoryl]ethyl}phosphonate",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "{2-[羟基(甲氧基)膦酰基]乙基}膦酸氢甲酯",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        }
+      },
+      "normativeGap": null
+    },
+    {
+      "id": "PB-pending-asymmetric-C-linker-OR1",
+      "package": "F05",
+      "smiles": "COP(=O)(O)CC(C)P(=O)(O)O",
+      "languages": {
+        "en": {
+          "role": "control",
+          "baselineStatus": "named",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "{1-[hydroxy(methoxy)phosphoryl]propan-2-yl}phosphonic acid",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        },
+        "zh": {
+          "role": "control",
+          "baselineStatus": "named",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "{1-[羟基(甲氧基)膦酰基]丙-2-基}膦酸",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        }
+      },
+      "normativeGap": null
+    },
+    {
+      "id": "PB-pending-two-P-given-centre-stereo",
+      "package": "F05",
+      "smiles": "CO[P@](=O)(O)OP(=O)(OC)OC",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "not-run",
+          "status": "unimplemented",
+          "result": {
+            "ok": false,
+            "reason": "暂不支持多磷中心的构型位次",
+            "zhOnly": false,
+            "version": 7
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "not-run",
+          "status": "unimplemented",
+          "result": {
+            "ok": false,
+            "reason": "暂不支持多磷中心的构型位次",
+            "zhOnly": false,
+            "version": 7
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        }
+      },
+      "normativeGap": {
+        "established": [
+          "Direct graph/CIP ledger: original P@ is S and the P@@ neighbour is R; no second specified stereocentre.",
+          "P1-O-P3 and three total methyl ester groups, one OH, no P-H; all must be retained."
+        ],
+        "unclosed": "The same repeated-O-site convention remains unresolved for remote geminal esters; a descriptor that consumes the S centre does not itself certify the acid/ester locant text.",
+        "notProofThatNoLegalNameExists": true
+      }
+    },
+    {
+      "id": "PB-pending-two-P-given-nuclide",
+      "package": "F05",
+      "smiles": "CO[31P](=O)(OC)OP(=O)(OC)OC",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "tetramethyl (1-³¹P)diphosphate",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "(1-³¹P)二磷酸四甲酯",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        }
+      },
+      "normativeGap": null
+    },
+    {
+      "id": "PB-pending-BOB-different-full-esters",
+      "package": "F07",
+      "smiles": "COB(OC)OB(OCC)OCC",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "[(diethoxyboranyl)oxy]di(methoxy)borane",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "[(二乙氧基硼烷基)氧基]二甲氧基硼烷",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        }
+      },
+      "normativeGap": null
+    },
+    {
+      "id": "PB-pending-BOB-different-anions",
+      "package": "F07",
+      "smiles": "[Na+].[Na+].CB([O-])OB([O-])c1ccccc1",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "disodium {[methyl(oxido)boranyl]oxy}(phenyl)borinate",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "unimplemented",
+          "result": {
+            "ok": false,
+            "reason": "该结构的中文名称暂不支持",
+            "zhOnly": false,
+            "version": 7
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        }
+      },
+      "normativeGap": {
+        "reviewState": "unconfirmed-whole-name",
+        "missingRule": "缺少经中文无机规范核定的 H2B–OH / H2B–O− 母体词根及此二价整盐构词；CCS268 的四 σ B− 例不可代替三 σ B0、O−。",
+        "mustRemainAllowedTarget": true
+      }
+    },
+    {
+      "id": "PB-pending-BB-different-acid-parent",
+      "package": "F07",
+      "smiles": "CB(O)B(O)O",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "[hydroxy(methyl)boranyl]boronic acid",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "unimplemented",
+          "result": {
+            "ok": false,
+            "reason": "该结构的中文名称暂不支持",
+            "zhOnly": false,
+            "version": 7
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        }
+      },
+      "normativeGap": {
+        "reviewState": "unconfirmed-whole-name",
+        "missingRule": "CCS 未给 HB(OH)2 与 H2B(OH) 的可核中文酸词根及其区别；不能把英文 boronic acid 直接硬译或换成羟基硼烷绕过酸母体。",
+        "mustRemainAllowedTarget": true
+      }
+    },
+    {
+      "id": "PB-pending-BB-oxygen-anion",
+      "package": "F07",
+      "smiles": "[Na+].CB([O-])B(C)O",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "sodium [hydroxy(methyl)boranyl](methyl)borinate",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "unimplemented",
+          "result": {
+            "ok": false,
+            "reason": "该结构的中文名称暂不支持",
+            "zhOnly": false,
+            "version": 7
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": false
+        }
+      },
+      "normativeGap": {
+        "reviewState": "unconfirmed-whole-name",
+        "missingRule": "缺少已核中文 borinic acid/borinate 词根及盐构词；中性 B0 上的 O− 不得命名成硼烷负离子，余下 O7–H 也不能省略。",
+        "mustRemainAllowedTarget": true
+      }
+    },
+    {
+      "id": "PB-pending-BB-no-acid-hydride",
+      "package": "F07",
+      "smiles": "CB(C)B(C)C",
+      "languages": {
+        "en": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "(dimethylboranyl)di(methyl)borane",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        },
+        "zh": {
+          "role": "target",
+          "baselineStatus": "refused",
+          "status": "correct",
+          "result": {
+            "ok": true,
+            "name": "(二甲基硼烷基)二甲基硼烷",
+            "notes": [],
+            "meta": {
+              "zhUnverified": []
+            },
+            "version": 7,
+            "engine": "OpenDraw 1.0.28"
+          },
+          "countsAsNewSuccessWithinExploratoryOnly": true
+        }
+      },
+      "normativeGap": null
+    }
+  ],
+  "original13RoleCorrection": "PB-pending-asymmetric-C-linker-OR1 is an exact independently certified existing1.0.27 bilingual control, restored after new paired guard regression, never new success. Originaltarget history and original bytes retained.",
+  "original13ExposedIncrementNeverAddedToFormal": {
+    "en": 9,
+    "zh": 6
+  },
+  "specialist17NotAdditionalPopulation": {
+    "summary": {
+      "chemicalInputs": 17,
+      "certifiedCorrectLanguages": 31,
+      "pendingNormativeLanguages": [
+        {
+          "id": "PB-pending-BOB-different-anions",
+          "language": "zh",
+          "reason": "缺少经中文无机规范核定的 H2B–OH / H2B–O− 母体词根及此二价整盐构词；CCS268 的四 σ B− 例不可代替三 σ B0、O−。"
+        },
+        {
+          "id": "PB-pending-BB-different-acid-parent",
+          "language": "zh",
+          "reason": "CCS 未给 HB(OH)2 与 H2B(OH) 的可核中文酸词根及其区别；不能把英文 boronic acid 直接硬译或换成羟基硼烷绕过酸母体。"
+        },
+        {
+          "id": "PB-pending-BB-oxygen-anion",
+          "language": "zh",
+          "reason": "缺少已核中文 borinic acid/borinate 词根及盐构词；中性 B0 上的 O− 不得命名成硼烷负离子，余下 O7–H 也不能省略。"
+        }
+      ],
+      "complete": false,
+      "wrongAnswerChecks": 63,
+      "wrongAnswerLeaks": 0,
+      "permutationChecks": 272,
+      "permutationDifferences": 0,
+      "checks": 370,
+      "failures": 0
+    },
+    "inputSHA256": "60a35ea0d4c3237e8655aad5253880ce99cb4a861665ba5fafd28aa5177cb0e4",
+    "reportSHA256": "148c0dd81a69598fe0ead33b2543a905541e81d14c5a0b8b6ad0affabe113ec0",
+    "scope": "Overlaps formal/coverage/original13; never sum17 as new structures or new blind."
+  },
+  "rawInformationProtection": {
+    "summary": {
+      "chemicalInputs": 17,
+      "rawGuardInputs": 16,
+      "checks": 343,
+      "failures": 0
+    },
+    "reportSHA256": "6b6bbc593e923d7b215244393ca9924e875ba0c707926a7ee30fadcc080fb351",
+    "sourceBindingMatchesFreeze4": true,
+    "rawInputsAreNotExtraChemicalCases": true
+  },
+  "formal900Index": {
+    "manifestSHA256": "11ad51c006510ca9bb04203a52aa9bf02f27d9631821d89c1ad1b3dc508fffb8",
+    "matrixSHA256": "7b2be7cc63f693b0ff97eff6b301c9a3cf157fae397af7b533beaf6145787486",
+    "assembly": {
+      "createdUTC": "2026-10-31T06:33:25.713Z",
+      "formal900": 900,
+      "uniqueFormalGraphs": 900,
+      "packageBudgetErrors": [],
+      "productFilesVerified": 931,
+      "productChanges": [],
+      "originalSealedPreserved": true,
+      "originalFirstScoresPreserved": true,
+      "originalMetadataReleaseErrors": 14,
+      "sourceFixtures": [
+        {
+          "path": "private-evidence/formal900-population-freeze4-final.json",
+          "sha256": "11ad51c006510ca9bb04203a52aa9bf02f27d9631821d89c1ad1b3dc508fffb8",
+          "bytes": 1940765
+        },
+        {
+          "path": "private-evidence/combination-matrix-freeze4-final.json",
+          "sha256": "7b2be7cc63f693b0ff97eff6b301c9a3cf157fae397af7b533beaf6145787486",
+          "bytes": 60916
+        },
+        {
+          "path": "private-evidence/final-population-and-combinations-freeze4-final.md",
+          "sha256": "236d6538d840c85048fe06a7bd0ae9b399c41148ba0323490be483c1cf943b20",
+          "bytes": 9570
+        },
+        {
+          "path": "private-evidence/dev702-freeze4-final.json",
+          "sha256": "aee417ea8c32edb516515c6fb499ea7635b096325e419da3e0bfc3339e630d49",
+          "bytes": 2196370
+        },
+        {
+          "path": "private-evidence/holdout198-original-sealed2.json",
+          "sha256": "788f2a84964f027d083ce7bbe90fbf657d194476fce2e089858f8f3a677b5266",
+          "bytes": 1048855
+        },
+        {
+          "path": "private-evidence/exposure-after-first.json",
+          "sha256": "caef78c2dafa1eb20a0798419a01c63733eaf9fe845dc274b9bd956297f04a57",
+          "bytes": 52801
+        }
+      ],
+      "developmentTotals": {
+        "formal": {
+          "structures": 702,
+          "languages": {
+            "en": {
+              "counts": {
+                "correct": 558,
+                "correct-refusal": 132,
+                "model-gated": 12
+              },
+              "newSuccesses": 420,
+              "wrongAnswerChecks": 759,
+              "wrongAnswerLeaks": 0,
+              "permutationChecks": 5568,
+              "permutationDifferences": 0
+            },
+            "zh": {
+              "counts": {
+                "correct": 553,
+                "correct-refusal": 132,
+                "unimplemented": 5,
+                "model-gated": 12
+              },
+              "newSuccesses": 421,
+              "wrongAnswerChecks": 765,
+              "wrongAnswerLeaks": 0,
+              "permutationChecks": 5568,
+              "permutationDifferences": 0
+            }
+          }
+        },
+        "coverage": {
+          "structures": 122,
+          "languages": {
+            "en": {
+              "counts": {
+                "correct": 120,
+                "correct-refusal": 2
+              },
+              "newSuccesses": 107,
+              "wrongAnswerChecks": 173,
+              "wrongAnswerLeaks": 0,
+              "permutationChecks": 976,
+              "permutationDifferences": 0
+            },
+            "zh": {
+              "counts": {
+                "correct": 119,
+                "correct-refusal": 3
+              },
+              "newSuccesses": 111,
+              "wrongAnswerChecks": 171,
+              "wrongAnswerLeaks": 0,
+              "permutationChecks": 976,
+              "permutationDifferences": 0
+            }
+          }
+        }
+      },
+      "remainingTotals": {
+        "exploratory": {
+          "structures": 13,
+          "languages": {
+            "en": {
+              "counts": {
+                "unimplemented": 3,
+                "correct": 10
+              },
+              "newSuccesses": 9,
+              "wrongAnswerChecks": 21,
+              "wrongAnswerLeaks": 0,
+              "permutationChecks": 104,
+              "permutationDifferences": 0
+            },
+            "zh": {
+              "counts": {
+                "unimplemented": 6,
+                "correct": 7
+              },
+              "newSuccesses": 6,
+              "wrongAnswerChecks": 14,
+              "wrongAnswerLeaks": 0,
+              "permutationChecks": 104,
+              "permutationDifferences": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "postExposure318": {
+    "reportSHA256": "b354b1f55bc98872cae5bbf2c08087a5e5bd6be71e28922105c440cc18f1338e",
+    "notNewBlind": true,
+    "originalScoresUnchanged": true,
+    "strictExitCodes": {
+      "198": 1,
+      "120": 1
+    }
+  },
+  "execution": {
+    "unifiedDevExitCode": 1,
+    "remaining13ExitCode": 1,
+    "reason": "Incomplete target/model capability stays incomplete, not converted into safe-boundary passes.",
+    "programErrors": [],
+    "invariantFailures": [],
+    "sourceChanged": []
+  },
+  "dataAndClassifierChecks": [
+    {
+      "path": "validate-dev-freeze4-final.json",
+      "exitCode": 0,
+      "sha256": "dded5aefe79b2d7f73e8bfca30a1a83ba304ac97805d1c6c25ee5f22dc408d3e"
+    },
+    {
+      "path": "contract-test-freeze4.json",
+      "exitCode": 0,
+      "sha256": "004d5994e6d7d3ecfe12ecc4234452f0cd2d027dd2affc53e9e8d3500418f849"
+    }
+  ],
+  "reportFiles": [
+    {
+      "file": "unified-dev-freeze4-final.json",
+      "sha256": "e6bf8603009f126081741b1e1fdae37364d32c0cf4191bedace242afedc7ecde"
+    },
+    {
+      "file": "remaining13-freeze4-final.json",
+      "sha256": "5cf4dae6837ee1c595b65cc7715b676958cf3fb85b531753bcc3961e927866ba"
+    },
+    {
+      "file": "baseline127-freeze4-final.json",
+      "sha256": "34a216ea97bed9ac29d1c8d48feadc08fb998f3f50396a33157f5abfe5b1f6a7"
+    },
+    {
+      "file": "residual17-selfcontained-freeze4.json",
+      "sha256": "148c0dd81a69598fe0ead33b2543a905541e81d14c5a0b8b6ad0affabe113ec0"
+    },
+    {
+      "file": "postexposure-replay-freeze4-summary.json",
+      "sha256": "b354b1f55bc98872cae5bbf2c08087a5e5bd6be71e28922105c440cc18f1338e"
+    }
+  ]
+}

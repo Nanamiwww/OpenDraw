@@ -1,0 +1,399 @@
+[
+  {
+    "id": "core",
+    "en": "3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "C1=CC=CC=2OC3=CC=CC=C3C3(C12)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "oh-2′",
+    "en": "2′-hydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "2′-羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC1=CC=2C3(C4=CC=CC=C4OC2C=C1)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "oh-3′",
+    "en": "3′-hydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′-羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=CC=C4OC2C1)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "oh-4′",
+    "en": "4′-hydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "4′-羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC1=CC=CC=2C3(C4=CC=CC=C4OC12)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "oh-5",
+    "en": "5-hydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "5-羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC1=CC2=C(C=C1)C1(C3=CC=CC=C3OC=3C=CC=CC13)OC2=O",
+    "expected": "name"
+  },
+  {
+    "id": "fluorescein",
+    "en": "3′,6′-dihydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "fluoro2′",
+    "en": "2′-fluoro-3′,6′-dihydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "2′-氟-3′,6′-二羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "FC1=CC=2C3(C4=CC=C(C=C4OC2C=C1O)O)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "chloro4′",
+    "en": "4′-chloro-3′,6′-dihydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "4′-氯-3′,6′-二羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "ClC1=C(C=CC=2C3(C4=CC=C(C=C4OC12)O)OC(C1=C3C=CC=C1)=O)O",
+    "expected": "name"
+  },
+  {
+    "id": "bromo2′",
+    "en": "2′-bromo-3′,6′-dihydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "2′-溴-3′,6′-二羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "BrC1=CC=2C3(C4=CC=C(C=C4OC2C=C1O)O)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "iodo4′",
+    "en": "3′,6′-dihydroxy-4′-iodo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二羟基-4′-碘-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "IC1=C(C=CC=2C3(C4=CC=C(C=C4OC12)O)OC(C1=C3C=CC=C1)=O)O",
+    "expected": "name"
+  },
+  {
+    "id": "bromo5",
+    "en": "5-bromo-3′,6′-dihydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "5-溴-3′,6′-二羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "BrC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)O)O)OC2=O",
+    "expected": "name"
+  },
+  {
+    "id": "bromo6",
+    "en": "6-bromo-3′,6′-dihydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "6-溴-3′,6′-二羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "BrC=1C=CC2=C(C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)O)O)OC2=O",
+    "expected": "name"
+  },
+  {
+    "id": "eosin",
+    "en": "2′,4′,5′,7′-tetrabromo-3′,6′-dihydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "2′,4′,5′,7′-四溴-3′,6′-二羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "BrC1=CC=2C3(C4=CC(=C(C(=C4OC2C(=C1O)Br)Br)O)Br)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "methyl",
+    "en": "3′-hydroxy-6′-methyl-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′-羟基-6′-甲基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)C)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "dimethyl",
+    "en": "3′,6′-dimethyl-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二甲基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "CC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)C)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "methoxy",
+    "en": "3′-hydroxy-6′-methoxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′-羟基-6′-甲氧基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)OC)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "dimethoxy",
+    "en": "3′,6′-dimethoxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二甲氧基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "COC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)OC)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "diethoxy",
+    "en": "3′,6′-diethoxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二乙氧基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "C(C)OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)OCC)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "dimethylamino",
+    "en": "3′,6′-bis(dimethylamino)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二(二甲氨基)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "CN(C=1C=CC=2C3(C4=CC=C(C=C4OC2C1)N(C)C)OC(C1=C3C=CC=C1)=O)C",
+    "expected": "name"
+  },
+  {
+    "id": "rhodamineB-closed",
+    "en": "3′,6′-bis(diethylamino)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二(二乙氨基)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "C(C)N(C=1C=CC=2C3(C4=CC=C(C=C4OC2C1)N(CC)CC)OC(C1=C3C=CC=C1)=O)CC",
+    "expected": "name"
+  },
+  {
+    "id": "carboxy5",
+    "en": "3′,6′-dihydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-5-carboxylic acid",
+    "zh": "3′,6′-二羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-5-甲酸",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)OC(C1=C3C=CC(=C1)C(=O)O)=O",
+    "expected": "name"
+  },
+  {
+    "id": "methylester5",
+    "en": "methyl 3′,6′-dihydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-5-carboxylate",
+    "zh": "3′,6′-二羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-5-甲酸甲酯",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)OC(C1=C3C=CC(=C1)C(=O)OC)=O",
+    "expected": "name"
+  },
+  {
+    "id": "carboxy6",
+    "en": "3′,6′-dihydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-6-carboxylic acid",
+    "zh": "3′,6′-二羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-6-甲酸",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)OC(C1=C3C=C(C=C1)C(=O)O)=O",
+    "expected": "name"
+  },
+  {
+    "id": "methylester6",
+    "en": "methyl 3′,6′-dihydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-6-carboxylate",
+    "zh": "3′,6′-二羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-6-甲酸甲酯",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)OC(C1=C3C=C(C=C1)C(=O)OC)=O",
+    "expected": "name"
+  },
+  {
+    "id": "monoacetate",
+    "en": "6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-yl acetate",
+    "zh": "乙酸[6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-基]酯",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "C(C)(=O)OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "diacetate",
+    "en": "3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-diyl diacetate",
+    "zh": "3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-二醇二乙酸酯",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "C(C)(=O)OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)OC(C)=O)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "13C3",
+    "en": "3′,6′-dihydroxy(3-¹³C)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二羟基(3-¹³C)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)O[13C](C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "13C5",
+    "en": "3′,6′-dihydroxy(5-¹³C)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二羟基(5-¹³C)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)OC(C1=C3C=C[13CH]=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "13C3′",
+    "en": "3′,6′-dihydroxy(3′-¹³C)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二羟基(3′-¹³C)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "rule": "P-24.5.1; P-25.2.2.4; P-65.6.3.5.1; CCS 3.7.2.2, 6.4.5",
+    "phase": "neutral-closed",
+    "smiles": "O[13C]=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)OC(C1=C3C=CC=C1)=O",
+    "expected": "name"
+  },
+  {
+    "id": "carbonyl18O",
+    "smiles": "c1cc2C(=[18O])OC3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+    "en": "3′,6′-dihydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-(¹⁸O)one",
+    "zh": "3′,6′-二羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-(¹⁸O)酮",
+    "expected": "name",
+    "rule": "CCS 9.2.2; IUPAC P-82; component locants P-24.5.1"
+  },
+  {
+    "id": "lactone18O",
+    "smiles": "c1cc2C(=O)[18O]C3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+    "en": "3′,6′-dihydroxy(2-¹⁸O)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二羟基(2-¹⁸O)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "expected": "name",
+    "rule": "CCS 9.2.2; IUPAC P-82; component locants P-24.5.1"
+  },
+  {
+    "id": "xanthene18O",
+    "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1[18O]c1cc(O)ccc13",
+    "en": "3′,6′-dihydroxy(10′-¹⁸O)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二羟基(10′-¹⁸O)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "expected": "name",
+    "rule": "CCS 9.2.2; IUPAC P-82; component locants P-24.5.1"
+  },
+  {
+    "id": "hydroxy18O",
+    "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc([18OH])cc1Oc1cc(O)ccc13",
+    "en": "3′-(¹⁸O)hydroxy-6′-hydroxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′-(¹⁸O)羟基-6′-羟基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "expected": "name",
+    "rule": "CCS 9.2.2; IUPAC P-82; component locants P-24.5.1"
+  },
+  {
+    "id": "13C-carbonyl-18O-ring",
+    "smiles": "c1cc2[13C](=O)[18O]C3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+    "en": "3′,6′-dihydroxy(3-¹³C,2-¹⁸O)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二羟基(3-¹³C,2-¹⁸O)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+    "expected": "name",
+    "rule": "CCS 9.2.2; IUPAC P-82; component locants P-24.5.1"
+  },
+  {
+    "id": "13C18O-carbonyl",
+    "smiles": "c1cc2[13C](=[18O])OC3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+    "en": "3′,6′-dihydroxy(3-¹³C)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-(¹⁸O)one",
+    "zh": "3′,6′-二羟基(3-¹³C)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-(¹⁸O)酮",
+    "expected": "name",
+    "rule": "CCS 9.2.2; IUPAC P-82; component locants P-24.5.1"
+  },
+  {
+    "id": "phenoxide",
+    "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc([O-])cc1Oc1cc(O)ccc13",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "phenoxide-Na",
+    "smiles": "[Na+].c1cc2C(=O)OC3(c2cc1)c1ccc([O-])cc1Oc1cc(O)ccc13",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "dianion",
+    "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc([O-])cc1Oc1cc([O-])ccc13",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "dianion-Na2",
+    "smiles": "[Na+].[Na+].c1cc2C(=O)OC3(c2cc1)c1ccc([O-])cc1Oc1cc([O-])ccc13",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "ringS",
+    "smiles": "c1cc2C(=O)SC3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "xantheneS",
+    "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1Sc1cc(O)ccc13",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "fluorene-xanthene",
+    "smiles": "c1ccc2c(c1)Oc1ccccc1C21c2ccccc2-c2ccccc21",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "Ncore",
+    "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1[NH]c1cc(O)ccc13",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "open-neutral",
+    "smiles": "O=C(O)c1ccccc1C1c2ccc(O)cc2Oc2cc(O)ccc21",
+    "expected": "control",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route.",
+    "en": "2-(3,6-dihydroxy-9H-xanthen-9-yl)benzoic acid",
+    "zh": "2-(3,6-二羟基-9H-呫吨-9-基)苯甲酸"
+  },
+  {
+    "id": "open-quinone",
+    "smiles": "O=C(O)c1ccccc1C1=C2C=CC(=O)C=C2OC2=C1C=CC(O)=C2",
+    "expected": "control",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route.",
+    "en": "2-(6-hydroxy-3-oxo-3H-xanthen-9-yl)benzoic acid",
+    "zh": "2-(6-羟基-3-氧亚基-3H-呫吨-9-基)苯甲酸"
+  },
+  {
+    "id": "lactone-connection-isomer",
+    "smiles": "O=C1C2(c3ccc(O)cc3Oc3cc(O)ccc32)Oc2ccccc21",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "extra-spiro",
+    "smiles": "O=C1OC2(c3ccccc31)c1ccc(O)cc1OC1CC3(CCC3)CCC12",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "explicit-spiro-R",
+    "smiles": "c1cc2C(=O)O[C@]3(c2cc1)c1ccc(F)cc1Oc1cc(O)ccc13",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  },
+  {
+    "id": "explicit-spiro-S",
+    "smiles": "c1cc2C(=O)O[C@@]3(c2cc1)c1ccc(F)cc1Oc1cc(O)ccc13",
+    "expected": "refuse",
+    "rule": "Not in the first neutral two-fused-component contract; may be correctly named by an existing independent route."
+  }
+]

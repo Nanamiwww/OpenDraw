@@ -1,0 +1,1056 @@
+{
+  "scope": "Exact reviewed updates to legacy test assertions. Original old tables remain in test_naming.mjs, original full pre-upgrade file retained in audit evidence. Expectations are explicit independent commitments, never captured from nameStructure output.",
+  "originalTestSha256": "d910db83b1e0485d64bc39e42fd034cdfcbd8c685203c0423efe588174fbd7a8",
+  "sources": {
+    "IUPAC13-P82.6.3.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.6.3.1",
+      "read": true,
+      "scope": "Word-locant carbonyl specifies the O in the unchanged neutral acid; general name only. Chinese naming remains unconfirmed/refused."
+    },
+    "IUPAC13-P82.6.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.6.4",
+      "read": true,
+      "scope": "The italic O/18O organyl locant and parent acid isotopic descriptor reference the same ester O; descriptor is not a count of two physically labelled atoms."
+    },
+    "CCS17-PB-oracles": {
+      "origin": "tools/naming-major-acceptance/oracles-F05-F08-paired.json; oracles-F05-F08-followup.json; oracles-F05-F08-poly-thio.json",
+      "scope": "Author independent P/B rule derivations and neighbor compositions; not a screenshot or product-output oracle."
+    },
+    "CCS17-F03": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        183,
+        184,
+        209,
+        210,
+        244,
+        245
+      ],
+      "read": true
+    },
+    "CCS17-functional-replacement": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        2,
+        3,
+        148,
+        222,
+        223
+      ],
+      "read": true
+    },
+    "CCS17-amide-ester": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        229,
+        230,
+        240
+      ],
+      "read": true
+    },
+    "CCS17-salts": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        184,
+        185,
+        228,
+        229,
+        230
+      ],
+      "read": true
+    },
+    "CCS17-9.2.2": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        441,
+        442
+      ],
+      "read": true
+    },
+    "CCS17-Noxide": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        184
+      ],
+      "read": true
+    },
+    "CCS17-F01": {
+      "origin": "tools/naming-major-acceptance/f01-oracles.json; first-oracles.json",
+      "scope": "Amidine independent rule commitments before product tuning"
+    },
+    "CCS17-F02": {
+      "origin": "tools/naming-major-acceptance/f02-oracles.json",
+      "scope": "Cyanate/cyanamide independent rule commitments before product tuning"
+    },
+    "CCS17-1.3.5.4": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        18,
+        230
+      ],
+      "pdfPages": [
+        44,
+        256
+      ],
+      "read": true,
+      "reviewOwner": "independent PB naming author",
+      "scope": "Western letter locants and Chinese words are separated by hyphens; compare printed S-ethyl thiocarboxylic ester. The current product output was found to lack these marks and is being corrected rather than accepted."
+    },
+    "IUPAC13-P16": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clause": "P16",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P65.1.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P65.1.3",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P65.6.3.3.7": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P65.6.3.3.7",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P66.1.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P66.1.4",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P66.1.6.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P66.1.6.2",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P66.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P66.3",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P66.4.1.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P66.4.1.1",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P67": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P67",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P68.3.1.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P68.3.1.2",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P74.2.1.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P74.2.1.2",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P77",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P82.2.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P82.2.1",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P82.2.2.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P82.2.2.2",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "IUPAC13-P82.2.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P82.2.4",
+      "scope": "Specific rule combination identified by the independent family oracle references, not derived from product output."
+    },
+    "CCS17-salt-punctuation": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "1.3.5.4; 6.2.6(a)",
+      "printedPages": [
+        18,
+        184,
+        185
+      ],
+      "read": true
+    }
+  },
+  "rows": [
+    {
+      "id": "L128-01",
+      "smiles": "CC(N)=S",
+      "kind": "enable-Chinese",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "ethanethioamide"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代酰胺",
+          "zhOnly": true
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "ethanethioamide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "乙硫代酰胺"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.4",
+        "IUPAC13-P65.6.3.3.7",
+        "CCS17-functional-replacement",
+        "CCS17-amide-ester"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "e.ok && e.name === oldEnglish && !z.ok && z.zhOnly && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-02",
+      "smiles": "NC(=S)c1ccccc1",
+      "kind": "enable-Chinese",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "benzenecarbothioamide"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代酰胺",
+          "zhOnly": true
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "benzenecarbothioamide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "苯硫代甲酰胺"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.4",
+        "IUPAC13-P65.6.3.3.7",
+        "CCS17-functional-replacement",
+        "CCS17-amide-ester"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "e.ok && e.name === oldEnglish && !z.ok && z.zhOnly && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-03",
+      "smiles": "CNC(=S)C",
+      "kind": "enable-Chinese",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "N-methylethanethioamide"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代酰胺",
+          "zhOnly": true
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "N-methylethanethioamide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "N-甲基乙硫代酰胺"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.4",
+        "IUPAC13-P65.6.3.3.7",
+        "CCS17-functional-replacement",
+        "CCS17-amide-ester"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "e.ok && e.name === oldEnglish && !z.ok && z.zhOnly && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-04",
+      "smiles": "NC(=S)CCC(N)=S",
+      "kind": "enable-Chinese",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "butanedithioamide"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代酰胺",
+          "zhOnly": true
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "butanedithioamide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "丁二硫代酰胺"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.4",
+        "IUPAC13-P65.6.3.3.7",
+        "CCS17-functional-replacement",
+        "CCS17-amide-ester"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "e.ok && e.name === oldEnglish && !z.ok && z.zhOnly && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-05",
+      "smiles": "NC(=S)c1ccncc1",
+      "kind": "enable-Chinese",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "pyridine-4-carbothioamide"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代酰胺",
+          "zhOnly": true
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "pyridine-4-carbothioamide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "吡啶-4-硫代甲酰胺"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.4",
+        "IUPAC13-P65.6.3.3.7",
+        "CCS17-functional-replacement",
+        "CCS17-amide-ester"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "e.ok && e.name === oldEnglish && !z.ok && z.zhOnly && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-06",
+      "smiles": "CSC(C)=O",
+      "kind": "enable-Chinese",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "S-methyl ethanethioate"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代酸酯",
+          "zhOnly": true
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "S-methyl ethanethioate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "乙硫代酸-S-甲酯"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.4",
+        "IUPAC13-P65.6.3.3.7",
+        "CCS17-functional-replacement",
+        "CCS17-amide-ester"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "e.ok && e.name === oldEnglish && !z.ok && z.zhOnly && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-07",
+      "smiles": "CSC(=O)c1ccccc1",
+      "kind": "enable-Chinese",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "S-methyl benzenecarbothioate"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代酸酯",
+          "zhOnly": true
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "S-methyl benzenecarbothioate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "苯硫代甲酸-S-甲酯"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.4",
+        "IUPAC13-P65.6.3.3.7",
+        "CCS17-functional-replacement",
+        "CCS17-amide-ester"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "e.ok && e.name === oldEnglish && !z.ok && z.zhOnly && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-08",
+      "smiles": "CC(=O)Sc1ccc(Cl)cc1",
+      "kind": "enable-Chinese",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "S-(4-chlorophenyl) ethanethioate"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代酸酯",
+          "zhOnly": true
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "S-(4-chlorophenyl) ethanethioate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "乙硫代酸-S-(4-氯苯基)酯"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.4",
+        "IUPAC13-P65.6.3.3.7",
+        "CCS17-functional-replacement",
+        "CCS17-amide-ester"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "e.ok && e.name === oldEnglish && !z.ok && z.zhOnly && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-09",
+      "smiles": "C[NH3+].C[NH3+].[O-]S(=O)(=O)[O-]",
+      "kind": "enable-repeated-cation-Chinese",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "bis(methanaminium) sulfate"
+        },
+        "zh": {
+          "status": "refuse",
+          "zhOnly": true
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "bis(methanaminium) sulfate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "硫酸二(甲铵)"
+        }
+      },
+      "sourceRefs": [
+        "CCS17-salts",
+        "IUPAC13-P77",
+        "IUPAC13-P16"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "English name assertion retained separately; old Chinese assertion: !z.ok && z.zhOnly"
+    },
+    {
+      "id": "L128-10",
+      "smiles": "OC(=O)C1(CCCCC1)[13C](=O)O",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "1-carboxycyclohexane-1-(¹³C)carboxylic acid"
+        },
+        "zh": {
+          "status": "name",
+          "name": "1-羧基环己烷-1-(¹³C)甲酸"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P82.2.2.2",
+        "CCS17-9.2.2"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-11",
+      "smiles": "OP(=O)(O)CP(=O)(O)O",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "多个同类"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "多个同类"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "P,P′-methylenebis(phosphonic acid)"
+        },
+        "zh": {
+          "status": "name",
+          "name": "P,P′-甲叉基二膦酸"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P67",
+        "CCS17-PB-oracles"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-12",
+      "smiles": "CCOP(=S)(OCC)Oc1ccccc1",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "硫代"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "O,O-diethyl O-phenyl phosphorothioate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "硫代磷酸-O,O-二乙-O-苯酯"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P67",
+        "CCS17-PB-oracles",
+        "CCS17-1.3.5.4"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-13",
+      "smiles": "CCOP(=O)(Cl)OCC",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "酰卤"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "酰卤"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "diethyl phosphorochloridate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "氯替磷酸二乙酯"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P67",
+        "CCS17-PB-oracles"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-14",
+      "smiles": "CC[18O]C(C)=O",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "¹⁸O-ethyl ethan(¹⁸O₁)oate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "乙(¹⁸O₁)酸-¹⁸O-乙酯"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P82.6.4",
+        "CCS17-9.2.2"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-15",
+      "smiles": "C[N+](C)(C)[18O-]",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "N,N-dimethylmethanamine N-(¹⁸O)oxide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "N,N-二甲基甲胺(¹⁸O)氧化物"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P74.2.1.2",
+        "IUPAC13-P82.2.4",
+        "CCS17-Noxide",
+        "CCS17-9.2.2"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-16",
+      "smiles": "CC(=O)[O-].[2H][N+]([2H])([2H])[2H]",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "(²H₄)ammonium acetate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "乙酸(²H₄)铵"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P77",
+        "IUPAC13-P82.2.1",
+        "CCS17-salts",
+        "CCS17-9.2.2"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-17",
+      "smiles": "CC(=O)ONNC(C)=O",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "O-酰基肼|杂原子"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "O-酰基肼|杂原子"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "N′-(acetyloxy)acetohydrazide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "N′-(乙酰氧基)乙酰肼"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.3",
+        "CCS17-F03"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-18",
+      "smiles": "ONNC",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "肼、偶氮"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "肼、偶氮"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "1-hydroxy-2-methylhydrazine"
+        },
+        "zh": {
+          "status": "name",
+          "name": "1-羟基-2-甲基肼"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P68.3.1.2",
+        "CCS17-F03"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-19",
+      "smiles": "CC(=O)S",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "硫代酸"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "硫代酸"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "ethanethioic S-acid"
+        },
+        "zh": {
+          "status": "name",
+          "name": "乙硫代-S-酸"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P65.1.3",
+        "CCS17-functional-replacement"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-20",
+      "smiles": "CC(N)=N",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "脒"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "脒"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "ethanimidamide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "乙脒"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.4.1.1",
+        "CCS17-F01"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-21",
+      "smiles": "COC#N",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "氰酸酯|氰胺"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "氰酸酯|氰胺"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "methyl cyanate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "氰酸甲酯"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.6.2",
+        "CCS17-F02"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-22",
+      "smiles": "NC#N",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "氰酸酯|氰胺"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "氰酸酯|氰胺"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "cyanamide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "氰胺"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.6.2",
+        "CCS17-F02"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-23",
+      "smiles": "CN(C)C#N",
+      "kind": "refusal-to-name",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "氰酸酯|氰胺"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "氰酸酯|氰胺"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "dimethylcyanamide"
+        },
+        "zh": {
+          "status": "name",
+          "name": "二甲基氰胺"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P66.1.6.2",
+        "CCS17-F02"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-24",
+      "smiles": "CC(=[18O])O",
+      "kind": "English-only-expansion",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "同位素"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "(carbonyl-¹⁸O)acetic acid"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "羧基单个氧核素的中文位次暂不支持"
+        }
+      },
+      "sourceRefs": [
+        "IUPAC13-P82.6.3.1"
+      ],
+      "proofMode": "reviewed-independent-rule-combination",
+      "claimPIN": false,
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-retained-cyanogen-chloride",
+      "smiles": "ClC#N",
+      "kind": "retained-refusal",
+      "oldAssertion": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "卤化氰"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "卤化氰"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "refuse",
+          "reasonRegex": "卤化氰"
+        },
+        "zh": {
+          "status": "refuse",
+          "reasonRegex": "卤化氰"
+        }
+      },
+      "reason": "This was not a new naming capability. Root restored the correct short cyanogen-halide refusal instead of weakening the old assertion to the misleading cyanate wording.",
+      "oldAssertionExpression": "!e.ok && oldRegex.test(e.reason) && !z.ok && oldRegex.test(z.reason)"
+    },
+    {
+      "id": "L128-25",
+      "smiles": "CCn1cc[n+](C)c1.F[B-](F)(F)F",
+      "kind": "exact-Chinese-numeric-salt-separator",
+      "oldAssertion": {
+        "en": {
+          "status": "name",
+          "name": "1-ethyl-3-methyl-1H-imidazol-3-ium tetrafluoroborate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "四氟硼酸 1-乙基-3-甲基-1H-咪唑-3-正离子"
+        }
+      },
+      "expected": {
+        "en": {
+          "status": "name",
+          "name": "1-ethyl-3-methyl-1H-imidazol-3-ium tetrafluoroborate"
+        },
+        "zh": {
+          "status": "name",
+          "name": "四氟硼酸-1-乙基-3-甲基-1H-咪唑-3-正离子"
+        }
+      },
+      "sourceRefs": [
+        "CCS17-salt-punctuation"
+      ],
+      "proofMode": "direct-read-salt-and-punctuation-rule-composition",
+      "claimPIN": false,
+      "oldAssertionExpression": "Chinese exact old table name with an ASCII space; first failure retained in review-ions-f03/legacy-after-separator-first.log"
+    }
+  ],
+  "errata": [
+    {
+      "id": "L128-12",
+      "previousDraft": "硫代磷酸O,O-二乙O-苯酯",
+      "corrected": "硫代磷酸-O,O-二乙-O-苯酯",
+      "reason": "Independent actual CCS punctuation review before updating the legacy assertion; first-freeze artifact retained. Current product missing marks is a real local issue, not a permitted equivalent."
+    }
+  ],
+  "reviewSummary": {
+    "exactScopeUpgrades": 25,
+    "ChineseEnabledWithEnglishRetained": 9,
+    "wholeRefusalToBilingualName": 14,
+    "EnglishOnlyExpansionChineseStillRefused": 1,
+    "retainedRefusalWithProductReasonCorrection": 1,
+    "broadEquivalenceChanges": 0,
+    "ChinesePunctuationCorrectionEnglishRetained": 1
+  }
+}

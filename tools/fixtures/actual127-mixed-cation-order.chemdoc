@@ -1,0 +1,479 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 31,
+  "atoms": [
+    {
+      "el": "Na",
+      "charge": 1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 20.724707871039797,
+      "y": -0.8444810942961158,
+      "id": 1,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -18.107600865788587,
+      "y": 5.898317310931277,
+      "id": 2,
+      "rec": 1
+    },
+    {
+      "el": "N",
+      "charge": 1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -5.636926507934744,
+      "y": -1.3018410942961152,
+      "id": 3,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 6.8347078710397975,
+      "y": -8.501999499523507,
+      "id": 4,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 1.5632318972926478,
+      "y": 11.168833263557726,
+      "id": 5,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -12.837084913162137,
+      "y": -13.772515452149957,
+      "id": 6,
+      "rec": 1
+    },
+    {
+      "el": "Br",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 43.51950787103979,
+      "y": -0.8444810942961158,
+      "id": 7,
+      "rec": 1
+    },
+    {
+      "el": "Cl",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -34.53240086578859,
+      "y": -0.8444810942961141,
+      "id": 8,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -5.017051999999975,
+      "y": 1.33282,
+      "id": 13,
+      "rec": 2
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 7.4533479999998145,
+      "y": -5.86718,
+      "id": 14,
+      "rec": 2
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 7.4533479999998145,
+      "y": -20.26718,
+      "id": 15,
+      "rec": 2
+    },
+    {
+      "el": "O",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 19.92470799999991,
+      "y": 1.33282,
+      "id": 16,
+      "rec": 2
+    },
+    {
+      "el": "Na",
+      "charge": 1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -23.111851999999978,
+      "y": -8.53282,
+      "id": 17,
+      "rec": 2
+    },
+    {
+      "el": "K",
+      "charge": 1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 32.937200000000004,
+      "y": 0,
+      "id": 21,
+      "rec": 3
+    },
+    {
+      "el": "Na",
+      "charge": 1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -29.882199999999997,
+      "y": 0,
+      "id": 22,
+      "rec": 3
+    },
+    {
+      "el": "Cl",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 13.477400000000001,
+      "y": 0,
+      "id": 23,
+      "rec": 3
+    },
+    {
+      "el": "Cl",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -7.3674,
+      "y": 8.881784197001252e-16,
+      "id": 24,
+      "rec": 3
+    }
+  ],
+  "bonds": [
+    {
+      "id": 9,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 10,
+      "a": 3,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 11,
+      "a": 3,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 12,
+      "a": 3,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 18,
+      "a": 13,
+      "b": 14,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 19,
+      "a": 14,
+      "b": 15,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 20,
+      "a": 14,
+      "b": 16,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 300,
+      "text": "N,N,N-trimethylmethanaminium sodium bromide chloride",
+      "id": 25
+    },
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "src": {
+          "key": "4479ffaa62228ebc",
+          "topo": "069a5df71dbcf459",
+          "geo": "488bdcb81aee8d83",
+          "smi": "C[N+](C)(C)C.[Br-].[Cl-].[Na+]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 6,
+        "eng": "OpenDraw 1.0.27"
+      },
+      "x": 6.735953502625602,
+      "y": 19.38883326355773,
+      "text": "N,N,N-trimethylmethanaminium sodium bromide chloride",
+      "id": 26
+    },
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "src": {
+          "key": "53fb9704880f65aa",
+          "topo": "4a9cbd2a8ab86508",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CC(=O)[O-].[Na+]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 6,
+        "eng": "OpenDraw 1.0.27"
+      },
+      "x": -0.7411720000000344,
+      "y": 33.43883426355773,
+      "text": "sodium acetate",
+      "id": 27
+    },
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          21,
+          22,
+          23,
+          24
+        ],
+        "src": {
+          "key": "dd45877ac7f18e23",
+          "topo": "ecde7c517a7ffb81",
+          "geo": "488bdcb81aee8d83",
+          "smi": "[Cl-].[Cl-].[K+].[Na+]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 6,
+        "eng": "OpenDraw 1.0.27"
+      },
+      "x": 2.102400000000003,
+      "y": 47.48883526355773,
+      "text": "potassium sodium dichloride",
+      "id": 28
+    },
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "src": {
+          "key": "53fb9704880f65aa",
+          "topo": "4a9cbd2a8ab86508",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CC(=O)[O-].[Na+]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 6,
+        "eng": "OpenDraw 1.0.27"
+      },
+      "x": -0.7411720000000344,
+      "y": 61.538836263557734,
+      "text": "乙酸钠",
+      "id": 29
+    },
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          21,
+          22,
+          23,
+          24
+        ],
+        "src": {
+          "key": "dd45877ac7f18e23",
+          "topo": "ecde7c517a7ffb81",
+          "geo": "488bdcb81aee8d83",
+          "smi": "[Cl-].[Cl-].[K+].[Na+]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 6,
+        "eng": "OpenDraw 1.0.27"
+      },
+      "x": 2.102400000000003,
+      "y": 75.58883726355772,
+      "text": "二氯化钾钠",
+      "id": 30
+    }
+  ],
+  "arrows": [],
+  "records": [
+    {
+      "id": 1,
+      "name": "",
+      "props": []
+    },
+    {
+      "id": 2,
+      "name": "",
+      "props": []
+    },
+    {
+      "id": 3,
+      "name": "",
+      "props": []
+    }
+  ],
+  "checks": []
+}

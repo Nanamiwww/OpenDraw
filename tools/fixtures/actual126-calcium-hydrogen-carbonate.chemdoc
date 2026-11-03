@@ -1,0 +1,271 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 18,
+  "atoms": [
+    {
+      "el": "Ca",
+      "charge": 2,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 47.242148715707685,
+      "y": 0.4573600000000022,
+      "id": 1,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -50.730148715707685,
+      "y": -10.34287760784109,
+      "id": 2,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -38.25947435785383,
+      "y": -3.142719202613697,
+      "id": 3,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -38.25947435785383,
+      "y": 11.257597607841088,
+      "id": 4,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -25.788799999999995,
+      "y": -10.34287760784109,
+      "id": 5,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 0.6160000000000032,
+      "y": -10.34287760784109,
+      "id": 6,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 13.086674357853845,
+      "y": -3.1427192026137005,
+      "id": 7,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 13.086674357853845,
+      "y": 11.257597607841085,
+      "id": 8,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 25.55734871570769,
+      "y": -10.34287760784109,
+      "id": 9,
+      "rec": 1
+    }
+  ],
+  "bonds": [
+    {
+      "id": 10,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 11,
+      "a": 3,
+      "b": 4,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 12,
+      "a": 3,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 13,
+      "a": 6,
+      "b": 7,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 14,
+      "a": 7,
+      "b": 8,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 15,
+      "a": 7,
+      "b": 9,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "src": {
+          "key": "4c9c34b564178d13",
+          "topo": "74ead9ec266bb130",
+          "geo": "488bdcb81aee8d83",
+          "smi": "O=C([O-])O.O=C([O-])O.[Ca+2]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 5,
+        "eng": "OpenDraw 1.0.26"
+      },
+      "x": 0,
+      "y": 24.87759760784109,
+      "text": "calcium dihydrogen carbonate",
+      "id": 16
+    },
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "src": {
+          "key": "4c9c34b564178d13",
+          "topo": "74ead9ec266bb130",
+          "geo": "488bdcb81aee8d83",
+          "smi": "O=C([O-])O.O=C([O-])O.[Ca+2]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 5,
+        "eng": "OpenDraw 1.0.26"
+      },
+      "x": 0,
+      "y": 38.92759860784109,
+      "text": "二碳酸氢钙",
+      "id": 17
+    }
+  ],
+  "arrows": [],
+  "records": [
+    {
+      "id": 1,
+      "name": "",
+      "props": []
+    }
+  ],
+  "checks": []
+}

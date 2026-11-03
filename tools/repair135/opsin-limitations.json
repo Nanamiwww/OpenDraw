@@ -1,0 +1,9 @@
+{
+  "parser": "OPSIN 2.9.0",
+  "policy": "These are not reverse-parse passes. Preserve the raw failure, count separately and fail on any changed name, target, parser result or extra limitation. The English names predate this release; the five historical targets add Chinese rendering only.",
+  "cases": [
+    {"id":"C-phosphate-repeat","name":"calcium bis(dimethyl phosphate)","smiles":"[Ca+2].COP(=O)(OC)[O-].COP(=O)(OC)[O-]","status":"parser-refusal","parsed":"","basis":"IUPAC P-77.2: salt cation and multiplied compound anion; CCS 2017 6.5.4, printed pp. 228-231. Independent graph and explicit Ca2+ : two -1 anions are retained."},
+    {"id":"C-acid-O18-hydroxy","name":"(hydroxy-¹⁸O)acetic acid","smiles":"CC(=O)[18OH]","status":"different-graph","parsed":"[18OH]CC(=O)O","basis":"IUPAC P-82.6.3.1 word locants carbonyl/hydroxy distinguish the two acid oxygens; CCS 2017 9.2.2, printed pp. 441-442. OPSIN incorrectly interprets this as an added hydroxy substituent."},
+    {"id":"C-acid-O18-carbonyl","name":"(carbonyl-¹⁸O)acetic acid","smiles":"CC(=[18O])O","status":"different-graph","parsed":"C(=[18O])=CC(=O)O","basis":"IUPAC P-82.6.3.1 word locants carbonyl/hydroxy distinguish the two acid oxygens; CCS 2017 9.2.2, printed pp. 441-442. OPSIN incorrectly interprets this as an added carbonyl substituent."}
+  ]
+}

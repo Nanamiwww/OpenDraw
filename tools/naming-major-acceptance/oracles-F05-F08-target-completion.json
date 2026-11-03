@@ -1,0 +1,970 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Diverse remaining development targets authored from rules; no empty/budget cases, no holdout; all still require implementation tests and actual old baseline.",
+  "sources": {
+    "IUPAC13-P67.1.3.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.3.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit formulas and names of partial ester salts, P chloridates and amidates"
+    },
+    "IUPAC13-P67.3.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.3.1",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit mixed phosphoric/phosphonic two-P formula and name; acid parent precedence"
+    },
+    "IUPAC13-P72.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.3",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "uide parent for formal added hydride; explicit tetramethylboranuide example"
+    },
+    "IUPAC13-P63.1.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "hydroxy used as a prefix when a senior suffix/ionic parent is selected"
+    },
+    "IUPAC13-P63.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.2 and P-63.2.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "alkoxy prefixes for ether linkages; skeleton and atomic attachment retained"
+    },
+    "IUPAC13-P68.1.5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-68.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "substitutive treatment of organic boron parents; not a claim that the new four-coordinate formula is an explicit book example"
+    },
+    "IUPAC13-P63.1.3-5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.3 and P-63.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "heterol parent and its thiol analogue, applied to neutral tetracoordinate Si"
+    },
+    "IUPAC13-P72.2.2.2.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.2.2.2.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "anions from hydroxy groups by ol-to-olate change, applied to silanol"
+    },
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-77",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "separate cation plus anion naming; one sodium balances one negative charge"
+    },
+    "CCS17-access-gate": {
+      "url": "https://www.chemsoc.org.cn/read/?id=24",
+      "edition": "有机化合物命名原则2017",
+      "read": false,
+      "scope": "needed pages beyond public preview; awaiting lawful local/authorized source"
+    },
+    "CCS17-6.5.4": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.5.4.1–6.5.4.2",
+      "printedPages": [
+        228,
+        229,
+        230,
+        231
+      ],
+      "pdfPages": [
+        254,
+        255,
+        256,
+        257
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        255,
+        256
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "acid salt order, acidic hydrogen, partial ester/cation/organyl order; selected complete local pages, not full-book reproduction"
+    },
+    "CCS17-4.4-table4.3": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "4.4 表4-3；6.5.3.1 表6-10",
+      "printedPages": [
+        149,
+        227,
+        228
+      ],
+      "pdfPages": [
+        175,
+        253,
+        254
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        175
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "amido=氨基替, chlorido=氯替 and explicit P-phenyl replacement acid formulas"
+    },
+    "CCS17-Si-thiol-anion": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.3.1.1–6.3.1.2；6.6.1.1；6.7.3；6.5.4.1",
+      "printedPages": [
+        185,
+        189,
+        248,
+        249,
+        268,
+        229
+      ],
+      "pdfPages": [
+        211,
+        215,
+        274,
+        275,
+        294,
+        255
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        215,
+        275,
+        294,
+        255
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "silane hydrocarbon analogue + SH suffix; ol-derived anion and cation salt order; rule derivation, no claim of a literal trimethylSi example"
+    },
+    "IUPAC13-P67-poly": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.2.1, P-67.2.5.2",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "retained di/tri-P parent acid graph and complete ester naming; uniform complete ester avoids position ambiguity"
+    },
+    "IUPAC13-P67-thio": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.2.3, P-67.1.2.5, P-67.1.3.2, P-67.3.1",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "exact P=S/P-S ester examples, O/S locants; full halide, amidochloridite and acetyloxy examples"
+    },
+    "CCS17-P-thio-halide": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clause": "4.4表4-3、6.5.3.1表6-10、6.5.4.2、6.5.6",
+      "printedPages": [
+        148,
+        149,
+        227,
+        228,
+        230,
+        236
+      ],
+      "pdfPages": [
+        174,
+        175,
+        253,
+        254,
+        256,
+        262
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "thio O/O-prime/S acid distinction, amido/halido insertion and ester ordering; explicit phenylphosphonic dichloride Chinese formula/name"
+    },
+    "IUPAC13-P67-full-amides": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.2.6.1, P-68.3.2",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "explicit full phosphinic-amide/phosphonic-diamide and thio-diamide formulas/names; ordinary diphosphane hydride substitution"
+    },
+    "CCS17-P-amide-chain": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clause": "1.4.1.1；3.2.2；4.4；6.5.8.1",
+      "printedPages": [
+        21,
+        46,
+        149,
+        240
+      ],
+      "pdfPages": [
+        47,
+        72,
+        175,
+        266
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "explicit diphosphane Chinese parent; homologous hydride and amino substitution, acid-to-amide class and N locants; full P names composed as rules, not claimed whole-book examples"
+    },
+    "CCS17-multivalent": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clause": "1.2.3.2；2.2.8.1",
+      "printedPages": [
+        10,
+        11,
+        40,
+        41
+      ],
+      "pdfPages": [
+        36,
+        37,
+        66,
+        67
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "methanediyl and ethane-1,1/1,2-diyl distinguish actual two single attachments; repeated equal characteristic parents; independently reviewed by root"
+    },
+    "IUPAC13-multiplicative-acids": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.3.2; P-68.3.2.3 and general multiplicative nomenclature",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "P,P-prime ethane-diyl bis(phosphonothioate) and ethane-diyl bis(phosphane) explicit primary examples; ordinary acid/ester/salt construction preserves identical actual units"
+    },
+    "IUPAC13-P82-P93": {
+      "urls": [
+        "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+        "https://iupac.qmul.ac.uk/BlueBook/P9.html"
+      ],
+      "clauses": [
+        "P-82.2.1",
+        "P-82.2.4",
+        "P-82.2.5",
+        "P-93.2.1",
+        "P-93.2.4",
+        "P-93.2.6"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "actual supplied isotope at modified parent/fragment word; local non-carbon chirality plus separately nested carbon stereodescriptor, general names without fictitious element stereolocants"
+    },
+    "CCS17-cross-grammar": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clauses": [
+        "5.1(7)",
+        "6.6.1.1–2",
+        "9.2.2"
+      ],
+      "printedPages": [
+        151,
+        248,
+        249,
+        441,
+        442
+      ],
+      "pdfPages": [
+        177,
+        274,
+        275,
+        467,
+        468
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "English-alphabetical substituent order in Chinese, silicon analogues, isotope descriptor immediately before modified name part; no claim that CCS supplies all B-specific parent examples"
+    },
+    "CCS17-P-thio-full-halide": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clause": "6.5.6",
+      "printedPage": 237,
+      "pdfPage": 263,
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "explicit (Et)2P(S)Cl formula and 二乙基硫代次膦酰氯; no guessing from English"
+    },
+    "IUPAC13-P93-EZ": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P9.html",
+      "clauses": [
+        "P-93.4",
+        "P-93.2"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "retain given E/Z in separately nested unsaturated substituent; no descriptor supplied for unspecified centre"
+    }
+  },
+  "rows": [
+    {
+      "id": "M5-F05-methyl-phenyl-phosphinate",
+      "package": "F05",
+      "crossPackages": [],
+      "smiles": "CP(=O)([O-])c1ccccc1.[Na+]",
+      "ruleFamily": "charged-P-ring-PH-functional-combination",
+      "skeletonGroup": "methyl-phenyl-phosphinate",
+      "en": {
+        "name": "sodium methyl(phenyl)phosphinate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "甲基(苯基)次膦酸钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium methyl(phenyl)phosphonate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲基(苯基)膦酸钠",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F05-aryl-P-III-hydrogen",
+      "package": "F05",
+      "crossPackages": [],
+      "smiles": "OP([O-])c1ccccc1.[Na+]",
+      "ruleFamily": "charged-P-ring-PH-functional-combination",
+      "skeletonGroup": "aryl-P-III-hydrogen",
+      "en": {
+        "name": "sodium hydrogen phenylphosphonite",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "苯基亚膦酸氢钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium hydrogen phenylphosphonate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基膦酸氢钠",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F05-ordinary-PH-monoester",
+      "package": "F05",
+      "crossPackages": [],
+      "smiles": "CO[PH](=O)[O-].[Na+]",
+      "ruleFamily": "charged-P-ring-PH-functional-combination",
+      "skeletonGroup": "ordinary-PH-monoester",
+      "en": {
+        "name": "sodium methyl phosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "膦酸钠甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium methyl methylphosphonate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲基膦酸钠甲酯",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F05-pyridyl-anion",
+      "package": "F05",
+      "crossPackages": [],
+      "smiles": "[Na+].[O-]P(=O)(O)c1ccccn1",
+      "ruleFamily": "charged-P-ring-PH-functional-combination",
+      "skeletonGroup": "pyridyl-anion",
+      "en": {
+        "name": "sodium hydrogen (pyridin-2-yl)phosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "(吡啶-2-基)膦酸氢钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium hydrogen (pyridin-3-yl)phosphonate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(吡啶-3-基)膦酸氢钠",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F05-naphthyl-anion",
+      "package": "F05",
+      "crossPackages": [],
+      "smiles": "[Na+].[O-]P(=O)(O)c1ccc2ccccc2c1",
+      "ruleFamily": "charged-P-ring-PH-functional-combination",
+      "skeletonGroup": "naphthyl-anion",
+      "en": {
+        "name": "sodium hydrogen (naphthalen-2-yl)phosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "(萘-2-基)膦酸氢钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium hydrogen (naphthalen-1-yl)phosphonate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(萘-1-基)膦酸氢钠",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F05-benzyl-anion",
+      "package": "F05",
+      "crossPackages": [],
+      "smiles": "O=P(O)([O-])Cc1ccccc1.[Na+]",
+      "ruleFamily": "charged-P-ring-PH-functional-combination",
+      "skeletonGroup": "benzyl-anion",
+      "en": {
+        "name": "sodium hydrogen benzylphosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "苯甲基膦酸氢钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium hydrogen phenylphosphonate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基膦酸氢钠",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F05-hydroxyethyl-anion",
+      "package": "F05",
+      "crossPackages": [],
+      "smiles": "[Na+].[O-]P(=O)(O)CCO",
+      "ruleFamily": "charged-P-ring-PH-functional-combination",
+      "skeletonGroup": "hydroxyethyl-anion",
+      "en": {
+        "name": "sodium hydrogen (2-hydroxyethyl)phosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "(2-羟基乙基)膦酸氢钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium hydrogen (1-hydroxyethyl)phosphonate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(1-羟基乙基)膦酸氢钠",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F05-E-chain-anion",
+      "package": "F05",
+      "crossPackages": [
+        "X02"
+      ],
+      "smiles": "C/C=C/CP(=O)(O)[O-].[Na+]",
+      "ruleFamily": "specified-EZ-characteristic-centre",
+      "skeletonGroup": "E-chain-anion",
+      "en": {
+        "name": "sodium hydrogen [(2E)-but-2-en-1-yl]phosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "[(2E)-丁-2-烯-1-基]膦酸氢钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium hydrogen [(2Z)-but-2-en-1-yl]phosphonate",
+            "violation": "stereo",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[(2Z)-丁-2-烯-1-基]膦酸氢钠",
+            "violation": "stereo",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F05-aryl-PH-phosphinate",
+      "package": "F05",
+      "crossPackages": [],
+      "smiles": "O=[PH](c1ccccc1)[O-].[Na+]",
+      "ruleFamily": "charged-P-ring-PH-functional-combination",
+      "skeletonGroup": "aryl-PH-phosphinate",
+      "en": {
+        "name": "sodium phenylphosphinate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "苯基次膦酸钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium hydrogen phenylphosphonate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基膦酸氢钠",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F06-thio-full-halide",
+      "package": "F06",
+      "crossPackages": [],
+      "smiles": "CCP(=S)(CC)Cl",
+      "ruleFamily": "P-functional-halide-combination",
+      "skeletonGroup": "thio-full-halide",
+      "en": {
+        "name": "diethylphosphinothioic chloride",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "二乙基硫代次膦酰氯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-full-halide"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "diethylphosphinic chloride",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二乙基次膦酰氯",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F06-bromidate",
+      "package": "F06",
+      "crossPackages": [],
+      "smiles": "COP(=O)(Br)c1ccccc1",
+      "ruleFamily": "P-functional-halide-combination",
+      "skeletonGroup": "bromidate",
+      "en": {
+        "name": "methyl phenylphosphonobromidate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "苯基溴替膦酸甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl phenylphosphonochloridate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基氯替膦酸甲酯",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F08-alkoxy-and-olate",
+      "package": "F08",
+      "crossPackages": [],
+      "smiles": "CO[Si](C)(OC)[O-].[Na+]",
+      "ruleFamily": "mixed-Si-heteroligand-anion",
+      "skeletonGroup": "alkoxy-and-olate",
+      "en": {
+        "name": "sodium dimethoxy(methyl)silanolate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "二甲氧基(甲基)硅醇钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-Si-thiol-anion"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium dimethyl(methoxy)silanolate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二甲基(甲氧基)硅醇钠",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F08-sulfanyl-and-olate",
+      "package": "F08",
+      "crossPackages": [],
+      "smiles": "C[Si](C)(SC)[O-].[Na+]",
+      "ruleFamily": "mixed-Si-heteroligand-anion",
+      "skeletonGroup": "sulfanyl-and-olate",
+      "en": {
+        "name": "sodium dimethyl(methylsulfanyl)silanolate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "二甲基(甲硫基)硅醇钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-Si-thiol-anion"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium dimethyl(methoxy)silanolate",
+            "violation": "connectivity",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二甲基(甲氧基)硅醇钠",
+            "violation": "connectivity",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M5-F08-E-sulfanyl",
+      "package": "F08",
+      "crossPackages": [
+        "X02"
+      ],
+      "smiles": "C[Si](C)(C)S/C=C/C",
+      "ruleFamily": "specified-EZ-characteristic-centre",
+      "skeletonGroup": "E-sulfanyl",
+      "en": {
+        "name": "trimethyl{[(1E)-prop-1-en-1-yl]sulfanyl}silane",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2",
+          "IUPAC13-P93-EZ"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each family combines a real new functional centre with a distinct parent/ring, P-H versus O-H, heteroatom, charge or supplied E/Z rule. Names committed before the corresponding product probe; not mass-homologue padding."
+      },
+      "zh": {
+        "name": "三甲基{[(1E)-丙-1-烯-1-基]硫基}硅烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-Si-thiol-anion"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按已读中文官能性母体、位次、盐/酯与Si类似物规则组合；P-H与OH不合并，芳环/稠环连接位次和给定E/Z保留。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethyl{[(1Z)-prop-1-en-1-yl]sulfanyl}silane",
+            "violation": "stereo",
+            "reason": "Deliberately changes specified E/Z, P-H versus functionality, aromatic attachment locant, halogen or Si ligand connectivity."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三甲基{[(1Z)-丙-1-烯-1-基]硫基}硅烷",
+            "violation": "stereo",
+            "reason": "改变指定E/Z、氢的归属、环连接位置、卤素或硅配体实际连接。"
+          }
+        ]
+      }
+    }
+  ]
+}

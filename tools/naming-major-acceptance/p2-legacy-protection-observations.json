@@ -1,0 +1,500 @@
+{
+  "scope": "Bounded actual1.0.27 legacy-capability observations, not independently normative oracle, new chemical successes, formal900 or new blind. Current exact differences/refusals need review; old names do not automatically certify IUPAC/PIN/Chinese correctness.",
+  "oldSourceNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900",
+  "cases": [
+    {
+      "id": "PC-protection-01",
+      "smiles": "COP(=O)(O)CC(C)P(=O)(O)O",
+      "purpose": "Confirmed asymmetric C-linker existing127 control",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{1-[hydroxy(methoxy)phosphoryl]propan-2-yl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{1-[羟基(甲氧基)膦酰基]丙-2-基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-02",
+      "smiles": "CCOP(=O)(O)CC(C)P(=O)(O)O",
+      "purpose": "Neighbor OEt ester, same asymmetric linker",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{1-[ethoxy(hydroxy)phosphoryl]propan-2-yl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{1-[乙氧基(羟基)膦酰基]丙-2-基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-03",
+      "smiles": "COP(=O)(O)C(C)CP(=O)(O)O",
+      "purpose": "Exchange partial-ester and free-acid attachment ends",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{2-[hydroxy(methoxy)phosphoryl]propyl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{2-[羟基(甲氧基)膦酰基]丙基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-04",
+      "smiles": "COP(=O)(O)CC(CC)P(=O)(O)O",
+      "purpose": "Larger branch, actual parent rooted position",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{1-[hydroxy(methoxy)phosphoryl]butan-2-yl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{1-[羟基(甲氧基)膦酰基]丁-2-基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-05",
+      "smiles": "COP(=O)(O)CC(OC)P(=O)(O)O",
+      "purpose": "Methoxy substituent inside carbon-linker component",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{2-[hydroxy(methoxy)phosphoryl]-1-methoxyethyl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{2-[羟基(甲氧基)膦酰基]-1-甲氧基乙基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-06",
+      "smiles": "COP(=O)(O)CCC(C)P(=O)(O)O",
+      "purpose": "Longer asymmetric carbon linker",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{4-[hydroxy(methoxy)phosphoryl]butan-2-yl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{4-[羟基(甲氧基)膦酰基]丁-2-基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-07",
+      "smiles": "COP(=O)(O)C(C)(C)CP(=O)(O)O",
+      "purpose": "Two branches at the other linker carbon",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{2-[hydroxy(methoxy)phosphoryl]-2-methylpropyl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 1,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{2-[羟基(甲氧基)膦酰基]-2-甲基丙基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 1,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-08",
+      "smiles": "COP(=O)(O)CC(C)P(=O)(O)OC",
+      "purpose": "One methyl ester on each non-equivalent P",
+      "actualObserved127": {
+        "en": {
+          "ok": false,
+          "reason": "含多个同类的磷、硼主体（如双膦酸），本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含多个同类的磷、硼主体（如双膦酸），本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-09",
+      "smiles": "COP(=O)(OC)CC(C)P(=O)(O)O",
+      "purpose": "Two methyl esters at the terminal P, other free acid",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "[1-(dimethoxyphosphoryl)propan-2-yl]phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 1,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "[1-(二甲氧基膦酰基)丙-2-基]膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 1,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-10",
+      "smiles": "COP(=O)(O)CC(C)P(=O)(OC)OC",
+      "purpose": "Two methyl esters at the secondary-C P, other partial",
+      "actualObserved127": {
+        "en": {
+          "ok": false,
+          "reason": "含多个同类的磷、硼主体（如双膦酸），本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含多个同类的磷、硼主体（如双膦酸），本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-11",
+      "smiles": "COP(=O)(O)C[C@H](C)P(=O)(O)O",
+      "purpose": "Specified actual carbon stereocentre first hand",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{(2S)-1-[hydroxy(methoxy)phosphoryl]propan-2-yl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 1,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{(2S)-1-[羟基(甲氧基)膦酰基]丙-2-基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 1,
+            "zhUnverified": [
+              "取代基内立体描述的写法"
+            ]
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-12",
+      "smiles": "COP(=O)(O)C[C@@H](C)P(=O)(O)O",
+      "purpose": "Specified actual carbon stereocentre opposite hand",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{(2R)-1-[hydroxy(methoxy)phosphoryl]propan-2-yl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 1,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{(2R)-1-[羟基(甲氧基)膦酰基]丙-2-基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 1,
+            "zhUnverified": [
+              "取代基内立体描述的写法"
+            ]
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection12-before-further-fix.json",
+        "sha256": "be3abe787332aa96c5bf24f8b6c576313fb1ad0d30f97f0581831b70adf17c04",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-13-OH",
+      "smiles": "COP(=O)(O)CC(O)P(=O)(O)O",
+      "purpose": "Preserve actual side OH without an arbitrary all-carbon linker gate.",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{1-hydroxy-2-[hydroxy(methoxy)phosphoryl]ethyl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{1-羟基-2-[羟基(甲氧基)膦酰基]乙基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection-extra3-before-handoff.json",
+        "sha256": "b1edd3a2340526d137f49b946f50419eda73d4c686d93634a38db19921424179",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-14-F",
+      "smiles": "COP(=O)(O)CC(F)P(=O)(O)O",
+      "purpose": "Preserve actual side F; old owner still checks principal groups and all information.",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{1-fluoro-2-[hydroxy(methoxy)phosphoryl]ethyl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{1-氟-2-[羟基(甲氧基)膦酰基]乙基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection-extra3-before-handoff.json",
+        "sha256": "b1edd3a2340526d137f49b946f50419eda73d4c686d93634a38db19921424179",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    },
+    {
+      "id": "PC-protection-15-N",
+      "smiles": "COP(=O)(O)CC(N)P(=O)(O)O",
+      "purpose": "Preserve actual neutral side amine; no fallback for unhandled charge/isotope/CIP.",
+      "actualObserved127": {
+        "en": {
+          "ok": true,
+          "name": "{1-amino-2-[hydroxy(methoxy)phosphoryl]ethyl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{1-氨基-2-[羟基(甲氧基)膦酰基]乙基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "oldObservationReport": {
+        "file": "p2-protection-extra3-before-handoff.json",
+        "sha256": "b1edd3a2340526d137f49b946f50419eda73d4c686d93634a38db19921424179",
+        "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900"
+      }
+    }
+  ]
+}

@@ -1,0 +1,684 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "32 formal development boundary structures: F05 10/F06 9/F07 7/F08 6. No in-scope unsupported structure relabelled as a reject. Positive naming gains remain separately counted.",
+  "sources": {
+    "frozen-PBSi-scope": {
+      "origin": "budget.json and planning-baseline package scopes before implementation",
+      "scope": "Explicit organic-carbon/1–3P/P-O-B/P=C/P=N/high-coordination/adduct/network/Si=X/1–2olate boundaries"
+    }
+  },
+  "rows": [
+    {
+      "id": "PB-R-F05-linear-four-P",
+      "package": "F05",
+      "smiles": "COP(=O)(O)OP(=O)(O)OP(=O)(O)OP(=O)(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-linear-four-P",
+      "skeletonGroup": "linear-four-P",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "More than three P centres; arbitrary higher polyphosphate excluded."
+      }
+    },
+    {
+      "id": "PB-R-F05-branched-four-P",
+      "package": "F05",
+      "smiles": "COP(=O)(O)OP(=O)(OP(=O)(O)O)OP(=O)(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-branched-four-P",
+      "skeletonGroup": "branched-four-P",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Branched four-P network, outside finite one-to-three-P linear scope."
+      }
+    },
+    {
+      "id": "PB-R-F05-mixed-P-O-B",
+      "package": "F05",
+      "smiles": "COP(=O)(O)OB(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-mixed-P-O-B",
+      "skeletonGroup": "mixed-P-O-B",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Frozen F05 explicitly excludes P-O-B mixed networks."
+      }
+    },
+    {
+      "id": "PB-R-F05-mixed-P-O-B-ion",
+      "package": "F05",
+      "smiles": "[Na+].COP(=O)([O-])OB(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-mixed-P-O-B-ion",
+      "skeletonGroup": "mixed-P-O-B-ion",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Counterion does not make an excluded mixed P-O-B graph a phosphate template."
+      }
+    },
+    {
+      "id": "PB-R-F05-inorganic-phosphoric-acid",
+      "package": "F05",
+      "smiles": "OP(=O)(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-inorganic-phosphoric-acid",
+      "skeletonGroup": "inorganic-phosphoric-acid",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "No organic carbon; inorganic acid parents are not generally opened by this organic package."
+      }
+    },
+    {
+      "id": "PB-R-F05-inorganic-phosphorous-acid",
+      "package": "F05",
+      "smiles": "OP(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-inorganic-phosphorous-acid",
+      "skeletonGroup": "inorganic-phosphorous-acid",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "No organic carbon, distinct P(III) parent; not inferred from an organic phosphate."
+      }
+    },
+    {
+      "id": "PB-R-F05-inorganic-phosphinic-acid",
+      "package": "F05",
+      "smiles": "O=[PH2]O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-inorganic-phosphinic-acid",
+      "skeletonGroup": "inorganic-phosphinic-acid",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "No organic carbon, two actual P-H bonds; no blanket inorganic parent opening."
+      }
+    },
+    {
+      "id": "PB-R-F05-inorganic-diphosphoric-acid",
+      "package": "F05",
+      "smiles": "OP(=O)(O)OP(=O)(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-inorganic-diphosphoric-acid",
+      "skeletonGroup": "inorganic-diphosphoric-acid",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "No organic carbon, inorganic P-O-P parent excluded from general organic input scope."
+      }
+    },
+    {
+      "id": "PB-R-F05-inorganic-triphosphonic-acid",
+      "package": "F05",
+      "smiles": "O[PH](=O)O[PH](=O)O[PH](=O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-inorganic-triphosphonic-acid",
+      "skeletonGroup": "inorganic-triphosphonic-acid",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "No organic carbon, retained three-P/three-PH inorganic parent; must not be confused with triphosphoric acid."
+      }
+    },
+    {
+      "id": "PB-R-F05-two-oxygen-peroxo-bridge",
+      "package": "F05",
+      "smiles": "COP(=O)(O)OOP(=O)(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-two-oxygen-peroxo-bridge",
+      "skeletonGroup": "two-oxygen-peroxo-bridge",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "P-O-O-P peroxo replacement is not the ordinary one-O P-O-P bridge covered by F05."
+      }
+    },
+    {
+      "id": "PB-R-F06-neutral-P-equals-C",
+      "package": "F06",
+      "smiles": "C[P](C)(C)=C",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-neutral-P-equals-C",
+      "skeletonGroup": "neutral-P-equals-C",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "P=C phosphorane/ylide form explicitly excluded."
+      }
+    },
+    {
+      "id": "PB-R-F06-charged-ylide",
+      "package": "F06",
+      "smiles": "C[P+](C)(C)[CH2-]",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-charged-ylide",
+      "skeletonGroup": "charged-ylide",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Charge-separated phosphonium ylide also excluded; no resonance guessed into another class."
+      }
+    },
+    {
+      "id": "PB-R-F06-P-imido-NH",
+      "package": "F06",
+      "smiles": "CP(=N)(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-P-imido-NH",
+      "skeletonGroup": "P-imido-NH",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "P=N imido functionality explicitly excluded from this package."
+      }
+    },
+    {
+      "id": "PB-R-F06-P-imido-NMe",
+      "package": "F06",
+      "smiles": "CP(=NC)(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-P-imido-NMe",
+      "skeletonGroup": "P-imido-NMe",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "N-organyl P=N remains excluded rather than becoming an amide."
+      }
+    },
+    {
+      "id": "PB-R-F06-P-nitrido",
+      "package": "F06",
+      "smiles": "CP(O)#N",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-P-nitrido",
+      "skeletonGroup": "P-nitrido",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "P triple N nitrido replacement is outside the frozen single/double O/S functionality."
+      }
+    },
+    {
+      "id": "PB-R-F06-six-coordinate-P",
+      "package": "F06",
+      "smiles": "C[P-](F)(F)(F)(F)F.[Na+]",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-six-coordinate-P",
+      "skeletonGroup": "six-coordinate-P",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Six-coordinate P with six sigma bonds is explicitly outside this package."
+      }
+    },
+    {
+      "id": "PB-R-F06-five-coordinate-P-all-C",
+      "package": "F06",
+      "smiles": "C[P](C)(C)(C)C",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-five-coordinate-P-all-C",
+      "skeletonGroup": "five-coordinate-P-all-C",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Five-coordinate phosphorane is excluded; not a tetrahedral P=O acid."
+      }
+    },
+    {
+      "id": "PB-R-F06-five-coordinate-P-F",
+      "package": "F06",
+      "smiles": "C[P](F)(F)(F)F",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-five-coordinate-P-F",
+      "skeletonGroup": "five-coordinate-P-F",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Five-coordinate all-sigma P-C/F parent is excluded."
+      }
+    },
+    {
+      "id": "PB-R-F06-five-coordinate-P-OH",
+      "package": "F06",
+      "smiles": "C[P](C)(C)(O)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-five-coordinate-P-OH",
+      "skeletonGroup": "five-coordinate-P-OH",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Five-coordinate all-sigma P-C/OH graph is excluded; no silent removal of OH or P-H."
+      }
+    },
+    {
+      "id": "PB-R-F07-ammonia-trimethylborane-adduct",
+      "package": "F07",
+      "smiles": "C[B-](C)(C)[NH3+]",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-ammonia-trimethylborane-adduct",
+      "skeletonGroup": "ammonia-trimethylborane-adduct",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Amine-borane donor-acceptor/adduct class explicitly excluded from F07."
+      }
+    },
+    {
+      "id": "PB-R-F07-methylamine-borane-adduct",
+      "package": "F07",
+      "smiles": "C[NH2+][BH3-]",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-methylamine-borane-adduct",
+      "skeletonGroup": "methylamine-borane-adduct",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Amine-borane coordination class excluded, even when stored as charge-separated covalent edges."
+      }
+    },
+    {
+      "id": "PB-R-F07-trimethylamine-borane-adduct",
+      "package": "F07",
+      "smiles": "C[N+](C)(C)[BH3-]",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-trimethylamine-borane-adduct",
+      "skeletonGroup": "trimethylamine-borane-adduct",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Tertiary amine-borane adduct excluded; not ordinary hydroxy/alkoxy boranuide."
+      }
+    },
+    {
+      "id": "PB-R-F07-ether-borane-adduct",
+      "package": "F07",
+      "smiles": "C[O+](C)[BH3-]",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-ether-borane-adduct",
+      "skeletonGroup": "ether-borane-adduct",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Ether-borane coordination/adduct excluded from ordinary organic boron single-bond scope."
+      }
+    },
+    {
+      "id": "PB-R-F07-phosphine-borane-adduct",
+      "package": "F07",
+      "smiles": "C[P+](C)(C)[BH3-]",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-phosphine-borane-adduct",
+      "skeletonGroup": "phosphine-borane-adduct",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Phosphine-borane coordination/adduct class excluded; no phosphonium salt inferred from net charge."
+      }
+    },
+    {
+      "id": "PB-R-F07-three-B-O-network",
+      "package": "F07",
+      "smiles": "CB(O)OB(O)OB(C)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-three-B-O-network",
+      "skeletonGroup": "three-B-O-network",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Three-B network excluded; the frozen package permits only one B-O-B connection/two units."
+      }
+    },
+    {
+      "id": "PB-R-F07-branched-four-B-O-network",
+      "package": "F07",
+      "smiles": "CB(O)OB(OB(C)O)OB(C)O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-branched-four-B-O-network",
+      "skeletonGroup": "branched-four-B-O-network",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Branched four-B network excluded, not a two-unit boronic acid multiplicative name."
+      }
+    },
+    {
+      "id": "PB-R-F08-Si-equals-S",
+      "package": "F08",
+      "smiles": "C[Si](C)=S",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-Si-equals-S",
+      "skeletonGroup": "Si-equals-S",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Si=X explicitly excluded, and cannot be silently renamed as a Si-SH group."
+      }
+    },
+    {
+      "id": "PB-R-F08-Si-equals-O",
+      "package": "F08",
+      "smiles": "C[Si](C)=O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-Si-equals-O",
+      "skeletonGroup": "Si-equals-O",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Si=X explicitly excluded; double O is not a silanol."
+      }
+    },
+    {
+      "id": "PB-R-F08-Si-equals-Si",
+      "package": "F08",
+      "smiles": "C[Si](C)=[Si](C)C",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-Si-equals-Si",
+      "skeletonGroup": "Si-equals-Si",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Si=Si multiple bonding excluded from ordinary tetracoordinate single-bond Si scope."
+      }
+    },
+    {
+      "id": "PB-R-F08-three-Si-S-network",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)S[Si](C)(C)S[Si](C)(C)C",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-three-Si-S-network",
+      "skeletonGroup": "three-Si-S-network",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Three Si centres in the new S-linked chain exceed its frozen two-Si boundary."
+      }
+    },
+    {
+      "id": "PB-R-F08-Si-S-S-Si",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)SS[Si](C)(C)C",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-Si-S-S-Si",
+      "skeletonGroup": "Si-S-S-Si",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Two intervening S atoms are outside the single-S Si-S-Si bridge scope; no sulfur loss."
+      }
+    },
+    {
+      "id": "PB-R-F08-three-olate-Si",
+      "package": "F08",
+      "smiles": "C[Si]([O-])([O-])[O-].[Na+].[Na+].[Na+]",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "ruleFamily": "frozen-exclusion-three-olate-Si",
+      "skeletonGroup": "three-olate-Si",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "frozen-scope-boundary",
+        "origin": "budget.json allowableScope/excludedOrGated committed before these probes",
+        "selection": "Concrete legal chemical graph, independently selected from explicitly excluded classes; not inferred from any current product refusal.",
+        "boundary": "Three Si-bound O-minus groups exceed the frozen one-to-two-olate boundary."
+      }
+    }
+  ]
+}

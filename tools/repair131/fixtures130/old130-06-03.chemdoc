@@ -1,0 +1,209 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 14,
+  "atoms": [
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 31.177965922795533,
+      "y": 3.600079202613696,
+      "id": 6
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -31.177325908715073,
+      "y": -3.600079202613696,
+      "id": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 18.706331543820994,
+      "y": -3.600079202613696,
+      "id": 5
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 6.235657185967152,
+      "y": 3.600079202613696,
+      "id": 4
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -6.23597719300739,
+      "y": -3.600079202613696,
+      "id": 3
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -18.70665155086123,
+      "y": 3.600079202613696,
+      "id": 2
+    }
+  ],
+  "bonds": [
+    {
+      "id": 10,
+      "a": 4,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 7,
+      "a": 2,
+      "b": 1,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 8,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 9,
+      "a": 3,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 11,
+      "a": 5,
+      "b": 6,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 100,
+      "text": "N′-formylformohydrazide",
+      "id": 12,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          6,
+          1,
+          5,
+          4,
+          3,
+          2
+        ],
+        "src": {
+          "key": "90d1896cc2e85072",
+          "topo": "2ed21b50e0812763",
+          "geo": "488bdcb81aee8d83",
+          "smi": "O=CNNC=O",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 9,
+        "eng": "OpenDraw 1.0.30"
+      }
+    },
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 120,
+      "text": "1,2-二甲酰基肼",
+      "id": 13,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          6,
+          1,
+          5,
+          4,
+          3,
+          2
+        ],
+        "src": {
+          "key": "90d1896cc2e85072",
+          "topo": "2ed21b50e0812763",
+          "geo": "488bdcb81aee8d83",
+          "smi": "O=CNNC=O",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 9,
+        "eng": "OpenDraw 1.0.30"
+      }
+    }
+  ],
+  "arrows": [],
+  "records": [],
+  "checks": []
+}

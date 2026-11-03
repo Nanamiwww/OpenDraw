@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "package": "F04",
+  "population": "coverage",
+  "split": "dev",
+  "provenance": "Extra exposed development combinations authored after the N-parent patch, but before evaluating these two structures. Names are independently rule-derived, not copied from engine output; neither counts in formal900 or blind results.",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P6.html#P-62.2.2.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P9.html#P-91.3",
+    "https://iupac.qmul.ac.uk/BlueBook/P8.html#P-82.2"
+  ],
+  "chineseSources": "CCS2017 print180–182 N substitution; print190 R硫基; print285–287/PDF311–313 local stereodescriptors; print441–442/PDF467–468 isotopes before their actual substituted part.",
+  "directSourceCIP": {
+    "smiles": "CSN[C@H](F)C",
+    "atoms": [
+      [
+        3,
+        "R"
+      ]
+    ],
+    "method": "Direct source get_stereo_tags before naming probe, no name parser. Hand priority F > N > C > H; one algorithm, not a second independent implementation."
+  },
+  "cases": [
+    {
+      "id": "POST-F04-NS-Nside-C13",
+      "smiles": "CSN[13CH3]",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "en": "(¹³C)methyl(methylsulfanyl)azane",
+      "zh": "(¹³C)甲基(甲硫基)氮烷",
+      "bad": [
+        "methyl(methylsulfanyl)azane",
+        "methyl[(¹³C)methylsulfanyl]azane"
+      ],
+      "badZh": [
+        "甲基(甲硫基)氮烷",
+        "甲基[(¹³C)甲硫基]氮烷"
+      ],
+      "proof": "13C is the methyl directly bonded to N, not the methyl on S. Each descriptor remains on the actual N substituent, with one N-H."
+    },
+    {
+      "id": "POST-F04-NS-Nside-stereoC",
+      "smiles": "CSN[C@H](F)C",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "en": "[(1R)-1-fluoroethyl](methylsulfanyl)azane",
+      "zh": "[(1R)-1-氟乙基](甲硫基)氮烷",
+      "bad": [
+        "[(1S)-1-fluoroethyl](methylsulfanyl)azane",
+        "(1-fluoroethyl)(methylsulfanyl)azane"
+      ],
+      "badZh": [
+        "[(1S)-1-氟乙基](甲硫基)氮烷",
+        "(1-氟乙基)(甲硫基)氮烷"
+      ],
+      "proof": "Carbon attached to N, F, methyl and H is source-CIP R. The descriptor belongs to N-side fluoroethyl, not S or the central N; alpha fluoroethyl precedes methylsulfanyl."
+    }
+  ]
+}

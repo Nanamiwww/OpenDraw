@@ -1,0 +1,251 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 18,
+  "atoms": [
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -6.235200000000002,
+      "y": 3.5999999999999996,
+      "id": 4
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 6.235199999999997,
+      "y": -3.5999999999999996,
+      "id": 5
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -31.17696,
+      "y": 3.5999999999999996,
+      "id": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 18.70656,
+      "y": 3.5999999999999996,
+      "id": 6
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -18.706560000000003,
+      "y": -18,
+      "id": 3
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 31.176959999999994,
+      "y": -3.5999999999999996,
+      "id": 7
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 18.70656,
+      "y": 18,
+      "id": 8
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -18.706560000000003,
+      "y": -3.5999999999999996,
+      "id": 2
+    }
+  ],
+  "bonds": [
+    {
+      "id": 13,
+      "a": 5,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 11,
+      "a": 2,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 9,
+      "a": 2,
+      "b": 1,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 14,
+      "a": 6,
+      "b": 7,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 12,
+      "a": 4,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 10,
+      "a": 2,
+      "b": 3,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 15,
+      "a": 8,
+      "b": 6,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 100,
+      "text": "N′-acetylacetohydrazide",
+      "id": 16,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          4,
+          5,
+          1,
+          6,
+          3,
+          7,
+          8,
+          2
+        ],
+        "src": {
+          "key": "be96cbedf982c6a5",
+          "topo": "5397770e3eae882d",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CC(=O)NNC(C)=O",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 9,
+        "eng": "OpenDraw 1.0.30"
+      }
+    },
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 120,
+      "text": "1,2-二乙酰基肼",
+      "id": 17,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          4,
+          5,
+          1,
+          6,
+          3,
+          7,
+          8,
+          2
+        ],
+        "src": {
+          "key": "be96cbedf982c6a5",
+          "topo": "5397770e3eae882d",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CC(=O)NNC(C)=O",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 9,
+        "eng": "OpenDraw 1.0.30"
+      }
+    }
+  ],
+  "arrows": [],
+  "records": [],
+  "checks": []
+}

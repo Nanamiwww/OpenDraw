@@ -1,0 +1,4 @@
+import fs from'node:fs';import path from'node:path';import{fileURLToPath}from'node:url';import{createRuntime}from'../naming-major-acceptance/runtime.mjs';
+const here=path.dirname(fileURLToPath(import.meta.url)),cases=JSON.parse(fs.readFileSync(path.join(here,'../naming-major-acceptance/cases-dev.json'),'utf8')).cases,rt=await createRuntime(),by=new Map();
+for(const c of cases){const canonical=rt.canonical(c.input.smiles);if(!by.has(canonical))by.set(canonical,[]);by.get(canonical).push({id:c.id,population:c.population,storedCanonical:c.input.canonical,hasDocument:!!c.input.document});}
+console.log(JSON.stringify({entries:cases.length,uniqueActualSMILESGraphs:by.size,storedCanonicalKeys:new Set(cases.map(c=>c.input.canonical)).size,duplicates:[...by].filter(([k,v])=>v.length>1).map(([canonical,rows])=>({canonical,rows}))},null,2));

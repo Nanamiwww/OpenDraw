@@ -1,0 +1,345 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Unique partial distributions only, independent before engine probe; extra coverage, not new formal slots.",
+  "sources": {
+    "IUPAC13-P67-polyP-partial": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clauses": [
+        "P-67.2.1",
+        "P-67.2.5.1",
+        "P-67.2.5.2"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Explicit two-P diphosphoric/diphosphorous mother formulas; partial esters/salts retain acid H counts and organic groups, not nonacid PH. Same R and one/three ester positions are unique on the symmetric two-P skeleton."
+    },
+    "CCS17-polyP-partial": {
+      "edition": "中国化学会 有机化合物命名原则2017",
+      "clauses": [
+        "6.5.4.1",
+        "6.5.4.2",
+        "8.6.2.2"
+      ],
+      "printedPages": [
+        229,
+        230,
+        428
+      ],
+      "pdfPages": [
+        255,
+        256,
+        454
+      ],
+      "read": true,
+      "scope": "Full read: acid/hydrogen/cation/organyl/ester order; explicit nucleotide diphosphate trihydrogen ester example. Ordinary neutral two-P partial esters composed by the general class rules; not whole-name original examples/PIN."
+    }
+  },
+  "rows": [
+    {
+      "id": "M9-F05-unique-P2-V-monoester",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(O)OP(=O)(O)O",
+      "ruleFamily": "mirror-unique-P2-partial-ester",
+      "skeletonGroup": "V-monoester",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "P67.2.5 and read CCS partial ester rules; first four independently reviewed by root before implementation",
+        "selection": "Only chemically unique partial distributions; excludes OR2, three-P central/end and mixed OH/O-minus ambiguities."
+      },
+      "en": {
+        "name": "methyl trihydrogen diphosphate",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P67-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Two ordinary P centres, no PH, one shared O; all organic groups identical. One/three OR among four terminal sites is unique under exchanging the P ends. All other terminal sites are OH or all O-minus."
+      },
+      "zh": {
+        "name": "二磷酸三氢甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按酸-氢-阳离子-有机基团-酯顺序组合；四个P(V)结构由根代理预先独立复核，P(III)同一已读二亚磷酸母体规则组合。一个/三个OR且其余全OH或全O−仅在两个P端镜像下唯一，不省略必要分布位次。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl dihydrogen diphosphate",
+            "violation": "hydrogen",
+            "reason": "Changes actual acid H/cation stoichiometry or P oxidation state."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二磷酸二氢甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氢、阳离子计量或P氧化态。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M9-F05-unique-P2-V-triester",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(OC)OP(=O)(O)OC",
+      "ruleFamily": "mirror-unique-P2-partial-ester",
+      "skeletonGroup": "V-triester",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "P67.2.5 and read CCS partial ester rules; first four independently reviewed by root before implementation",
+        "selection": "Only chemically unique partial distributions; excludes OR2, three-P central/end and mixed OH/O-minus ambiguities."
+      },
+      "en": {
+        "name": "trimethyl hydrogen diphosphate",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P67-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Two ordinary P centres, no PH, one shared O; all organic groups identical. One/three OR among four terminal sites is unique under exchanging the P ends. All other terminal sites are OH or all O-minus."
+      },
+      "zh": {
+        "name": "二磷酸氢三甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按酸-氢-阳离子-有机基团-酯顺序组合；四个P(V)结构由根代理预先独立复核，P(III)同一已读二亚磷酸母体规则组合。一个/三个OR且其余全OH或全O−仅在两个P端镜像下唯一，不省略必要分布位次。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethyl dihydrogen diphosphate",
+            "violation": "hydrogen",
+            "reason": "Changes actual acid H/cation stoichiometry or P oxidation state."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二磷酸二氢三甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氢、阳离子计量或P氧化态。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M9-F05-unique-P2-V-monoester-salt",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "[Na+].[Na+].[Na+].COP(=O)([O-])OP(=O)([O-])[O-]",
+      "ruleFamily": "mirror-unique-P2-partial-ester",
+      "skeletonGroup": "V-monoester-salt",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "P67.2.5 and read CCS partial ester rules; first four independently reviewed by root before implementation",
+        "selection": "Only chemically unique partial distributions; excludes OR2, three-P central/end and mixed OH/O-minus ambiguities."
+      },
+      "en": {
+        "name": "trisodium methyl diphosphate",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P67-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Two ordinary P centres, no PH, one shared O; all organic groups identical. One/three OR among four terminal sites is unique under exchanging the P ends. All other terminal sites are OH or all O-minus."
+      },
+      "zh": {
+        "name": "二磷酸三钠甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按酸-氢-阳离子-有机基团-酯顺序组合；四个P(V)结构由根代理预先独立复核，P(III)同一已读二亚磷酸母体规则组合。一个/三个OR且其余全OH或全O−仅在两个P端镜像下唯一，不省略必要分布位次。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "disodium methyl diphosphate",
+            "violation": "hydrogen",
+            "reason": "Changes actual acid H/cation stoichiometry or P oxidation state."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二磷酸二钠甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氢、阳离子计量或P氧化态。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M9-F05-unique-P2-V-triester-salt",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "[Na+].COP(=O)(OC)OP(=O)([O-])OC",
+      "ruleFamily": "mirror-unique-P2-partial-ester",
+      "skeletonGroup": "V-triester-salt",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "P67.2.5 and read CCS partial ester rules; first four independently reviewed by root before implementation",
+        "selection": "Only chemically unique partial distributions; excludes OR2, three-P central/end and mixed OH/O-minus ambiguities."
+      },
+      "en": {
+        "name": "sodium trimethyl diphosphate",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P67-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Two ordinary P centres, no PH, one shared O; all organic groups identical. One/three OR among four terminal sites is unique under exchanging the P ends. All other terminal sites are OH or all O-minus."
+      },
+      "zh": {
+        "name": "二磷酸钠三甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按酸-氢-阳离子-有机基团-酯顺序组合；四个P(V)结构由根代理预先独立复核，P(III)同一已读二亚磷酸母体规则组合。一个/三个OR且其余全OH或全O−仅在两个P端镜像下唯一，不省略必要分布位次。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "disodium trimethyl diphosphate",
+            "violation": "hydrogen",
+            "reason": "Changes actual acid H/cation stoichiometry or P oxidation state."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二磷酸二钠三甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氢、阳离子计量或P氧化态。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M9-F05-unique-P2-III-monoester",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(O)OP(O)O",
+      "ruleFamily": "mirror-unique-P2-partial-ester",
+      "skeletonGroup": "III-monoester",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "P67.2.5 and read CCS partial ester rules; first four independently reviewed by root before implementation",
+        "selection": "Only chemically unique partial distributions; excludes OR2, three-P central/end and mixed OH/O-minus ambiguities."
+      },
+      "en": {
+        "name": "methyl trihydrogen diphosphite",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P67-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Two ordinary P centres, no PH, one shared O; all organic groups identical. One/three OR among four terminal sites is unique under exchanging the P ends. All other terminal sites are OH or all O-minus."
+      },
+      "zh": {
+        "name": "二亚磷酸三氢甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按酸-氢-阳离子-有机基团-酯顺序组合；四个P(V)结构由根代理预先独立复核，P(III)同一已读二亚磷酸母体规则组合。一个/三个OR且其余全OH或全O−仅在两个P端镜像下唯一，不省略必要分布位次。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl trihydrogen diphosphate",
+            "violation": "hydrogen",
+            "reason": "Changes actual acid H/cation stoichiometry or P oxidation state."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二磷酸三氢甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氢、阳离子计量或P氧化态。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M9-F05-unique-P2-III-triester",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(OC)OP(O)OC",
+      "ruleFamily": "mirror-unique-P2-partial-ester",
+      "skeletonGroup": "III-triester",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "P67.2.5 and read CCS partial ester rules; first four independently reviewed by root before implementation",
+        "selection": "Only chemically unique partial distributions; excludes OR2, three-P central/end and mixed OH/O-minus ambiguities."
+      },
+      "en": {
+        "name": "trimethyl hydrogen diphosphite",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P67-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Two ordinary P centres, no PH, one shared O; all organic groups identical. One/three OR among four terminal sites is unique under exchanging the P ends. All other terminal sites are OH or all O-minus."
+      },
+      "zh": {
+        "name": "二亚磷酸氢三甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-polyP-partial"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按酸-氢-阳离子-有机基团-酯顺序组合；四个P(V)结构由根代理预先独立复核，P(III)同一已读二亚磷酸母体规则组合。一个/三个OR且其余全OH或全O−仅在两个P端镜像下唯一，不省略必要分布位次。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethyl hydrogen diphosphate",
+            "violation": "hydrogen",
+            "reason": "Changes actual acid H/cation stoichiometry or P oxidation state."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二磷酸氢三甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氢、阳离子计量或P氧化态。"
+          }
+        ]
+      }
+    }
+  ]
+}

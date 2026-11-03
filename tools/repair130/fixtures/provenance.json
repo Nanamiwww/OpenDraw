@@ -1,0 +1,106 @@
+{
+  "scope": "Serialized by actual frozen 1.0.29 modules, not hand-edited old name strings; no native EXE claim.",
+  "oldNamingSHA256": "db6504bedfb00e71432492faa9b3535582117ce6e5392f1a1c2c15efa8f58393",
+  "rows": [
+    {
+      "file": "actual129-01.chemdoc",
+      "smiles": "CC(=N)NNC(=O)O",
+      "expectedStale": "rules",
+      "texts": [
+        "formic acid",
+        "甲酸"
+      ],
+      "sha256": "c9121659472fe185d6a7a9ef42420ef0cbbb7b1d591464ac3708d6b50ff85d74"
+    },
+    {
+      "file": "actual129-02.chemdoc",
+      "smiles": "CC(=N)NNC(=O)OC",
+      "expectedStale": "rules",
+      "texts": [
+        "methyl formate",
+        "甲酸甲酯"
+      ],
+      "sha256": "f56daf031d5c77cb1194d1d89078e7ce6ee30c63ecbfc3926ff9bded7bd94682"
+    },
+    {
+      "file": "actual129-03.chemdoc",
+      "smiles": "CC(=N)N(C)NC(=O)O",
+      "expectedStale": "rules",
+      "texts": [
+        "formic acid",
+        "甲酸"
+      ],
+      "sha256": "5ab6044ab207805fbcbb04e4d96e16c855f2ec9d04e73b045545a480cb2b58fe"
+    },
+    {
+      "file": "actual129-04.chemdoc",
+      "smiles": "CC(=N)NN(C)C(=O)O",
+      "expectedStale": "rules",
+      "texts": [
+        "formic acid",
+        "甲酸"
+      ],
+      "sha256": "178ea9c60e918858893cff189c9181955efa54b844c5272f6cfa221a572c4911"
+    },
+    {
+      "file": "actual129-05.chemdoc",
+      "smiles": "CC(=N)N(C)NC(=O)OC",
+      "expectedStale": "rules",
+      "texts": [
+        "methyl formate",
+        "甲酸甲酯"
+      ],
+      "sha256": "eeb3475290c462e0d86b37a2ffcea40a856d30dbbad0ff55ac91f6ab7e171ee6"
+    },
+    {
+      "file": "actual129-06.chemdoc",
+      "smiles": "CC(=N)NN(C)C(=O)OC",
+      "expectedStale": "rules",
+      "texts": [
+        "methyl formate",
+        "甲酸甲酯"
+      ],
+      "sha256": "fd31ab61583d1e4c0901b89c5c74ec06d531f672b5af702b483223b2d926ae90"
+    },
+    {
+      "file": "actual129-07.chemdoc",
+      "smiles": "NNC(=O)O",
+      "expectedStale": null,
+      "texts": [
+        "hydrazinecarboxylic acid",
+        "肼甲酸"
+      ],
+      "sha256": "3229c2a8c716d601bfea1bd2c78020a498f784e9733de96133d983b367113149"
+    },
+    {
+      "file": "actual129-08.chemdoc",
+      "smiles": "NNC(=O)OC",
+      "expectedStale": null,
+      "texts": [
+        "methyl hydrazinecarboxylate",
+        "肼甲酸甲酯"
+      ],
+      "sha256": "5ee01650ea31bd6a96e1daa53e98eda2600fedd829ae8583690abb20d39ae4c2"
+    },
+    {
+      "file": "actual129-09.chemdoc",
+      "smiles": "OC=O",
+      "expectedStale": null,
+      "texts": [
+        "formic acid",
+        "甲酸"
+      ],
+      "sha256": "56b68469b5f72f23b07c758cf0fd093d7a5e06896a3e2befa82334850bbc1b7a"
+    },
+    {
+      "file": "actual129-10.chemdoc",
+      "smiles": "COC=O",
+      "expectedStale": null,
+      "texts": [
+        "methyl formate",
+        "甲酸甲酯"
+      ],
+      "sha256": "bf33ca768f3313ef28e8081efc72607f22d102ba033b3afc8ab5ef19a7784e42"
+    }
+  ]
+}

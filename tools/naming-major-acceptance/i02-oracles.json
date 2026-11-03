@@ -1,0 +1,708 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Independent pre-implementation I02 composition oracles. General systematic names composed from read rules, not assertions that each full salt is an explicit published example or a PIN. Each ion's structure, charge, hydrogens, isotope and exact component count remain mandatory. Mixed-anion Chinese is an explicit ordered list of full anion names before cations, never a formula lookup.",
+  "sources": {
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-77.1.1, P-77.2.1, P-77.3.1",
+      "read": true,
+      "scope": "binary ionic component naming"
+    },
+    "IUPAC13-P16": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clause": "P-16.3.5, P-16.3.6, P-16.5.1.10",
+      "read": true,
+      "scope": "whole-component multiplication and enclosing marks, not merging a component's own numeric prefix"
+    },
+    "IUPAC13-P82": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.2.2.1, P-82.2.4, P-82.3",
+      "read": true,
+      "scope": "different isotopic components remain distinct; descriptor belongs to affected word; nuclide order retained"
+    },
+    "CCS17-salts": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "6.2.6; 6.5.4.1-2",
+      "printedPages": [
+        184,
+        185,
+        228,
+        229,
+        230
+      ],
+      "pdfPages": [
+        210,
+        211,
+        254,
+        255,
+        256
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true,
+      "visualCheckedPdfPages": [
+        211,
+        255
+      ],
+      "scope": "Chinese anion-first order; organic cation names; stoichiometry and English alphabetical cation order; partial-ester acid/cation/organyl order"
+    },
+    "CCS17-isotope": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "9.2.2",
+      "printedPages": [
+        441,
+        442
+      ],
+      "pdfPages": [
+        467,
+        468
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true,
+      "visualCheckedPdfPages": [
+        467
+      ],
+      "scope": "isotopic descriptor before affected part with count and needed position retained"
+    }
+  },
+  "derivation": "List distinct cation and anion species in the English order of their complete names (ignoring locants/isotope descriptors for the primary alphabetic comparison); within identical base names keep the isotope descriptor as a deterministic tie-breaker. English names cations then anions; Chinese applies CCS anion-first order. Preserve each whole component before applying its multiplier; repeated organic cations take enclosing marks so two methanaminium ions cannot become one dimethylammonium ion. Mixed Chinese anions are separately written complete components, including each ide linkage 化. These are declared rule combinations, not claimed verbatim examples.",
+  "rows": [
+    {
+      "id": "I02-tma2-sulfate",
+      "package": "I02",
+      "smiles": "C[N+](C)(C)C.C[N+](C)(C)C.[O-]S(=O)(=O)[O-]",
+      "en": {
+        "name": "bis(N,N,N-trimethylmethanaminium) sulfate",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "硫酸二(四甲基铵)",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "N,N,N-trimethylmethanaminium sulfate"
+      ],
+      "badZh": [
+        "硫酸四甲基铵",
+        "硫酸二十四甲基铵"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-tma2-BrCl",
+      "package": "I02",
+      "smiles": "C[N+](C)(C)C.C[N+](C)(C)C.[Cl-].[Br-]",
+      "en": {
+        "name": "bis(N,N,N-trimethylmethanaminium) bromide chloride",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "溴化氯化二(四甲基铵)",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "bis(N,N,N-trimethylmethanaminium) chloride",
+        "bis(N,N,N-trimethylmethanaminium) chloride bromide"
+      ],
+      "badZh": [
+        "氯化二(四甲基铵)",
+        "氯化溴化二(四甲基铵)"
+      ],
+      "population": "coverage"
+    },
+    {
+      "id": "I02-methylaminium2-acetate2",
+      "package": "I02",
+      "smiles": "C[NH3+].C[NH3+].CC(=O)[O-].CC(=O)[O-]",
+      "en": {
+        "name": "bis(methanaminium) diacetate",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "二乙酸二(甲铵)",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "dimethylammonium diacetate"
+      ],
+      "badZh": [
+        "二乙酸二甲铵",
+        "乙酸二(甲铵)"
+      ],
+      "population": "coverage"
+    },
+    {
+      "id": "I02-KNa-succinate",
+      "package": "I02",
+      "smiles": "[Na+].[K+].[O-]C(=O)CCC(=O)[O-]",
+      "en": {
+        "name": "potassium sodium butanedioate",
+        "acceptedAlternatives": [
+          "potassium sodium succinate"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "丁二酸钾钠",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "dipotassium butanedioate"
+      ],
+      "badZh": [
+        "丁二酸二钾",
+        "丁二酸二钠"
+      ],
+      "population": "coverage",
+      "populationReason": "Both languages are pre-existing mixed-simple-cation controls; retained for regression without inflating the formal 900 or new-language target denominator."
+    },
+    {
+      "id": "I02-KNa-oxalate",
+      "package": "I02",
+      "smiles": "[Na+].[K+].[O-]C(=O)C(=O)[O-]",
+      "en": {
+        "name": "potassium sodium ethanedioate",
+        "acceptedAlternatives": [
+          "potassium sodium oxalate"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "乙二酸钾钠",
+        "acceptedAlternatives": [
+          "草酸钾钠"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "dipotassium ethanedioate"
+      ],
+      "badZh": [
+        "乙二酸二钠"
+      ],
+      "population": "coverage",
+      "populationReason": "Both languages are pre-existing mixed-simple-cation controls; retained for regression without inflating the formal 900 or new-language target denominator."
+    },
+    {
+      "id": "I02-Na2-acetateCl",
+      "package": "I02",
+      "smiles": "[Na+].[Na+].CC(=O)[O-].[Cl-]",
+      "en": {
+        "name": "disodium acetate chloride",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "乙酸氯化二钠",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "disodium acetate",
+        "disodium chloride acetate"
+      ],
+      "badZh": [
+        "乙酸二钠",
+        "氯化乙酸二钠"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-KNa-Cl2",
+      "package": "I02",
+      "smiles": "[Na+].[K+].[Cl-].[Cl-]",
+      "en": {
+        "name": "potassium sodium dichloride",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "二氯化钾钠",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "dipotassium dichloride"
+      ],
+      "badZh": [
+        "二氯化二钾"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-two-organic-cations",
+      "package": "I02",
+      "smiles": "CC[NH3+].C[NH3+].[Cl-].[Cl-]",
+      "en": {
+        "name": "ethanaminium methanaminium dichloride",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "二氯化乙铵甲铵",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "bis(methanaminium) dichloride"
+      ],
+      "badZh": [
+        "二氯化二(甲铵)"
+      ],
+      "population": "coverage"
+    },
+    {
+      "id": "I02-methylaminium-tma-sulfate",
+      "package": "I02",
+      "smiles": "C[NH3+].C[N+](C)(C)C.[O-]S(=O)(=O)[O-]",
+      "en": {
+        "name": "methanaminium N,N,N-trimethylmethanaminium sulfate",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "硫酸甲铵四甲基铵",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "bis(methanaminium) sulfate"
+      ],
+      "badZh": [
+        "硫酸二(甲铵)"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-Na-tma-BrCl",
+      "package": "I02",
+      "smiles": "[Na+].C[N+](C)(C)C.[Br-].[Cl-]",
+      "en": {
+        "name": "sodium N,N,N-trimethylmethanaminium bromide chloride",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "溴化氯化钠四甲基铵",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "disodium bromide chloride"
+      ],
+      "badZh": [
+        "溴化氯化二钠"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-Ca-C12-C13-CN",
+      "package": "I02",
+      "smiles": "[Ca+2].[12C-]#N.[13C-]#N",
+      "en": {
+        "name": "calcium (¹²C)cyanide (¹³C)cyanide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16",
+          "IUPAC13-P82"
+        ]
+      },
+      "zh": {
+        "name": "(¹²C)氰化(¹³C)氰化钙",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts",
+          "CCS17-isotope"
+        ]
+      },
+      "badEn": [
+        "calcium bis[(¹³C)cyanide]",
+        "calcium dicyanide"
+      ],
+      "badZh": [
+        "二[(¹³C)氰化]钙",
+        "二氰化钙"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-Ca-C13-natural-CN",
+      "package": "I02",
+      "smiles": "[Ca+2].[13C-]#N.[C-]#N",
+      "en": {
+        "name": "calcium (¹³C)cyanide cyanide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16",
+          "IUPAC13-P82"
+        ]
+      },
+      "zh": {
+        "name": "(¹³C)氰化氰化钙",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts",
+          "CCS17-isotope"
+        ]
+      },
+      "badEn": [
+        "calcium bis[(¹³C)cyanide]",
+        "calcium dicyanide"
+      ],
+      "badZh": [
+        "二[(¹³C)氰化]钙",
+        "二氰化钙"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-Na22-Na23-carbonate",
+      "package": "I02",
+      "smiles": "[22Na+].[23Na+].[O-]C(=O)[O-]",
+      "en": {
+        "name": "(²²Na)sodium (²³Na)sodium carbonate",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16",
+          "IUPAC13-P82"
+        ]
+      },
+      "zh": {
+        "name": "碳酸(²²Na)钠(²³Na)钠",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts",
+          "CCS17-isotope"
+        ]
+      },
+      "badEn": [
+        "bis[(²²Na)sodium] carbonate",
+        "disodium carbonate"
+      ],
+      "badZh": [
+        "碳酸二[(²²Na)钠]",
+        "碳酸二钠"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-Na22-repeated",
+      "package": "I02",
+      "smiles": "[22Na+].[22Na+].[O-]C(=O)[O-]",
+      "en": {
+        "name": "bis[(²²Na)sodium] carbonate",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16",
+          "IUPAC13-P82"
+        ]
+      },
+      "zh": {
+        "name": "碳酸二[(²²Na)钠]",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts",
+          "CCS17-isotope"
+        ]
+      },
+      "badEn": [
+        "(²²Na)sodium carbonate",
+        "disodium carbonate"
+      ],
+      "badZh": [
+        "碳酸(²²Na)钠",
+        "碳酸二钠"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-Ca-C13-CN2",
+      "package": "I02",
+      "smiles": "[Ca+2].[13C-]#N.[13C-]#N",
+      "en": {
+        "name": "calcium bis[(¹³C)cyanide]",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16",
+          "IUPAC13-P82"
+        ]
+      },
+      "zh": {
+        "name": "二[(¹³C)氰化]钙",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts",
+          "CCS17-isotope"
+        ]
+      },
+      "badEn": [
+        "calcium (¹³C)cyanide",
+        "calcium dicyanide"
+      ],
+      "badZh": [
+        "(¹³C)氰化钙",
+        "二氰化钙"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-Ca-S34-HSO4-2",
+      "package": "I02",
+      "smiles": "[Ca+2].[O-][34S](=O)(=O)O.[O-][34S](=O)(=O)O",
+      "en": {
+        "name": "calcium bis[hydrogen (³⁴S)sulfate]",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16",
+          "IUPAC13-P82"
+        ]
+      },
+      "zh": {
+        "name": "二[(³⁴S)硫酸氢]钙",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts",
+          "CCS17-isotope"
+        ]
+      },
+      "badEn": [
+        "calcium hydrogen (³⁴S)sulfate",
+        "calcium dihydrogen sulfate"
+      ],
+      "badZh": [
+        "(³⁴S)硫酸氢钙",
+        "二硫酸氢钙"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-partial-phosphate-mono",
+      "package": "I02",
+      "smiles": "COP(=O)(O)[O-].[Na+]",
+      "en": {
+        "name": "sodium methyl hydrogen phosphate",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "磷酸氢钠甲酯",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "sodium dimethyl phosphate"
+      ],
+      "badZh": [
+        "磷酸钠二甲酯"
+      ],
+      "population": "formal"
+    },
+    {
+      "id": "I02-partial-phosphate-di",
+      "package": "I02",
+      "smiles": "COP(=O)(OC)[O-].[Na+]",
+      "en": {
+        "name": "sodium dimethyl phosphate",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P16"
+        ]
+      },
+      "zh": {
+        "name": "磷酸钠二甲酯",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-salts"
+        ]
+      },
+      "badEn": [
+        "sodium methyl hydrogen phosphate"
+      ],
+      "badZh": [
+        "磷酸氢钠甲酯"
+      ],
+      "population": "formal"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "I02-unbalanced",
+      "smiles": "[Na+].[Na+].CC(=O)[O-]",
+      "reason": "formal charge sum is not zero"
+    },
+    {
+      "id": "I02-unknown-OO",
+      "smiles": "C[N+](C)(C)C.[O-]ON=O",
+      "reason": "same formula cannot replace actual inorganic graph"
+    },
+    {
+      "id": "I02-water-unrelated",
+      "smiles": "[Na+].CC(=O)[O-].O",
+      "reason": "no explicit stored hydration relation"
+    },
+    {
+      "id": "I02-solvent-unrelated",
+      "smiles": "C[NH3+].[Cl-].CO",
+      "reason": "no explicit stored solvation relation"
+    },
+    {
+      "id": "I02-neutral-mixture",
+      "smiles": "CCO.CCO",
+      "reason": "plain neutral mixture is not a salt"
+    }
+  ],
+  "unresolvedTargets": [
+    {
+      "id": "I02-repeated-partial-phosphate-zh",
+      "smiles": "[Ca+2].COP(=O)(OC)[O-].COP(=O)(OC)[O-]",
+      "language": "zh",
+      "role": "target",
+      "expectedStatus": "name",
+      "normativeExpected": null,
+      "reason": "model can express it; the independently verified Chinese repeated-partial-ester construction remains unfinished, not a model gate or a correct refusal"
+    }
+  ]
+}

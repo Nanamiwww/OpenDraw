@@ -1,0 +1,791 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Extra coverage only, no formal 900 budget/role mutation. Independent exact names frozen before probing these candidates or changing ion rules. Existing ion classes only; no new ion family or proton migration. Constructed general names, not PIN/exact-book-example claims. Sulfur descriptor alternatives are independently allowed positions before whole name or affected suffix under P82.2.1/2.5, never omission of nuclear identity.",
+  "sources": {
+    "IUPAC13-P73": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-73.1.2.1, including lowest N,N rather than N′,N′ for guanidinium resonance forms",
+      "read": true
+    },
+    "IUPAC13-P72": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.2.2; parent hydride azanide and traditional acid-anion endings",
+      "read": true
+    },
+    "IUPAC13-P82": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.2.1/2.4/2.5; P-82.3; P-82.5.1/5.2; P-82.6.1.2/1.3/2",
+      "read": true
+    },
+    "CCS17-I01": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        183,
+        184,
+        223,
+        228,
+        229,
+        263,
+        264,
+        267,
+        268,
+        441,
+        442
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true
+    },
+    "CCS17-imine-salt": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "6.2.6(a), cross-reference 6.7.2",
+      "printedPages": [
+        184,
+        185
+      ],
+      "pdfPages": [
+        210,
+        211
+      ],
+      "read": true,
+      "independentReview": "root independently read same pages; source-backed correction, product output alone was not the oracle"
+    }
+  },
+  "rows": [
+    {
+      "id": "I01-core-amidine-N15",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=[15NH2+])N",
+      "ruleFamily": "existing-ion-core-nuclide-amidine-N15",
+      "en": {
+        "name": "(N-¹⁵N)ethanimidamidium",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "(N-¹⁵N)乙脒正离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanimidamidium",
+          "(N-¹⁴N)ethanimidamidium"
+        ],
+        "zh": [
+          "乙脒正离子",
+          "(N-¹⁴N)乙脒正离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-amidine-all-N15",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=[15NH2+])[15NH2]",
+      "ruleFamily": "existing-ion-core-nuclide-amidine-all-N15",
+      "en": {
+        "name": "(¹⁵N₂)ethanimidamidium",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "(¹⁵N₂)乙脒正离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanimidamidium",
+          "(¹⁴N₂)ethanimidamidium"
+        ],
+        "zh": [
+          "乙脒正离子",
+          "(¹⁴N₂)乙脒正离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-amidine-substituted-N15",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=[15NH2+])N(C)C",
+      "ruleFamily": "existing-ion-core-nuclide-amidine-substituted-N15",
+      "en": {
+        "name": "N,N-dimethyl(N′-¹⁵N)ethanimidamidium",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "N,N-二甲基(N′-¹⁵N)乙脒正离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N,N-dimethylethanimidamidium",
+          "N,N-dimethyl(N′-¹⁴N)ethanimidamidium"
+        ],
+        "zh": [
+          "N,N-二甲基乙脒正离子",
+          "N,N-二甲基(N′-¹⁴N)乙脒正离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-amidine-N15-chloride",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=[15NH2+])N.[Cl-]",
+      "ruleFamily": "existing-ion-core-nuclide-amidine-N15-chloride",
+      "en": {
+        "name": "(N-¹⁵N)ethanimidamidium chloride",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01",
+          "CCS17-imine-salt"
+        ]
+      },
+      "zh": {
+        "name": "氯化(N-¹⁵N)乙脒正离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01",
+          "CCS17-imine-salt"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanimidamidium chloride",
+          "(N-¹⁴N)ethanimidamidium chloride"
+        ],
+        "zh": [
+          "氯化乙脒正离子",
+          "氯化(N-¹⁴N)乙脒正离子"
+        ]
+      },
+      "erratum": {
+        "originalZh": "氯化(N-¹⁵N)乙脒",
+        "originalFirstFreezeSha256": "9d5fbb809409afb8696eb0d4c9e0053d4547a6e949611dcac5b063ec72de8192",
+        "initialResult": "The first probe mismatched Chinese because the author had removed 正离子 without a supporting rule. Original first-run result retained.",
+        "independentNewRead": "CCS2017 6.2.6(a), printed184–185/PDF210–211, directly permits a tetravalent imine-N salt to use its complete cation name (6.7.2), prefixed by the anion plus 化. The independent root reviewer read these pages and confirmed this actual C=N positive N fits. No universal deletion of 正离子; general composed name, not PIN/book-example claim."
+      }
+    },
+    {
+      "id": "I01-core-guanidine-N15",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "NC(=[15NH2+])N",
+      "ruleFamily": "existing-ion-core-nuclide-guanidine-N15",
+      "en": {
+        "name": "(N-¹⁵N)guanidinium",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "(N-¹⁵N)胍正离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "guanidinium",
+          "(N-¹⁴N)guanidinium"
+        ],
+        "zh": [
+          "胍正离子",
+          "(N-¹⁴N)胍正离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-guanidine-substituted-N15",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "C[15N](C)C(N)=[NH2+]",
+      "ruleFamily": "existing-ion-core-nuclide-guanidine-substituted-N15",
+      "en": {
+        "name": "N,N-dimethyl(N-¹⁵N)guanidinium",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "N,N-二甲基(N-¹⁵N)胍正离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N,N-dimethylguanidinium",
+          "N,N-dimethyl(N-¹⁴N)guanidinium"
+        ],
+        "zh": [
+          "N,N-二甲基胍正离子",
+          "N,N-二甲基(N-¹⁴N)胍正离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-guanidine-all-N15",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "[15NH2]C(=[15NH2+])[15NH2]",
+      "ruleFamily": "existing-ion-core-nuclide-guanidine-all-N15",
+      "en": {
+        "name": "(¹⁵N₃)guanidinium",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "(¹⁵N₃)胍正离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "guanidinium",
+          "(¹⁴N₃)guanidinium"
+        ],
+        "zh": [
+          "胍正离子",
+          "(¹⁴N₃)胍正离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-azanide-N15",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=O)[15NH-]",
+      "ruleFamily": "existing-ion-core-nuclide-azanide-N15",
+      "en": {
+        "name": "acetyl(¹⁵N)azanide",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "乙酰基(¹⁵N)胺负离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "acetylazanide",
+          "acetyl(¹⁴N)azanide"
+        ],
+        "zh": [
+          "乙酰基胺负离子",
+          "乙酰基(¹⁴N)胺负离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-azanide-substituted-N15",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=O)[15N-]C",
+      "ruleFamily": "existing-ion-core-nuclide-azanide-substituted-N15",
+      "en": {
+        "name": "acetyl(methyl)(¹⁵N)azanide",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "乙酰基(甲基)(¹⁵N)胺负离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "acetyl(methyl)azanide",
+          "acetyl(methyl)(¹⁴N)azanide"
+        ],
+        "zh": [
+          "乙酰基(甲基)胺负离子",
+          "乙酰基(甲基)(¹⁴N)胺负离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-thioate-S34",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=O)[34S-]",
+      "ruleFamily": "existing-ion-core-nuclide-thioate-S34",
+      "en": {
+        "name": "ethane(³⁴S)thioate",
+        "acceptedAlternatives": [
+          "(³⁴S)ethanethioate"
+        ],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "乙(³⁴S)硫代酸根离子",
+        "acceptedAlternatives": [
+          "(³⁴S)乙硫代酸根离子"
+        ],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanethioate",
+          "ethane(³²S)thioate"
+        ],
+        "zh": [
+          "乙硫代酸根离子",
+          "乙(³²S)硫代酸根离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-thioate-S34-sodium",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=O)[34S-].[Na+]",
+      "ruleFamily": "existing-ion-core-nuclide-thioate-S34-sodium",
+      "en": {
+        "name": "sodium ethane(³⁴S)thioate",
+        "acceptedAlternatives": [
+          "sodium (³⁴S)ethanethioate"
+        ],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "乙(³⁴S)硫代酸钠",
+        "acceptedAlternatives": [
+          "(³⁴S)乙硫代酸钠"
+        ],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium ethanethioate",
+          "sodium ethane(³²S)thioate"
+        ],
+        "zh": [
+          "乙硫代酸钠",
+          "乙(³²S)硫代酸钠"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-thioate-O18-S34",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=[18O])[34S-]",
+      "ruleFamily": "existing-ion-core-nuclide-thioate-O18-S34",
+      "en": {
+        "name": "ethane(¹⁸O,³⁴S)thioate",
+        "acceptedAlternatives": [
+          "(¹⁸O,³⁴S)ethanethioate"
+        ],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "乙(¹⁸O,³⁴S)硫代酸根离子",
+        "acceptedAlternatives": [
+          "(¹⁸O,³⁴S)乙硫代酸根离子"
+        ],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanethioate",
+          "ethane(¹⁸O,³²S)thioate"
+        ],
+        "zh": [
+          "乙硫代酸根离子",
+          "乙(¹⁸O,³²S)硫代酸根离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-thioate-carbon-S34",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "C[13C](=O)[34S-]",
+      "ruleFamily": "existing-ion-core-nuclide-thioate-carbon-S34",
+      "en": {
+        "name": "(1-¹³C)ethane(³⁴S)thioate",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "(1-¹³C)乙(³⁴S)硫代酸根离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanethioate",
+          "(1-¹³C)ethane(³²S)thioate"
+        ],
+        "zh": [
+          "乙硫代酸根离子",
+          "(1-¹³C)乙(³²S)硫代酸根离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-dithioate-all-S34",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CC(=[34S])[34S-]",
+      "ruleFamily": "existing-ion-core-nuclide-dithioate-all-S34",
+      "en": {
+        "name": "ethane(³⁴S₂)dithioate",
+        "acceptedAlternatives": [
+          "(³⁴S₂)ethanedithioate"
+        ],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "乙(³⁴S₂)二硫代酸根离子",
+        "acceptedAlternatives": [
+          "(³⁴S₂)乙二硫代酸根离子"
+        ],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanedithioate",
+          "ethane(³²S₂)dithioate"
+        ],
+        "zh": [
+          "乙二硫代酸根离子",
+          "乙(³²S₂)二硫代酸根离子"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-mixed-N14-N15",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "[14NH2]C(=[15NH2+])N",
+      "ruleFamily": "existing-ion-core-nuclide-mixed-N14-N15",
+      "negativeAnswers": {
+        "en": [
+          "(N′-¹⁴N,N-¹⁴N)guanidinium"
+        ],
+        "zh": [
+          "(N′-¹⁴N,N-¹⁴N)胍正离子"
+        ]
+      },
+      "en": {
+        "name": "(N′-¹⁴N,N-¹⁵N)guanidinium",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "(N′-¹⁴N,N-¹⁵N)胍正离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      }
+    },
+    {
+      "id": "I01-core-substitution-before-isotope",
+      "package": "I01",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CNC(=[15NH2+])NC",
+      "ruleFamily": "existing-ion-core-nuclide-substitution-before-isotope",
+      "negativeAnswers": {
+        "en": [
+          "N,N′-dimethyl(N″-¹⁴N)guanidinium"
+        ],
+        "zh": [
+          "N,N′-二甲基(N″-¹⁴N)胍正离子"
+        ]
+      },
+      "en": {
+        "name": "N,N′-dimethyl(N″-¹⁵N)guanidinium",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      },
+      "zh": {
+        "name": "N,N′-二甲基(N″-¹⁵N)胍正离子",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P82",
+          "CCS17-I01"
+        ]
+      }
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "I01-core-N-stereo-gate",
+      "smiles": "C[N@+](CC)(CCC)N",
+      "reason": "Actual tetra-coordinate hydrazinium N with four distinct branches and specified N CIP; nuclear support does not add N-stereo naming",
+      "population": "coverage",
+      "expectedStatus": "unimplemented"
+    },
+    {
+      "id": "I01-core-partial-dithioate-unfinished",
+      "smiles": "CC(=[34S])[S-]",
+      "reason": "Partial inequivalent S-descriptor construction remains an unimplemented target, not a correct refusal or newly supported class",
+      "population": "coverage",
+      "expectedStatus": "unimplemented"
+    }
+  ]
+}

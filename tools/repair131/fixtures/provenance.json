@@ -1,0 +1,474 @@
+{
+  "scope": "Actual verified previous1.0.29 engine/Doc/nameSrc modules generated these documents. No hand-edited old output or native EXE claim.",
+  "oldNamingSHA256": "db6504bedfb00e71432492faa9b3535582117ce6e5392f1a1c2c15efa8f58393",
+  "rows": [
+    {
+      "id": "natural-acid",
+      "file": "natural-acid.chemdoc",
+      "smiles": "CC(=N)NNC(=O)O",
+      "expectedStale": "rules",
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "formic acid",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "甲酸",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "13fbc8d68a4028f3cc626b2e139fc584d8dc6e536c07089c24b9f6c5626ef990"
+    },
+    {
+      "id": "acid-C13",
+      "file": "acid-C13.chemdoc",
+      "smiles": "CC(=N)NN[13C](=O)O",
+      "expectedStale": "rules",
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "(¹³C)formic acid",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "(¹³C)甲酸",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "29cded9777268f6dfab82e95aa31295863d57bb9dd323680e204b91f5ad46fde"
+    },
+    {
+      "id": "acid-O18-hydroxyl",
+      "file": "acid-O18-hydroxyl.chemdoc",
+      "smiles": "CC(=N)NNC(=O)[18OH]",
+      "expectedStale": "rules",
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "(hydroxy-¹⁸O)formic acid",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": false,
+          "reason": "羧基单个氧核素的中文位次暂不支持",
+          "zhOnly": true,
+          "version": 8
+        }
+      },
+      "sha256": "9f1fb1a60141dcf7df1c958b91508ff021de9a0b6ec33b973606bc55881e99f0"
+    },
+    {
+      "id": "acid-O18-carbonyl",
+      "file": "acid-O18-carbonyl.chemdoc",
+      "smiles": "CC(=N)NNC(=[18O])O",
+      "expectedStale": "rules",
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "(carbonyl-¹⁸O)formic acid",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": false,
+          "reason": "羧基单个氧核素的中文位次暂不支持",
+          "zhOnly": true,
+          "version": 8
+        }
+      },
+      "sha256": "daf28f73b4b0db1937231255b122781891f199bbd76dc77439e65a196d51c6b4"
+    },
+    {
+      "id": "ester-alcohol-C13",
+      "file": "ester-alcohol-C13.chemdoc",
+      "smiles": "CC(=N)NNC(=O)O[13CH3]",
+      "expectedStale": "rules",
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "(¹³C)methyl formate",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "甲酸(¹³C)甲酯",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "f992e442fa4d1d7720c060b439245467a452bd8c2e12e951b963f4206e901bd0"
+    },
+    {
+      "id": "ester-acid-C13",
+      "file": "ester-acid-C13.chemdoc",
+      "smiles": "CC(=N)NN[13C](=O)OC",
+      "expectedStale": "rules",
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "methyl (¹³C)formate",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "(¹³C)甲酸甲酯",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "7f1ca263955d86193cc9b7b9aa46694120a60a01a24ac6c0f281922f0f5021a4"
+    },
+    {
+      "id": "acid-O-D",
+      "file": "acid-O-D.chemdoc",
+      "smiles": "CC(=N)NNC(=O)O[2H]",
+      "expectedStale": "rules",
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "(O-²H)formic acid",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "(O-²H)甲酸",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "b1a5d9fc0c65101bcc1396dfad3f3659f9cfe5dd1447bf079637d64508243c02"
+    },
+    {
+      "id": "natural-ester",
+      "file": "natural-ester.chemdoc",
+      "smiles": "CC(=N)NNC(=O)OC",
+      "expectedStale": "rules",
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "methyl formate",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "甲酸甲酯",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "797d857d38c4b110dc884d9e07c40a2ad17f3e29dcf603381deedc1bb04d0c97"
+    },
+    {
+      "id": "ester-alcohol-stereo",
+      "file": "ester-alcohol-stereo.chemdoc",
+      "smiles": "CC(=N)NNC(=O)O[C@H](C)CC",
+      "expectedStale": "rules",
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "(2R)-butan-2-yl formate",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "甲酸[(2R)-丁-2-基]酯",
+          "notes": [],
+          "meta": {
+            "zhUnverified": [
+              "取代基内立体描述的写法",
+              "酰卤、酸酐、碳酸衍生物的写法"
+            ]
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "d43e8ef23c8a2bb23ca5af961b9be4018118393fb1c714c7975a5329d2cf550a"
+    },
+    {
+      "id": "correct-natural-acid",
+      "file": "correct-natural-acid.chemdoc",
+      "smiles": "OC=O",
+      "expectedStale": null,
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "formic acid",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "甲酸",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "4b2ed31aa19b4f39268df9bbca128443751dbe36df5ab283b5e3fe383f0aa76c"
+    },
+    {
+      "id": "correct-C13-acid",
+      "file": "correct-C13-acid.chemdoc",
+      "smiles": "[13CH](=O)O",
+      "expectedStale": null,
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "(¹³C)formic acid",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "(¹³C)甲酸",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "dad0f0728705904679089bb4c0a7392a996ea2e5cbad2f7c6fc72045b08c244a"
+    },
+    {
+      "id": "correct-ester-acid-C13",
+      "file": "correct-ester-acid-C13.chemdoc",
+      "smiles": "CO[13CH]=O",
+      "expectedStale": null,
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "methyl (¹³C)formate",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "(¹³C)甲酸甲酯",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "516bfb20717cbe4f5988ca4985e91c44afb5f6d9a100d1d853de3721fc938487"
+    },
+    {
+      "id": "correct-ester-alcohol-C13",
+      "file": "correct-ester-alcohol-C13.chemdoc",
+      "smiles": "[13CH3]OC=O",
+      "expectedStale": null,
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "(¹³C)methyl formate",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "甲酸(¹³C)甲酯",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "dd1213d67447058fb118f9bad2698d00225733ad8c01e13a86a5ecee9321d841"
+    },
+    {
+      "id": "correct-N-acid",
+      "file": "correct-N-acid.chemdoc",
+      "smiles": "NNC(=O)O",
+      "expectedStale": null,
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "hydrazinecarboxylic acid",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "肼甲酸",
+          "notes": [],
+          "meta": {
+            "zhUnverified": [
+              "肼、偶氮、三氮烯等氮链化合物的写法",
+              "酰肼及肼甲酸衍生物的写法"
+            ]
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "f01157f15b9d8b4f1166f860faf3e30a0bdd2e73f3d9d83c2d3f570499e26d6f"
+    },
+    {
+      "id": "correct-N-acid-C13",
+      "file": "correct-N-acid-C13.chemdoc",
+      "smiles": "NN[13C](=O)O",
+      "expectedStale": null,
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "hydrazine(¹³C)carboxylic acid",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "肼(¹³C)甲酸",
+          "notes": [],
+          "meta": {
+            "zhUnverified": [
+              "肼、偶氮、三氮烯等氮链化合物的写法",
+              "酰肼及肼甲酸衍生物的写法"
+            ]
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "0b9a9d3cfd26fee8dde9997e12c8b7eb6a44d5fdf6cc4a270776b4701299131b"
+    },
+    {
+      "id": "correct-N-ester-alcohol-C13",
+      "file": "correct-N-ester-alcohol-C13.chemdoc",
+      "smiles": "NNC(=O)O[13CH3]",
+      "expectedStale": null,
+      "names": {
+        "en": {
+          "ok": true,
+          "name": "(¹³C)methyl hydrazinecarboxylate",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        },
+        "zh": {
+          "ok": true,
+          "name": "肼甲酸(¹³C)甲酯",
+          "notes": [],
+          "meta": {
+            "zhUnverified": [
+              "肼、偶氮、三氮烯等氮链化合物的写法",
+              "酰肼及肼甲酸衍生物的写法"
+            ]
+          },
+          "version": 8,
+          "engine": "OpenDraw 1.0.29"
+        }
+      },
+      "sha256": "da1bf95661449b49e21f59bd367038e5078539b32c06f750ca2ddd0a19df35a9"
+    }
+  ]
+}

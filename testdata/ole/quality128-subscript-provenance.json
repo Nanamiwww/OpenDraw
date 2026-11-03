@@ -1,0 +1,13 @@
+{
+  "scope": "Rendering fixtures only, not chemical-name or Office acceptance",
+  "beforeWriterSHA256": "6e906d25c252fcb8119f07a9c3b1a0c2c7f3c10fcf5b5875c2ef7ce96e527a48",
+  "fixedWriterSHA256": "65dc7be3e578f26503c5f6cc877f2cdd3a6f0b3048ed2e1765419c5c1d77e84d",
+  "before": "quality128-subscript-before.emf was captured before the finite U+2080–U+2089 source-writer change. Original inputs are quality128-subscript-input.json. Keep this as a regression snapshot; regenerating it using the current writer would erase the original missing-glyph counterexample.",
+  "after": "quality128-subscript-fixed.emf is the current writer output from the same inputs; tools/test_emf_subscripts.mjs verifies every original character origin/advance, intentional small-font subscript mapping, frame and line geometry.",
+  "plain": "quality128-subscript-plain-before.emf from quality128-subscript-plain-input.json must remain byte-identical with the current writer.",
+  "fonts": ["Arial", "Helvetica", "Times New Roman", "Microsoft YaHei", "SimSun"],
+  "styles": ["regular", "bold", "italic", "bold italic"],
+  "glyphCount": 540,
+  "subscriptDigitCount": 220,
+  "realPayloadEvidence": "Separately captured actual App.generateNames/App.embedPayload input, plus Go memory IStorage and actual App.startEmbedded reload, is recorded by the E01 workflow. This fixture does not replace it."
+}

@@ -1,0 +1,315 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 22,
+  "atoms": [
+    {
+      "el": "Ca",
+      "charge": 2,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -58.46630873682839,
+      "y": 0.45735999999999777,
+      "id": 1,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -25.558308736828387,
+      "y": 6.723158405227391,
+      "id": 2,
+      "rec": 1
+    },
+    {
+      "el": "P",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -13.087634378974542,
+      "y": -0.4770000000000021,
+      "id": 3,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -20.287792784201937,
+      "y": -12.947674357853842,
+      "id": 4,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -0.6160000000000014,
+      "y": -7.677158405227393,
+      "id": 5,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -5.887475973747151,
+      "y": 11.993674357853843,
+      "id": 6,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 28.804000000000002,
+      "y": 6.723158405227391,
+      "id": 7,
+      "rec": 1
+    },
+    {
+      "el": "P",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 41.27467435785385,
+      "y": -0.4770000000000021,
+      "id": 8,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 34.074515952626456,
+      "y": -12.947674357853842,
+      "id": 9,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 53.74630873682839,
+      "y": -7.677158405227393,
+      "id": 10,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 48.47483276308124,
+      "y": 11.993674357853843,
+      "id": 11,
+      "rec": 1
+    }
+  ],
+  "bonds": [
+    {
+      "id": 12,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 13,
+      "a": 3,
+      "b": 4,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 14,
+      "a": 3,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 15,
+      "a": 3,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 16,
+      "a": 7,
+      "b": 8,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 17,
+      "a": 8,
+      "b": 9,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 18,
+      "a": 8,
+      "b": 10,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 19,
+      "a": 8,
+      "b": 11,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "src": {
+          "key": "0029f164e7b23e7d",
+          "topo": "2716aaee0a14e5da",
+          "geo": "488bdcb81aee8d83",
+          "smi": "O=P([O-])(O)O.O=P([O-])(O)O.[Ca+2]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 5,
+        "eng": "OpenDraw 1.0.26"
+      },
+      "x": 0,
+      "y": 25.613674357853846,
+      "text": "calcium didihydrogen phosphate",
+      "id": 20
+    },
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "src": {
+          "key": "0029f164e7b23e7d",
+          "topo": "2716aaee0a14e5da",
+          "geo": "488bdcb81aee8d83",
+          "smi": "O=P([O-])(O)O.O=P([O-])(O)O.[Ca+2]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 5,
+        "eng": "OpenDraw 1.0.26"
+      },
+      "x": 0,
+      "y": 39.66367535785385,
+      "text": "二磷酸二氢钙",
+      "id": 21
+    }
+  ],
+  "arrows": [],
+  "records": [
+    {
+      "id": 1,
+      "name": "",
+      "props": []
+    }
+  ],
+  "checks": []
+}

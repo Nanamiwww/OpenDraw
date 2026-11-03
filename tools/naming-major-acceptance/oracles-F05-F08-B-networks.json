@@ -1,0 +1,945 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Independently authored finite B network/composition cases before corresponding product probe; no database naming lookup or uploaded structure.",
+  "sources": {
+    "IUPAC13-P67.1.3.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.3.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit formulas and names of partial ester salts, P chloridates and amidates"
+    },
+    "IUPAC13-P67.3.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.3.1",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit mixed phosphoric/phosphonic two-P formula and name; acid parent precedence"
+    },
+    "IUPAC13-P72.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.3",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "uide parent for formal added hydride; explicit tetramethylboranuide example"
+    },
+    "IUPAC13-P63.1.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "hydroxy used as a prefix when a senior suffix/ionic parent is selected"
+    },
+    "IUPAC13-P63.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.2 and P-63.2.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "alkoxy prefixes for ether linkages; skeleton and atomic attachment retained"
+    },
+    "IUPAC13-P68.1.5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-68.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "substitutive treatment of organic boron parents; not a claim that the new four-coordinate formula is an explicit book example"
+    },
+    "IUPAC13-P63.1.3-5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.3 and P-63.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "heterol parent and its thiol analogue, applied to neutral tetracoordinate Si"
+    },
+    "IUPAC13-P72.2.2.2.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.2.2.2.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "anions from hydroxy groups by ol-to-olate change, applied to silanol"
+    },
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-77",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "separate cation plus anion naming; one sodium balances one negative charge"
+    },
+    "CCS17-access-gate": {
+      "url": "https://www.chemsoc.org.cn/read/?id=24",
+      "edition": "有机化合物命名原则2017",
+      "read": false,
+      "scope": "needed pages beyond public preview; awaiting lawful local/authorized source"
+    },
+    "CCS17-6.5.4": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.5.4.1–6.5.4.2",
+      "printedPages": [
+        228,
+        229,
+        230,
+        231
+      ],
+      "pdfPages": [
+        254,
+        255,
+        256,
+        257
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        255,
+        256
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "acid salt order, acidic hydrogen, partial ester/cation/organyl order; selected complete local pages, not full-book reproduction"
+    },
+    "CCS17-4.4-table4.3": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "4.4 表4-3；6.5.3.1 表6-10",
+      "printedPages": [
+        149,
+        227,
+        228
+      ],
+      "pdfPages": [
+        175,
+        253,
+        254
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        175
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "amido=氨基替, chlorido=氯替 and explicit P-phenyl replacement acid formulas"
+    },
+    "CCS17-Si-thiol-anion": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.3.1.1–6.3.1.2；6.6.1.1；6.7.3；6.5.4.1",
+      "printedPages": [
+        185,
+        189,
+        248,
+        249,
+        268,
+        229
+      ],
+      "pdfPages": [
+        211,
+        215,
+        274,
+        275,
+        294,
+        255
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        215,
+        275,
+        294,
+        255
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "silane hydrocarbon analogue + SH suffix; ol-derived anion and cation salt order; rule derivation, no claim of a literal trimethylSi example"
+    },
+    "IUPAC13-P67-poly": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.2.1, P-67.2.5.2",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "retained di/tri-P parent acid graph and complete ester naming; uniform complete ester avoids position ambiguity"
+    },
+    "IUPAC13-P67-thio": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.2.3, P-67.1.2.5, P-67.1.3.2, P-67.3.1",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "exact P=S/P-S ester examples, O/S locants; full halide, amidochloridite and acetyloxy examples"
+    },
+    "CCS17-P-thio-halide": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clause": "4.4表4-3、6.5.3.1表6-10、6.5.4.2、6.5.6",
+      "printedPages": [
+        148,
+        149,
+        227,
+        228,
+        230,
+        236
+      ],
+      "pdfPages": [
+        174,
+        175,
+        253,
+        254,
+        256,
+        262
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "thio O/O-prime/S acid distinction, amido/halido insertion and ester ordering; explicit phenylphosphonic dichloride Chinese formula/name"
+    },
+    "IUPAC13-P67-full-amides": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.2.6.1, P-68.3.2",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "explicit full phosphinic-amide/phosphonic-diamide and thio-diamide formulas/names; ordinary diphosphane hydride substitution"
+    },
+    "CCS17-P-amide-chain": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clause": "1.4.1.1；3.2.2；4.4；6.5.8.1",
+      "printedPages": [
+        21,
+        46,
+        149,
+        240
+      ],
+      "pdfPages": [
+        47,
+        72,
+        175,
+        266
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "explicit diphosphane Chinese parent; homologous hydride and amino substitution, acid-to-amide class and N locants; full P names composed as rules, not claimed whole-book examples"
+    },
+    "CCS17-multivalent": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clause": "1.2.3.2；2.2.8.1",
+      "printedPages": [
+        10,
+        11,
+        40,
+        41
+      ],
+      "pdfPages": [
+        36,
+        37,
+        66,
+        67
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "methanediyl and ethane-1,1/1,2-diyl distinguish actual two single attachments; repeated equal characteristic parents; independently reviewed by root"
+    },
+    "IUPAC13-multiplicative-acids": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.3.2; P-68.3.2.3 and general multiplicative nomenclature",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "P,P-prime ethane-diyl bis(phosphonothioate) and ethane-diyl bis(phosphane) explicit primary examples; ordinary acid/ester/salt construction preserves identical actual units"
+    },
+    "IUPAC13-P82-P93": {
+      "urls": [
+        "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+        "https://iupac.qmul.ac.uk/BlueBook/P9.html"
+      ],
+      "clauses": [
+        "P-82.2.1",
+        "P-82.2.4",
+        "P-82.2.5",
+        "P-93.2.1",
+        "P-93.2.4",
+        "P-93.2.6"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "actual supplied isotope at modified parent/fragment word; local non-carbon chirality plus separately nested carbon stereodescriptor, general names without fictitious element stereolocants"
+    },
+    "CCS17-cross-grammar": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clauses": [
+        "5.1(7)",
+        "6.6.1.1–2",
+        "9.2.2"
+      ],
+      "printedPages": [
+        151,
+        248,
+        249,
+        441,
+        442
+      ],
+      "pdfPages": [
+        177,
+        274,
+        275,
+        467,
+        468
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "English-alphabetical substituent order in Chinese, silicon analogues, isotope descriptor immediately before modified name part; no claim that CCS supplies all B-specific parent examples"
+    },
+    "IUPAC13-boron-parent-composition": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clauses": [
+        "P-67.1.4.2",
+        "P-67.2.1",
+        "P-67.2.5.2",
+        "P-67.3.1",
+        "P-68.1.3",
+        "P-68.1.5"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "B3 functional parents and boranyl prefixes, diboric shared-O graph; generic substitution/functional/multiplicative composition, not cluster-borane names"
+    },
+    "CCS17-generic-B-composition": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clauses": [
+        "2.2.1",
+        "2.2.8.1",
+        "3.1",
+        "6.5.4",
+        "6.5.7.1",
+        "6.7.3"
+      ],
+      "printedPages": [
+        29,
+        40,
+        41,
+        44,
+        229,
+        230,
+        237,
+        248,
+        268
+      ],
+      "pdfPages": [
+        55,
+        66,
+        67,
+        70,
+        255,
+        256,
+        263,
+        274,
+        294
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "Generic replacement, multiplicative, BH3 borane, acid/ester/salt/anhydride and ion construction only. Printed248 explicitly excludes boron-specific inorganic nomenclature; B parents are borrowed from corresponding IUPAC inorganic parents, not claimed as CCS B-B examples."
+    },
+    "IUPAC13-P68.1.4.1-substitution": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-68.1.4.1",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Nonacid B-H substitution in retained borinic parent; explicit chloro(ethyl)borinic acid general name independently reread by root, combined with multiplicative naming. Not a whole-name example/PIN."
+    }
+  },
+  "rows": [
+    {
+      "id": "M4-F07-BOB-full-ester",
+      "package": "F07",
+      "smiles": "COB(OC)OB(OC)OC",
+      "ruleFamily": "single-shared-O-B3-pair",
+      "skeletonGroup": "BOB-full-ester",
+      "en": {
+        "name": "tetramethyl diborate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "B,B′-氧叉基二硼酸四甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "tetramethyl B,B′-oxybis(borinate)",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "B,B′-氧叉基二次硼酸四甲酯",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-BOB-methyl-acid",
+      "package": "F07",
+      "smiles": "CB(O)OB(C)O",
+      "ruleFamily": "single-shared-O-B3-pair",
+      "skeletonGroup": "BOB-methyl-acid",
+      "en": {
+        "name": "B,B′-oxybis(methylborinic acid)",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "B,B′-氧叉基二(甲基次硼酸)",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "B,B′-oxybis(methylboronic acid)",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "B,B′-氧叉基二(甲基硼酸)",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-BOB-methyl-ester",
+      "package": "F07",
+      "smiles": "COB(C)OB(C)OC",
+      "ruleFamily": "single-shared-O-B3-pair",
+      "skeletonGroup": "BOB-methyl-ester",
+      "en": {
+        "name": "dimethyl B,B′-oxybis(methylborinate)",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "B,B′-氧叉基二(甲基次硼酸)二甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "diethyl B,B′-oxybis(methylborinate)",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "B,B′-氧叉基二(甲基次硼酸)二乙酯",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-BOB-methyl-dianion",
+      "package": "F07",
+      "smiles": "CB([O-])OB(C)[O-].[Na+].[Na+]",
+      "ruleFamily": "single-shared-O-B3-pair",
+      "skeletonGroup": "BOB-methyl-dianion",
+      "en": {
+        "name": "disodium B,B′-oxybis(methylborinate)",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "B,B′-氧叉基二(甲基次硼酸)二钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium B,B′-oxybis(methylborinate)",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "B,B′-氧叉基二(甲基次硼酸)钠",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-BOB-partial-ester",
+      "package": "F07",
+      "smiles": "COB(O)OB(O)OC",
+      "ruleFamily": "single-shared-O-B3-pair",
+      "skeletonGroup": "BOB-partial-ester",
+      "en": {
+        "name": "B,B′-oxybis(methoxyborinic acid)",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P68.1.4.1-substitution",
+          "IUPAC13-boron-parent-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each borinic BH2OH unit retains its single OH. One nonacid B-H is replaced by methoxy and the other by the shared oxy bridge. Actual B(OH)(OMe)(O-bridge), no O-location aggregation.",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root independently reread P68.1.4.1 and explicit chloro(ethyl)borinic general example before product implementation"
+        }
+      },
+      "zh": {
+        "name": "B,B′-氧叉基二(甲氧基次硼酸)",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition",
+          "IUPAC13-P68.1.4.1-substitution"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "用对应borinic无机母体和已读中文取代/2.2.8多重构词：每单元次硼酸BH2OH的两非酸H由甲氧基与共享氧叉桥分别替换；保留实际OH与B价态。根代理独立核定一般名，非CCS硼专章整例，非PIN。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "B,B′-oxybis(methylborinic acid)",
+            "violation": "connectivity",
+            "reason": "Replaces actual B-O-Me with B-Me, losing one O on each unit."
+          }
+        ],
+        "zh": [
+          {
+            "name": "B,B′-氧叉基二(甲基次硼酸)",
+            "violation": "connectivity",
+            "reason": "将实际B-O-Me误作B-Me，各单元丢一个氧。"
+          }
+        ]
+      },
+      "previousUnresolvedScheme": {
+        "en": {
+          "name": "O,O′-dimethyl dihydrogen B,B′-oxybis(boronate)",
+          "acceptedAlternatives": [],
+          "sourceRefs": [
+            "IUPAC13-boron-parent-composition",
+            "IUPAC13-P67.1.3.2"
+          ],
+          "reviewState": "draft",
+          "claimPIN": false,
+          "proofMode": "rule-derived",
+          "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+        },
+        "zh": {
+          "name": "B,B′-氧叉基二硼酸二氢-O,O′-二甲酯",
+          "acceptedAlternatives": [],
+          "sourceRefs": [
+            "CCS17-generic-B-composition"
+          ],
+          "reviewState": "draft",
+          "claimPIN": false,
+          "proofMode": "generic-rule-derived",
+          "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+        },
+        "negativeAnswers": {
+          "en": [
+            {
+              "name": "O,O-dimethyl dihydrogen B,B′-oxybis(boronate)",
+              "violation": "connectivity",
+              "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+            }
+          ],
+          "zh": [
+            {
+              "name": "B,B′-氧叉基二硼酸二氢-O,O-二甲酯",
+              "violation": "connectivity",
+              "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+            }
+          ]
+        },
+        "reason": "Do not use ambiguous O/O-prime ester labels; retain history and source/parser discrepancy, not accepted alternatives."
+      }
+    },
+    {
+      "id": "M4-F07-BOB-anhydride",
+      "package": "F07",
+      "smiles": "CB(C)OB(C)C",
+      "ruleFamily": "single-shared-O-B3-pair",
+      "skeletonGroup": "BOB-anhydride",
+      "en": {
+        "name": "dimethylborinic anhydride",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "二甲基次硼酸酐",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "dimethylboronic anhydride",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二甲基硼酸酐",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-BB-symmetric-acid",
+      "package": "F07",
+      "smiles": "CB(O)B(C)O",
+      "ruleFamily": "one-ordinary-B-B-functional-parent",
+      "skeletonGroup": "BB-symmetric-acid",
+      "en": {
+        "name": "[hydroxy(methyl)boranyl](methyl)borinic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "[羟基(甲基)硼烷基](甲基)次硼酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "[hydroxy(methyl)boranyl](methyl)boronic acid",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[羟基(甲基)硼烷基](甲基)硼酸",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-BB-acid-ester",
+      "package": "F07",
+      "smiles": "COB(C)B(C)O",
+      "ruleFamily": "one-ordinary-B-B-functional-parent",
+      "skeletonGroup": "BB-acid-ester",
+      "en": {
+        "name": "[methoxy(methyl)boranyl](methyl)borinic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "[甲氧基(甲基)硼烷基](甲基)次硼酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "[hydroxy(methyl)boranyl](methyl)borinic acid",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[羟基(甲基)硼烷基](甲基)次硼酸",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-BB-complete-ester",
+      "package": "F07",
+      "smiles": "COB(C)B(C)OC",
+      "ruleFamily": "one-ordinary-B-B-functional-parent",
+      "skeletonGroup": "BB-complete-ester",
+      "en": {
+        "name": "methyl [methoxy(methyl)boranyl](methyl)borinate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "[甲氧基(甲基)硼烷基](甲基)次硼酸甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl [hydroxy(methyl)boranyl](methyl)borinate",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[羟基(甲基)硼烷基](甲基)次硼酸甲酯",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-BB-single-acid",
+      "package": "F07",
+      "smiles": "CB(C)B(C)O",
+      "ruleFamily": "one-ordinary-B-B-functional-parent",
+      "skeletonGroup": "BB-single-acid",
+      "en": {
+        "name": "(dimethylboranyl)(methyl)borinic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "(二甲基硼烷基)(甲基)次硼酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(dimethylboranyl)(methyl)boronic acid",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(二甲基硼烷基)(甲基)硼酸",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-aryl-trivalent-boronate",
+      "package": "F07",
+      "smiles": "[Na+].OB([O-])c1ccccc1",
+      "ruleFamily": "trivalent-B-O-anion",
+      "skeletonGroup": "aryl-trivalent-boronate",
+      "en": {
+        "name": "sodium hydrogen phenylboronate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "苯基硼酸氢钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium trihydroxy(phenyl)boranuide",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三羟基(苯基)硼酸钠",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M4-F07-BH-trivalent-borinate",
+      "package": "F07",
+      "smiles": "C[BH][O-].[Na+]",
+      "ruleFamily": "trivalent-B-O-anion",
+      "skeletonGroup": "BH-trivalent-borinate",
+      "en": {
+        "name": "sodium methylborinate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-boron-parent-composition",
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual B valence3 and exact B-O-B versus B-B topology; B-H, OH, O- and O-alkyl remain distinct. Functional acid parent retained in B-B branch; no cluster or diborane-hydrogen-count extrapolation. The partial ester ownership locants remain draft: offline OPSIN parsed O,O-prime as two esters on one B; no direct primary example yet resolves the composition."
+      },
+      "zh": {
+        "name": "甲基次硼酸钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-generic-B-composition"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "依据通用构词/取代/多重名与酸酯盐通则组合，借用对应无机功能母体。B-B酸保留功能母体，不借未经核定的二硼烷(4)中文名；O/O′偏酯分布的中文整名待独立复核。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium hydrogen methylboronate",
+            "violation": "connectivity",
+            "reason": "Changes B0 three-sigma/O- into B- four-sigma, functional-parent O count, unit ownership, actual H/ester/counterion count or ester group assignment."
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲基硼酸氢钠",
+            "violation": "connectivity",
+            "reason": "改变B配位/电荷、母体含氧数、单元归属及H/酯/盐计量，不作括号或文字等价。"
+          }
+        ]
+      }
+    }
+  ]
+}

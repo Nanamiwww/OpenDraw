@@ -1,0 +1,498 @@
+{
+  "UTC": "2026-10-31T12:06:49.684021+00:00",
+  "scope": "Final isolated offline naming/application-input regression bound to all932 frozen product inputs before/after. Not EXE, Office, PIN or complete Chinese normative certification.",
+  "version": "1.0.29",
+  "namingRuleVersion": 8,
+  "productFreeze": {
+    "path": "private-evidence/product-freeze-rule8-3.json",
+    "sha256": "552c04e960f7f536c7a1a6f6f27c7cb881a866d490537c135da375cc5789b330",
+    "files": 932,
+    "beforeMismatches": [],
+    "afterMismatches": []
+  },
+  "development": {
+    "structureEntries": 824,
+    "uniqueNormalizedSMILESGraphs": 822,
+    "duplicateEntries": [
+      {
+        "canonical": "CSN",
+        "entries": [
+          {
+            "id": "F04-SII-N",
+            "population": "formal"
+          },
+          {
+            "id": "POST-F04-NS-methyl",
+            "population": "coverage"
+          }
+        ]
+      },
+      {
+        "canonical": "CSN(C)C",
+        "entries": [
+          {
+            "id": "F04-sfen-dialkylamino",
+            "population": "formal"
+          },
+          {
+            "id": "POST-F04-NS-dimethylN",
+            "population": "coverage"
+          }
+        ]
+      }
+    ],
+    "totals": {
+      "formal": {
+        "structures": 702,
+        "structureEntries": 702,
+        "languages": {
+          "en": {
+            "counts": {
+              "correct": 558,
+              "correct-refusal": 132,
+              "model-gated": 12
+            },
+            "newSuccesses": 420,
+            "wrongAnswerChecks": 759,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 5568,
+            "permutationDifferences": 0,
+            "classifierCounterexampleStringChecks": 759,
+            "classifierCounterexampleStringLeaks": 0
+          },
+          "zh": {
+            "counts": {
+              "correct": 553,
+              "correct-refusal": 132,
+              "unimplemented": 5,
+              "model-gated": 12
+            },
+            "newSuccesses": 421,
+            "wrongAnswerChecks": 765,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 5568,
+            "permutationDifferences": 0,
+            "classifierCounterexampleStringChecks": 765,
+            "classifierCounterexampleStringLeaks": 0
+          }
+        }
+      },
+      "coverage": {
+        "structures": 122,
+        "structureEntries": 122,
+        "languages": {
+          "en": {
+            "counts": {
+              "correct": 120,
+              "correct-refusal": 2
+            },
+            "newSuccesses": 107,
+            "wrongAnswerChecks": 173,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 976,
+            "permutationDifferences": 0,
+            "classifierCounterexampleStringChecks": 173,
+            "classifierCounterexampleStringLeaks": 0
+          },
+          "zh": {
+            "counts": {
+              "correct": 119,
+              "correct-refusal": 3
+            },
+            "newSuccesses": 111,
+            "wrongAnswerChecks": 171,
+            "wrongAnswerLeaks": 0,
+            "permutationChecks": 976,
+            "permutationDifferences": 0,
+            "classifierCounterexampleStringChecks": 171,
+            "classifierCounterexampleStringLeaks": 0
+          }
+        }
+      }
+    },
+    "complete": false,
+    "notCorrect": [
+      {
+        "id": "M0-F07-hydroxyboranuide",
+        "population": "formal",
+        "language": "zh",
+        "status": "unimplemented"
+      },
+      {
+        "id": "M0-F07-methoxyboranuide",
+        "population": "formal",
+        "language": "zh",
+        "status": "unimplemented"
+      },
+      {
+        "id": "I02-repeated-partial-phosphate-pending",
+        "population": "formal",
+        "language": "zh",
+        "status": "unimplemented"
+      },
+      {
+        "id": "I02-model-NaCl-water1",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-NaCl-water1",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-NaNO3-water2",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-NaNO3-water2",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-MeNH3Cl-water",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-MeNH3Cl-water",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-K-acetate-ethanol",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-K-acetate-ethanol",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-TMACl-methanol",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-TMACl-methanol",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-Ca-acetate-water",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "I02-model-Ca-acetate-water",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "X01-acid-hydroxy-O18",
+        "population": "formal",
+        "language": "zh",
+        "status": "unimplemented"
+      },
+      {
+        "id": "X01-acid-carbonyl-O18",
+        "population": "formal",
+        "language": "zh",
+        "status": "unimplemented"
+      },
+      {
+        "id": "X02-model-AND-diol",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-AND-diol",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-OR-diol",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-OR-diol",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-rac-bromobutane",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-rac-bromobutane",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-rel-ring",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-rel-ring",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-axis-biaryl",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-axis-biaryl",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-relative-P-C",
+        "population": "formal",
+        "language": "en",
+        "status": "model-gated"
+      },
+      {
+        "id": "X02-model-relative-P-C",
+        "population": "formal",
+        "language": "zh",
+        "status": "model-gated"
+      }
+    ],
+    "executionErrors": [],
+    "invariantFailures": [],
+    "sourceChanged": [],
+    "negativeTestScope": "Classifier counterexample string self-test only: negativeAnswers are passed as synthetic result.name strings to assessLanguage, not sent through the naming engine as perturbed structures. Legacy wrongAnswerChecks/Leaks fields are compatibility aliases."
+  },
+  "fixedRegressions": {
+    "oldNaming": {
+      "checks": 1630,
+      "failures": 0
+    },
+    "bridgeSpiro": {
+      "checks": 574,
+      "failures": 0
+    },
+    "PBSi": {
+      "checks": 3145,
+      "failures": 0
+    }
+  },
+  "executions": {
+    "development824": {
+      "job": "development824",
+      "startedUTC": "2026-10-31T12:06:34.432703+00:00",
+      "completedUTC": "2026-10-31T12:06:37.347309+00:00",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "tools/naming-major-acceptance/run-dev.mjs",
+        "private-evidence/development824.json"
+      ],
+      "cwd": "private-evidence/OpenDraw",
+      "exitCode": 1,
+      "stdoutSHA256": "568a85d3c7535bf45c63fd019da7cb270fed1f0a4550064b5d08e6617aaad6d9",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    "old-naming1630": {
+      "job": "old-naming1630",
+      "startedUTC": "2026-10-31T12:06:34.433483+00:00",
+      "completedUTC": "2026-10-31T12:06:35.975233+00:00",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "tools/test_naming.mjs"
+      ],
+      "cwd": "private-evidence/OpenDraw",
+      "exitCode": 0,
+      "stdoutSHA256": "5d462aeb05f521a42bb0b970359b50298db8ed4e4bf798f9085ffcc966a0afde",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    "vb574": {
+      "job": "vb574",
+      "startedUTC": "2026-10-31T12:06:34.432377+00:00",
+      "completedUTC": "2026-10-31T12:06:34.924249+00:00",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "tools/test_vb.mjs"
+      ],
+      "cwd": "private-evidence/OpenDraw",
+      "exitCode": 0,
+      "stdoutSHA256": "778a415e7ca5c8b800d61da4a0a9bb4775b7aeaaf14a519aa923e58858013abb",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    "pbsi3145": {
+      "job": "pbsi3145",
+      "startedUTC": "2026-10-31T12:06:34.433256+00:00",
+      "completedUTC": "2026-10-31T12:06:35.575754+00:00",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "tools/naming-major-acceptance/test-pbsi.mjs",
+        "private-evidence/pbsi3145.json"
+      ],
+      "cwd": "private-evidence/OpenDraw",
+      "exitCode": 0,
+      "stdoutSHA256": "effedbe5504c330313b257db76c0283568915ed3aefc4ca94c4ec461a6c2f3fb",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    }
+  },
+  "earlierEvidenceOwnerIdentity": [
+    {
+      "name": "chemical1526",
+      "report": "private-evidence/after-rule8-annotated-C-boundary.json",
+      "sha256": "670ead9cf910e41576bd859f341b76917457b7495f14d416402e4da1eb3f248f",
+      "ownerFiles": {
+        "naming.js": "db6504bedfb00e71432492faa9b3535582117ce6e5392f1a1c2c15efa8f58393",
+        "naming-rings.js": "f63b0be55caa8580982165c3ca5b6ec472b1049735d6456454657a8bbf5243cf",
+        "naming-fusion.js": "cf075c8b3805a155dc48078f3c27d782dc85d64bd01c3821e9264514b3fed758",
+        "model.js": "c635a9a6073af460a3635fac183e4962a5c5a0a6014e14de725ec3914e4f7e93",
+        "identity.js": "305336754d0c9829d14a0f63af9aaf96b34c5599a52409e4fde1c6957461566d"
+      },
+      "ownerChanges": [],
+      "notReexecutedInThisFinalRun": true,
+      "scope": "Named chemical/model/identity owner hashes unchanged. Other frontend product files changed; this does not relabel the old entire-product hash as freeze3."
+    },
+    {
+      "name": "identity52",
+      "report": "private-evidence/identity-migration.json",
+      "sha256": "f53cce010e671a708a2f3e33ee3af4da7136de4f50c74aab070481cd4e35e2a9",
+      "ownerFiles": {
+        "naming.js": "db6504bedfb00e71432492faa9b3535582117ce6e5392f1a1c2c15efa8f58393",
+        "naming-rings.js": "f63b0be55caa8580982165c3ca5b6ec472b1049735d6456454657a8bbf5243cf",
+        "naming-fusion.js": "cf075c8b3805a155dc48078f3c27d782dc85d64bd01c3821e9264514b3fed758",
+        "model.js": "c635a9a6073af460a3635fac183e4962a5c5a0a6014e14de725ec3914e4f7e93",
+        "identity.js": "305336754d0c9829d14a0f63af9aaf96b34c5599a52409e4fde1c6957461566d"
+      },
+      "ownerChanges": [],
+      "notReexecutedInThisFinalRun": true,
+      "scope": "Named chemical/model/identity owner hashes unchanged. Other frontend product files changed; this does not relabel the old entire-product hash as freeze3."
+    },
+    {
+      "name": "isotopeOPSIN32",
+      "report": "private-evidence/isotope-opsin-rule8.json",
+      "sha256": "a54c5204c7ef1eb448768c9693abcad11da469c3130fb5242962310c25d3c6b1",
+      "ownerFiles": {
+        "naming.js": "db6504bedfb00e71432492faa9b3535582117ce6e5392f1a1c2c15efa8f58393",
+        "naming-rings.js": "f63b0be55caa8580982165c3ca5b6ec472b1049735d6456454657a8bbf5243cf",
+        "naming-fusion.js": "cf075c8b3805a155dc48078f3c27d782dc85d64bd01c3821e9264514b3fed758",
+        "model.js": "c635a9a6073af460a3635fac183e4962a5c5a0a6014e14de725ec3914e4f7e93",
+        "identity.js": "305336754d0c9829d14a0f63af9aaf96b34c5599a52409e4fde1c6957461566d"
+      },
+      "ownerChanges": [],
+      "notReexecutedInThisFinalRun": true,
+      "scope": "Named chemical/model/identity owner hashes unchanged. Other frontend product files changed; this does not relabel the old entire-product hash as freeze3."
+    }
+  ],
+  "rawFiles": [
+    {
+      "name": "after.json",
+      "bytes": 131783,
+      "sha256": "ed3e8e559e55e95c61966a657e390f10adcbd04b5feeee21da4726add36a1144"
+    },
+    {
+      "name": "before.json",
+      "bytes": 131783,
+      "sha256": "f99c2b68454dd7743f882c899ffee102e45ad4d71d484564db51f35924295eda"
+    },
+    {
+      "name": "development824.execution.json",
+      "bytes": 744,
+      "sha256": "dd1fe116a8fc0c4809c355ec495b7f4a474b64deb104dd2fd769195aac78d97d"
+    },
+    {
+      "name": "development824.json",
+      "bytes": 8627374,
+      "sha256": "d0af30dcde851ff86ce9120cd5ebae6fbf30da0142f4b0fc470121b7ff1799d7"
+    },
+    {
+      "name": "development824.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "development824.stdout.log",
+      "bytes": 1314,
+      "sha256": "568a85d3c7535bf45c63fd019da7cb270fed1f0a4550064b5d08e6617aaad6d9"
+    },
+    {
+      "name": "old-naming1630.execution.json",
+      "bytes": 566,
+      "sha256": "15b9a6c1a913923fedbce21c9f5fc5ac1f52505a69add3499dc70a739e0fe97d"
+    },
+    {
+      "name": "old-naming1630.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "old-naming1630.stdout.log",
+      "bytes": 79148,
+      "sha256": "5d462aeb05f521a42bb0b970359b50298db8ed4e4bf798f9085ffcc966a0afde"
+    },
+    {
+      "name": "pbsi3145.execution.json",
+      "bytes": 734,
+      "sha256": "381b791d1ab86bc6ea52b249eb7bb9f765a5ca990484963610c3987a85141cc7"
+    },
+    {
+      "name": "pbsi3145.json",
+      "bytes": 301339,
+      "sha256": "8642507fe7c8984aae39adb6507e39e66317e6d8f18f17407c9c6f8dcf6cc425"
+    },
+    {
+      "name": "pbsi3145.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "pbsi3145.stdout.log",
+      "bytes": 149,
+      "sha256": "effedbe5504c330313b257db76c0283568915ed3aefc4ca94c4ec461a6c2f3fb"
+    },
+    {
+      "name": "vb574.execution.json",
+      "bytes": 553,
+      "sha256": "c901acee95217a03282e7a9e0165e6e72f3f858f006b4afaeb9fdc0b41758068"
+    },
+    {
+      "name": "vb574.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "vb574.stdout.log",
+      "bytes": 38481,
+      "sha256": "778a415e7ca5c8b800d61da4a0a9bb4775b7aeaaf14a519aa923e58858013abb"
+    }
+  ]
+}

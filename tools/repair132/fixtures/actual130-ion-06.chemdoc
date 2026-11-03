@@ -1,0 +1,323 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 23,
+  "atoms": [
+    {
+      "el": "Cl",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 71.83601454545453,
+      "y": -10.823729090909094,
+      "id": 1,
+      "rec": 1
+    },
+    {
+      "el": "N",
+      "charge": 1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 40.87801454545455,
+      "y": -8.15808909090909,
+      "id": 2,
+      "rec": 1
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 28.40665454545455,
+      "y": -15.35808909090909,
+      "id": 3,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 15.936254545454549,
+      "y": -8.15808909090909,
+      "id": 4,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 15.936254545454549,
+      "y": 6.24191090909091,
+      "id": 5,
+      "rec": 1
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 3.465854545454552,
+      "y": -15.35808909090909,
+      "id": 6,
+      "rec": 1
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -9.00550545454545,
+      "y": -8.15808909090909,
+      "id": 7,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -21.475905454545448,
+      "y": -15.35808909090909,
+      "id": 8,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -21.475905454545448,
+      "y": -29.75808909090909,
+      "id": 9,
+      "rec": 1
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -33.94726545454545,
+      "y": -8.15808909090909,
+      "id": 10,
+      "rec": 1
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -46.41766545454545,
+      "y": -15.35808909090909,
+      "id": 11,
+      "rec": 1
+    }
+  ],
+  "bonds": [
+    {
+      "id": 12,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 13,
+      "a": 3,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 14,
+      "a": 4,
+      "b": 5,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 15,
+      "a": 4,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 16,
+      "a": 6,
+      "b": 7,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 17,
+      "a": 7,
+      "b": 8,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 18,
+      "a": 8,
+      "b": 9,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 19,
+      "a": 8,
+      "b": 10,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 20,
+      "a": 10,
+      "b": 11,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 100,
+      "text": "2-formylhydrazin-1-ium chloride",
+      "id": 21,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "src": {
+          "key": "18483b0e8d97e3b8",
+          "topo": "dc9c3e482cf2f86d",
+          "geo": "488bdcb81aee8d83",
+          "smi": "NNC(=O)NNC(=O)N[NH3+].[Cl-]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 9,
+        "eng": "OpenDraw 1.0.30"
+      }
+    },
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 150,
+      "text": "氯化-2-甲酰基肼-1-正离子",
+      "id": 22,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "src": {
+          "key": "18483b0e8d97e3b8",
+          "topo": "dc9c3e482cf2f86d",
+          "geo": "488bdcb81aee8d83",
+          "smi": "NNC(=O)NNC(=O)N[NH3+].[Cl-]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 9,
+        "eng": "OpenDraw 1.0.30"
+      }
+    }
+  ],
+  "arrows": [],
+  "records": [
+    {
+      "id": 1,
+      "name": "",
+      "props": []
+    }
+  ],
+  "checks": []
+}

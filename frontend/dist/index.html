@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pubchem.ncbi.nlm.nih.gov; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>OpenDraw</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <nav class="menubar" id="menubar" aria-label="菜单"></nav>
+      <div class="quickbar" id="quickbar"></div>
+      <div class="topbar-spacer"></div>
+      <button class="style-switch" id="styleSwitch" type="button" title="文档样式：整个文档的期刊样式（键长、线宽、字号）">
+        <span class="ss-icon" aria-hidden="true"></span>
+        <span class="ss-text"><span class="ss-label">文档样式</span><span class="ss-name" id="styleName">ACS 1996</span><span class="ss-meta" id="styleMeta">键长 14.4 pt　字号 10 pt</span></span>
+        <span class="ss-chev" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="embedbar" id="embedBar" hidden></div>
+    <main class="workspace">
+      <aside class="palette" id="palette" aria-label="绘图工具"></aside>
+      <div class="document-area">
+      <div id="documentTabs" class="document-tabs" aria-label="文档标签页"></div>
+      <section class="canvas-wrap" id="canvasWrap">
+        <div class="empty-state" id="emptyState" hidden>
+          <p class="es-title">画一个结构式</p>
+          <p class="es-sub">也可以拖入结构文件，或按 Ctrl+V 粘贴</p>
+          <div class="es-actions">
+            <button type="button" class="es-main" data-act="draw" title="在画布上开始画：键盘回到画布，中间的说明让开（正在用选择或橡皮擦时换成单键工具）">开始绘制</button>
+            <button type="button" data-act="open" title="打开 .chemdoc，或导入 MOL / SDF / SMILES 文件 (Ctrl+O)">打开或导入…</button>
+          </div>
+          <div class="es-more">
+            <button type="button" class="es-link" data-act="benzene">放一个苯环</button>
+            <button type="button" class="es-link" data-act="name">按名称查找…</button>
+            <button type="button" class="es-link" data-act="smiles">从 SMILES 导入…</button>
+          </div>
+        </div>
+      </section>
+      </div>
+      <div class="ins-float" id="inspectorFloat">
+        <aside class="inspector" id="inspector" aria-label="信息与属性"></aside>
+      </div>
+    </main>
+    <footer class="statusbar" id="statusbar">
+      <span class="sb-hint" id="sbHint"></span>
+      <button type="button" class="sb-cell sb-checks" id="sbChecks" hidden title="打开导入检查"></button>
+      <span class="sb-cell" id="sbCounts"></span>
+      <span class="sb-cell" id="sbSize"></span>
+      <span class="sb-cell sb-zoom" id="sbZoom"></span>
+    </footer>
+  </div>
+  <div id="popups"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

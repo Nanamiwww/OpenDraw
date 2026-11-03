@@ -1,0 +1,377 @@
+// Conversions between the drawing and chemical file formats.
+
+import { parseMolfile, normalizeMol, writeMolfile, isV3000, splitSdfNumbered, sdfMeta, MolfileError } from './molfile.js';
+import { parseLabel, resolveAbbr } from './abbrev.js';
+import { ABBR_COORDS } from './abbrcoords.js';
+import { analyze, atomKind } from './chem.js';
+import { valenceList, writeSmiles } from './smiles.js';
+import * as RDK from './rdkit.js';
+import { Doc, MAX_KEY, MAX_VALUE, MAX_RECORDS, MAX_FIELDS, CHECK_KINDS } from './model.js';
+import { v } from './util.js';
+import { MAX_ISO } from './elements.js';
+import { buildScene } from './render.js';
+
+// ------------------------------------------------------------------
+// label editing
+export function applyLabel(doc, atom, text) {
+  const p = parseLabel(text);
+  atom.hc = null;
+  delete atom.cshow;
+  if (!p) {
+    atom.el = 'C'; atom.label = null; atom.charge = 0; atom.iso = 0;
+    doc.touch();
+    return;
+  }
+  if (p.kind === 'element') {
+    atom.el = p.el; atom.iso = p.iso || 0; atom.charge = p.charge || 0; atom.label = null;
+    if (p.el === 'C' && p.explicit) atom.cshow = true;
+    doc.touch();
+    if (p.hc != null) {
+      const h = analyze(doc).info.get(atom.id)?.h;
+      if (h !== p.hc) { atom.hc = p.hc; doc.touch(); }
+    }
+    return;
+  }
+  atom.el = 'C'; atom.charge = 0; atom.iso = 0;
+  if (p.kind === 'abbr') {
+    const ab = resolveAbbr(p.key);
+    atom.label = text === ab.left && text !== ab.key ? ab.key : text.trim();
+  } else {
+    atom.label = p.text;
+  }
+  doc.touch();
+}
+
+// text that represents the atom when editing its label
+export function labelEditText(doc, atom) {
+  if (atom.label) return atom.label;
+  const h = analyze(doc).info.get(atom.id)?.h || 0;
+  let s = '';
+  if (atom.iso && !(atom.el === 'H' && (atom.iso === 2 || atom.iso === 3))) s += atom.iso;
+  s += atom.el === 'H' && atom.iso === 2 ? 'D' : atom.el === 'H' && atom.iso === 3 ? 'T' : atom.el;
+  if (atom.el !== 'C' || atom.cshow) { if (h) s += 'H' + (h > 1 ? h : ''); }
+  if (atom.charge) s += (Math.abs(atom.charge) > 1 ? Math.abs(atom.charge) : '') + (atom.charge > 0 ? '+' : '-');
+  return s;
+}
+
+// ------------------------------------------------------------------
+// molfile → document
+export function addMolToDoc(doc, mol, opts = {}) {
+  const bl = opts.bondLength || doc.style.bondLength;
+  normalizeMol(mol, bl, opts.center || { x: 0, y: 0 });
+  const ids = [];
+  const res = { atoms: [], bonds: [] };
+  for (const a of mol.atoms) {
+    const at = doc.addAtom(a.x, a.y, { el: a.el, charge: a.charge || 0, iso: a.iso || 0, rad: a.rad || 0 });
+    if (a.hc != null) at.hc = a.hc; // a hydrogen count the file fixed (its valence)
+    if (opts.sid) at.sid = opts.sid;
+    if (a.label) applyLabel(doc, at, a.label);
+    ids.push(at.id);
+    res.atoms.push(at.id);
+  }
+  for (const b of mol.bonds) {
+    const bd = doc.addBond(ids[b.a], ids[b.b], { order: b.order, stereo: b.stereo || '' });
+    if (bd) {
+      if (bd.a !== ids[b.a]) { bd.a = ids[b.a]; bd.b = ids[b.b]; }
+      if (opts.sid) bd.sid = opts.sid;
+      res.bonds.push(bd.id);
+    }
+  }
+  doc.touch();
+  // one file record = one molecule record, so a salt or a named entry keeps its
+  // name, data fields and its pieces together when written back to SDF
+  const name = (mol.name || '').trim();
+  if (opts.record !== false && res.atoms.length && (name || mol.props?.length || doc.fragments(res.atoms).length > 1)) {
+    const rec = doc.addRecord(name, mol.props || []);
+    if (rec) {
+      for (const id of res.atoms) doc.atoms.get(id).rec = rec.id;
+      res.record = rec.id;
+      if ((mol.props || []).some(([k, val]) => String(k).length > MAX_KEY || String(val ?? '').length > MAX_VALUE)) res.truncated = true;
+      if ((mol.props || []).length > MAX_FIELDS) res.fieldsDropped = mol.props.length - MAX_FIELDS;
+    } else res.recordDropped = true;
+  }
+  // what the import could only guess or had to leave out stays with the
+  // structure until the user marks it checked (结构 → 导入检查)
+  const kinds = (mol.notes || []).filter((k) => CHECK_KINDS.includes(k));
+  if (opts.checks !== false && kinds.length && res.atoms.length) {
+    const groupsText = () => {
+      const g = mol.stereoGroups || [];
+      const and = g.filter((x) => x.kind === 'and').length, or = g.filter((x) => x.kind === 'or').length;
+      return [and ? `相对构型（AND）${and} 组` : '', or ? `不确定构型（OR）${or} 组` : ''].filter(Boolean).join('、');
+    };
+    const items = kinds.map((kind) => ({ kind, text: kind === 'sgroups' ? (mol.lostSgroups || []).join('、') : kind === 'nh-guess' ? String(mol.atoms.filter((a) => a.nhGuess).length) : kind === 'stereo-groups' ? groupsText() : '' }));
+    const focus = [];
+    mol.atoms.forEach((a, i) => { if ((a.nhGuess && kinds.includes('nh-guess')) || (a.sgLost && kinds.includes('sgroups')) || (a.stGroup && kinds.includes('stereo-groups'))) focus.push(ids[i]); });
+    const ck = doc.addCheck(opts.source || '', items, focus);
+    if (ck) {
+      for (const id of res.atoms) doc.atoms.get(id).chk = ck.id;
+      res.check = ck.id;
+    }
+  }
+  if (opts.separate !== false) separateFragments(doc, res.atoms, opts.bondLength || doc.style.bondLength);
+  return res;
+}
+
+// Lay out fragments of an imported molecule in a row when they overlap
+// (salts, counter-ions, mixtures).
+export function separateFragments(doc, atomIds, bl) {
+  const frags = doc.fragments(atomIds);
+  if (frags.length < 2) return;
+  const boxes = frags.map((f) => {
+    const fs = new Set(f);
+    const bs = new Set(doc.bondsWithin(fs).map((b) => b.id));
+    const sc = buildScene(doc, { only: { atoms: fs, bonds: bs, texts: new Set(), arrows: new Set() } });
+    return sc.bbox || doc.atomBox(f);
+  });
+  const gap = bl * 0.5;
+  let overlap = false;
+  for (let i = 0; i < boxes.length && !overlap; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j];
+    if (a.x1 - gap < b.x2 && a.x2 + gap > b.x1 && a.y1 - gap < b.y2 && a.y2 + gap > b.y1) { overlap = true; break; }
+  }
+  if (!overlap) return;
+  const order = frags.map((f, i) => i).sort((i, j) => (boxes[i].x1 + boxes[i].x2) - (boxes[j].x1 + boxes[j].x2));
+  const total = order.reduce((s, i) => s + (boxes[i].x2 - boxes[i].x1), 0) + gap * (order.length - 1);
+  const cx = boxes.reduce((s, b) => s + (b.x1 + b.x2) / 2, 0) / boxes.length;
+  const cy = boxes.reduce((s, b) => s + (b.y1 + b.y2) / 2, 0) / boxes.length;
+  let x = cx - total / 2;
+  for (const i of order) {
+    const b = boxes[i];
+    const dx = x - b.x1, dy = cy - (b.y1 + b.y2) / 2;
+    for (const id of frags[i]) { const a = doc.atoms.get(id); a.x += dx; a.y += dy; }
+    x += b.x2 - b.x1 + gap;
+  }
+  doc.touch();
+}
+
+export function parseChemText(text) {
+  // returns {mols:[parsed], kind}
+  // Only trim the end: the first line of a molfile is its (often empty) name.
+  const t = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trimEnd();
+  if (/M {2}END|V2000|V3000/.test(t) || /^\$\$\$\$/m.test(t)) {
+    // an R-group query file (Rgfile) or a reaction (RXN): only its first
+    // structure would be read, without saying so
+    if (/^\$MDL\b/.test(t) || /^\$RGP\b/m.test(t)) { const e = new MolfileError('文件是 R 基团查询文件（Rgfile），本程序还不能表示 R 基团定义，没有读入'); e.unsupported = true; throw e; }
+    if (/^\$RXN\b/.test(t)) { const e = new MolfileError('文件是反应文件（RXN），本程序还不能读入反应，没有读入'); e.unsupported = true; throw e; }
+    const recs = /^\$\$\$\$/m.test(t) ? splitSdfNumbered(t) : [{ text: t, n: 1 }];
+    const mols = [];
+    // records that cannot be read as they are (a coordination bond, a query
+    // bond, an R-group definition…) are left out, each with its reason; the
+    // others of an SD file are read
+    const skipped = [];
+    recs.forEach(({ text: r, n: recNo }) => {
+      const mb = r;
+      let m;
+      try {
+        try {
+          // V2000 and V3000 are both read here (V3000 with coordinates, charges,
+          // isotopes, radicals, wedges and abbreviations as written)
+          m = parseMolfile(mb);
+        } catch (e) {
+          // aromatic bonds we cannot resolve: let RDKit try before giving up. RDKit takes
+          // any Kekulé structure it finds, so its N–H placement is not checked: flag it.
+          // A V3000 record our reader cannot parse goes to RDKit as well; one it
+          // understood but cannot hold (e.unsupported) does not.
+          const v3 = isV3000(mb);
+          const wantsRdkit = !e.integrity && !e.unsupported && (e.aromatic || v3);
+          if (wantsRdkit && !RDK.rdkitReady()) {
+            // not this record's fault: the whole file waits for RDKit
+            const err = new Error(`${e.message}（需要 RDKit 处理，RDKit 仍在加载或加载失败，请稍后再打开）`);
+            err.rdkitPending = true;
+            throw err;
+          }
+          const conv = wantsRdkit ? RDK.toV2000(mb) : null;
+          if (!conv) throw e;
+          m = parseMolfile(conv);
+          if (e.aromatic) m.notes = [...(m.notes || []), 'rdkit-kekule'];
+        }
+      } catch (e) {
+        if (recs.length === 1 || e.rdkitPending) throw e;
+        // a format problem gives its reason; anything else is this program's
+        // failure on that record, and is said to be
+        const reason = e instanceof MolfileError ? e.message : `读取这条记录时程序出错（${e.message || e}），可能是文件不规范，也可能是本程序的问题`;
+        skipped.push({ n: recNo, name: sdfMeta(r).name, reason });
+        return;
+      }
+      // name and data fields come from the record as written (RDKit conversions drop them)
+      const meta = sdfMeta(r);
+      m.name = meta.name;
+      m.props = meta.props;
+      mols.push(m);
+    });
+    if (!mols.length && skipped.length) throw new Error(skipped.length > 1 ? `${skipped.length} 条记录都没能读入，第 1 条：${skipped[0].reason}` : skipped[0].reason);
+    return { mols, kind: 'mol', skipped };
+  }
+  return { mols: [], kind: 'smiles' };
+}
+
+// a mass number as written in a SMILES ([13C], [2H]): checked before RDKit
+// reads it, which keeps 16 bits only ([65536C] would come back as carbon
+// without one, [65549C] as carbon-13)
+function checkSmilesIsotopes(smiles) {
+  const base = smiles.trim().split(/\s+/)[0];
+  for (const m of base.matchAll(/\[(\d+)/g)) {
+    if (Number(m[1]) <= MAX_ISO) continue;
+    const e = new MolfileError(`质量数 ${m[1].length > 12 ? m[1].slice(0, 12) + '…' : m[1]} 无效（可读入 1–${MAX_ISO}），没有读入这个结构`);
+    e.unsupported = true;
+    throw e;
+  }
+}
+
+export function smilesToMol(smiles) {
+  checkSmilesIsotopes(smiles);
+  const mb = RDK.smilesToMolblock(smiles.trim(), (candidate, identity) => {
+    const parsed = parseMolfile(candidate), scratch = new Doc();
+    addMolToDoc(scratch, parsed, { separate: false, record: false });
+    const graph = buildGraph(scratch);
+    // Check the actual native-model route as well as RDKit's own MOL. Use
+    // the naming writer and both export formats; atom order is unchanged.
+    return ['auto', 'V3000'].every(version => RDK.mappedDepictionIdentity(
+      writeMolfile(graph, { bondLength: scratch.style.bondLength, version })
+    ) === identity);
+  });
+  if (!mb) return null;
+  return parseMolfile(mb);
+}
+
+// ------------------------------------------------------------------
+// document → chemical graph (abbreviations expanded)
+export function buildGraph(doc, atomIds = null, opts = {}) {
+  const ids = atomIds ? [...atomIds] : [...doc.atoms.keys()];
+  const set = new Set(ids);
+  const an = analyze(doc);
+  const atoms = [];
+  const bonds = [];
+  const map = new Map();
+  const warnings = [];
+  const fixedH = new Set();
+  for (const id of ids) {
+    const a = doc.atoms.get(id);
+    if (!a) continue;
+    const kind = atomKind(a);
+    const bl = doc.styleOf(a).bondLength;
+    if (kind.kind === 'element') {
+      map.set(id, atoms.length);
+      fixedH.add(atoms.length);
+      atoms.push({ el: a.el, charge: a.charge || 0, iso: a.iso || 0, rad: a.rad || 0, h: an.info.get(id)?.h || 0, hFixed: a.hc != null, x: a.x, y: a.y, docId: id });
+    } else if (kind.kind === 'abbr' && opts.expand !== false && ABBR_COORDS[kind.abbr.key]) {
+      // place the expansion so the attachment atom sits on the label and the
+      // group points away from the parent atom
+      const coords = ABBR_COORDS[kind.abbr.key];
+      const nb = doc.neighbors(id).find((n) => set.has(n.atom.id));
+      const ang = nb ? Math.atan2(a.y - nb.atom.y, a.x - nb.atom.x) : 0;
+      const base = atoms.length;
+      coords.atoms.forEach(([el, charge, iso, x, y], i) => {
+        const rel = v.rot({ x: x - 1, y }, ang);
+        atoms.push({ el, charge, iso, rad: 0, h: null, x: a.x + rel.x * bl, y: a.y + rel.y * bl, docId: i === 0 ? id : null });
+      });
+      map.set(id, base);
+      for (const [i, j, o] of coords.bonds) bonds.push({ a: base + i, b: base + j, order: o, stereo: '' });
+    } else {
+      map.set(id, atoms.length);
+      fixedH.add(atoms.length);
+      atoms.push({ el: '*', dummy: true, alias: a.label || '*', charge: 0, iso: 0, rad: 0, h: 0, x: a.x, y: a.y, docId: id });
+      warnings.push(a.label || '?');
+    }
+  }
+  for (const b of doc.bonds.values()) {
+    if (set.has(b.a) !== set.has(b.b)) {
+      // a bond to outside the part: that atom's open valence is left to the
+      // reader (no valence written for it)
+      const k = map.get(set.has(b.a) ? b.a : b.b);
+      if (k != null) atoms[k].cut = true;
+      continue;
+    }
+    if (!set.has(b.a)) continue;
+    const ia = map.get(b.a), ib = map.get(b.b);
+    if (ia == null || ib == null) continue;
+    bonds.push({ a: ia, b: ib, order: b.order, stereo: b.stereo || '', docBond: b.id });
+  }
+  // implicit hydrogens for expanded atoms
+  const sum = atoms.map(() => 0);
+  for (const b of bonds) { sum[b.a] += b.order; sum[b.b] += b.order; }
+  atoms.forEach((a, i) => {
+    if (fixedH.has(i) || a.dummy) return;
+    const vl = valenceList(a.el, a.charge || 0) || [];
+    a.h = 0;
+    for (const val of vl) if (val >= sum[i]) { a.h = val - sum[i]; break; }
+  });
+  return { atoms, bonds, map, warnings };
+}
+
+// explicit hydrogen counts that differ from the default are written as
+// bracket atoms in SMILES; for the molfile, add explicit H via valence (RDKit
+// recomputes implicit H, so non-default counts get an explicit count field).
+export function graphToMolfile(graph, opts = {}) {
+  return writeMolfile(graph, opts);
+}
+
+export function docToMolfile(doc, atomIds = null, opts = {}) {
+  const g = buildGraph(doc, atomIds, opts);
+  const mb = writeMolfile(addExplicitHydrogens(g), { bondLength: doc.style.bondLength, name: opts.name || '', version: opts.version || 'auto' });
+  return { molblock: mb, graph: g };
+}
+
+// Atoms whose drawn H count differs from what a reader would infer (radicals
+// aside) get explicit H atoms so the chemistry round-trips exactly.
+function addExplicitHydrogens(g) {
+  const out = { atoms: g.atoms.map((a) => ({ ...a })), bonds: g.bonds.map((b) => ({ ...b })) };
+  const sum = out.atoms.map(() => 0);
+  for (const b of out.bonds) { sum[b.a] += b.order; sum[b.b] += b.order; }
+  const n = out.atoms.length;
+  for (let i = 0; i < n; i++) {
+    const a = out.atoms[i];
+    if (a.dummy || a.h == null) continue;
+    const vl = valenceList(a.el, a.charge || 0);
+    let def = 0;
+    if (vl && vl.length) { for (const val of vl) if (val >= sum[i] + (a.rad === 1 ? 1 : a.rad === 2 ? 2 : 0)) { def = val - sum[i] - (a.rad === 1 ? 1 : a.rad === 2 ? 2 : 0); break; } }
+    if (a.h !== def && a.h > 0 && (a.h > def || !vl)) {
+      // add the missing hydrogens explicitly
+      for (let k = 0; k < a.h; k++) {
+        const ang = (k / a.h) * Math.PI * 2 + 0.3;
+        out.atoms.push({ el: 'H', charge: 0, iso: 0, rad: 0, h: 0, x: a.x + Math.cos(ang) * 8, y: a.y + Math.sin(ang) * 8 });
+        out.bonds.push({ a: i, b: out.atoms.length - 1, order: 1, stereo: '' });
+      }
+      // no implicit ones left: the writer gives it a valence of its bond total
+      // (else a reader tops P with 4 H up to PH5)
+      a.h = 0;
+      a.hExplicit = true;
+    }
+  }
+  return out;
+}
+
+export function graphSmilesFallback(g) {
+  // (a very long chain that RDKit did not take would overrun the recursive
+  // writer: no SMILES then, rather than an error in the panel)
+  try {
+    return writeSmiles({ atoms: g.atoms.map((a) => ({ el: a.el, charge: a.charge, iso: a.iso, h: a.h || 0, dummy: a.dummy, rad: a.rad })), bonds: g.bonds });
+  } catch (e) {
+    if (e instanceof RangeError) return null;
+    throw e;
+  }
+}
+
+// SMILES / InChI for a set of atoms (RDKit when available); opts.lite: SMILES
+// and the RDKit check only
+export function identifiers(doc, atomIds = null, opts = {}) {
+  const { molblock, graph } = docToMolfile(doc, atomIds);
+  if (!graph.atoms.length) return null;
+  let smiles = null, inchi = null, key = null, stereo = null, desc = null, rdkitOk = false;
+  // too large for RDKit's recursion (rdkit.js): not handed to it at all
+  const large = RDK.rdkitReady() && RDK.tooLarge(molblock);
+  if (RDK.rdkitReady() && !large) {
+    smiles = RDK.canonicalSmiles(molblock);
+    rdkitOk = !!smiles; // false: RDKit rejected the structure (valence/charge it cannot accept)
+    if (!opts.lite) {
+      if (!graph.warnings.length) {
+        const ii = RDK.inchiInfo(molblock);
+        if (ii) { inchi = ii.inchi; key = ii.key; }
+      }
+      stereo = RDK.stereoTags(molblock);
+      desc = RDK.descriptors(molblock);
+    }
+  }
+  if (!smiles) smiles = graphSmilesFallback(graph);
+  return { smiles, inchi, key, stereo, desc, molblock, graph, rdkit: RDK.rdkitReady(), rdkitOk, large };
+}

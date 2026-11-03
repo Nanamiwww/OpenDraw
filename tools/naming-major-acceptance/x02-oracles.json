@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "provenance": "Independent rule-derived development expectations committed before X02 tuning. These are general systematic names, not a claim of PIN or a verbatim book example. Nuclear/chiral inputs have not been sent online.",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P6.html#P-62.2.4.1.2",
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-66.1.1.3.1.2",
+    "https://iupac.qmul.ac.uk/BlueBook/P9.html#P-93.2.1"
+  ],
+  "chineseSources": "CCS2017 printed p181/PDF207 permits the IUPAC2013 superscript attachment-position convention for distinguishing polyamine nitrogens; standard amine and substituent assembly. P/C stereo expected labels independently obtained from the existing RDKit CIP interface only, before naming changes. P labels apply locally to a mononuclear P parent; C labels are inside the separately nested substituent; no fictitious P-letter stereolocant.",
+  "cases": [
+    {
+      "id": "X02-geminal-two-N",
+      "smiles": "CNC(NC)CC",
+      "en": "N¹,N′¹-dimethylpropane-1,1-diamine",
+      "zh": "N¹,N′¹-二甲基丙-1,1-二胺",
+      "bad": [
+        "N¹,N¹-dimethylpropane-1,1-diamine",
+        "N¹,N³-dimethylpropane-1,3-diamine"
+      ],
+      "badZh": [
+        "N¹,N¹-二甲基丙-1,1-二胺",
+        "N¹,N³-二甲基丙-1,3-二胺"
+      ],
+      "family": "compound-N-locants"
+    },
+    {
+      "id": "X02-geminal-four-N",
+      "smiles": "CN(C)C(N(C)C)CC",
+      "en": "N¹,N¹,N′¹,N′¹-tetramethylpropane-1,1-diamine",
+      "zh": "N¹,N¹,N′¹,N′¹-四甲基丙-1,1-二胺",
+      "bad": [
+        "N¹,N¹,N¹,N¹-tetramethylpropane-1,1-diamine",
+        "N¹,N¹,N³,N³-tetramethylpropane-1,3-diamine"
+      ],
+      "badZh": [
+        "N¹,N¹,N¹,N¹-四甲基丙-1,1-二胺",
+        "N¹,N¹,N³,N³-四甲基丙-1,3-二胺"
+      ],
+      "family": "compound-N-locants"
+    },
+    {
+      "id": "X02-geminal-order",
+      "smiles": "CCNC(NC)CC",
+      "en": "N¹-ethyl-N′¹-methylpropane-1,1-diamine",
+      "zh": "N¹-乙基-N′¹-甲基丙-1,1-二胺",
+      "bad": [
+        "N¹-ethyl-N¹-methylpropane-1,1-diamine",
+        "N¹-methyl-N′¹-ethylpropane-1,1-diamine"
+      ],
+      "badZh": [
+        "N¹-乙基-N¹-甲基丙-1,1-二胺",
+        "N¹-甲基-N′¹-乙基丙-1,1-二胺"
+      ],
+      "family": "compound-N-locants"
+    },
+    {
+      "id": "X02-geminal-degree",
+      "smiles": "CN(C)C(NC)CC",
+      "en": "N¹,N¹,N′¹-trimethylpropane-1,1-diamine",
+      "zh": "N¹,N¹,N′¹-三甲基丙-1,1-二胺",
+      "bad": [
+        "N¹,N′¹,N′¹-trimethylpropane-1,1-diamine",
+        "N¹,N¹,N³-trimethylpropane-1,3-diamine"
+      ],
+      "badZh": [
+        "N¹,N′¹,N′¹-三甲基丙-1,1-二胺",
+        "N¹,N¹,N³-三甲基丙-1,3-二胺"
+      ],
+      "family": "compound-N-locants"
+    },
+    {
+      "id": "X02-PC-SR",
+      "smiles": "C[C@H](O)[P@](=O)(C)c1ccccc1",
+      "en": "(S)-[(1R)-1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone",
+      "zh": "(S)-[(1R)-1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮",
+      "bad": [
+        "(R)-[(1R)-1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone",
+        "(S)-[1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone"
+      ],
+      "badZh": [
+        "(R)-[(1R)-1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮",
+        "(S)-[1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮"
+      ],
+      "family": "P-C-stereo"
+    },
+    {
+      "id": "X02-PC-SS",
+      "smiles": "C[C@@H](O)[P@](=O)(C)c1ccccc1",
+      "en": "(S)-[(1S)-1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone",
+      "zh": "(S)-[(1S)-1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮",
+      "bad": [
+        "(S)-[(1R)-1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone",
+        "[(1S)-1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone"
+      ],
+      "badZh": [
+        "(S)-[(1R)-1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮",
+        "[(1S)-1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮"
+      ],
+      "family": "P-C-stereo"
+    },
+    {
+      "id": "X02-PC-RR",
+      "smiles": "C[C@H](O)[P@@](=O)(C)c1ccccc1",
+      "en": "(R)-[(1R)-1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone",
+      "zh": "(R)-[(1R)-1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮",
+      "bad": [
+        "(S)-[(1R)-1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone",
+        "(R)-[(1S)-1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone"
+      ],
+      "badZh": [
+        "(S)-[(1R)-1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮",
+        "(R)-[(1S)-1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮"
+      ],
+      "family": "P-C-stereo"
+    },
+    {
+      "id": "X02-PC-PIII",
+      "smiles": "C[C@H](O)[P@](C)c1ccccc1",
+      "en": "(1R)-1-[(R)-methyl(phenyl)phosphanyl]ethan-1-ol",
+      "zh": "(1R)-1-[(R)-甲基(苯基)亚膦基]乙-1-醇",
+      "bad": [
+        "(1S)-1-[(R)-methyl(phenyl)phosphanyl]ethan-1-ol",
+        "(1R)-1-[methyl(phenyl)phosphanyl]ethan-1-ol"
+      ],
+      "badZh": [
+        "(1S)-1-[(R)-甲基(苯基)亚膦基]乙-1-醇",
+        "(1R)-1-[甲基(苯基)亚膦基]乙-1-醇"
+      ],
+      "family": "P-C-stereo"
+    }
+  ],
+  "errata": [
+    {
+      "case": "X02-PC-PIII",
+      "previous": {
+        "id": "X02-PC-PIII",
+        "smiles": "C[C@H](O)[P@](C)c1ccccc1",
+        "en": "(R)-[(1R)-1-hydroxyethyl](methyl)(phenyl)phosphane",
+        "zh": "(R)-[(1R)-1-羟基乙基](甲基)(苯基)磷烷",
+        "bad": [
+          "(S)-[(1R)-1-hydroxyethyl](methyl)(phenyl)phosphane",
+          "(R)-[1-hydroxyethyl](methyl)(phenyl)phosphane"
+        ],
+        "badZh": [
+          "(S)-[(1R)-1-羟基乙基](甲基)(苯基)磷烷",
+          "(R)-[1-羟基乙基](甲基)(苯基)磷烷"
+        ],
+        "family": "P-C-stereo"
+      },
+      "reason": "Independent parent-class review P41: an alcohol suffix is senior to an unsubstituted P(III) hydride parent. The draft P-parent oracle was invalid; corrected before adding the missing phosphanyl-prefix CIP map. The initial failure and oracle remain in x02-initial-results.json."
+    }
+  ]
+}

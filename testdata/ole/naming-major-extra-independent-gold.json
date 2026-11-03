@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "scope": "Three independently frozen general-systematic golds appended to the five existing E01 cases before final-source capture. No candidate product output used as expected. Not a PIN or a book literal-example claim.",
+  "rows": [
+    {
+      "id": "P3-central-monoester",
+      "smiles": "OP(=O)(O)OP(=O)(OC)OP(=O)(O)O",
+      "en": "O³-methyl tetrahydrogen triphosphate",
+      "zh": "三磷酸四氢-O³-甲酯",
+      "independentOracle": {
+        "file": "independent-certified-P3-two.json",
+        "id": "PB-pending-P3-central-monoester",
+        "sha256": "cc4de3920f5c506ad48cee8e67f1ff12c1738d8923ae4f5fc7ae62cf0f015f1e",
+        "sources": ["IUPAC2013 P67.2.1/P67.2.2.1/P67.2.5.2", "CCS2017 printed229-230/428-429"],
+        "proof": "P1-O2-P3-O4-P5; actual OH2/0/2, OR0/1/0, PH0/0/0. The sole OMe is attached to central P3; four acid H stay at the two terminal P centres."
+      }
+    },
+    {
+      "id": "diphosphate-explicit31P",
+      "smiles": "CO[31P](=O)(OC)OP(=O)(OC)OC",
+      "en": "tetramethyl (1-³¹P)diphosphate",
+      "zh": "(1-³¹P)二磷酸四甲酯",
+      "independentOracle": {
+        "file": "independent-certified-initial3.json",
+        "id": "PB-pending-two-P-given-nuclide",
+        "sha256": "5f0e9a0e58a7dcc5809e49e74eaec9ee65c598194ed05d0df7e366be20925086",
+        "sources": ["IUPAC2013 P67.2.5.2/P82.2/P82.5.2", "CCS2017 printed229-230/441-442"],
+        "proof": "Both P have oxo1/OR2/OH0/PH0. The one explicitly drawn 31P receives lower existing P1 locant at the final isotope tie; natural abundance is not a reason to discard the specified label."
+      }
+    },
+    {
+      "id": "mixed-two-P-retained-PH1",
+      "smiles": "COP(=O)(OC)O[PH](=O)OC",
+      "en": "methyl [(dimethoxyphosphoryl)oxy]phosphinate",
+      "zh": "[(二甲氧基膦酰基)氧基]次膦酸甲酯",
+      "independentOracle": {
+        "file": "independent-PH1-general-oracles.json",
+        "id": "M0-F05-mixed-two-P-original",
+        "sha256": "53a35e11481db688e32f1b082085deb83b43aa22d6861271403493ad2d8b74c9",
+        "sources": ["IUPAC2013 P15.1/P42.3-P42.4/P67.1.2.4.2/P67.1.4", "CCS2017 printed147-148/229-230"],
+        "proof": "Select the actual PH1 centre as phosphinic acid H2P(O)(OH), replace exactly one skeletal H with the complete O-P fragment, then methyl-esterify its unique OH. Final selected P has PH1/OH0/OMe1/oxo1/bridgeO1; remote P has PH0/OH0/OMe2/oxo1/bridgeO1. The source-conflict phosphonate literal is not accepted."
+      }
+    }
+  ]
+}

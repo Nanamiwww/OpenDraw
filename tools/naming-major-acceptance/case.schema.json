@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "opendraw:naming-major-case:1.0.0",
+  "title": "OpenDraw major naming case contract 1.0.0",
+  "type": "object",
+  "required": [
+    "id",
+    "package",
+    "ruleFamily",
+    "skeletonGroup",
+    "population",
+    "split",
+    "input",
+    "provenance",
+    "languagePlan"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "package": {
+      "enum": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "I01",
+        "I02",
+        "I03",
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "X01",
+        "X02"
+      ]
+    },
+    "ruleFamily": {
+      "type": "string",
+      "minLength": 1
+    },
+    "skeletonGroup": {
+      "type": "string",
+      "minLength": 1
+    },
+    "population": {
+      "enum": [
+        "formal",
+        "exploratory",
+        "coverage"
+      ]
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "holdout"
+      ]
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "smiles": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document": {
+          "type": "object",
+          "required": [
+            "format",
+            "text"
+          ],
+          "properties": {
+            "format": {
+              "const": "mol"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "chemicalInterfaceVersion": {
+          "const": 1
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "smiles"
+          ]
+        },
+        {
+          "required": [
+            "document"
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "kind",
+        "origin"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "languagePlan": {
+      "type": "object",
+      "required": [
+        "en",
+        "zh"
+      ],
+      "properties": {
+        "en": {
+          "$ref": "#/$defs/languagePlan"
+        },
+        "zh": {
+          "$ref": "#/$defs/languagePlan"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "languagePlan": {
+      "type": "object",
+      "required": [
+        "baselineStatus",
+        "role",
+        "expectedStatus",
+        "normativeExpected"
+      ],
+      "properties": {
+        "baselineStatus": {
+          "enum": [
+            "named",
+            "refused",
+            "not-run"
+          ]
+        },
+        "role": {
+          "enum": [
+            "target",
+            "control",
+            "reject",
+            "model-gate"
+          ]
+        },
+        "expectedStatus": {
+          "enum": [
+            "name",
+            "refuse",
+            "gated-name"
+          ]
+        },
+        "normativeExpected": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/oracle"
+            }
+          ]
+        },
+        "gate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "required": [
+                "requires"
+              ],
+              "properties": {
+                "requires": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "executableGuardFixture": {
+                  "type": "boolean"
+                },
+                "plainDisconnectedGraphMustRefuse": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "negativeAnswers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/negativeAnswer"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "enum": [
+                  "target",
+                  "control"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expectedStatus": {
+                "const": "name"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "reject"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expectedStatus": {
+                "const": "refuse"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "model-gate"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "gate"
+            ],
+            "properties": {
+              "expectedStatus": {
+                "const": "gated-name"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "oracle": {
+      "type": "object",
+      "required": [
+        "name",
+        "sourceRefs",
+        "reviewState"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acceptedAlternatives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reviewState": {
+          "enum": [
+            "draft",
+            "verified"
+          ]
+        },
+        "claimPIN": {
+          "type": "boolean"
+        }
+      }
+    },
+    "negativeAnswer": {
+      "type": "object",
+      "required": [
+        "name",
+        "violation",
+        "reason"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "violation": {
+          "enum": [
+            "connectivity",
+            "bond-order",
+            "charge",
+            "hydrogen",
+            "isotope",
+            "stereo",
+            "locant",
+            "multiplicity",
+            "stoichiometry",
+            "tautomer",
+            "grammar",
+            "model-relation"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "description": "contract.mjs adds cross-field release and exposure checks: verified source independence, no empty/fuzzy oracle, no exposed holdout, no refused control, no self-generated reference, separate new-success denominator. JSON-schema conformance alone does not mean an oracle is normatively complete."
+}

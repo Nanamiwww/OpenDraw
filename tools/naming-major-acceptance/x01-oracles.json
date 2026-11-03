@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "provenance": "Independent X01 rule-derived expectations committed before implementation, with exact atom-site negative controls. General systematic nomenclature only. Original 250 seeds remain development examples, not heldouts.",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P8.html#P-82.6.4",
+    "https://iupac.qmul.ac.uk/BlueBook/P8.html#P-82.2.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P7.html#P-74.2.1.2",
+    "https://iupac.qmul.ac.uk/BlueBook/P8.html#P-82.2.2.2"
+  ],
+  "chineseSources": "CCS2017 9.2.2 printed441–442/PDF467–468 places the nuclide descriptor before the affected name part, with necessary site locants; 6.2.5 printed184/PDF210 uses amine+氧化物 and ring N numerical oxide locants; 6.5.4.2 printed229–231 defines acid–organyl ester order. The functional O/nuclide organyl locants below are explicit rule combinations, not quoted book examples and not a proof from English back-translation.",
+  "cases": [
+    {
+      "id": "X01-ester-single-O",
+      "smiles": "CC(=O)[18O]C",
+      "en": "¹⁸O-methyl ethan(¹⁸O₁)oate",
+      "zh": "乙(¹⁸O₁)酸-¹⁸O-甲酯",
+      "bad": [
+        "O-methyl ethan(¹⁸O₁)oate",
+        "methyl acetate"
+      ],
+      "badZh": [
+        "乙(¹⁸O₁)酸-O-甲酯",
+        "乙酸甲酯"
+      ],
+      "family": "ester-O-site",
+      "proof": "P82.6.4 ethyl-propanoate example, independently shortened both carbon chains without changing the O–organyl attachment."
+    },
+    {
+      "id": "X01-ester-carbonyl-O",
+      "smiles": "CC(=[18O])OC",
+      "en": "O-methyl ethan(¹⁸O₁)oate",
+      "zh": "乙(¹⁸O₁)酸-O-甲酯",
+      "bad": [
+        "¹⁸O-methyl ethan(¹⁸O₁)oate",
+        "methyl acetate"
+      ],
+      "badZh": [
+        "乙(¹⁸O₁)酸-¹⁸O-甲酯",
+        "乙酸甲酯"
+      ],
+      "family": "ester-O-site",
+      "proof": "P82.6.4 carbonyl-labelled example, same local operation. O and 18O are organyl locants, 18O1 in parentheses is the acid-part descriptor."
+    },
+    {
+      "id": "X01-ester-official-ether-O",
+      "smiles": "CCC(=O)[18O]CC",
+      "en": "¹⁸O-ethyl propan(¹⁸O₁)oate",
+      "zh": "丙(¹⁸O₁)酸-¹⁸O-乙酯",
+      "bad": [
+        "O-ethyl propan(¹⁸O₁)oate",
+        "ethyl propanoate"
+      ],
+      "badZh": [
+        "丙(¹⁸O₁)酸-O-乙酯",
+        "丙酸乙酯"
+      ],
+      "family": "ester-O-site",
+      "proof": "Exact English formula/name example P82.6.4."
+    },
+    {
+      "id": "X01-ester-official-carbonyl-O",
+      "smiles": "CCC(=[18O])OCC",
+      "en": "O-ethyl propan(¹⁸O₁)oate",
+      "zh": "丙(¹⁸O₁)酸-O-乙酯",
+      "bad": [
+        "¹⁸O-ethyl propan(¹⁸O₁)oate",
+        "ethyl propanoate"
+      ],
+      "badZh": [
+        "丙(¹⁸O₁)酸-¹⁸O-乙酯",
+        "丙酸乙酯"
+      ],
+      "family": "ester-O-site",
+      "proof": "Exact English formula/name example P82.6.4."
+    },
+    {
+      "id": "X01-ester-two-masses",
+      "smiles": "CC(=[17O])[18O]C",
+      "en": "¹⁸O-methyl ethan(¹⁷O₁,¹⁸O₁)oate",
+      "zh": "乙(¹⁷O₁,¹⁸O₁)酸-¹⁸O-甲酯",
+      "bad": [
+        "¹⁷O-methyl ethan(¹⁷O₁,¹⁸O₁)oate",
+        "¹⁸O-methyl ethan(¹⁸O₂)oate"
+      ],
+      "badZh": [
+        "乙(¹⁷O₁,¹⁸O₁)酸-¹⁷O-甲酯",
+        "乙(¹⁸O₂)酸-¹⁸O-甲酯"
+      ],
+      "family": "ester-O-site"
+    },
+    {
+      "id": "X01-Noxide-amine",
+      "smiles": "C[N+](C)(C)[18O-]",
+      "en": "N,N-dimethylmethanamine N-(¹⁸O)oxide",
+      "zh": "N,N-二甲基甲胺(¹⁸O)氧化物",
+      "bad": [
+        "N,N-dimethylmethanamine N-oxide",
+        "N,N-dimethyl(¹⁸O)methanamine N-oxide"
+      ],
+      "badZh": [
+        "N,N-二甲基甲胺氧化物",
+        "N,N-二甲基(¹⁸O)甲胺氧化物"
+      ],
+      "family": "Noxide-O-site"
+    },
+    {
+      "id": "X01-Noxide-ring",
+      "smiles": "[18O-][n+]1ccccc1",
+      "en": "pyridine 1-(¹⁸O)oxide",
+      "zh": "吡啶 1-(¹⁸O)氧化物",
+      "bad": [
+        "pyridine 1-oxide",
+        "(¹⁸O)pyridine 1-oxide"
+      ],
+      "badZh": [
+        "吡啶 1-氧化物",
+        "(¹⁸O)吡啶 1-氧化物"
+      ],
+      "family": "Noxide-O-site"
+    },
+    {
+      "id": "X01-Noxide-fused",
+      "smiles": "[18O-][n+]1ccc2ccccc2c1",
+      "en": "isoquinoline 2-(¹⁸O)oxide",
+      "zh": "异喹啉 2-(¹⁸O)氧化物",
+      "bad": [
+        "quinoline 1-(¹⁸O)oxide",
+        "isoquinoline 2-oxide"
+      ],
+      "badZh": [
+        "喹啉 1-(¹⁸O)氧化物",
+        "异喹啉 2-氧化物"
+      ],
+      "family": "Noxide-O-site"
+    },
+    {
+      "id": "X01-acid-ring-one",
+      "smiles": "O=[13C](O)C1CCC(CC1)C(=O)O",
+      "en": "4-carboxycyclohexane-1-(¹³C)carboxylic acid",
+      "zh": "4-羧基环己烷-1-(¹³C)甲酸",
+      "bad": [
+        "cyclohexane-1,4-dicarboxylic acid",
+        "4-carboxy(1-¹³C)cyclohexane-1-carboxylic acid"
+      ],
+      "badZh": [
+        "环己烷-1,4-二甲酸",
+        "4-羧基(1-¹³C)环己烷-1-甲酸"
+      ],
+      "family": "isotope-distinct-principal-groups",
+      "proof": "P82.2.2.2 modified group selected as suffix; carbon isotope belongs to external COOH C, not ring C."
+    },
+    {
+      "id": "X01-acid-ring-both",
+      "smiles": "O=[13C](O)C1CCC(CC1)[13C](=O)O",
+      "en": "cyclohexane-1,4-di[(¹³C)carboxylic acid]",
+      "zh": "环己烷-1,4-二[(¹³C)甲酸]",
+      "bad": [
+        "cyclohexane-1,4-di[(¹⁴C)carboxylic acid]",
+        "(1,4-¹³C₂)cyclohexane-1,4-dicarboxylic acid"
+      ],
+      "badZh": [
+        "环己烷-1,4-二[(¹⁴C)甲酸]",
+        "(1,4-¹³C₂)环己烷-1,4-二甲酸"
+      ],
+      "family": "isotope-identical-principal-groups",
+      "proof": "P82.2.2.2 identical nuclear substitution at equivalent positions allows grouped suffixes; each carboxylic-acid descriptor has one 13C, not a descriptor claiming two within each repeated group."
+    },
+    {
+      "id": "X01-acid-ring-masses-geminal",
+      "smiles": "O=[13C](O)C1([14C](=O)O)CCCCC1",
+      "en": "1-(¹³C)carboxycyclohexane-1-(¹⁴C)carboxylic acid",
+      "zh": "1-(¹³C)羧基环己烷-1-(¹⁴C)甲酸",
+      "bad": [
+        "1-(¹³C)carboxycyclohexane-1-(¹³C)carboxylic acid",
+        "1-carboxycyclohexane-1-(¹⁴C)carboxylic acid"
+      ],
+      "badZh": [
+        "1-(¹³C)羧基环己烷-1-(¹³C)甲酸",
+        "1-羧基环己烷-1-(¹⁴C)甲酸"
+      ],
+      "family": "isotope-distinct-principal-groups",
+      "proof": "Same formula/name relationship as P82.2.2.2 fourth cyclohexane example: equal isotope count/element, higher mass group cited as suffix."
+    },
+    {
+      "id": "X01-acid-ring-masses-separated",
+      "smiles": "O=[13C](O)C1CCC(CC1)[14C](=O)O",
+      "en": "4-(¹³C)carboxycyclohexane-1-(¹⁴C)carboxylic acid",
+      "zh": "4-(¹³C)羧基环己烷-1-(¹⁴C)甲酸",
+      "bad": [
+        "4-(¹⁴C)carboxycyclohexane-1-(¹³C)carboxylic acid",
+        "1-(¹³C)carboxycyclohexane-1-(¹⁴C)carboxylic acid"
+      ],
+      "badZh": [
+        "4-(¹⁴C)羧基环己烷-1-(¹³C)甲酸",
+        "1-(¹³C)羧基环己烷-1-(¹⁴C)甲酸"
+      ],
+      "family": "isotope-distinct-principal-groups"
+    },
+    {
+      "id": "X01-acid-benzene",
+      "smiles": "O=[13C](O)c1ccc(C(=O)O)cc1",
+      "en": "4-carboxybenzene-1-(¹³C)carboxylic acid",
+      "zh": "4-羧基苯-1-(¹³C)甲酸",
+      "bad": [
+        "4-carboxycyclohexane-1-(¹³C)carboxylic acid",
+        "benzene-1,4-dicarboxylic acid"
+      ],
+      "badZh": [
+        "4-羧基环己烷-1-(¹³C)甲酸",
+        "苯-1,4-二甲酸"
+      ],
+      "family": "isotope-distinct-principal-groups"
+    }
+  ]
+}

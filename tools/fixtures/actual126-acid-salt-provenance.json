@@ -1,0 +1,43 @@
+{
+  "origin": "Freshly extracted delivered 1.0.26 source; actual unmodified frontend generated these files in headless Edge, no name/gen fields manually changed. Not native Windows EXE evidence.",
+  "source": "private-evidence/OpenDraw-1.0.26-src.zip",
+  "sourceSHA256": "a35b165448bf2648c5ea7073d39d65842c7f6d7625b62aa45ea5d342ab264a71",
+  "samples": [
+    {
+      "name": "actual126-calcium-hydrogen-carbonate",
+      "smiles": "[Ca+2].OC(=O)[O-].OC(=O)[O-]",
+      "names": [
+        "calcium dihydrogen carbonate",
+        "二碳酸氢钙"
+      ],
+      "sha256": "36f4c514f7e7420de8c3cfe9158d39878d6d76dd1d5b5a40e1c90ce58de23392"
+    },
+    {
+      "name": "actual126-calcium-hydrogen-sulfate",
+      "smiles": "[Ca+2].OS(=O)(=O)[O-].OS(=O)(=O)[O-]",
+      "names": [
+        "calcium dihydrogen sulfate",
+        "二硫酸氢钙"
+      ],
+      "sha256": "9c575d91c908d22a4eeba235ef2692f85859a2f01611dc66915d8bb22fb37296"
+    },
+    {
+      "name": "actual126-calcium-dihydrogen-phosphate",
+      "smiles": "[Ca+2].OP(=O)(O)[O-].OP(=O)(O)[O-]",
+      "names": [
+        "calcium didihydrogen phosphate",
+        "二磷酸二氢钙"
+      ],
+      "sha256": "5afdfe9dd9bd4854dde2278abf3e7a3788edfcaa41c80aeaff0f40a1f04fd638"
+    },
+    {
+      "name": "actual126-sodium-hydrogen-carbonate",
+      "smiles": "[Na+].OC(=O)[O-]",
+      "names": [
+        "sodium hydrogen carbonate",
+        "碳酸氢钠"
+      ],
+      "sha256": "44dc25bcd14b0f0aaba53e097fbd16ae5c72c3e975a97fbf8ec66810c766bd49"
+    }
+  ]
+}

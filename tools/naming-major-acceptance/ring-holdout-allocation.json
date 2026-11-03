@@ -1,0 +1,1164 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "coverage/ID allocation only, independent author to instantiate before any engine run",
+  "plannedStructures": 51,
+  "actualStructures": 0,
+  "slots": [
+    {
+      "id": "HOLD-R01-target-01",
+      "package": "R01",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one P/B/Si unsaturated3–7 ring",
+        "bounded O/N/S co-ring",
+        "ordinary C substitution / OH",
+        "standard saturated P/B/Si control",
+        "two exotic centres / charged or oversized ring boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R01-target-02",
+      "package": "R01",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one P/B/Si unsaturated3–7 ring",
+        "bounded O/N/S co-ring",
+        "ordinary C substitution / OH",
+        "standard saturated P/B/Si control",
+        "two exotic centres / charged or oversized ring boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R01-target-03",
+      "package": "R01",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one P/B/Si unsaturated3–7 ring",
+        "bounded O/N/S co-ring",
+        "ordinary C substitution / OH",
+        "standard saturated P/B/Si control",
+        "two exotic centres / charged or oversized ring boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R01-target-04",
+      "package": "R01",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one P/B/Si unsaturated3–7 ring",
+        "bounded O/N/S co-ring",
+        "ordinary C substitution / OH",
+        "standard saturated P/B/Si control",
+        "two exotic centres / charged or oversized ring boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R01-target-05",
+      "package": "R01",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one P/B/Si unsaturated3–7 ring",
+        "bounded O/N/S co-ring",
+        "ordinary C substitution / OH",
+        "standard saturated P/B/Si control",
+        "two exotic centres / charged or oversized ring boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R01-control-01",
+      "package": "R01",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one P/B/Si unsaturated3–7 ring",
+        "bounded O/N/S co-ring",
+        "ordinary C substitution / OH",
+        "standard saturated P/B/Si control",
+        "two exotic centres / charged or oversized ring boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R01-control-02",
+      "package": "R01",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one P/B/Si unsaturated3–7 ring",
+        "bounded O/N/S co-ring",
+        "ordinary C substitution / OH",
+        "standard saturated P/B/Si control",
+        "two exotic centres / charged or oversized ring boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R01-reject-01",
+      "package": "R01",
+      "role": "reject",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one P/B/Si unsaturated3–7 ring",
+        "bounded O/N/S co-ring",
+        "ordinary C substitution / OH",
+        "standard saturated P/B/Si control",
+        "two exotic centres / charged or oversized ring boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R01-reject-02",
+      "package": "R01",
+      "role": "reject",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one P/B/Si unsaturated3–7 ring",
+        "bounded O/N/S co-ring",
+        "ordinary C substitution / OH",
+        "standard saturated P/B/Si control",
+        "two exotic centres / charged or oversized ring boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-target-01",
+      "package": "R02",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-target-02",
+      "package": "R02",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-target-03",
+      "package": "R02",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-target-04",
+      "package": "R02",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-target-05",
+      "package": "R02",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-target-06",
+      "package": "R02",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-control-01",
+      "package": "R02",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-control-02",
+      "package": "R02",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-reject-01",
+      "package": "R02",
+      "role": "reject",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R02-reject-02",
+      "package": "R02",
+      "role": "reject",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one cyclic S=O/SO2/P=O centre",
+        "different ring sizes and ordinary suffix placement",
+        "ring-carbon isotope or specified carbon stereochemistry",
+        "neutral normal-valence ring control",
+        "multiple high-valence centres and high-centre stereo / oxygen-isotope boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-target-01",
+      "package": "R03",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-target-02",
+      "package": "R03",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-target-03",
+      "package": "R03",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-target-04",
+      "package": "R03",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-target-05",
+      "package": "R03",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-target-06",
+      "package": "R03",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-target-07",
+      "package": "R03",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-target-08",
+      "package": "R03",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-control-01",
+      "package": "R03",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-control-02",
+      "package": "R03",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-control-03",
+      "package": "R03",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-reject-01",
+      "package": "R03",
+      "role": "reject",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R03-reject-02",
+      "package": "R03",
+      "role": "reject",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "single carbon spiro atom with one existing polycycle",
+        "different3–7 saturated monocycle",
+        "N/O/S existing mono component",
+        "OH/ketone/lactam with primed locants",
+        "ring-carbon isotope and specified carbon stereochemistry",
+        "ordinary all-monocyclic spiro / fused controls",
+        "heterospiro / multiple polycyclic components boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-target-01",
+      "package": "R04",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-target-02",
+      "package": "R04",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-target-03",
+      "package": "R04",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-target-04",
+      "package": "R04",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-target-05",
+      "package": "R04",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-target-06",
+      "package": "R04",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-target-07",
+      "package": "R04",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-control-01",
+      "package": "R04",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-control-02",
+      "package": "R04",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-reject-01",
+      "package": "R04",
+      "role": "reject",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R04-reject-02",
+      "package": "R04",
+      "role": "reject",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "one1–3carbon bridge on an existing benzofused carbocycle",
+        "bridge carbon OH/ketone vs aromatic OH",
+        "ordinary C substitution / isotope / specified carbon stereochemistry",
+        "known unbridged fused/vonBaeyer controls",
+        "heterobridge / multiple bridges / unsupported decomposition boundaries"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R05-target-01",
+      "package": "R05",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "two independently ranked N/O benzo-fused parent groups",
+        "implicit fusion descriptor and component locant priority",
+        "two indicated-H or partially hydrogenated identical components",
+        "one OH/NH2/COOH suffix with primed locants",
+        "existing unchanged assemblies and fixed parent controls",
+        "unsupported larger or mixed parent relation boundary"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R05-target-02",
+      "package": "R05",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "two independently ranked N/O benzo-fused parent groups",
+        "implicit fusion descriptor and component locant priority",
+        "two indicated-H or partially hydrogenated identical components",
+        "one OH/NH2/COOH suffix with primed locants",
+        "existing unchanged assemblies and fixed parent controls",
+        "unsupported larger or mixed parent relation boundary"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R05-target-03",
+      "package": "R05",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "two independently ranked N/O benzo-fused parent groups",
+        "implicit fusion descriptor and component locant priority",
+        "two indicated-H or partially hydrogenated identical components",
+        "one OH/NH2/COOH suffix with primed locants",
+        "existing unchanged assemblies and fixed parent controls",
+        "unsupported larger or mixed parent relation boundary"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R05-target-04",
+      "package": "R05",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "two independently ranked N/O benzo-fused parent groups",
+        "implicit fusion descriptor and component locant priority",
+        "two indicated-H or partially hydrogenated identical components",
+        "one OH/NH2/COOH suffix with primed locants",
+        "existing unchanged assemblies and fixed parent controls",
+        "unsupported larger or mixed parent relation boundary"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R05-target-05",
+      "package": "R05",
+      "role": "target",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "two independently ranked N/O benzo-fused parent groups",
+        "implicit fusion descriptor and component locant priority",
+        "two indicated-H or partially hydrogenated identical components",
+        "one OH/NH2/COOH suffix with primed locants",
+        "existing unchanged assemblies and fixed parent controls",
+        "unsupported larger or mixed parent relation boundary"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R05-control-01",
+      "package": "R05",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "two independently ranked N/O benzo-fused parent groups",
+        "implicit fusion descriptor and component locant priority",
+        "two indicated-H or partially hydrogenated identical components",
+        "one OH/NH2/COOH suffix with primed locants",
+        "existing unchanged assemblies and fixed parent controls",
+        "unsupported larger or mixed parent relation boundary"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R05-control-02",
+      "package": "R05",
+      "role": "control",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "two independently ranked N/O benzo-fused parent groups",
+        "implicit fusion descriptor and component locant priority",
+        "two indicated-H or partially hydrogenated identical components",
+        "one OH/NH2/COOH suffix with primed locants",
+        "existing unchanged assemblies and fixed parent controls",
+        "unsupported larger or mixed parent relation boundary"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    },
+    {
+      "id": "HOLD-R05-reject-01",
+      "package": "R05",
+      "role": "reject",
+      "materialized": false,
+      "engineRun": false,
+      "usedForTuning": false,
+      "coverageRequirements": [
+        "two independently ranked N/O benzo-fused parent groups",
+        "implicit fusion descriptor and component locant priority",
+        "two indicated-H or partially hydrogenated identical components",
+        "one OH/NH2/COOH suffix with primed locants",
+        "existing unchanged assemblies and fixed parent controls",
+        "unsupported larger or mixed parent relation boundary"
+      ],
+      "sourceRequirements": [
+        "English primary clauses actually read; derive complete name or explicit refusal boundary",
+        "Chinese CCS2017 relevant full page and formula visually checked; clearly label composed derivation",
+        "Distinct explicit graph with isotope/stereo/protonation, authored independently of engine output",
+        "Do not use any of250 seen structures, currentR dev/coverage or their exposed close copies as a holdout"
+      ],
+      "releaseGate": "A slot has no graph/oracle yet and does not count as a formal case or a passed check."
+    }
+  ]
+}

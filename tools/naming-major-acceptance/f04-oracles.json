@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "postExposurePrincipalAmineErratum": "2026-10-31: first blind F04-02 review exposed a missed principal-group condition. Prior proofs treated amino as an unrestricted substituent of sulfane. IUPAC P62.2.1.3 requires a principal amino group on a heteroatom to be expressed as a suffix, while P62.2.1.2/62.2.2 permit the azane route. CCS2017 6.2.1 print179/PDF205 makes the amino-prefix permission conditional on not being principal; 6.6.2.1 print251/PDF277 permits nitrogen hydride substitution; print190/PDF216 gives R硫基. The two development rows below preserve their old exact answers and old rationale in previousOracle. Original blind/coverage oracles and scores are untouched. This is an exposed development correction, never an extra blind success.",
+  "provenance": "Independent formulas and rule-derived expected names committed before F04 implementation. Primary Blue Book clauses actually read: P-65.3.1/Table6.2, P-66.1.1.2, P-66.1.1.3, P-63.4.2.1. Chinese unavailable pages remain gated.",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P6.html#P-65.3.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-66.1.1.2",
+    "https://iupac.qmul.ac.uk/BlueBook/P6.html#P-63.4.2.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-67.1.2.4.1.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-67.1.2.6.1"
+  ],
+  "chineseSources": "CCS2017 printed p224/PDF250 section6.5.2.1; p229/PDF255 section6.5.4.2; p240/PDF266 section6.5.8.1, and p195/PDF221 section6.3.6. The p195 Chinese O-thioperoxol suffix denotes the explicitly drawn S-OH connection; English uses its current SO-thioperoxol convention. Different words are not inferred to mean a changed structure.; CCS2017 printed149/PDF175 table4-3 OH→NH2 氨基替 while an acid OH remains; printed229–230 ester ordering. Sulfuric diamide Chinese remains pending direct normative basis, never inferred from English.; Supplement2026-10-31: CCS2017 print251/PDF277 6.6.2.1 N-parent route for amides; print242/PDF268 acylazane examples; print10/28–29/44/126–127/166–167/18–20 support group derivation, valence, ordering and enclosures. Independent gold was frozen before implementation; old nulls/drafts are retained.",
+  "chineseOracles": [
+    {
+      "smiles": "CS(=O)O",
+      "zh": "甲亚磺酸",
+      "badZh": [
+        "甲磺酸",
+        "乙亚磺酸"
+      ]
+    },
+    {
+      "smiles": "CCC(C)S(=O)O",
+      "zh": "丁-2-亚磺酸",
+      "badZh": [
+        "丁-1-亚磺酸",
+        "丁-2-磺酸"
+      ]
+    },
+    {
+      "smiles": "CS(=O)N",
+      "zh": "甲亚磺酰胺",
+      "badZh": [
+        "甲磺酰胺",
+        "乙亚磺酰胺"
+      ]
+    },
+    {
+      "smiles": "CS(=O)NC",
+      "zh": "N-甲基甲亚磺酰胺",
+      "badZh": [
+        "N-甲基甲磺酰胺",
+        "N-乙基甲亚磺酰胺"
+      ]
+    },
+    {
+      "smiles": "CS(=O)OC",
+      "zh": "甲亚磺酸甲酯",
+      "badZh": [
+        "甲磺酸甲酯",
+        "甲亚磺酸乙酯"
+      ]
+    },
+    {
+      "smiles": "O=S(O)c1ccccc1",
+      "zh": "苯亚磺酸",
+      "badZh": [
+        "苯磺酸",
+        "环己烷亚磺酸"
+      ]
+    },
+    {
+      "smiles": "CSO",
+      "zh": "甲烷-O-硫代过氧醇",
+      "badZh": [
+        "甲烷过氧醇",
+        "乙烷-O-硫代过氧醇"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "F04-SII-N",
+      "smiles": "CSN",
+      "en": "(methylsulfanyl)azane",
+      "zh": "(甲硫基)氮烷",
+      "previousOracle": {
+        "en": "amino(methyl)sulfane",
+        "zh": "氨基(甲基)硫烷",
+        "proof": "General substitutive parent hydride sulfane, standard bonding number2, amino and methyl replacing its two H. CCS2017 printed p192 permits the sulfane parent; amino prefix in table4-1; IUPAC Gold Book S06094 also permits the same sulfenamide structural class. Not a PIN claim.",
+        "error": "Missed the principal-amino condition; same graph and a sulfenamide class definition do not prove that this parent choice is an allowed general name."
+      },
+      "bad": [
+        "amino(methyl)sulfane",
+        "methanesulfinamide",
+        "methylamine"
+      ],
+      "badZh": [
+        "氨基(甲基)硫烷",
+        "甲亚磺酰胺",
+        "甲胺"
+      ],
+      "family": "SII-N",
+      "proof": "Post-exposure independent normative correction before the N-parent patch: IUPAC P62.2.1.2/3 and CCS2017 print179/190/251 require principal NH2 to remain principal; an azane parent bearing one methylsulfanyl/甲硫基 substituent preserves divalent S and N-H2. Rule-derived general name, not a claimed printed whole-name example or PIN."
+    },
+    {
+      "id": "F04-SII-O-ester",
+      "smiles": "CSOC",
+      "en": "methoxy(methyl)sulfane",
+      "zh": "甲氧基(甲基)硫烷",
+      "bad": [
+        "methyl methanesulfinate",
+        "dimethyl sulfide"
+      ],
+      "badZh": [
+        "甲亚磺酸甲酯",
+        "二甲基硫烷"
+      ],
+      "family": "SII-O-ester",
+      "proof": "General substitutive sulfane parent with methyl and methoxy at divalent S, preserving S-O-C. Same CCS p192 mononuclear hydride operation; no obsolete sulfenic-acid suffix in English."
+    },
+    {
+      "id": "F04-sulfate-diester",
+      "smiles": "COS(=O)(=O)OC",
+      "en": "dimethyl sulfate",
+      "zh": "硫酸二甲酯",
+      "bad": [
+        "dimethyl sulfite",
+        "methyl methanesulfonate"
+      ],
+      "badZh": [
+        "亚硫酸二甲酯",
+        "甲磺酸甲酯"
+      ],
+      "family": "sulfate-diester",
+      "proof": "P67 sulfuric acid retained parent and ester functionalization; CCS6.5.4.2 acid-alkyl-ester ordering."
+    },
+    {
+      "id": "F04-sulfate-monoester",
+      "smiles": "COS(=O)(=O)O",
+      "en": "methyl hydrogen sulfate",
+      "zh": "硫酸氢甲酯",
+      "bad": [
+        "dimethyl sulfate",
+        "methyl hydrogen sulfite"
+      ],
+      "badZh": [
+        "硫酸二甲酯",
+        "亚硫酸氢甲酯"
+      ],
+      "family": "sulfate-monoester",
+      "proof": "One OH and one O-methyl retained exactly, P67 partial ester; CCS2017 printed p230 acid-hydrogen-alkyl-ester order."
+    },
+    {
+      "id": "F04-sulfinamide-C1",
+      "smiles": "CS(=O)N",
+      "en": "methanesulfinamide",
+      "bad": [
+        "methanesulfonamide",
+        "ethanesulfinamide"
+      ],
+      "family": "sulfinamide"
+    },
+    {
+      "id": "F04-sulfinamide-N",
+      "smiles": "CS(=O)NC",
+      "en": "N-methylmethanesulfinamide",
+      "bad": [
+        "N-methylmethanesulfonamide",
+        "N-methylethanesulfinamide"
+      ],
+      "family": "sulfinamide"
+    },
+    {
+      "id": "F04-sulfinate",
+      "smiles": "CS(=O)OC",
+      "en": "methyl methanesulfinate",
+      "bad": [
+        "methyl methanesulfonate",
+        "ethyl methanesulfinate"
+      ],
+      "family": "sulfinate"
+    },
+    {
+      "id": "F04-sulfinic-ring",
+      "smiles": "O=S(O)c1ccccc1",
+      "en": "benzenesulfinic acid",
+      "bad": [
+        "benzenesulfonic acid",
+        "cyclohexanesulfinic acid"
+      ],
+      "family": "sulfinic-acid"
+    },
+    {
+      "id": "F04-thioperoxol",
+      "smiles": "CSO",
+      "en": "methane-SO-thioperoxol",
+      "bad": [
+        "methane-OS-thioperoxol",
+        "methaneperoxol"
+      ],
+      "family": "thioperoxol",
+      "note": "P-63.4.2.1 explicitly replaces the former sulfenic-acid suffix; the compound class remains in F04 but its generated name follows the current text."
+    },
+    {
+      "id": "F04-sulfamic-NMe",
+      "smiles": "CNS(=O)(=O)O",
+      "en": "N-methylsulfamic acid",
+      "zh": "N-甲基氨基替硫酸",
+      "bad": [
+        "N-methylsulfurous diamide",
+        "N-ethylsulfamic acid"
+      ],
+      "badZh": [
+        "N-乙基氨基替硫酸",
+        "N-甲基氨基替亚硫酸"
+      ],
+      "family": "sulfamic-acid",
+      "proof": "Independent formula and parent class before implementation; P67.1.2.4.1.1 sulfamic acid parent; P67.1.2.6.1 full OH replacement gives sulfuric diamide, nitrogen primes sorted by substitution degree then alphabetical first prefix. No tautomer or charge rewrite."
+    },
+    {
+      "id": "F04-sulfamic-N2Me",
+      "smiles": "CN(C)S(=O)(=O)O",
+      "en": "N,N-dimethylsulfamic acid",
+      "zh": "N,N-二甲基氨基替硫酸",
+      "bad": [
+        "N-methylsulfamic acid",
+        "N,N-diethylsulfamic acid"
+      ],
+      "badZh": [
+        "N-甲基氨基替硫酸",
+        "N,N-二乙基氨基替硫酸"
+      ],
+      "family": "sulfamic-acid",
+      "proof": "Independent formula and parent class before implementation; P67.1.2.4.1.1 sulfamic acid parent; P67.1.2.6.1 full OH replacement gives sulfuric diamide, nitrogen primes sorted by substitution degree then alphabetical first prefix. No tautomer or charge rewrite."
+    },
+    {
+      "id": "F04-sulfamate-plain",
+      "smiles": "COS(=O)(=O)N",
+      "en": "methyl sulfamate",
+      "zh": "氨基替硫酸甲酯",
+      "bad": [
+        "methyl sulfate",
+        "methyl sulfite"
+      ],
+      "badZh": [
+        "硫酸甲酯",
+        "氨基替亚硫酸甲酯"
+      ],
+      "family": "sulfamate",
+      "proof": "Independent formula and parent class before implementation; P67.1.2.4.1.1 sulfamic acid parent; P67.1.2.6.1 full OH replacement gives sulfuric diamide, nitrogen primes sorted by substitution degree then alphabetical first prefix. No tautomer or charge rewrite."
+    },
+    {
+      "id": "F04-sulfamate-NMe",
+      "smiles": "COS(=O)(=O)NC",
+      "en": "methyl N-methylsulfamate",
+      "zh": "N-甲基氨基替硫酸甲酯",
+      "bad": [
+        "ethyl N-methylsulfamate",
+        "methyl N-ethylsulfamate"
+      ],
+      "badZh": [
+        "N-甲基氨基替硫酸乙酯",
+        "N-乙基氨基替硫酸甲酯"
+      ],
+      "family": "sulfamate",
+      "proof": "Independent formula and parent class before implementation; P67.1.2.4.1.1 sulfamic acid parent; P67.1.2.6.1 full OH replacement gives sulfuric diamide, nitrogen primes sorted by substitution degree then alphabetical first prefix. No tautomer or charge rewrite."
+    },
+    {
+      "id": "F04-sulfamide-N2Me",
+      "smiles": "CNS(=O)(=O)NC",
+      "en": "N,N′-dimethylsulfuric diamide",
+      "bad": [
+        "N,N-dimethylsulfuric diamide",
+        "N,N′-dimethylsulfurous diamide"
+      ],
+      "family": "sulfuric-diamide",
+      "zhDraft": "N,N′-二甲基硫酰二胺",
+      "zhDraftReason": "CCS2017 printed240 has no direct noncarbon diamide name; do not count this draft as verified.",
+      "proof": "Independent formula and parent class before implementation; P67.1.2.4.1.1 sulfamic acid parent; P67.1.2.6.1 full OH replacement gives sulfuric diamide, nitrogen primes sorted by substitution degree then alphabetical first prefix. No tautomer or charge rewrite. Chinese supplement2026-10-31: independent CCS6.6.2.1 print251 explicitly permits an N-parent route for amides; print242 shows acylazane. Actual lambda6-S(O)2-NHMe fragment is stated as a substituted sulfanyl prefix on azane, with all S/N/O bonding and H conserved. The old null Chinese state/draft is preserved; no English alternative is inferred.",
+      "previousChinesePendingState": {
+        "normativeExpected": null,
+        "unverifiedDraft": "N,N′-二甲基硫酰二胺",
+        "sourceBeforeClosureSHA256": "445e4f3ffc5d4705839005462c73180f3d92bfc325009d716144d5babf3a3f2f",
+        "sourceFreeze": "rule7-2",
+        "oldImplementation": "该硫酰二胺的中文规则尚未支持",
+        "reason": "The earlier dedicated sulfamide Chinese stem remained unproven; the new name closes a separate explicitly allowed CCS nitrogen-parent route."
+      },
+      "zh": "甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+      "badZh": [
+        {
+          "name": "二甲基[氨基二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Both methyl groups are on one nitrogen and the other nitrogen is NH2, unlike the required one methyl on each nitrogen."
+        },
+        {
+          "name": "甲基[(甲基氨基)氧亚基-λ⁴-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Only one S=O; target contains two S=O and S(VI)."
+        }
+      ],
+      "chineseNormativeClosure": {
+        "independentGoldFile": "review-and-independent-gold.json",
+        "independentGoldSHA256": "a5b2620d4d68f62295ef6718ad36342e3a294e9b31bddafbc6a05cdc2bcc61d8",
+        "reviewedBeforeProductPatch": true,
+        "sourceIds": [
+          "CCS17-PDF36",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF204",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277"
+        ],
+        "claimPIN": false,
+        "derivation": [
+          "CCS6.6.2.1 explicitly permits amides to be named from a nitrogen parent hydride; use azane as the parent N, not a sulfur-only parent concealing both nitrogens.",
+          "From lambda6-SH6 substitute two O= groups (four parent H), one methylamino group (one parent H), and remove the remaining H for the single free bond to the azane N; S has no H and no OH.",
+          "On NH3 replace two H by one methyl and the exact S-containing fragment; parent N retains one H and fragment N retains one H.",
+          "Methyl precedes the complex methylamino... prefix; within the fragment methylamino precedes oxo. This is a general Chinese name under CCS, not an English acylazane alternative."
+        ],
+        "manualInformationLedger": {
+          "formula": "C2H8N2O2S",
+          "charge": 0,
+          "SbondOrderSum": 6,
+          "S_H": 0,
+          "O_H": 0,
+          "parentN_H": 1,
+          "fragmentN_H": 1,
+          "methylGroups": 2,
+          "doubleS_O": 2,
+          "singleN_S": 2,
+          "N_N": 0
+        },
+        "noEnglishAzaneAlternative": true
+      }
+    },
+    {
+      "id": "F04-sulfamide-N3Me",
+      "smiles": "CN(C)S(=O)(=O)NC",
+      "en": "N,N,N′-trimethylsulfuric diamide",
+      "bad": [
+        "N,N,N′,N′-tetramethylsulfuric diamide",
+        "N,N,N′-trimethylsulfurous diamide"
+      ],
+      "family": "sulfuric-diamide",
+      "zhDraft": "N,N,N′-三甲基硫酰二胺",
+      "proof": "Independent formula and parent class before implementation; P67.1.2.4.1.1 sulfamic acid parent; P67.1.2.6.1 full OH replacement gives sulfuric diamide, nitrogen primes sorted by substitution degree then alphabetical first prefix. No tautomer or charge rewrite. Chinese supplement2026-10-31: independent CCS6.6.2.1 print251 explicitly permits an N-parent route for amides; print242 shows acylazane. Actual lambda6-S(O)2-NHMe fragment is stated as a substituted sulfanyl prefix on azane, with all S/N/O bonding and H conserved. The old null Chinese state/draft is preserved; no English alternative is inferred.",
+      "previousChinesePendingState": {
+        "normativeExpected": null,
+        "unverifiedDraft": "N,N,N′-三甲基硫酰二胺",
+        "sourceBeforeClosureSHA256": "445e4f3ffc5d4705839005462c73180f3d92bfc325009d716144d5babf3a3f2f",
+        "sourceFreeze": "rule7-2",
+        "oldImplementation": "该硫酰二胺的中文规则尚未支持",
+        "reason": "The earlier dedicated sulfamide Chinese stem remained unproven; the new name closes a separate explicitly allowed CCS nitrogen-parent route."
+      },
+      "zh": "二甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+      "badZh": [
+        {
+          "name": "甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Only two methyl groups; target has three."
+        },
+        {
+          "name": "二甲基[(二甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Adds a fourth methyl group in place of the one required remote N-H."
+        }
+      ],
+      "chineseNormativeClosure": {
+        "independentGoldFile": "review-and-independent-gold.json",
+        "independentGoldSHA256": "a5b2620d4d68f62295ef6718ad36342e3a294e9b31bddafbc6a05cdc2bcc61d8",
+        "reviewedBeforeProductPatch": true,
+        "sourceIds": [
+          "CCS17-PDF36",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF204",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277"
+        ],
+        "claimPIN": false,
+        "derivation": [
+          "Use the same independently constructed S(=O)2-NH-CH3 fragment and the direct CCS6.6.2.1 amide/N-parent permission.",
+          "Choose the more substituted N as the azane parent. Replace all three NH3 H by two methyl groups and the S fragment; parent N has zero H, remote N has one H.",
+          "Basic multiplier di does not alter methyl ordering; do not add N/N-prime locants to a one-N parent or confuse the fragment N with that parent.",
+          "CCS Chinese only. Do not add the back-translated English azane name as an IUPAC2013 alternative."
+        ],
+        "manualInformationLedger": {
+          "formula": "C3H10N2O2S",
+          "charge": 0,
+          "SbondOrderSum": 6,
+          "S_H": 0,
+          "O_H": 0,
+          "parentN_H": 0,
+          "fragmentN_H": 1,
+          "methylGroups": 3,
+          "doubleS_O": 2,
+          "singleN_S": 2,
+          "N_N": 0
+        },
+        "noEnglishAzaneAlternative": true
+      }
+    },
+    {
+      "id": "F04-sulfamic-Nphenyl",
+      "smiles": "O=S(=O)(O)Nc1ccccc1",
+      "en": "N-phenylsulfamic acid",
+      "zh": "N-苯基氨基替硫酸",
+      "bad": [
+        "N-cyclohexylsulfamic acid",
+        "N-phenylsulfurous diamide"
+      ],
+      "badZh": [
+        "N-环己基氨基替硫酸",
+        "N-苯基氨基替亚硫酸"
+      ],
+      "family": "sulfamic-aryl-N",
+      "proof": "Independent rule combination before probe: one/two external S centres, P65.3/P66.1.1.2 parent suffixes and N superscript locants; CCS2017 printed224 acid, 229 ester, 240 N-amide substitution, 182 alkylamino and 5.1 principal functional class."
+    },
+    {
+      "id": "F04-sulfinic-carbocycle",
+      "smiles": "O=S(O)C1CC1",
+      "en": "cyclopropanesulfinic acid",
+      "zh": "环丙烷亚磺酸",
+      "bad": [
+        "cyclobutanesulfinic acid",
+        "cyclopropanesulfonic acid"
+      ],
+      "badZh": [
+        "环丁烷亚磺酸",
+        "环丙烷磺酸"
+      ],
+      "family": "sulfinic-ring",
+      "proof": "Independent rule combination before probe: one/two external S centres, P65.3/P66.1.1.2 parent suffixes and N superscript locants; CCS2017 printed224 acid, 229 ester, 240 N-amide substitution, 182 alkylamino and 5.1 principal functional class."
+    },
+    {
+      "id": "F04-sulfinamide-two-Nsub",
+      "smiles": "CS(=O)N(C)C",
+      "en": "N,N-dimethylmethanesulfinamide",
+      "zh": "N,N-二甲基甲亚磺酰胺",
+      "bad": [
+        "N-ethylmethanesulfinamide",
+        "N,N-dimethylmethanesulfonamide"
+      ],
+      "badZh": [
+        "N-乙基甲亚磺酰胺",
+        "N,N-二甲基甲磺酰胺"
+      ],
+      "family": "sulfinamide-N-substitution",
+      "proof": "Independent rule combination before probe: one/two external S centres, P65.3/P66.1.1.2 parent suffixes and N superscript locants; CCS2017 printed224 acid, 229 ester, 240 N-amide substitution, 182 alkylamino and 5.1 principal functional class."
+    },
+    {
+      "id": "F04-sulfinate-aryl-ester",
+      "smiles": "CS(=O)Oc1ccccc1",
+      "en": "phenyl methanesulfinate",
+      "zh": "甲亚磺酸苯酯",
+      "bad": [
+        "phenyl methanesulfonate",
+        "methyl benzenesulfinate"
+      ],
+      "badZh": [
+        "甲磺酸苯酯",
+        "苯亚磺酸甲酯"
+      ],
+      "family": "sulfinate-aryl-ester",
+      "proof": "Independent rule combination before probe: one/two external S centres, P65.3/P66.1.1.2 parent suffixes and N superscript locants; CCS2017 printed224 acid, 229 ester, 240 N-amide substitution, 182 alkylamino and 5.1 principal functional class."
+    },
+    {
+      "id": "F04-sfen-dialkylamino",
+      "smiles": "CSN(C)C",
+      "en": "dimethyl(methylsulfanyl)azane",
+      "zh": "二甲基(甲硫基)氮烷",
+      "previousOracle": {
+        "en": "(dimethylamino)(methyl)sulfane",
+        "zh": "(二甲基氨基)(甲基)硫烷",
+        "proof": "Independent rule combination before probe: one/two external S centres, P65.3/P66.1.1.2 parent suffixes and N superscript locants; CCS2017 printed224 acid, 229 ester, 240 N-amide substitution, 182 alkylamino and 5.1 principal functional class.",
+        "error": "N-side alkylamino prefix was used even though this is the only principal amine. The cited amide/acid clauses did not independently justify that route."
+      },
+      "bad": [
+        "(dimethylamino)(methyl)sulfane",
+        "(dimethylamino)(methyl)-λ⁴-sulfanone",
+        "ethyl(methyl)sulfane"
+      ],
+      "badZh": [
+        "(二甲基氨基)(甲基)硫烷",
+        "(二甲基氨基)(乙基)硫烷",
+        "(二甲基氨基)(甲基)硫烷酮"
+      ],
+      "family": "sulfenamide-N-substitution",
+      "proof": "Post-exposure independent N-parent correction: P62.2.2.1 azane method and CCS2017 print180–182/190/251. Actual N has two methyl substituents, one methylsulfanyl substituent and no H; dimethyl sorts before methylsulfanyl. Neither the S methyl nor one N methyl is moved between atoms. Original incorrect parent-choice proof is preserved above."
+    },
+    {
+      "id": "F04-two-sulfinic-centres",
+      "smiles": "O=S(O)CCS(O)=O",
+      "en": "ethane-1,2-disulfinic acid",
+      "zh": "乙-1,2-二亚磺酸",
+      "bad": [
+        "ethane-1,1-disulfinic acid",
+        "ethane-1,2-disulfonic acid"
+      ],
+      "badZh": [
+        "乙-1,1-二亚磺酸",
+        "乙-1,2-二磺酸"
+      ],
+      "family": "two-SIV-centres",
+      "proof": "Independent rule combination before probe: one/two external S centres, P65.3/P66.1.1.2 parent suffixes and N superscript locants; CCS2017 printed224 acid, 229 ester, 240 N-amide substitution, 182 alkylamino and 5.1 principal functional class."
+    },
+    {
+      "id": "F04-two-sulfinamide-N",
+      "smiles": "CNS(=O)CCS(=O)NC",
+      "en": "N¹,N²-dimethylethane-1,2-disulfinamide",
+      "zh": "N¹,N²-二甲基乙-1,2-二亚磺酰胺",
+      "bad": [
+        "N¹,N¹-dimethylethane-1,2-disulfinamide",
+        "N¹,N²-dimethylethane-1,2-disulfonamide"
+      ],
+      "badZh": [
+        "N¹,N¹-二甲基乙-1,2-二亚磺酰胺",
+        "N¹,N²-二甲基乙-1,2-二磺酰胺"
+      ],
+      "family": "two-SIV-amide-centres",
+      "proof": "Independent rule combination before probe: one/two external S centres, P65.3/P66.1.1.2 parent suffixes and N superscript locants; CCS2017 printed224 acid, 229 ester, 240 N-amide substitution, 182 alkylamino and 5.1 principal functional class."
+    },
+    {
+      "id": "F04-sulfinic-ketone-priority",
+      "smiles": "CC(=O)CS(=O)O",
+      "en": "2-oxopropane-1-sulfinic acid",
+      "zh": "2-氧亚基丙-1-亚磺酸",
+      "bad": [
+        "3-oxopropane-1-sulfinic acid",
+        "2-oxopropane-1-sulfonic acid"
+      ],
+      "badZh": [
+        "3-氧亚基丙-1-亚磺酸",
+        "2-氧亚基丙-1-磺酸"
+      ],
+      "family": "principal-group-priority",
+      "proof": "Independent rule combination before probe: one/two external S centres, P65.3/P66.1.1.2 parent suffixes and N superscript locants; CCS2017 printed224 acid, 229 ester, 240 N-amide substitution, 182 alkylamino and 5.1 principal functional class."
+    },
+    {
+      "id": "F04-sulfino-prefix-acid",
+      "smiles": "O=C(O)CCS(=O)O",
+      "en": "3-sulfinopropanoic acid",
+      "zh": "3-亚磺酸基丙酸",
+      "bad": [
+        "2-sulfinopropanoic acid",
+        "3-sulfopropanoic acid"
+      ],
+      "badZh": [
+        "2-亚磺酸基丙酸",
+        "3-磺酸基丙酸"
+      ],
+      "family": "principal-group-priority",
+      "proof": "Independent rule combination before probe: one/two external S centres, P65.3/P66.1.1.2 parent suffixes and N superscript locants; CCS2017 printed224 acid, 229 ester, 240 N-amide substitution, 182 alkylamino and 5.1 principal functional class."
+    }
+  ],
+  "errata": [
+    {
+      "id": "F04-two-sulfinic-centres",
+      "previousZh": "乙烷-1,2-二亚磺酸",
+      "reason": "Chinese canonical suffix construction follows CCS2017 printed224/PDF250 actual 丁-2-亚磺酸, replacing the alkane ending; English keeps alkane-e for sulfinic suffixes. The draft incorrectly carried the English alkane ending over to Chinese."
+    },
+    {
+      "id": "F04-two-sulfinamide-N",
+      "previousZh": "N¹,N²-二甲基乙烷-1,2-二亚磺酰胺",
+      "reason": "Chinese canonical suffix construction follows CCS2017 printed224/PDF250 actual 丁-2-亚磺酸, replacing the alkane ending; English keeps alkane-e for sulfinic suffixes. The draft incorrectly carried the English alkane ending over to Chinese."
+    },
+    {
+      "id": "F04-sulfinic-ketone-priority",
+      "previousZh": "2-氧亚基丙烷-1-亚磺酸",
+      "reason": "Chinese canonical suffix construction follows CCS2017 printed224/PDF250 actual 丁-2-亚磺酸, replacing the alkane ending; English keeps alkane-e for sulfinic suffixes. The draft incorrectly carried the English alkane ending over to Chinese."
+    }
+  ],
+  "chineseSulfuricDiamideClosure20261031": {
+    "independentGoldSHA256": "a5b2620d4d68f62295ef6718ad36342e3a294e9b31bddafbc6a05cdc2bcc61d8",
+    "priorPendingSnapshotSHA256": "445e4f3ffc5d4705839005462c73180f3d92bfc325009d716144d5babf3a3f2f",
+    "twoFormalCasesOnly": true,
+    "notUnconfirmedDedicatedStem": "Chinese 硫酰二胺 alias still not certified; N-parent general route only.",
+    "noEnglishAzaneAlternative": true
+  }
+}

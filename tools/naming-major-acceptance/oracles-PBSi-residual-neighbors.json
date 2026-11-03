@@ -1,0 +1,702 @@
+{
+  "schemaVersion": 1,
+  "scope": "Four additional independent P/B neighbor graphs; fifth unlabelled control is already formal M1-F05 and is retained only in the small regression fixture. No formal900/new blind credit.",
+  "sources": {
+    "independent-certified-initial3-primary": {
+      "independentGoldSHA256": "5f0e9a0e58a7dcc5809e49e74eaec9ee65c598194ed05d0df7e366be20925086",
+      "file": "independent-certified-initial3.json",
+      "primarySources": {
+        "officialCompleteBookPDF": {
+          "path": "private-evidence/BlueBookV3.pdf",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/PDF/BlueBookV3.pdf",
+          "sha256": "10790680e7edd0582eac0a4d96e4a5fcca9796b4d4189cfef2a67cf6ba4cf0e1",
+          "bytes": 28921980,
+          "pages": 1149
+        },
+        "p82NumberingPage852": {
+          "path": "private-evidence/IUPAC-PDF-page-0852.txt",
+          "sha256": "4dae45ad0e4f8c7a1a8e8a01dfb7472ccd06274be055e55e0e2042be00d5b004"
+        },
+        "originalProposalSHA256": "d0a6c3f07cbea627192bc17ce2e3491a10fafa1ea17997b8473976640c02d945"
+      },
+      "scope": "Exact independent rule-derived general names; not PIN and not copied from product outputs"
+    },
+    "independent-certified-P3-two-primary": {
+      "independentGoldSHA256": "cc4de3920f5c506ad48cee8e67f1ff12c1738d8923ae4f5fc7ae62cf0f015f1e",
+      "file": "independent-certified-P3-two.json",
+      "primarySources": {},
+      "scope": "Exact independent rule-derived general names; not PIN and not copied from product outputs"
+    },
+    "boron5-independent-gold-primary": {
+      "independentGoldSHA256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+      "file": "boron5-independent-gold.json",
+      "primarySources": [
+        {
+          "id": "BB-P68.1.1.1",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-68.1.1.1",
+          "point": "B 标准成键数 3。"
+        },
+        {
+          "id": "BB-P68.1.2",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-68.1.2",
+          "point": "BH3 单价前缀为 boranyl，不用旧 boryl。"
+        },
+        {
+          "id": "BB-P68.1.4.1",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-68.1.4.1",
+          "localPdfPages1": [
+            729,
+            730
+          ],
+          "point": "三个硼酸功能母体有不同 OH/H；methylboranediol 明确不推荐。"
+        },
+        {
+          "id": "BB-P68.1.4.2",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-68.1.4.2",
+          "localPdfPages1": [
+            730,
+            731
+          ],
+          "point": "硼酸侧基用 borane 推导；直接有 hydroxy(methyl)boranyl 与 (dimethylboranyl)oxy 例。"
+        },
+        {
+          "id": "BB-P68.1.5",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-68.1.5 / P-68.1.5.1",
+          "localPdfPages1": [
+            731
+          ],
+          "point": "保留酸母体优于其他后缀；不能把真实 OH 全改成前缀规避酸母体。"
+        },
+        {
+          "id": "BB-P68.1.5.2.1",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-68.1.5.2.1",
+          "localPdfPages1": [
+            732
+          ],
+          "point": "硼烷可用普通取代前缀。"
+        },
+        {
+          "id": "BB-P67.1.4.2",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-67.1.4.2",
+          "point": "硼酸来源的前缀基于 borane。"
+        },
+        {
+          "id": "BB-P42.3",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P4.html",
+          "clause": "P-42.3",
+          "point": "单 B 功能母体中 boronic 高于 borinic；多核母体仍可能提供别的一般或优先路线。"
+        },
+        {
+          "id": "BB-P70.2",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+          "clause": "P-70.2",
+          "point": "阴离子先于中性酸。"
+        },
+        {
+          "id": "BB-P72.2.2.2.1.1",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+          "clause": "P-72.2.2.2.1.1",
+          "point": "酸 OH 去质子形成 ate/ite。"
+        },
+        {
+          "id": "BB-P72.6",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+          "clause": "P-72.6 / P-72.6.2",
+          "point": "分处母体与侧基的负电分别明示；O− 前缀 oxido。"
+        },
+        {
+          "id": "BB-P77",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+          "clause": "P-77",
+          "point": "完整盐需要阳离子/阴离子计量。"
+        },
+        {
+          "id": "BB-P16.5",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+          "clause": "P-16.5 / P-16.5.1.3.1 / P-16.5.2.4 / P-16.5.3.1",
+          "point": "完整括号层次按名称组成；一般名无歧义时可省简单括号，本文件只列确切有限备选。"
+        },
+        {
+          "id": "RB-IR7.2",
+          "url": "https://iupac.qmul.ac.uk/bibliog/RedBook2005.pdf",
+          "clause": "IR-7.2, example 2",
+          "printedPage": 113,
+          "inspectionMode": "official-source searchable text (PDF direct fetch timed out)",
+          "point": "B(OMe)3 明列 trimethoxyborane 为取代名称；支持无酸 OH 的烷氧基硼烷一般路线。"
+        },
+        {
+          "id": "CCS-3.1",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "3.1 表3-1",
+          "printedPages": [
+            44
+          ],
+          "pdfPages1": [
+            70
+          ],
+          "point": "BH3 中文母体为硼烷。"
+        },
+        {
+          "id": "CCS-3.11",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "3.11 表3-10",
+          "printedPages": [
+            126,
+            127
+          ],
+          "pdfPages1": [
+            152,
+            153
+          ],
+          "point": "母体氢化物失 H 形成单游离价的前缀基。"
+        },
+        {
+          "id": "CCS-5.5.2",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "5.5.2(1)(2)",
+          "printedPages": [
+            166,
+            167
+          ],
+          "pdfPages1": [
+            192,
+            193
+          ],
+          "point": "简单数词不参与英文词序；进一步取代的基团看完整名。"
+        },
+        {
+          "id": "CCS-1.3.5.5",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "1.3.5.5",
+          "printedPages": [
+            18,
+            19,
+            20
+          ],
+          "pdfPages1": [
+            44,
+            45,
+            46
+          ],
+          "point": "复杂基团与嵌套括号保留。"
+        },
+        {
+          "id": "CCS-6.3.4.1",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "6.3.4.1",
+          "printedPages": [
+            191
+          ],
+          "pdfPages1": [
+            217
+          ],
+          "point": "R′O− 侧基可挂到适当母体氢化物上；这里与硼烷/硼烷基通则组合。"
+        },
+        {
+          "id": "CCS-6.6-boundary",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "6.6 前言",
+          "printedPages": [
+            248
+          ],
+          "pdfPages1": [
+            274
+          ],
+          "point": "硼有机化合物习惯归无机规则，本节未列硼专章；不能反推任何中文保留酸词根。"
+        },
+        {
+          "id": "CCS-6.7.3",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "6.7.3",
+          "printedPages": [
+            268
+          ],
+          "pdfPages1": [
+            294
+          ],
+          "point": "四甲基硼(烷)负离子是 B− 四 σ；酸根规则以已知酸名为前提，不自动给 borinic/boronic 中文词根。"
+        }
+      ],
+      "scope": "Exact independent rule-derived general names; not PIN and not copied from product outputs"
+    },
+    "IUPAC-CCS-PH1-general-independent": {
+      "goldFile": "independent-PH1-general-oracles.json",
+      "goldSHA256": "53a35e11481db688e32f1b082085deb83b43aa22d6861271403493ad2d8b74c9",
+      "basis": {
+        "private-evidence/BlueBookV3.pdf": "10790680e7edd0582eac0a4d96e4a5fcca9796b4d4189cfef2a67cf6ba4cf0e1",
+        "private-evidence/IUPAC-PDF-page-0085.txt": "aa05ea67d8c0236c1cb71a4466868280f6f403332d8b0c224ba2f5ad65a6ba8f",
+        "private-evidence/IUPAC-PDF-page-0086.txt": "8ef35efd0c95989d61b2c9cb4000f75cec514fa40cfb39dc4cf99d1cd265a616",
+        "private-evidence/IUPAC-PDF-page-0358.txt": "a11a098edebfeccbd7beb3129f5b139ba894bf91f06fcf69858eab18c14ccef8",
+        "private-evidence/IUPAC-PDF-page-0359.txt": "805911a7396b78ce526387e1d45a6b7c9e9a111fab3df8faca699c0dc08deea7",
+        "private-evidence/IUPAC-PDF-page-0698.txt": "9e788b5983bd4cb5315acbe5e752e261e35a093a4feaf267c548de60f845c1de",
+        "private-evidence/IUPAC-PDF-page-0705.txt": "166d828322f49c5d44aa82222287a188eec02859414b3bd4f9d73afcd99104fb",
+        "private-evidence/IUPAC-PDF-page-0706.txt": "234ece30a15ba109cbcc4d06eab391662aa3282d30c8f0322f4da0da5507d033",
+        "private-evidence/IUPAC-PDF-page-0708.txt": "ca9976dee43c0a21bc7beda96beb436b7b17a17076cc995dc5099e53a86ece2b",
+        "private-evidence/IUPAC-PDF-page-0722.txt": "e8eec62e2e944097167a13eed4f6120fa5504299506d725c657619de7f28d87b",
+        "private-evidence/IUPAC-PDF-page-0723.txt": "6611f50f25da766b599f9c9256c481aa636a1d32b4b033fb0d797a90ddcd789f"
+      },
+      "scope": "Certified actual-PH1 general construction only. Earlier general route remains unadjudicated, not an automatic chemical wrong-answer control; official conflicting literal excluded from accepted aliases."
+    }
+  },
+  "independentCommitments": [
+    {
+      "file": "independent-certified-initial3.json",
+      "sha256": "5f0e9a0e58a7dcc5809e49e74eaec9ee65c598194ed05d0df7e366be20925086",
+      "productProbeBeforeCommitment": false
+    },
+    {
+      "file": "independent-certified-P3-two.json",
+      "sha256": "cc4de3920f5c506ad48cee8e67f1ff12c1738d8923ae4f5fc7ae62cf0f015f1e",
+      "productProbeBeforeCommitment": false
+    },
+    {
+      "file": "boron5-independent-gold.json",
+      "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+      "productProbeBeforeCommitment": false
+    },
+    {
+      "file": "independent-PH1-general-oracles.json",
+      "sha256": "53a35e11481db688e32f1b082085deb83b43aa22d6861271403493ad2d8b74c9",
+      "productProbeBeforeCommitment": false
+    }
+  ],
+  "existingFormalControlExcludedFromExtraPopulation": {
+    "id": "PB-control-unlabelled-full-tetramethyl",
+    "canonical": "COP(=O)(OC)OP(=O)(OC)OC",
+    "existing": [
+      {
+        "id": "M1-F05-tetramethyl-diphosphate",
+        "population": "formal",
+        "package": "F05"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "PB-neighbor-P32",
+      "package": "F05",
+      "smiles": "CO[32P](=O)(OC)OP(=O)(OC)OC",
+      "population": "coverage",
+      "split": "dev",
+      "role": "target",
+      "ruleFamily": "explicit-P-nuclide-neighbor",
+      "skeletonGroup": "PB-neighbor-P32",
+      "en": {
+        "name": "tetramethyl (1-³²P)diphosphate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "independent-certified-initial3-primary"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "independent-primary-rule-composition-before-implementation"
+      },
+      "zh": {
+        "name": "(1-³²P)二磷酸四甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "independent-certified-initial3-primary"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "independent-primary-rule-composition-before-implementation"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "tetramethyl diphosphate",
+            "violation": "isotope",
+            "reason": "Adds/removes/changes the explicitly specified P isotope."
+          },
+          {
+            "name": "tetramethyl (1-³¹P)diphosphate",
+            "violation": "isotope",
+            "reason": "Adds/removes/changes the explicitly specified P isotope."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二磷酸四甲酯",
+            "violation": "isotope",
+            "reason": "Adds/removes/changes the explicitly specified P isotope."
+          },
+          {
+            "name": "(1-³¹P)二磷酸四甲酯",
+            "violation": "isotope",
+            "reason": "Adds/removes/changes the explicitly specified P isotope."
+          }
+        ]
+      },
+      "independentGold": {
+        "file": "independent-certified-initial3.json",
+        "sha256": "5f0e9a0e58a7dcc5809e49e74eaec9ee65c598194ed05d0df7e366be20925086",
+        "purpose": "Single explicit P32, not P31."
+      },
+      "provenance": {
+        "kind": "independent-preimplementation-rule-derived-neighbor",
+        "origin": "independent-certified-initial3.json",
+        "selection": "Finite original scope neighborhood; post-exposure coverage only, not formal900 or blind"
+      }
+    },
+    {
+      "id": "B5-neighbor-BB-retained-BH",
+      "package": "F07",
+      "smiles": "CBBC",
+      "population": "coverage",
+      "split": "dev",
+      "role": "target",
+      "ruleFamily": "remaining-explicit-boranyl-mapping",
+      "skeletonGroup": "B5-neighbor-BB-retained-BH",
+      "en": {
+        "name": "methyl(methylboranyl)borane",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "boron5-independent-gold-primary"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "independent-primary-rule-composition-before-implementation"
+      },
+      "zh": {
+        "name": "甲基(甲基硼烷基)硼烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "boron5-independent-gold-primary"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "independent-primary-rule-composition-before-implementation"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(dimethylboranyl)borane",
+            "violation": "connectivity",
+            "reason": "虽可同分子式，但两个 Me 全归到一 B；原图是各一 Me。"
+          },
+          {
+            "name": "methyl(methylboranyl)diborane(4)",
+            "violation": "connectivity",
+            "reason": "母体额外加入 B；输入只有两个 B。"
+          }
+        ],
+        "zh": [
+          {
+            "name": "(二甲基硼烷基)硼烷",
+            "violation": "connectivity",
+            "reason": "甲基所有权错误，同分子式不等于同连接。"
+          },
+          {
+            "name": "甲基(二甲基硼烷基)硼烷",
+            "violation": "connectivity",
+            "reason": "增加一个 Me，原图只有两个 Me。"
+          }
+        ]
+      },
+      "independentGold": {
+        "file": "boron5-independent-gold.json",
+        "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+        "derivation": [
+          "每个 B 只有两个图中 σ 键，故各保留一个 B–H；Me6H 加 BH2H 共 H8。此例专查漏氢，不是旧版本已通过的控制。"
+        ],
+        "ledgerSummary": {
+          "formula": "C2H8B2",
+          "netCharge": 0,
+          "nonHAtomCount": 4,
+          "bondCount": 3,
+          "componentCount": 1,
+          "cycleRank": 0,
+          "BHydrogens": {
+            "2": 1,
+            "3": 1
+          },
+          "BCharges": {
+            "2": 0,
+            "3": 0
+          },
+          "OHAtomIds": [],
+          "anionicAtomIds": [],
+          "counterionAtomIds": [],
+          "atomOwnershipExactlyOnce": true,
+          "allExplicitTableValencesConsistent": true
+        },
+        "atomOwnership": {
+          "parentB": [
+            2
+          ],
+          "parentMethyl": [
+            1
+          ],
+          "prefixB": [
+            3
+          ],
+          "prefixMethyl": [
+            4
+          ]
+        },
+        "sameGraphOrderControls": []
+      },
+      "provenance": {
+        "kind": "independent-preimplementation-rule-derived-neighbor",
+        "origin": "boron5-independent-gold.json",
+        "selection": "Finite original scope neighborhood; post-exposure coverage only, not formal900 or blind"
+      }
+    },
+    {
+      "id": "B5-neighbor-BB-Me-to-Et",
+      "package": "F07",
+      "smiles": "CB(C)B(C)CC",
+      "population": "coverage",
+      "split": "dev",
+      "role": "target",
+      "ruleFamily": "remaining-explicit-boranyl-mapping",
+      "skeletonGroup": "B5-neighbor-BB-Me-to-Et",
+      "en": {
+        "name": "(dimethylboranyl)(ethyl)(methyl)borane",
+        "acceptedAlternatives": [
+          "(dimethylboranyl)ethyl(methyl)borane"
+        ],
+        "sourceRefs": [
+          "boron5-independent-gold-primary"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "independent-primary-rule-composition-before-implementation"
+      },
+      "zh": {
+        "name": "(二甲基硼烷基)乙基(甲基)硼烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "boron5-independent-gold-primary"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "independent-primary-rule-composition-before-implementation"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(dimethylboranyl)di(methyl)borane",
+            "violation": "connectivity",
+            "reason": "遗漏 Et 的末端 C7。"
+          },
+          {
+            "name": "(dimethylboranyl)di(ethyl)borane",
+            "violation": "connectivity",
+            "reason": "把原 Me5 也延长为 Et；多一个碳。"
+          }
+        ],
+        "zh": [
+          {
+            "name": "(二甲基硼烷基)二甲基硼烷",
+            "violation": "connectivity",
+            "reason": "漏掉一个碳。"
+          },
+          {
+            "name": "(二甲基硼烷基)二乙基硼烷",
+            "violation": "connectivity",
+            "reason": "多出一个碳。"
+          }
+        ]
+      },
+      "independentGold": {
+        "file": "boron5-independent-gold.json",
+        "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+        "derivation": [
+          "比四 Me 目标只把 B4 一侧的一个 Me 延长为 Et；B2 的两个 Me 仍属于 B2；两个 BH 均为零。"
+        ],
+        "ledgerSummary": {
+          "formula": "C5H14B2",
+          "netCharge": 0,
+          "nonHAtomCount": 7,
+          "bondCount": 6,
+          "componentCount": 1,
+          "cycleRank": 0,
+          "BHydrogens": {
+            "2": 0,
+            "4": 0
+          },
+          "BCharges": {
+            "2": 0,
+            "4": 0
+          },
+          "OHAtomIds": [],
+          "anionicAtomIds": [],
+          "counterionAtomIds": [],
+          "atomOwnershipExactlyOnce": true,
+          "allExplicitTableValencesConsistent": true
+        },
+        "atomOwnership": {
+          "parentB": [
+            4
+          ],
+          "parentMethyl": [
+            5
+          ],
+          "parentEthyl": [
+            6,
+            7
+          ],
+          "prefixB": [
+            2
+          ],
+          "prefixMethyl1": [
+            1
+          ],
+          "prefixMethyl2": [
+            3
+          ]
+        },
+        "sameGraphOrderControls": [
+          {
+            "smiles": "CCB(C)B(C)C",
+            "newEncounterIdToOriginalId": [
+              7,
+              6,
+              4,
+              5,
+              2,
+              3,
+              1
+            ],
+            "notAdditionalStructure": true
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "independent-preimplementation-rule-derived-neighbor",
+        "origin": "boron5-independent-gold.json",
+        "selection": "Finite original scope neighborhood; post-exposure coverage only, not formal900 or blind"
+      }
+    },
+    {
+      "id": "B5-neighbor-BOB-nonidentical-mixed-alkoxy",
+      "package": "F07",
+      "smiles": "COB(OC)OB(OC)OCC",
+      "population": "coverage",
+      "split": "dev",
+      "role": "target",
+      "ruleFamily": "remaining-explicit-boranyl-mapping",
+      "skeletonGroup": "B5-neighbor-BOB-nonidentical-mixed-alkoxy",
+      "en": {
+        "name": "{[ethoxy(methoxy)boranyl]oxy}di(methoxy)borane",
+        "acceptedAlternatives": [
+          "{[ethoxy(methoxy)boranyl]oxy}dimethoxyborane",
+          "[(dimethoxyboranyl)oxy](ethoxy)(methoxy)borane"
+        ],
+        "sourceRefs": [
+          "boron5-independent-gold-primary"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "independent-primary-rule-composition-before-implementation"
+      },
+      "zh": {
+        "name": "{[乙氧基(甲氧基)硼烷基]氧基}二甲氧基硼烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "boron5-independent-gold-primary"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "independent-primary-rule-composition-before-implementation"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "[(diethoxyboranyl)oxy]di(methoxy)borane",
+            "violation": "connectivity",
+            "reason": "将 B7 的 OMe 错改为 OEt，多一个碳。"
+          },
+          {
+            "name": "{[ethoxy(methoxy)boranyl]oxy}di(ethoxy)borane",
+            "violation": "connectivity",
+            "reason": "将 B3 的两个 OMe 错改为 OEt，多两个碳。"
+          }
+        ],
+        "zh": [
+          {
+            "name": "[(二乙氧基硼烷基)氧基]二甲氧基硼烷",
+            "violation": "connectivity",
+            "reason": "B7 实际只有一个乙氧基。"
+          },
+          {
+            "name": "{[乙氧基(甲氧基)硼烷基]氧基}二乙氧基硼烷",
+            "violation": "connectivity",
+            "reason": "B3 实际两个甲氧基。"
+          }
+        ]
+      },
+      "independentGold": {
+        "file": "boron5-independent-gold.json",
+        "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+        "derivation": [
+          "B3 为两 OMe；B7 为 OMe 与 OEt，不能按总数三 OMe/一 OEt 任意拆分。",
+          "内层 ethoxy(methoxy)boranyl 已含圆括号，oxy 连接形成方括号层，整个前缀引用再用花括号；不泛化为任意去括号等价。"
+        ],
+        "ledgerSummary": {
+          "formula": "C5H14B2O5",
+          "netCharge": 0,
+          "nonHAtomCount": 12,
+          "bondCount": 11,
+          "componentCount": 1,
+          "cycleRank": 0,
+          "BHydrogens": {
+            "3": 0,
+            "7": 0
+          },
+          "BCharges": {
+            "3": 0,
+            "7": 0
+          },
+          "OHAtomIds": [],
+          "anionicAtomIds": [],
+          "counterionAtomIds": [],
+          "atomOwnershipExactlyOnce": true,
+          "allExplicitTableValencesConsistent": true
+        },
+        "atomOwnership": {
+          "parentB": [
+            3
+          ],
+          "parentMethoxy1": [
+            1,
+            2
+          ],
+          "parentMethoxy2": [
+            4,
+            5
+          ],
+          "prefixBridgeO": [
+            6
+          ],
+          "prefixB": [
+            7
+          ],
+          "prefixMethoxy": [
+            8,
+            9
+          ],
+          "prefixEthoxy": [
+            10,
+            11,
+            12
+          ]
+        },
+        "sameGraphOrderControls": []
+      },
+      "provenance": {
+        "kind": "independent-preimplementation-rule-derived-neighbor",
+        "origin": "boron5-independent-gold.json",
+        "selection": "Finite original scope neighborhood; post-exposure coverage only, not formal900 or blind"
+      }
+    }
+  ]
+}

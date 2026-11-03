@@ -1,0 +1,1352 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "X02 independent development completion; 13 new TT plus 7 controls, 1 reject, 6 explicit relationship model gates. One extra PIII cross-combination is coverage. No holdout data or naming output used.",
+  "sources": {
+    "IUPAC13-X02-N": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-66.1.1.1.1.3; P-66.1.1.3.1.1-2",
+      "read": true
+    },
+    "IUPAC13-X02-P93": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P9.html",
+      "clause": "P-93.2.1; P-93.2.3; P-93.1.2-3",
+      "read": true
+    },
+    "IUPAC13-X02-P82": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.2.4; P-82.3; P-82.6",
+      "read": true
+    },
+    "CCS17-X02": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        181,
+        240,
+        241,
+        441,
+        442
+      ],
+      "pdfPages": [
+        207,
+        266,
+        267,
+        467,
+        468
+      ],
+      "read": true,
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "Typed attachment locants distinguish N itself from a primed parent-site superscript; Chinese amide/amine/prefix construction. General rule derivations, not each full example printed."
+    },
+    "RDKit-CIP-before-naming": {
+      "origin": "Bundled RDKit 2023.09.2 through the already separate application CIP preparation; no naming call",
+      "scope": "Absolute atom/bond descriptors only; names are independently assembled from the cited rules."
+    },
+    "IUPAC13-X02-P14.3.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clause": "P-14.3.3; P-93.2.1",
+      "read": true,
+      "scope": "The locally numbered unsaturated substituent cites its double-bond locant within its own nesting marks; no letter P locant is invented."
+    }
+  },
+  "rows": [
+    {
+      "id": "X02-dev-geminal-ring-amide",
+      "package": "X02",
+      "smiles": "CNC(=O)C1(CCCCC1)C(=O)NC",
+      "ruleFamily": "geminal-ring-amide",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "N¹,N′¹-dimethylcyclohexane-1,1-dicarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N¹,N′¹-二甲基环己烷-1,1-二甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N¹,N′¹-dimethylcyclohexane-1,1-dicarboxamide chloride"
+        ],
+        "zh": [
+          "N¹,N′¹-二甲基环己烷-1,1-二甲酰胺钠"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-geminal-ring-amide-four",
+      "package": "X02",
+      "smiles": "CN(C)C(=O)C1(CCCCC1)C(=O)N(C)C",
+      "ruleFamily": "geminal-ring-amide-four",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "N¹,N¹,N′¹,N′¹-tetramethylcyclohexane-1,1-dicarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N¹,N¹,N′¹,N′¹-四甲基环己烷-1,1-二甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N¹,N¹,N′¹,N′¹-tetramethylcyclohexane-1,1-dicarboxamide chloride"
+        ],
+        "zh": [
+          "N¹,N¹,N′¹,N′¹-四甲基环己烷-1,1-二甲酰胺钠"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-geminal-ring-amide-order",
+      "package": "X02",
+      "smiles": "CCNC(=O)C1(CCCCC1)C(=O)NC",
+      "ruleFamily": "geminal-ring-amide-order",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "N¹-ethyl-N′¹-methylcyclohexane-1,1-dicarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N¹-乙基-N′¹-甲基环己烷-1,1-二甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N¹-ethyl-N′¹-methylcyclohexane-1,1-dicarboxamide chloride"
+        ],
+        "zh": [
+          "N¹-乙基-N′¹-甲基环己烷-1,1-二甲酰胺钠"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-geminal-oxane-amide",
+      "package": "X02",
+      "smiles": "CNC(=O)C1(CCOCC1)C(=O)NC",
+      "ruleFamily": "geminal-oxane-amide",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "N⁴,N′⁴-dimethyloxane-4,4-dicarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N⁴,N′⁴-二甲基氧杂环己烷-4,4-二甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N⁴,N′⁴-dimethyloxane-4,4-dicarboxamide chloride"
+        ],
+        "zh": [
+          "N⁴,N′⁴-二甲基氧杂环己烷-4,4-二甲酰胺钠"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-prime-biphenyl-44",
+      "package": "X02",
+      "smiles": "CNC(=O)c1ccc(-c2ccc(C(=O)NC)cc2)cc1",
+      "ruleFamily": "prime-biphenyl-44",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "N⁴,N⁴′-dimethyl[1,1′-biphenyl]-4,4′-dicarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N⁴,N⁴′-二甲基[1,1′-联苯]-4,4′-二甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N⁴,N⁴′-dimethyl[1,1′-biphenyl]-4,4′-dicarboxamide chloride",
+          "N⁴,N′⁴-dimethyl[1,1′-biphenyl]-4,4′-dicarboxamide"
+        ],
+        "zh": [
+          "N⁴,N⁴′-二甲基[1,1′-联苯]-4,4′-二甲酰胺钠",
+          "N⁴,N′⁴-二甲基[1,1′-联苯]-4,4′-二甲酰胺"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-prime-biphenyl-22",
+      "package": "X02",
+      "smiles": "CNC(=O)c1ccccc1-c1ccccc1C(=O)NC",
+      "ruleFamily": "prime-biphenyl-22",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "N²,N²′-dimethyl[1,1′-biphenyl]-2,2′-dicarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N²,N²′-二甲基[1,1′-联苯]-2,2′-二甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N²,N²′-dimethyl[1,1′-biphenyl]-2,2′-dicarboxamide chloride",
+          "N²,N′²-dimethyl[1,1′-biphenyl]-2,2′-dicarboxamide"
+        ],
+        "zh": [
+          "N²,N²′-二甲基[1,1′-联苯]-2,2′-二甲酰胺钠",
+          "N²,N′²-二甲基[1,1′-联苯]-2,2′-二甲酰胺"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-prime-biphenyl-mixed",
+      "package": "X02",
+      "smiles": "CCNC(=O)c1ccc(-c2ccc(C(=O)NC)cc2)cc1",
+      "ruleFamily": "prime-biphenyl-mixed",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "N⁴-ethyl-N⁴′-methyl[1,1′-biphenyl]-4,4′-dicarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N⁴-乙基-N⁴′-甲基[1,1′-联苯]-4,4′-二甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N⁴-ethyl-N⁴′-methyl[1,1′-biphenyl]-4,4′-dicarboxamide chloride",
+          "N⁴-ethyl-N′⁴-methyl[1,1′-biphenyl]-4,4′-dicarboxamide"
+        ],
+        "zh": [
+          "N⁴-乙基-N⁴′-甲基[1,1′-联苯]-4,4′-二甲酰胺钠",
+          "N⁴-乙基-N′⁴-甲基[1,1′-联苯]-4,4′-二甲酰胺"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-prime-biphenyl-four",
+      "package": "X02",
+      "smiles": "CN(C)C(=O)c1ccc(-c2ccc(C(=O)N(C)C)cc2)cc1",
+      "ruleFamily": "prime-biphenyl-four",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "N⁴,N⁴,N⁴′,N⁴′-tetramethyl[1,1′-biphenyl]-4,4′-dicarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N⁴,N⁴,N⁴′,N⁴′-四甲基[1,1′-联苯]-4,4′-二甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N⁴,N⁴,N⁴′,N⁴′-tetramethyl[1,1′-biphenyl]-4,4′-dicarboxamide chloride",
+          "N⁴,N⁴,N′⁴,N′⁴-tetramethyl[1,1′-biphenyl]-4,4′-dicarboxamide"
+        ],
+        "zh": [
+          "N⁴,N⁴,N⁴′,N⁴′-四甲基[1,1′-联苯]-4,4′-二甲酰胺钠",
+          "N⁴,N⁴,N′⁴,N′⁴-四甲基[1,1′-联苯]-4,4′-二甲酰胺"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-prime-bipyridine-44",
+      "package": "X02",
+      "smiles": "CNC(=O)c1ccnc(-c2nccc(C(=O)NC)c2)c1",
+      "ruleFamily": "prime-bipyridine-44",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "N⁴,N⁴′-dimethyl[2,2′-bipyridine]-4,4′-dicarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N⁴,N⁴′-二甲基[2,2′-联吡啶]-4,4′-二甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N⁴,N⁴′-dimethyl[2,2′-bipyridine]-4,4′-dicarboxamide chloride",
+          "N⁴,N′⁴-dimethyl[2,2′-bipyridine]-4,4′-dicarboxamide"
+        ],
+        "zh": [
+          "N⁴,N⁴′-二甲基[2,2′-联吡啶]-4,4′-二甲酰胺钠",
+          "N⁴,N′⁴-二甲基[2,2′-联吡啶]-4,4′-二甲酰胺"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-P-C-two-centres",
+      "package": "X02",
+      "smiles": "C[C@H](O)[C@H](F)[P@](=O)(C)c1ccccc1",
+      "ruleFamily": "P-C-two-centres",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "(S)-[(1R,2S)-1-fluoro-2-hydroxypropyl](methyl)(phenyl)-λ⁵-phosphanone",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "(S)-[(1R,2S)-1-氟-2-羟基丙基](甲基)(苯基)-λ⁵-磷烷酮",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "(S)-[(1R,2S)-1-fluoro-2-hydroxypropyl](methyl)(phenyl)-λ⁵-phosphanone chloride",
+          "[(1R,2S)-1-fluoro-2-hydroxypropyl](methyl)(phenyl)-λ⁵-phosphanone"
+        ],
+        "zh": [
+          "(S)-[(1R,2S)-1-氟-2-羟基丙基](甲基)(苯基)-λ⁵-磷烷酮钠",
+          "[(1R,2S)-1-氟-2-羟基丙基](甲基)(苯基)-λ⁵-磷烷酮"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-P-EZ",
+      "package": "X02",
+      "smiles": "C/C=C/[P@](=O)(C)c1ccccc1",
+      "ruleFamily": "P-EZ",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "(R)-methyl(phenyl)[(1E)-prop-1-en-1-yl]-λ⁵-phosphanone",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "(R)-甲基(苯基)[(1E)-丙-1-烯-1-基]-λ⁵-磷烷酮",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "(R)-methyl(phenyl)[(1E)-prop-1-en-1-yl]-λ⁵-phosphanone chloride",
+          "methyl(phenyl)[(1E)-prop-1-en-1-yl]-λ⁵-phosphanone",
+          "(R)-methyl(phenyl)[(1Z)-prop-1-en-1-yl]-λ⁵-phosphanone"
+        ],
+        "zh": [
+          "(R)-甲基(苯基)[(1E)-丙-1-烯-1-基]-λ⁵-磷烷酮钠",
+          "甲基(苯基)[(1E)-丙-1-烯-1-基]-λ⁵-磷烷酮",
+          "(R)-甲基(苯基)[(1Z)-丙-1-烯-1-基]-λ⁵-磷烷酮"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-P-C-EZ",
+      "package": "X02",
+      "smiles": "C/C=C/[C@H](O)[P@](=O)(C)c1ccccc1",
+      "ruleFamily": "P-C-EZ",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "(S)-[(1R,2E)-1-hydroxybut-2-en-1-yl](methyl)(phenyl)-λ⁵-phosphanone",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "(S)-[(1R,2E)-1-羟基丁-2-烯-1-基](甲基)(苯基)-λ⁵-磷烷酮",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "(S)-[(1R,2E)-1-hydroxybut-2-en-1-yl](methyl)(phenyl)-λ⁵-phosphanone chloride",
+          "[(1R,2E)-1-hydroxybut-2-en-1-yl](methyl)(phenyl)-λ⁵-phosphanone",
+          "(S)-[(1R,2Z)-1-hydroxybut-2-en-1-yl](methyl)(phenyl)-λ⁵-phosphanone"
+        ],
+        "zh": [
+          "(S)-[(1R,2E)-1-羟基丁-2-烯-1-基](甲基)(苯基)-λ⁵-磷烷酮钠",
+          "[(1R,2E)-1-羟基丁-2-烯-1-基](甲基)(苯基)-λ⁵-磷烷酮",
+          "(S)-[(1R,2Z)-1-羟基丁-2-烯-1-基](甲基)(苯基)-λ⁵-磷烷酮"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-P-C-C13",
+      "package": "X02",
+      "smiles": "[13CH3][P@](=O)(c1ccccc1)[C@H](O)C",
+      "ruleFamily": "P-C-C13",
+      "role": "target",
+      "population": "formal",
+      "en": {
+        "name": "(S)-[(1S)-1-hydroxyethyl][(¹³C)methyl](phenyl)-λ⁵-phosphanone",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "(S)-[(1S)-1-羟基乙基][(¹³C)甲基](苯基)-λ⁵-磷烷酮",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "(S)-[(1S)-1-hydroxyethyl][(¹³C)methyl](phenyl)-λ⁵-phosphanone chloride",
+          "[(1S)-1-hydroxyethyl][(¹³C)methyl](phenyl)-λ⁵-phosphanone"
+        ],
+        "zh": [
+          "(S)-[(1S)-1-羟基乙基][(¹³C)甲基](苯基)-λ⁵-磷烷酮钠",
+          "[(1S)-1-羟基乙基][(¹³C)甲基](苯基)-λ⁵-磷烷酮"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-PIII-C-EZ",
+      "package": "X02",
+      "smiles": "C/C=C/[C@H](O)[P@](C)c1ccccc1",
+      "ruleFamily": "PIII-C-EZ",
+      "role": "target",
+      "population": "coverage",
+      "en": {
+        "name": "(1R,2E)-1-[(R)-methyl(phenyl)phosphanyl]but-2-en-1-ol",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "(1R,2E)-1-[(R)-甲基(苯基)亚膦基]丁-2-烯-1-醇",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "(1R,2E)-1-[(R)-methyl(phenyl)phosphanyl]but-2-en-1-ol chloride",
+          "(1R,2E)-1-[methyl(phenyl)phosphanyl]but-2-en-1-ol",
+          "(1R,2Z)-1-[(R)-methyl(phenyl)phosphanyl]but-2-en-1-ol"
+        ],
+        "zh": [
+          "(1R,2E)-1-[(R)-甲基(苯基)亚膦基]丁-2-烯-1-醇钠",
+          "(1R,2E)-1-[甲基(苯基)亚膦基]丁-2-烯-1-醇",
+          "(1R,2Z)-1-[(R)-甲基(苯基)亚膦基]丁-2-烯-1-醇"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-integral-N-sup",
+      "package": "X02",
+      "smiles": "CNCCCN(C)C",
+      "ruleFamily": "integral-N-sup",
+      "role": "control",
+      "population": "formal",
+      "en": {
+        "name": "N¹,N¹,N³-trimethylpropane-1,3-diamine",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N¹,N¹,N³-三甲基丙-1,3-二胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N¹,N¹,N³-trimethylpropane-1,3-diamine chloride"
+        ],
+        "zh": [
+          "N¹,N¹,N³-三甲基丙-1,3-二胺钠"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-nongem-amides",
+      "package": "X02",
+      "smiles": "CNC(=O)CC(=O)NC",
+      "ruleFamily": "nongem-amides",
+      "role": "control",
+      "population": "formal",
+      "en": {
+        "name": "N¹,N³-dimethylpropanediamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N¹,N³-二甲基丙二酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N¹,N³-dimethylpropanediamide chloride"
+        ],
+        "zh": [
+          "N¹,N³-二甲基丙二酰胺钠"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-single-amide",
+      "package": "X02",
+      "smiles": "CN(C)C(=O)C1CCCCC1",
+      "ruleFamily": "single-amide",
+      "role": "control",
+      "population": "formal",
+      "en": {
+        "name": "N,N-dimethylcyclohexanecarboxamide",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "N,N-二甲基环己烷甲酰胺",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N,N-dimethylcyclohexanecarboxamide chloride"
+        ],
+        "zh": [
+          "N,N-二甲基环己烷甲酰胺钠"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-ordinary-CC-RS",
+      "package": "X02",
+      "smiles": "OC(=O)[C@@H](O)[C@H](O)C(=O)O",
+      "ruleFamily": "ordinary-CC-RS",
+      "role": "control",
+      "population": "formal",
+      "en": {
+        "name": "(2S,3S)-2,3-dihydroxybutanedioic acid",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "(2S,3S)-2,3-二羟基丁二酸",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "(2S,3S)-2,3-dihydroxybutanedioic acid chloride"
+        ],
+        "zh": [
+          "(2S,3S)-2,3-二羟基丁二酸钠"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-single-P-RS",
+      "package": "X02",
+      "smiles": "COc1cc(Cl)ccc1[P@](C)(=O)c1ccccc1",
+      "ruleFamily": "single-P-RS",
+      "role": "control",
+      "population": "formal",
+      "en": {
+        "name": "(R)-(4-chloro-2-methoxyphenyl)(methyl)(phenyl)-λ⁵-phosphanone",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "(R)-(4-氯-2-甲氧基苯基)(甲基)(苯基)-λ⁵-磷烷酮",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "(S)-(4-chloro-2-methoxyphenyl)(methyl)(phenyl)-λ⁵-phosphanone",
+          "(R)-(2-methoxyphenyl)(methyl)(phenyl)-λ⁵-phosphanone"
+        ],
+        "zh": [
+          "(S)-(4-氯-2-甲氧基苯基)(甲基)(苯基)-λ⁵-磷烷酮",
+          "(R)-(2-甲氧基苯基)(甲基)(苯基)-λ⁵-磷烷酮"
+        ]
+      },
+      "controlSelection": {
+        "previousGraph": "COc1ccccc1[P@](C)(=O)c1ccccc1",
+        "duplicateFormalOwner": "PB-C-F06-specified-phosphanone",
+        "reason": "The former exact graph is already a formal F06 control. This independent ortho-methoxy/para-chloro neighbor remains an old supported control, with the new P label checked before naming. No role or budget changes."
+      }
+    },
+    {
+      "id": "X02-dev-P-achiral-EZ",
+      "package": "X02",
+      "smiles": "C/C=C/P(C)C",
+      "ruleFamily": "P-achiral-EZ",
+      "role": "control",
+      "population": "formal",
+      "en": {
+        "name": "dimethyl[(1E)-prop-1-en-1-yl]phosphane",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "二甲基[(1E)-丙-1-烯-1-基]磷烷",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming",
+          "IUPAC13-X02-P14.3.3"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "dimethyl[(1E)-prop-1-en-1-yl]phosphane chloride",
+          "dimethyl[(1Z)-prop-1-en-1-yl]phosphane"
+        ],
+        "zh": [
+          "二甲基[(E)-丙-1-烯-1-基]磷烷钠",
+          "二甲基[(Z)-丙-1-烯-1-基]磷烷"
+        ]
+      }
+    },
+    {
+      "id": "X02-dev-ordinary-RS-EZ",
+      "package": "X02",
+      "smiles": "CC/C=C/[C@H](F)CC",
+      "ruleFamily": "ordinary-RS-EZ",
+      "role": "control",
+      "population": "formal",
+      "en": {
+        "name": "(3E,5R)-5-fluorohept-3-ene",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "zh": {
+        "name": "(3E,5R)-5-氟庚-3-烯",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "(3E,5R)-5-fluorohept-3-ene chloride"
+        ],
+        "zh": [
+          "(3E,5R)-5-氟庚-3-烯钠"
+        ]
+      }
+    },
+    {
+      "id": "X02-reject-P-radical",
+      "package": "X02",
+      "smiles": "C[P]C",
+      "ruleFamily": "radical-not-absolute-stereo",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "Two-coordinate neutral P radical, not a closed-shell P(III) stereocenter."
+    },
+    {
+      "id": "X02-model-AND-diol",
+      "package": "X02",
+      "smiles": "C[C@H](O)[C@@H](O)CC",
+      "ruleFamily": "missing-AND-contract",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "AND",
+            "requiredFacts": {
+              "members": "both carbon stereocenters",
+              "meaning": "relative enantiomeric mixture; retain enhanced stereo membership"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STERAC",
+              "number": 1,
+              "atomIndices": [
+                2,
+                4
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "AND",
+            "requiredFacts": {
+              "members": "both carbon stereocenters",
+              "meaning": "relative enantiomeric mixture; retain enhanced stereo membership"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STERAC",
+              "number": 1,
+              "atomIndices": [
+                2,
+                4
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        }
+      },
+      "inputDocument": {
+        "format": "mol",
+        "text": "X02-model-AND-diol\n  OpenDraw10312601522D\n\n  0  0  0     0  0            999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 7 6 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C -2.4125 -0.3214 0 0\nM  V30 2 C -1.1135 0.4286 0 0\nM  V30 3 O -1.1135 1.9286 0 0\nM  V30 4 C 0.1856 -0.3214 0 0\nM  V30 5 O 0.1856 -1.8214 0 0\nM  V30 6 C 1.4846 0.4286 0 0\nM  V30 7 C 2.7837 -0.3214 0 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=3\nM  V30 2 1 2 3\nM  V30 3 1 2 4\nM  V30 4 1 4 5 CFG=3\nM  V30 5 1 4 6\nM  V30 6 1 6 7\nM  V30 END BOND\nM  V30 BEGIN COLLECTION\nM  V30 MDLV30/STERAC1 ATOMS=(2 2 4)\nM  V30 END COLLECTION\nM  V30 END CTAB\nM  END\n"
+      }
+    },
+    {
+      "id": "X02-model-OR-diol",
+      "package": "X02",
+      "smiles": "C[C@H](O)C[C@@H](O)C",
+      "ruleFamily": "missing-OR-contract",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "OR",
+            "requiredFacts": {
+              "members": "both carbon stereocenters",
+              "meaning": "unknown member of an enantiomeric set, not the absolute projection"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STEREL",
+              "number": 1,
+              "atomIndices": [
+                2,
+                5
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "OR",
+            "requiredFacts": {
+              "members": "both carbon stereocenters",
+              "meaning": "unknown member of an enantiomeric set, not the absolute projection"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STEREL",
+              "number": 1,
+              "atomIndices": [
+                2,
+                5
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        }
+      },
+      "inputDocument": {
+        "format": "mol",
+        "text": "X02-model-OR-diol\n  OpenDraw10312601522D\n\n  0  0  0     0  0            999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 7 6 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C -2.5981 -0.8571 0 0\nM  V30 2 C -1.2991 -0.1071 0 0\nM  V30 3 O -1.2991 1.3929 0 0\nM  V30 4 C 0.0000 -0.8571 0 0\nM  V30 5 C 1.2990 -0.1071 0 0\nM  V30 6 O 1.2990 1.3929 0 0\nM  V30 7 C 2.5981 -0.8571 0 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=3\nM  V30 2 1 2 3\nM  V30 3 1 2 4\nM  V30 4 1 4 5\nM  V30 5 1 5 6\nM  V30 6 1 5 7 CFG=1\nM  V30 END BOND\nM  V30 BEGIN COLLECTION\nM  V30 MDLV30/STEREL1 ATOMS=(2 2 5)\nM  V30 END COLLECTION\nM  V30 END CTAB\nM  END\n"
+      }
+    },
+    {
+      "id": "X02-model-rac-bromobutane",
+      "package": "X02",
+      "smiles": "CC[C@H](Br)C",
+      "ruleFamily": "missing-rac-contract",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "rac",
+            "requiredFacts": {
+              "members": "Br-bearing carbon",
+              "ratio": "1:1 enantiomers",
+              "meaning": "racemate must not become one absolute enantiomer"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STERAC",
+              "number": 1,
+              "atomIndices": [
+                3
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "rac",
+            "requiredFacts": {
+              "members": "Br-bearing carbon",
+              "ratio": "1:1 enantiomers",
+              "meaning": "racemate must not become one absolute enantiomer"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STERAC",
+              "number": 1,
+              "atomIndices": [
+                3
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        }
+      },
+      "inputDocument": {
+        "format": "mol",
+        "text": "X02-model-rac-bromobutane\n  OpenDraw10312601522D\n\n  0  0  0     0  0            999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 5 4 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C -2.0785 0.0000 0 0\nM  V30 2 C -0.7795 0.7500 0 0\nM  V30 3 C 0.5196 0.0000 0 0\nM  V30 4 Br 0.5196 -1.5000 0 0\nM  V30 5 C 1.8187 0.7500 0 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 1 2\nM  V30 2 1 2 3\nM  V30 3 1 3 4\nM  V30 4 1 3 5 CFG=1\nM  V30 END BOND\nM  V30 BEGIN COLLECTION\nM  V30 MDLV30/STERAC1 ATOMS=(1 3)\nM  V30 END COLLECTION\nM  V30 END CTAB\nM  END\n"
+      }
+    },
+    {
+      "id": "X02-model-rel-ring",
+      "package": "X02",
+      "smiles": "O[C@H]1CCC[C@@H](O)C1",
+      "ruleFamily": "missing-rel-contract",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "rel",
+            "requiredFacts": {
+              "members": "two OH-bearing ring carbon centers",
+              "meaning": "relative relationship, no absolute enantiomer selected"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STERAC",
+              "number": 1,
+              "atomIndices": [
+                2,
+                5
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "rel",
+            "requiredFacts": {
+              "members": "two OH-bearing ring carbon centers",
+              "meaning": "relative relationship, no absolute enantiomer selected"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STERAC",
+              "number": 1,
+              "atomIndices": [
+                2,
+                5
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        }
+      },
+      "inputDocument": {
+        "format": "mol",
+        "text": "X02-model-rel-ring\n  OpenDraw10312601522D\n\n  0  0  0     0  0            999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 8 8 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 O 2.2734 -1.6875 0 0\nM  V30 2 C 0.9742 -0.9375 0 0\nM  V30 3 C -0.3248 -1.6875 0 0\nM  V30 4 C -1.6238 -0.9375 0 0\nM  V30 5 C -1.6238 0.5625 0 0\nM  V30 6 C -0.3248 1.3125 0 0\nM  V30 7 O -0.3248 2.8125 0 0\nM  V30 8 C 0.9742 0.5625 0 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=1\nM  V30 2 1 2 3\nM  V30 3 1 3 4\nM  V30 4 1 4 5\nM  V30 5 1 5 6\nM  V30 6 1 6 7 CFG=1\nM  V30 7 1 6 8\nM  V30 8 1 8 2\nM  V30 END BOND\nM  V30 BEGIN COLLECTION\nM  V30 MDLV30/STERAC1 ATOMS=(2 2 5)\nM  V30 END COLLECTION\nM  V30 END CTAB\nM  END\n"
+      }
+    },
+    {
+      "id": "X02-model-axis-biaryl",
+      "package": "X02",
+      "smiles": "Oc1ccc(Br)c(-c2c(Cl)ccc(F)c2O)c1",
+      "ruleFamily": "missing-axis-contract",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "axis",
+            "requiredFacts": {
+              "axisAtomIndices": [
+                3,
+                4
+              ],
+              "depictionWedgeAtomIndices": [
+                2,
+                1
+              ],
+              "meaning": "A specified axial-type source depiction cannot be mapped to tetrahedral CIP; this guard must refuse. No Ra/Sa label is inferred from this current-model fixture."
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "executableGuardFixture": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "axis",
+            "requiredFacts": {
+              "axisAtomIndices": [
+                3,
+                4
+              ],
+              "depictionWedgeAtomIndices": [
+                2,
+                1
+              ],
+              "meaning": "A specified axial-type source depiction cannot be mapped to tetrahedral CIP; this guard must refuse. No Ra/Sa label is inferred from this current-model fixture."
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "executableGuardFixture": true
+          }
+        }
+      },
+      "inputDocument": {
+        "format": "mol",
+        "text": "X02 unsupported axial depiction\n  OpenDraw10312601522D\n\n  0  0  0     0  0            999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 17 18 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 O 2.7509 -3.7941 0 0\nM  V30 2 C 1.4518 -3.0441 0 0\nM  V30 3 C 0.1528 -3.7941 0 0\nM  V30 4 C -1.1462 -3.0441 0 0\nM  V30 5 C -1.1462 -1.5441 0 0\nM  V30 6 Br -2.4453 -0.7941 0 0\nM  V30 7 C 0.1528 -0.7941 0 0\nM  V30 8 C 0.1528 0.7059 0 0\nM  V30 9 C 1.4518 1.4559 0 0\nM  V30 10 Cl 2.7509 0.7059 0 0\nM  V30 11 C 1.4518 2.9559 0 0\nM  V30 12 C 0.1528 3.7059 0 0\nM  V30 13 C -1.1462 2.9559 0 0\nM  V30 14 F -2.4453 3.7059 0 0\nM  V30 15 C -1.1462 1.4559 0 0\nM  V30 16 O -2.4453 0.7059 0 0\nM  V30 17 C 1.4518 -1.5441 0 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=1\nM  V30 2 2 2 3\nM  V30 3 1 3 4\nM  V30 4 2 4 5\nM  V30 5 1 5 6\nM  V30 6 1 5 7\nM  V30 7 1 7 8\nM  V30 8 2 8 9\nM  V30 9 1 9 10\nM  V30 10 1 9 11\nM  V30 11 2 11 12\nM  V30 12 1 12 13\nM  V30 13 1 13 14\nM  V30 14 2 13 15\nM  V30 15 1 15 16\nM  V30 16 2 7 17\nM  V30 17 1 17 2\nM  V30 18 1 15 8\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n"
+      }
+    },
+    {
+      "id": "X02-model-relative-P-C",
+      "package": "X02",
+      "smiles": "C[C@@H](F)[P@](=O)(C)c1ccc(Cl)cc1",
+      "ruleFamily": "missing-AND-contract",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "AND",
+            "requiredFacts": {
+              "members": "P and F-bearing C",
+              "meaning": "relative P/C pair, not two absolute descriptors"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STERAC",
+              "number": 1,
+              "atomIndices": [
+                2,
+                4
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "persist/roundtrip exact enhanced-stereo or axis kind, atom/bond membership and relationship before naming",
+            "kind": "AND",
+            "requiredFacts": {
+              "members": "P and F-bearing C",
+              "meaning": "relative P/C pair, not two absolute descriptors"
+            },
+            "absoluteSmilesProjectionIsNotTheRequestedStructure": true,
+            "sourceGroup": {
+              "kind": "STERAC",
+              "number": 1,
+              "atomIndices": [
+                2,
+                4
+              ]
+            },
+            "executableGuardFixture": true
+          }
+        }
+      },
+      "inputDocument": {
+        "format": "mol",
+        "text": "X02-model-relative-P-C\n  OpenDraw10312601522D\n\n  0  0  0     0  0            999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 13 13 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C 3.5759 0.1338 0 0\nM  V30 2 C 2.0759 0.1338 0 0\nM  V30 3 F 1.3259 1.4330 0 0\nM  V30 4 P 1.3259 -1.1652 0 0\nM  V30 5 O 0.5758 -2.4642 0 0\nM  V30 6 C 2.6249 -1.9152 0 0\nM  V30 7 C 0.0267 -0.4152 0 0\nM  V30 8 C -1.2723 -1.1652 0 0\nM  V30 9 C -2.5713 -0.4152 0 0\nM  V30 10 C -2.5713 1.0849 0 0\nM  V30 11 Cl -3.8705 1.8349 0 0\nM  V30 12 C -1.2723 1.8349 0 0\nM  V30 13 C 0.0267 1.0849 0 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=3\nM  V30 2 1 2 3\nM  V30 3 1 2 4\nM  V30 4 2 4 5\nM  V30 5 1 4 6 CFG=3\nM  V30 6 1 4 7\nM  V30 7 2 7 8\nM  V30 8 1 8 9\nM  V30 9 2 9 10\nM  V30 10 1 10 11\nM  V30 11 1 10 12\nM  V30 12 2 12 13\nM  V30 13 1 13 7\nM  V30 END BOND\nM  V30 BEGIN COLLECTION\nM  V30 MDLV30/STERAC1 ATOMS=(2 2 4)\nM  V30 END COLLECTION\nM  V30 END CTAB\nM  END\n"
+      }
+    }
+  ],
+  "errata": [
+    {
+      "id": "X02-dev-P-achiral-EZ",
+      "previous": {
+        "name": "二甲基[(E)-丙-1-烯-1-基]磷烷",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-X02-N",
+          "IUPAC13-X02-P93",
+          "IUPAC13-X02-P82",
+          "CCS17-X02",
+          "RDKit-CIP-before-naming"
+        ]
+      },
+      "reason": "The preliminary Chinese control omitted the local E/Z locant. The prop-1-en-1-yl structural unit already cites positions, so its nested stereodescriptor must retain 1. The unchanged 1.0.27 control independently has the complete form. This is an oracle correction after explicit P-14.3.3/P-93.2.1 review, not a new product capability or fuzzy allowed alternative."
+    }
+  ]
+}

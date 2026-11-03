@@ -1,0 +1,1914 @@
+{
+  "at": "2026-11-01T19:01:51.806805",
+  "immutableSources": [
+    {
+      "file": "naming-matrix-frozen.json",
+      "sha256": "96cf30ae8a2be88e0456412727b45fcea6171ba2616177d255e20ccbd2fa2786"
+    },
+    {
+      "file": "naming-reference-adjudications.json",
+      "sha256": "7e535d1beb4c2e549204e5ea2598dff31cfbeb83e5ec562bbf9af014fdd28dc4"
+    }
+  ],
+  "typographyCorrigenda": [
+    {
+      "id": "B-iso-lactam-diOH",
+      "fromText": {
+        "en": "3′,6′-dihydroxy-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "3′,6′-二羟基-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "toText": {
+        "en": "3′,6′-dihydroxyspiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "3′,6′-二羟基螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "B-iso-lactam-diOMe",
+      "fromText": {
+        "en": "3′,6′-dimethoxy-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "3′,6′-二甲氧基-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "toText": {
+        "en": "3′,6′-dimethoxyspiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "3′,6′-二甲氧基螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "B-iso-lactam-Cl",
+      "fromText": {
+        "en": "5-chloro-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "5-氯-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "toText": {
+        "en": "5-chlorospiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "5-氯螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "B-iso-lactam-Me",
+      "fromText": {
+        "en": "5-methyl-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "5-甲基-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "toText": {
+        "en": "5-methylspiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "5-甲基螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "B-iso-lactam-amino",
+      "fromText": {
+        "en": "3′-amino-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "3′-氨基-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "toText": {
+        "en": "3′-aminospiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "3′-氨基螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "B-indole-lactam-diOH",
+      "fromText": {
+        "en": "3′,6′-dihydroxy-spiro[indole-3,9′-xanthen]-2(1H)-one",
+        "zh": "3′,6′-二羟基-螺[吲哚-3,9′-呫吨]-2(1H)-酮"
+      },
+      "toText": {
+        "en": "3′,6′-dihydroxyspiro[indole-3,9′-xanthen]-2(1H)-one",
+        "zh": "3′,6′-二羟基螺[吲哚-3,9′-呫吨]-2(1H)-酮"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "B-indole-lactam-diOMe",
+      "fromText": {
+        "en": "3′,6′-dimethoxy-spiro[indole-3,9′-xanthen]-2(1H)-one",
+        "zh": "3′,6′-二甲氧基-螺[吲哚-3,9′-呫吨]-2(1H)-酮"
+      },
+      "toText": {
+        "en": "3′,6′-dimethoxyspiro[indole-3,9′-xanthen]-2(1H)-one",
+        "zh": "3′,6′-二甲氧基螺[吲哚-3,9′-呫吨]-2(1H)-酮"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "A-open-phenyl-ylium",
+      "fromText": {
+        "en": "3,6-dihydroxy-9-phenyl9H-xanthen-9-ylium",
+        "zh": "3,6-二羟基-9-苯基9H-呫吨-9-基正离子"
+      },
+      "toText": {
+        "en": "3,6-dihydroxy-9-phenyl-9H-xanthen-9-ylium",
+        "zh": "3,6-二羟基-9-苯基-9H-呫吨-9-基正离子"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "A-open-phenyl-ylium-Cl",
+      "fromText": {
+        "en": "3,6-dihydroxy-9-phenyl9H-xanthen-9-ylium chloride",
+        "zh": "氯化-3,6-二羟基-9-苯基9H-呫吨-9-基正离子"
+      },
+      "toText": {
+        "en": "3,6-dihydroxy-9-phenyl-9H-xanthen-9-ylium chloride",
+        "zh": "氯化-3,6-二羟基-9-苯基-9H-呫吨-9-基正离子"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "A-open-carboxyphenyl-ylium",
+      "fromText": {
+        "en": "9-(2-carboxyphenyl)-3,6-dihydroxy9H-xanthen-9-ylium",
+        "zh": "9-(2-羧基苯基)-3,6-二羟基9H-呫吨-9-基正离子"
+      },
+      "toText": {
+        "en": "9-(2-carboxyphenyl)-3,6-dihydroxy-9H-xanthen-9-ylium",
+        "zh": "9-(2-羧基苯基)-3,6-二羟基-9H-呫吨-9-基正离子"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    },
+    {
+      "id": "A-open-carboxyphenyl-ylium-Cl",
+      "fromText": {
+        "en": "9-(2-carboxyphenyl)-3,6-dihydroxy9H-xanthen-9-ylium chloride",
+        "zh": "氯化-9-(2-羧基苯基)-3,6-二羟基9H-呫吨-9-基正离子"
+      },
+      "toText": {
+        "en": "9-(2-carboxyphenyl)-3,6-dihydroxy-9H-xanthen-9-ylium chloride",
+        "zh": "氯化-9-(2-羧基苯基)-3,6-二羟基-9H-呫吨-9-基正离子"
+      },
+      "reason": "Reference-authoring transformation punctuation error. IUPAC P16 prefixes directly join alphabetic parent; numeric indicated-H descriptor requires preceding hyphen. CCS2017 1.3.5.4. Exact expected strings replaced in an explicit corrigendum; test never strips punctuation or primes."
+    }
+  ],
+  "cases": [
+    {
+      "id": "A-mono-hydroxy-ion",
+      "en": "6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇根离子",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "ion",
+      "smiles": "OC=1C=C2OC=3C=C(C=CC3C3(C2=CC1)OC(C1=C3C=CC=C1)=O)[O-]",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-hydroxy-Na",
+      "en": "sodium 6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇钠",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "Na",
+      "smiles": "OC=1C=C2OC=3C=C(C=CC3C3(C2=CC1)OC(C1=C3C=CC=C1)=O)[O-].[Na+]",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc(O)ccc32)c2ccccc21.[Na+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-hydroxy-K",
+      "en": "potassium 6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇钾",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "K",
+      "smiles": "OC=1C=C2OC=3C=C(C=CC3C3(C2=CC1)OC(C1=C3C=CC=C1)=O)[O-].[K+]",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc(O)ccc32)c2ccccc21.[K+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-fluoro-ion",
+      "en": "5-fluoro-6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "5-氟-6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇根离子",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "ion",
+      "smiles": "FC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])O)OC2=O",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc(O)ccc32)c2ccc(F)cc21",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-fluoro-Na",
+      "en": "sodium 5-fluoro-6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "5-氟-6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇钠",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "Na",
+      "smiles": "FC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])O)OC2=O.[Na+]",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc(O)ccc32)c2ccc(F)cc21.[Na+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-fluoro-K",
+      "en": "potassium 5-fluoro-6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "5-氟-6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇钾",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "K",
+      "smiles": "FC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])O)OC2=O.[K+]",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc(O)ccc32)c2ccc(F)cc21.[K+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-methoxy-ion",
+      "en": "6′-methoxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "6′-甲氧基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇根离子",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "ion",
+      "smiles": "COC=1C=C2OC=3C=C(C=CC3C3(C2=CC1)OC(C1=C3C=CC=C1)=O)[O-]",
+      "canonical": "COc1ccc2c(c1)Oc1cc([O-])ccc1C21OC(=O)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-methoxy-Na",
+      "en": "sodium 6′-methoxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "6′-甲氧基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇钠",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "Na",
+      "smiles": "COC=1C=C2OC=3C=C(C=CC3C3(C2=CC1)OC(C1=C3C=CC=C1)=O)[O-].[Na+]",
+      "canonical": "COc1ccc2c(c1)Oc1cc([O-])ccc1C21OC(=O)c2ccccc21.[Na+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-methoxy-K",
+      "en": "potassium 6′-methoxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "6′-甲氧基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇钾",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "K",
+      "smiles": "COC=1C=C2OC=3C=C(C=CC3C3(C2=CC1)OC(C1=C3C=CC=C1)=O)[O-].[K+]",
+      "canonical": "COc1ccc2c(c1)Oc1cc([O-])ccc1C21OC(=O)c2ccccc21.[K+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-carboxy-ion",
+      "en": "5-carboxy-6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "5-羧基-6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇根离子",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "ion",
+      "smiles": "C(=O)(O)C1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])O)OC2=O",
+      "canonical": "O=C(O)c1ccc2c(c1)C(=O)OC21c2ccc([O-])cc2Oc2cc(O)ccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-carboxy-Na",
+      "en": "sodium 5-carboxy-6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "5-羧基-6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇钠",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "Na",
+      "smiles": "C(=O)(O)C1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])O)OC2=O.[Na+]",
+      "canonical": "O=C(O)c1ccc2c(c1)C(=O)OC21c2ccc([O-])cc2Oc2cc(O)ccc21.[Na+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-mono-carboxy-K",
+      "en": "potassium 5-carboxy-6′-hydroxy-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthen]-3′-olate",
+      "zh": "5-羧基-6′-羟基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-醇钾",
+      "family": "closed-monophenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One specified terminal phenoxide O−; olate outranks neutral carbonyl/acid. Salt ion count is drawn explicitly.",
+      "salt": "K",
+      "smiles": "C(=O)(O)C1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])O)OC2=O.[K+]",
+      "canonical": "O=C(O)c1ccc2c(c1)C(=O)OC21c2ccc([O-])cc2Oc2cc(O)ccc21.[K+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-plain-ion",
+      "en": "3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇根离子",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "ion",
+      "smiles": "O=C1OC2(C3=CC=C(C=C3OC=3C=C(C=CC23)[O-])[O-])C2=C1C=CC=C2",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-plain-Na2",
+      "en": "disodium 3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇二钠",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "Na2",
+      "smiles": "O=C1OC2(C3=CC=C(C=C3OC=3C=C(C=CC23)[O-])[O-])C2=C1C=CC=C2.[Na+].[Na+]",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccccc21.[Na+].[Na+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-plain-K2",
+      "en": "dipotassium 3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇二钾",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "K2",
+      "smiles": "O=C1OC2(C3=CC=C(C=C3OC=3C=C(C=CC23)[O-])[O-])C2=C1C=CC=C2.[K+].[K+]",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccccc21.[K+].[K+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-fluoro-ion",
+      "en": "5-fluoro-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "5-氟-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇根离子",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "ion",
+      "smiles": "FC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])[O-])OC2=O",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccc(F)cc21",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-fluoro-Na2",
+      "en": "disodium 5-fluoro-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "5-氟-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇二钠",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "Na2",
+      "smiles": "FC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])[O-])OC2=O.[Na+].[Na+]",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccc(F)cc21.[Na+].[Na+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-fluoro-K2",
+      "en": "dipotassium 5-fluoro-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "5-氟-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇二钾",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "K2",
+      "smiles": "FC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])[O-])OC2=O.[K+].[K+]",
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccc(F)cc21.[K+].[K+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-methyl-ion",
+      "en": "5-methyl-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "5-甲基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇根离子",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "ion",
+      "smiles": "CC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])[O-])OC2=O",
+      "canonical": "Cc1ccc2c(c1)C(=O)OC21c2ccc([O-])cc2Oc2cc([O-])ccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-methyl-Na2",
+      "en": "disodium 5-methyl-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "5-甲基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇二钠",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "Na2",
+      "smiles": "CC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])[O-])OC2=O.[Na+].[Na+]",
+      "canonical": "Cc1ccc2c(c1)C(=O)OC21c2ccc([O-])cc2Oc2cc([O-])ccc21.[Na+].[Na+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-methyl-K2",
+      "en": "dipotassium 5-methyl-3-oxo-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "5-甲基-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇二钾",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "K2",
+      "smiles": "CC1=CC2=C(C=C1)C1(C3=CC=C(C=C3OC=3C=C(C=CC13)[O-])[O-])OC2=O.[K+].[K+]",
+      "canonical": "Cc1ccc2c(c1)C(=O)OC21c2ccc([O-])cc2Oc2cc([O-])ccc21.[K+].[K+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-13C-ion",
+      "en": "3-oxo(3-¹³C)-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "3-氧亚基(3-¹³C)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇根离子",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "ion",
+      "smiles": "O=[13C]1OC2(C3=CC=C(C=C3OC=3C=C(C=CC23)[O-])[O-])C2=C1C=CC=C2",
+      "canonical": "O=[13C]1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-13C-Na2",
+      "en": "disodium 3-oxo(3-¹³C)-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "3-氧亚基(3-¹³C)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇二钠",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "Na2",
+      "smiles": "O=[13C]1OC2(C3=CC=C(C=C3OC=3C=C(C=CC23)[O-])[O-])C2=C1C=CC=C2.[Na+].[Na+]",
+      "canonical": "O=[13C]1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccccc21.[Na+].[Na+]",
+      "preImplementation": true
+    },
+    {
+      "id": "A-di-13C-K2",
+      "en": "dipotassium 3-oxo(3-¹³C)-3H-spiro[[2]benzofuran-1,9′-xanthene]-3′,6′-bis(olate)",
+      "zh": "3-氧亚基(3-¹³C)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′,6′-双醇二钾",
+      "family": "closed-diphenoxide",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Two terminal O−, bis(olate); CCS p268 footnote distinguishes 双 from 二 for two deprotonated groups. Isotope stays on carbonyl carbon 3.",
+      "salt": "K2",
+      "smiles": "O=[13C]1OC2(C3=CC=C(C=C3OC=3C=C(C=CC23)[O-])[O-])C2=C1C=CC=C2.[K+].[K+]",
+      "canonical": "O=[13C]1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccccc21.[K+].[K+]",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thio-lactone-base",
+      "en": "3H-spiro[[2]benzothiophene-1,9′-xanthen]-3-one",
+      "zh": "3H-螺[2-苯并噻吩-1,9′-呫吨]-3-酮",
+      "family": "thio-lactone",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "C1=CC=CC=2OC3=CC=CC=C3C3(C12)SC(C1=C3C=CC=C1)=O",
+      "canonical": "O=C1SC2(c3ccccc3Oc3ccccc32)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thio-lactone-diOH",
+      "en": "3′,6′-dihydroxy-3H-spiro[[2]benzothiophene-1,9′-xanthen]-3-one",
+      "zh": "3′,6′-二羟基-3H-螺[2-苯并噻吩-1,9′-呫吨]-3-酮",
+      "family": "thio-lactone",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)SC(C1=C3C=CC=C1)=O",
+      "canonical": "O=C1SC2(c3ccc(O)cc3Oc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thio-lactone-diOMe",
+      "en": "3′,6′-dimethoxy-3H-spiro[[2]benzothiophene-1,9′-xanthen]-3-one",
+      "zh": "3′,6′-二甲氧基-3H-螺[2-苯并噻吩-1,9′-呫吨]-3-酮",
+      "family": "thio-lactone",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "COC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)OC)SC(C1=C3C=CC=C1)=O",
+      "canonical": "COc1ccc2c(c1)Oc1cc(OC)ccc1C21SC(=O)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thio-lactone-Cl",
+      "en": "5-chloro-3H-spiro[[2]benzothiophene-1,9′-xanthen]-3-one",
+      "zh": "5-氯-3H-螺[2-苯并噻吩-1,9′-呫吨]-3-酮",
+      "family": "thio-lactone",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "ClC1=CC2=C(C=C1)C1(C3=CC=CC=C3OC=3C=CC=CC13)SC2=O",
+      "canonical": "O=C1SC2(c3ccccc3Oc3ccccc32)c2ccc(Cl)cc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thio-lactone-Me",
+      "en": "5-methyl-3H-spiro[[2]benzothiophene-1,9′-xanthen]-3-one",
+      "zh": "5-甲基-3H-螺[2-苯并噻吩-1,9′-呫吨]-3-酮",
+      "family": "thio-lactone",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "CC1=CC2=C(C=C1)C1(C3=CC=CC=C3OC=3C=CC=CC13)SC2=O",
+      "canonical": "Cc1ccc2c(c1)C(=O)SC21c2ccccc2Oc2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thio-lactone-amino",
+      "en": "3′-amino-3H-spiro[[2]benzothiophene-1,9′-xanthen]-3-one",
+      "zh": "3′-氨基-3H-螺[2-苯并噻吩-1,9′-呫吨]-3-酮",
+      "family": "thio-lactone",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "NC=1C=CC=2C3(C4=CC=CC=C4OC2C1)SC(C1=C3C=CC=C1)=O",
+      "canonical": "Nc1ccc2c(c1)Oc1ccccc1C21SC(=O)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thio-lactone-13C",
+      "en": "(3-¹³C)-3H-spiro[[2]benzothiophene-1,9′-xanthen]-3-one",
+      "zh": "(3-¹³C)-3H-螺[2-苯并噻吩-1,9′-呫吨]-3-酮",
+      "family": "thio-lactone",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "C1=CC=CC=2OC3=CC=CC=C3C3(C12)S[13C](C1=C3C=CC=C1)=O",
+      "canonical": "O=[13C]1SC2(c3ccccc3Oc3ccccc32)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thio-lactone-acid",
+      "en": "3-oxo-3H-spiro[[2]benzothiophene-1,9′-xanthene]-5-carboxylic acid",
+      "zh": "3-氧亚基-3H-螺[2-苯并噻吩-1,9′-呫吨]-5-甲酸",
+      "family": "thio-lactone",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "O=C1SC2(C3=CC=CC=C3OC=3C=CC=CC23)C2=C1C=C(C=C2)C(=O)O",
+      "canonical": "O=C(O)c1ccc2c(c1)C(=O)SC21c2ccccc2Oc2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thioxanthene-base",
+      "en": "3H-spiro[[2]benzofuran-1,9′-thioxanthen]-3-one",
+      "zh": "3H-螺[2-苯并呋喃-1,9′-噻吨]-3-酮",
+      "family": "thioxanthene",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "C1=CC=CC=2SC3=CC=CC=C3C3(C12)OC(C1=C3C=CC=C1)=O",
+      "canonical": "O=C1OC2(c3ccccc3Sc3ccccc32)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thioxanthene-diOH",
+      "en": "3′,6′-dihydroxy-3H-spiro[[2]benzofuran-1,9′-thioxanthen]-3-one",
+      "zh": "3′,6′-二羟基-3H-螺[2-苯并呋喃-1,9′-噻吨]-3-酮",
+      "family": "thioxanthene",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4SC2C1)O)OC(C1=C3C=CC=C1)=O",
+      "canonical": "O=C1OC2(c3ccc(O)cc3Sc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thioxanthene-diOMe",
+      "en": "3′,6′-dimethoxy-3H-spiro[[2]benzofuran-1,9′-thioxanthen]-3-one",
+      "zh": "3′,6′-二甲氧基-3H-螺[2-苯并呋喃-1,9′-噻吨]-3-酮",
+      "family": "thioxanthene",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "COC=1C=CC=2C3(C4=CC=C(C=C4SC2C1)OC)OC(C1=C3C=CC=C1)=O",
+      "canonical": "COc1ccc2c(c1)Sc1cc(OC)ccc1C21OC(=O)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thioxanthene-Cl",
+      "en": "5-chloro-3H-spiro[[2]benzofuran-1,9′-thioxanthen]-3-one",
+      "zh": "5-氯-3H-螺[2-苯并呋喃-1,9′-噻吨]-3-酮",
+      "family": "thioxanthene",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "ClC1=CC2=C(C=C1)C1(C3=CC=CC=C3SC=3C=CC=CC13)OC2=O",
+      "canonical": "O=C1OC2(c3ccccc3Sc3ccccc32)c2ccc(Cl)cc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thioxanthene-Me",
+      "en": "5-methyl-3H-spiro[[2]benzofuran-1,9′-thioxanthen]-3-one",
+      "zh": "5-甲基-3H-螺[2-苯并呋喃-1,9′-噻吨]-3-酮",
+      "family": "thioxanthene",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "CC1=CC2=C(C=C1)C1(C3=CC=CC=C3SC=3C=CC=CC13)OC2=O",
+      "canonical": "Cc1ccc2c(c1)C(=O)OC21c2ccccc2Sc2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thioxanthene-amino",
+      "en": "3′-amino-3H-spiro[[2]benzofuran-1,9′-thioxanthen]-3-one",
+      "zh": "3′-氨基-3H-螺[2-苯并呋喃-1,9′-噻吨]-3-酮",
+      "family": "thioxanthene",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "NC=1C=CC=2C3(C4=CC=CC=C4SC2C1)OC(C1=C3C=CC=C1)=O",
+      "canonical": "Nc1ccc2c(c1)Sc1ccccc1C21OC(=O)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thioxanthene-13C",
+      "en": "(3-¹³C)-3H-spiro[[2]benzofuran-1,9′-thioxanthen]-3-one",
+      "zh": "(3-¹³C)-3H-螺[2-苯并呋喃-1,9′-噻吨]-3-酮",
+      "family": "thioxanthene",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "C1=CC=CC=2SC3=CC=CC=C3C3(C12)O[13C](C1=C3C=CC=C1)=O",
+      "canonical": "O=[13C]1OC2(c3ccccc3Sc3ccccc32)c2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-thioxanthene-acid",
+      "en": "3-oxo-3H-spiro[[2]benzofuran-1,9′-thioxanthene]-5-carboxylic acid",
+      "zh": "3-氧亚基-3H-螺[2-苯并呋喃-1,9′-噻吨]-5-甲酸",
+      "family": "thioxanthene",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "O=C1OC2(C3=CC=CC=C3SC=3C=CC=CC23)C2=C1C=C(C=C2)C(=O)O",
+      "canonical": "O=C(O)c1ccc2c(c1)C(=O)OC21c2ccccc2Sc2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-iso-lactam-base",
+      "en": "spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+      "zh": "螺[异吲哚-1,9′-呫吨]-3(2H)-酮",
+      "family": "iso-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "C1=CC=CC=2OC3=CC=CC=C3C3(C12)NC(C1=CC=CC=C13)=O",
+      "canonical": "O=C1NC2(c3ccccc3Oc3ccccc32)c2ccccc21",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ]
+    },
+    {
+      "id": "B-iso-lactam-diOH",
+      "en": "3′,6′-dihydroxyspiro[isoindole-1,9′-xanthen]-3(2H)-one",
+      "zh": "3′,6′-二羟基螺[异吲哚-1,9′-呫吨]-3(2H)-酮",
+      "family": "iso-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)NC(C1=CC=CC=C13)=O",
+      "canonical": "O=C1NC2(c3ccc(O)cc3Oc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ]
+    },
+    {
+      "id": "B-iso-lactam-diOMe",
+      "en": "3′,6′-dimethoxyspiro[isoindole-1,9′-xanthen]-3(2H)-one",
+      "zh": "3′,6′-二甲氧基螺[异吲哚-1,9′-呫吨]-3(2H)-酮",
+      "family": "iso-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "COC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)OC)NC(C1=CC=CC=C13)=O",
+      "canonical": "COc1ccc2c(c1)Oc1cc(OC)ccc1C21NC(=O)c2ccccc21",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ]
+    },
+    {
+      "id": "B-iso-lactam-Cl",
+      "en": "5-chlorospiro[isoindole-1,9′-xanthen]-3(2H)-one",
+      "zh": "5-氯螺[异吲哚-1,9′-呫吨]-3(2H)-酮",
+      "family": "iso-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "ClC=1C=C2C(NC3(C4=CC=CC=C4OC=4C=CC=CC34)C2=CC1)=O",
+      "canonical": "O=C1NC2(c3ccccc3Oc3ccccc32)c2ccc(Cl)cc21",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ]
+    },
+    {
+      "id": "B-iso-lactam-Me",
+      "en": "5-methylspiro[isoindole-1,9′-xanthen]-3(2H)-one",
+      "zh": "5-甲基螺[异吲哚-1,9′-呫吨]-3(2H)-酮",
+      "family": "iso-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "CC=1C=C2C(NC3(C4=CC=CC=C4OC=4C=CC=CC34)C2=CC1)=O",
+      "canonical": "Cc1ccc2c(c1)C(=O)NC21c2ccccc2Oc2ccccc21",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ]
+    },
+    {
+      "id": "B-iso-lactam-amino",
+      "en": "3′-aminospiro[isoindole-1,9′-xanthen]-3(2H)-one",
+      "zh": "3′-氨基螺[异吲哚-1,9′-呫吨]-3(2H)-酮",
+      "family": "iso-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "NC=1C=CC=2C3(C4=CC=CC=C4OC2C1)NC(C1=CC=CC=C13)=O",
+      "canonical": "Nc1ccc2c(c1)Oc1ccccc1C21NC(=O)c2ccccc21",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ]
+    },
+    {
+      "id": "B-iso-lactam-13C",
+      "en": "(3-¹³C)spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+      "zh": "(3-¹³C)螺[异吲哚-1,9′-呫吨]-3(2H)-酮",
+      "family": "iso-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "C1=CC=CC=2OC3=CC=CC=C3C3(C12)N[13C](C1=CC=CC=C13)=O",
+      "canonical": "O=[13C]1NC2(c3ccccc3Oc3ccccc32)c2ccccc21",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ]
+    },
+    {
+      "id": "B-iso-lactam-acid",
+      "en": "3-oxo-2,3-dihydrospiro[isoindole-1,9′-xanthene]-5-carboxylic acid",
+      "zh": "3-氧亚基-2,3-二氢螺[异吲哚-1,9′-呫吨]-5-甲酸",
+      "family": "iso-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "O=C1NC2(C3=CC=CC=C3OC=3C=CC=CC23)C2=CC=C(C=C12)C(=O)O",
+      "canonical": "O=C(O)c1ccc2c(c1)C(=O)NC21c2ccccc2Oc2ccccc21",
+      "preImplementation": true
+    },
+    {
+      "id": "B-indole-lactam-base",
+      "en": "spiro[indole-3,9′-xanthen]-2(1H)-one",
+      "zh": "螺[吲哚-3,9′-呫吨]-2(1H)-酮",
+      "family": "indole-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "C1=CC=CC=2OC3=CC=CC=C3C3(C12)C(NC1=CC=CC=C13)=O",
+      "canonical": "O=C1Nc2ccccc2C12c1ccccc1Oc1ccccc12",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: carbonyl C2, hydrogen N1; both frozen hydro and this added-H name are retained exactly."
+      ]
+    },
+    {
+      "id": "B-indole-lactam-diOH",
+      "en": "3′,6′-dihydroxyspiro[indole-3,9′-xanthen]-2(1H)-one",
+      "zh": "3′,6′-二羟基螺[吲哚-3,9′-呫吨]-2(1H)-酮",
+      "family": "indole-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)C(NC1=CC=CC=C13)=O",
+      "canonical": "O=C1Nc2ccccc2C12c1ccc(O)cc1Oc1cc(O)ccc12",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: carbonyl C2, hydrogen N1; both frozen hydro and this added-H name are retained exactly."
+      ]
+    },
+    {
+      "id": "B-indole-lactam-diOMe",
+      "en": "3′,6′-dimethoxyspiro[indole-3,9′-xanthen]-2(1H)-one",
+      "zh": "3′,6′-二甲氧基螺[吲哚-3,9′-呫吨]-2(1H)-酮",
+      "family": "indole-lactam",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "COC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)OC)C(NC1=CC=CC=C13)=O",
+      "canonical": "COc1ccc2c(c1)Oc1cc(OC)ccc1C21C(=O)Nc2ccccc21",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: carbonyl C2, hydrogen N1; both frozen hydro and this added-H name are retained exactly."
+      ]
+    },
+    {
+      "id": "B-connection-isomer-base",
+      "en": "3H-spiro[[1]benzofuran-2,9′-xanthen]-3-one",
+      "zh": "3H-螺[1-苯并呋喃-2,9′-呫吨]-3-酮",
+      "family": "connection-isomer",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "C1=CC=CC=2OC3=CC=CC=C3C3(C12)OC1=C(C3=O)C=CC=C1",
+      "canonical": "O=C1c2ccccc2OC12c1ccccc1Oc1ccccc12",
+      "preImplementation": true
+    },
+    {
+      "id": "B-connection-isomer-diOH",
+      "en": "3′,6′-dihydroxy-3H-spiro[[1]benzofuran-2,9′-xanthen]-3-one",
+      "zh": "3′,6′-二羟基-3H-螺[1-苯并呋喃-2,9′-呫吨]-3-酮",
+      "family": "connection-isomer",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "OC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)O)OC1=C(C3=O)C=CC=C1",
+      "canonical": "O=C1c2ccccc2OC12c1ccc(O)cc1Oc1cc(O)ccc12",
+      "preImplementation": true
+    },
+    {
+      "id": "B-connection-isomer-diOMe",
+      "en": "3′,6′-dimethoxy-3H-spiro[[1]benzofuran-2,9′-xanthen]-3-one",
+      "zh": "3′,6′-二甲氧基-3H-螺[1-苯并呋喃-2,9′-呫吨]-3-酮",
+      "family": "connection-isomer",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One free C spiro centre. Alphabetical component order, primes on second component; explicit carbonyl and indicated/hydro hydrogen state. Substituent/site assigned from parent numbering.",
+      "smiles": "COC=1C=CC=2C3(C4=CC=C(C=C4OC2C1)OC)OC1=C(C3=O)C=CC=C1",
+      "canonical": "COc1ccc2c(c1)Oc1cc(OC)ccc1C21Oc2ccccc2C1=O",
+      "preImplementation": true
+    },
+    {
+      "id": "A-open-phenyl-ylium",
+      "en": "3,6-dihydroxy-9-phenyl-9H-xanthen-9-ylium",
+      "zh": "3,6-二羟基-9-苯基-9H-呫吨-9-基正离子",
+      "family": "open-explicit-ion",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Separate numbered xanthene route, graph specifies every bond/H/charge. C9 carbon cation is not O-protonated xanthene.",
+      "smiles": "OC=1C=CC=2[C+](C3=CC=C(C=C3OC2C1)O)C1=CC=CC=C1",
+      "canonical": "Oc1ccc2c(c1)oc1cc(O)ccc1[c+]2-c1ccccc1",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.1/P-71.2.1/P-25.7.1.3: explicit 9H parent hydrogen or its retained-parent omission; cation suffix removes hydride and 9-aryl replaces the other H.",
+        "CCS2017 6.7.2 printed265 PDF291; 1.3.5.4 numeric salt separator retained."
+      ]
+    },
+    {
+      "id": "A-open-phenyl-ylium-Cl",
+      "en": "3,6-dihydroxy-9-phenyl-9H-xanthen-9-ylium chloride",
+      "zh": "氯化-3,6-二羟基-9-苯基-9H-呫吨-9-基正离子",
+      "family": "open-explicit-ion-salt",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One explicit counterion balances drawn charge; no proton transfer.",
+      "salt": "Cl",
+      "smiles": "[Cl-].OC=1C=CC=2[C+](C3=CC=C(C=C3OC2C1)O)C1=CC=CC=C1",
+      "canonical": "Oc1ccc2c(c1)oc1cc(O)ccc1[c+]2-c1ccccc1.[Cl-]",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.1/P-71.2.1/P-25.7.1.3: explicit 9H parent hydrogen or its retained-parent omission; cation suffix removes hydride and 9-aryl replaces the other H.",
+        "CCS2017 6.7.2 printed265 PDF291; 1.3.5.4 numeric salt separator retained."
+      ]
+    },
+    {
+      "id": "A-open-carboxyphenyl-ylium",
+      "en": "9-(2-carboxyphenyl)-3,6-dihydroxy-9H-xanthen-9-ylium",
+      "zh": "9-(2-羧基苯基)-3,6-二羟基-9H-呫吨-9-基正离子",
+      "family": "open-explicit-ion",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Separate numbered xanthene route, graph specifies every bond/H/charge. C9 carbon cation is not O-protonated xanthene.",
+      "smiles": "C(=O)(O)C1=C(C=CC=C1)[C+]1C2=CC=C(C=C2OC=2C=C(C=CC12)O)O",
+      "canonical": "O=C(O)c1ccccc1-[c+]1c2ccc(O)cc2oc2cc(O)ccc21",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.1/P-71.2.1/P-25.7.1.3: explicit 9H parent hydrogen or its retained-parent omission; cation suffix removes hydride and 9-aryl replaces the other H.",
+        "CCS2017 6.7.2 printed265 PDF291; 1.3.5.4 numeric salt separator retained."
+      ]
+    },
+    {
+      "id": "A-open-carboxyphenyl-ylium-Cl",
+      "en": "9-(2-carboxyphenyl)-3,6-dihydroxy-9H-xanthen-9-ylium chloride",
+      "zh": "氯化-9-(2-羧基苯基)-3,6-二羟基-9H-呫吨-9-基正离子",
+      "family": "open-explicit-ion-salt",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One explicit counterion balances drawn charge; no proton transfer.",
+      "salt": "Cl",
+      "smiles": "[Cl-].C(=O)(O)C1=C(C=CC=C1)[C+]1C2=CC=C(C=C2OC=2C=C(C=CC12)O)O",
+      "canonical": "O=C(O)c1ccccc1-[c+]1c2ccc(O)cc2oc2cc(O)ccc21.[Cl-]",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.7.1/P-71.2.1/P-25.7.1.3: explicit 9H parent hydrogen or its retained-parent omission; cation suffix removes hydride and 9-aryl replaces the other H.",
+        "CCS2017 6.7.2 printed265 PDF291; 1.3.5.4 numeric salt separator retained."
+      ]
+    },
+    {
+      "id": "A-open-quinone-olate",
+      "en": "9-(2-carboxyphenyl)-3-oxo-3H-xanthen-6-olate",
+      "zh": "9-(2-羧基苯基)-3-氧亚基-3H-呫吨-6-醇根离子",
+      "family": "open-explicit-ion",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Separate numbered xanthene route, graph specifies every bond/H/charge. C9 carbon cation is not O-protonated xanthene.",
+      "smiles": "C(=O)(O)C1=C(C=CC=C1)C1=C2C=CC(C=C2OC=2C=C(C=CC12)[O-])=O",
+      "canonical": "O=C(O)c1ccccc1-c1c2ccc(=O)cc-2oc2cc([O-])ccc12",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.4(b): lowest indicated parent hydrogen precedes suffix numbering. Frozen 6H form is graph-equivalent but not the selected numbering.",
+        "CCS2017 2.3/3.5 parent numbering; existing 1.0.34 result is a control, not new coverage."
+      ]
+    },
+    {
+      "id": "A-open-quinone-olate-Na",
+      "en": "sodium 9-(2-carboxyphenyl)-3-oxo-3H-xanthen-6-olate",
+      "zh": "9-(2-羧基苯基)-3-氧亚基-3H-呫吨-6-醇钠",
+      "family": "open-explicit-ion-salt",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One explicit counterion balances drawn charge; no proton transfer.",
+      "salt": "Na",
+      "smiles": "C(=O)(O)C1=C(C=CC=C1)C1=C2C=CC(C=C2OC=2C=C(C=CC12)[O-])=O.[Na+]",
+      "canonical": "O=C(O)c1ccccc1-c1c2ccc(=O)cc-2oc2cc([O-])ccc12.[Na+]",
+      "preImplementation": true,
+      "adjudicationRules": [
+        "IUPAC P-14.4(b): lowest indicated parent hydrogen precedes suffix numbering. Frozen 6H form is graph-equivalent but not the selected numbering.",
+        "CCS2017 2.3/3.5 parent numbering; existing 1.0.34 result is a control, not new coverage."
+      ]
+    },
+    {
+      "id": "A-open-quinone-carboxylate",
+      "en": "2-(6-hydroxy-3-oxo-3H-xanthen-9-yl)benzoate",
+      "zh": "2-(6-羟基-3-氧亚基-3H-呫吨-9-基)苯甲酸根离子",
+      "family": "open-explicit-ion",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "Separate numbered xanthene route, graph specifies every bond/H/charge. C9 carbon cation is not O-protonated xanthene.",
+      "smiles": "OC=1C=C2OC3=CC(C=CC3=C(C2=CC1)C1=C(C(=O)[O-])C=CC=C1)=O",
+      "canonical": "O=C([O-])c1ccccc1-c1c2ccc(=O)cc-2oc2cc(O)ccc12",
+      "preImplementation": true
+    },
+    {
+      "id": "A-open-quinone-carboxylate-Na",
+      "en": "sodium 2-(6-hydroxy-3-oxo-3H-xanthen-9-yl)benzoate",
+      "zh": "2-(6-羟基-3-氧亚基-3H-呫吨-9-基)苯甲酸钠",
+      "family": "open-explicit-ion-salt",
+      "expected": "name",
+      "ruleRefs": [
+        "IUPAC P-24.5.1/P-31 (parent and hydrogen state)",
+        "IUPAC P-72/P-77 (explicit ions and salts)",
+        "IUPAC P-82.2/P-82.5/P-82.6 (isotope position)",
+        "CCS2017 3.7.2.2 printed108-109 PDF134-135",
+        "CCS2017 6.3.3 printed191 PDF217",
+        "CCS2017 6.5.4 printed228-231 PDF254-257",
+        "CCS2017 6.7.2-3 printed263-269 PDF289-295",
+        "CCS2017 9.2.2 printed441-442 PDF467-468"
+      ],
+      "derivation": "One explicit counterion balances drawn charge; no proton transfer.",
+      "salt": "Na",
+      "smiles": "OC=1C=C2OC3=CC(C=CC3=C(C2=CC1)C1=C(C(=O)[O-])C=CC=C1)=O.[Na+]",
+      "canonical": "O=C([O-])c1ccccc1-c1c2ccc(=O)cc-2oc2cc(O)ccc12.[Na+]",
+      "preImplementation": true
+    },
+    {
+      "id": "N-unbalanced",
+      "smiles": "[Na+].[Na+].c1cc2C(=O)OC3(c2cc1)c1ccc([O-])cc1Oc1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unbalanced salt",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc(O)ccc32)c2ccccc21.[Na+].[Na+]",
+      "preImplementation": true,
+      "reasonRegex": "电荷之和不为零"
+    },
+    {
+      "id": "N-neutral-adduct",
+      "smiles": "CCO.c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "neutral mixture",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "CCO.O=C1OC2(c3ccc(O)cc3Oc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "中性.*共存|加合物"
+    },
+    {
+      "id": "N-water-adduct",
+      "smiles": "O.c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "hydrate",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O.O=C1OC2(c3ccc(O)cc3Oc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "结晶水"
+    },
+    {
+      "id": "N-unknown-bridgeSe",
+      "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1[Se]c1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unknown Se parent pair",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O=C1OC2(c3ccc(O)cc3[Se]c3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "不支持的元素.*Se"
+    },
+    {
+      "id": "N-unknown-lactoneSe",
+      "smiles": "c1cc2C(=O)[Se]C3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unknown Se parent pair",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O=C1[Se]C2(c3ccc(O)cc3Oc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "不支持的元素.*Se"
+    },
+    {
+      "id": "N-acridine-pair",
+      "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1[NH]c1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unapproved acridine pair",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O=C1OC2(c3ccc(O)cc3Nc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "组件组合"
+    },
+    {
+      "id": "N-fluorene-pair",
+      "smiles": "c1ccc2c(c1)Oc1ccccc1C21c2ccccc2-c2ccccc21",
+      "expected": "name",
+      "family": "boundary",
+      "derivation": "unapproved fluorene pair",
+      "ruleRefs": [
+        "IUPAC P24.5/P31/P93",
+        "CCS2017 3.7.2.2 printed108-109; chapter7 printed279-292"
+      ],
+      "canonical": "c1ccc2c(c1)Oc1ccccc1C21c2ccccc2-c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "组件组合",
+      "historicalRefusal": "组件组合",
+      "en": "spiro[fluorene-9,9′-xanthene]",
+      "zh": "螺[芴-9,9′-呫吨]",
+      "adjudication137": "New explicitly supported parent pair or explicit carbon spiro centre. Atom graph/counterpart unchanged; new exact names are independently reverse checked."
+    },
+    {
+      "id": "N-bothS",
+      "smiles": "c1cc2C(=O)SC3(c2cc1)c1ccc(O)cc1Sc1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unapproved double-S pair",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O=C1SC2(c3ccc(O)cc3Sc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "组件组合"
+    },
+    {
+      "id": "N-nonCspiro",
+      "smiles": "[Si]12(CCC1)CCC2",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "noncarbon spiro centre",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "C1C[Si]2(C1)CCC2",
+      "preImplementation": true,
+      "reasonRegex": "螺.*杂原子|碳螺点"
+    },
+    {
+      "id": "N-unknownP",
+      "smiles": "C[PH+](C)C.c1cc2C(=O)OC3(c2cc1)c1ccc([O-])cc1Oc1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unsupported counterion for bounded first ion batch",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "C[PH+](C)C.O=C1OC2(c3ccc([O-])cc3Oc3cc(O)ccc32)c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "^该闭环酚氧负离子盐暂支持配平的锂、钠、钾、镁、钙及两种反离子组合$",
+      "historicalReasonRegex": "钠盐、钾盐",
+      "adjudication137": "Still refuses the phosphonium counterion. Allowed simple counterion list expanded, so exact refusal text is updated without accepting unrelated refusals."
+    },
+    {
+      "id": "N-radical-sub",
+      "smiles": "[CH2]c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "radical",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "[CH2]c1ccc2c(c1)C(=O)OC21c2ccc(O)cc2Oc2cc(O)ccc21",
+      "preImplementation": true,
+      "reasonRegex": "自由基"
+    },
+    {
+      "id": "N-dummy",
+      "smiles": "*c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1Oc1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unknown label",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "*c1ccc2c(c1)C(=O)OC21c2ccc(O)cc2Oc2cc(O)ccc21",
+      "preImplementation": true,
+      "reasonRegex": "R 基|未知标签",
+      "inputGuard": true
+    },
+    {
+      "id": "N-metal",
+      "smiles": "[Cu+2].c1cc2C(=O)OC3(c2cc1)c1ccc([O-])cc1Oc1cc([O-])ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unapproved transition metal counterion",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccccc21.[Cu+2]",
+      "preImplementation": true,
+      "reasonRegex": "不认识的无机组分|钠盐、钾盐"
+    },
+    {
+      "id": "N-mismatched-charge",
+      "smiles": "[Na+].c1cc2C(=O)OC3(c2cc1)c1ccc([O-])cc1Oc1cc([O-])ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unbalanced salt",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O=C1OC2(c3ccc([O-])cc3Oc3cc([O-])ccc32)c2ccccc21.[Na+]",
+      "preImplementation": true,
+      "reasonRegex": "电荷之和不为零"
+    },
+    {
+      "id": "N-stereo-spiro",
+      "smiles": "c1cc2C(=O)O[C@]3(c2cc1)c1ccc(O)cc1Oc1cc(OC)ccc13",
+      "expected": "name",
+      "family": "boundary",
+      "derivation": "specified composite spiro stereo",
+      "ruleRefs": [
+        "IUPAC P24.5/P31/P93",
+        "CCS2017 3.7.2.2 printed108-109; chapter7 printed279-292"
+      ],
+      "canonical": "COc1ccc2c(c1)Oc1cc(O)ccc1[C@@]21OC(=O)c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "螺中心.*指定立体",
+      "historicalRefusal": "螺中心.*指定立体",
+      "en": "(1R)-3′-hydroxy-6′-methoxy-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+      "zh": "(R)-3′-羟基-6′-甲氧基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮",
+      "adjudication137": "New explicitly supported parent pair or explicit carbon spiro centre. Atom graph/counterpart unchanged; new exact names are independently reverse checked."
+    },
+    {
+      "id": "N-stereo-spiro-N",
+      "smiles": "c1cc2C(=O)N[C@]3(c2cc1)c1ccc(O)cc1Oc1cc(OC)ccc13",
+      "expected": "name",
+      "family": "boundary",
+      "derivation": "specified composite spiro stereo",
+      "ruleRefs": [
+        "IUPAC P24.5/P31/P93",
+        "CCS2017 3.7.2.2 printed108-109; chapter7 printed279-292"
+      ],
+      "canonical": "COc1ccc2c(c1)Oc1cc(O)ccc1[C@@]21NC(=O)c2ccccc21",
+      "preImplementation": true,
+      "reasonRegex": "螺中心.*指定立体",
+      "historicalRefusal": "螺中心.*指定立体",
+      "en": "(1R)-3′-hydroxy-6′-methoxyspiro[isoindole-1,9′-xanthen]-3(2H)-one",
+      "zh": "(R)-3′-羟基-6′-甲氧基螺[异吲哚-1,9′-呫吨]-3(2H)-酮",
+      "adjudication137": "New explicitly supported parent pair or explicit carbon spiro centre. Atom graph/counterpart unchanged; new exact names are independently reverse checked."
+    },
+    {
+      "id": "N-sulfoxide-parent",
+      "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1S(=O)c1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unapproved skeletal sulfur oxidation state",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O=C1OC2(c3ccccc31)c1ccc(O)cc1S(=O)c1cc(O)ccc12",
+      "preImplementation": true,
+      "reasonRegex": "硫氧化态"
+    },
+    {
+      "id": "N-sulfone-parent",
+      "smiles": "c1cc2C(=O)OC3(c2cc1)c1ccc(O)cc1S(=O)(=O)c1cc(O)ccc13",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unapproved skeletal sulfur oxidation state",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "O=C1OC2(c3ccccc31)c1ccc(O)cc1S(=O)(=O)c1cc(O)ccc12",
+      "preImplementation": true,
+      "reasonRegex": "硫氧化态"
+    },
+    {
+      "id": "N-ketene",
+      "smiles": "CC=C=O",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unsupported ketene parent family",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "CC=C=O",
+      "preImplementation": true,
+      "reasonRegex": "累积双键|烯酮"
+    },
+    {
+      "id": "N-tetra-O-unknown",
+      "smiles": "C[B-](O)(O)O.[Li+].O",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "salt hydrate",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "C[B-](O)(O)O.O.[Li+]",
+      "preImplementation": true,
+      "reasonRegex": "结晶水"
+    },
+    {
+      "id": "N-relative-stereo",
+      "smiles": "C[C@H](F)[C@H](Cl)Br |&1:1,3|",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "relative stereochemistry",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "C[C@H](F)[C@H](Cl)Br",
+      "preImplementation": true,
+      "reasonRegex": "相对.*混合立体|AND / OR",
+      "inputGuard": true
+    },
+    {
+      "id": "N-carbon-cation-other",
+      "smiles": "C[C+](C)c1ccccc1",
+      "expected": "refuse",
+      "family": "boundary",
+      "derivation": "unapproved carbon cation parent",
+      "ruleRefs": [
+        "explicit-scope-boundary"
+      ],
+      "canonical": "C[C+](C)c1ccccc1",
+      "preImplementation": true,
+      "reasonRegex": "碳正离子母体"
+    },
+    {
+      "id": "C-boron-hydroxy",
+      "smiles": "C[B-](O)(O)O.[Na+]",
+      "en": "sodium trihydroxy(methyl)boranuide",
+      "zh": "三羟基·甲基合硼(III)酸钠",
+      "rules": [
+        "CCS2017 6.7.3 printed268 PDF294 defines substituted boranuide anion; printed248 explicitly defers B inorganic nomenclature.",
+        "Supplemental Zhejiang University of Science and Technology primary course 9.1.3 PDFpage2: inorganic ligands first; count/ligand/合/central oxidation state/酸/cation. The explicit four anionic ligands give B(III), one -1 anion and Na+. This is a rule-derived coordination name, not an asserted CCS2017 verbatim example."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    },
+    {
+      "id": "C-boron-methoxy",
+      "smiles": "CO[B-](OC)(OC)OC.[Na+]",
+      "en": "sodium tetramethoxyboranuide",
+      "zh": "四甲氧基合硼(III)酸钠",
+      "rules": [
+        "CCS2017 6.3.2 printed190 PDF216 alkoxy prefix; 6.7.3 printed268 PDF294 boranuide.",
+        "Supplemental primary coordination rules 9.1.3 PDFpage2: four methoxide ligands, B(III), acid-anion before sodium. No ligand proton added."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    },
+    {
+      "id": "C-phosphate-repeat",
+      "smiles": "[Ca+2].COP(=O)(OC)[O-].COP(=O)(OC)[O-]",
+      "en": "calcium bis(dimethyl phosphate)",
+      "zh": "双(磷酸二甲酯根)钙",
+      "rules": [
+        "CCS2017 1.2.3.5 printed13 PDF39 root denotes ionic unit; 1.3.2.2 printed14 PDF40 complex multiplier; 6.5.4 printed228-230 PDF254-256.",
+        "Two distinct dimethyl phosphate anions, each esterified at two O atoms and with one O−, balanced by one Ca2+. Group complete ester anion as 双(...根), preventing confusion with one diphosphate skeleton or four ester sites on a single P. This compositional assembly is derived, not a quoted example."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    },
+    {
+      "id": "C-acid-O18-hydroxy",
+      "smiles": "CC(=O)[18OH]",
+      "en": "(hydroxy-¹⁸O)acetic acid",
+      "zh": "(羟基-¹⁸O)乙酸",
+      "rules": [
+        "IUPAC P-82.6.3.1 word locant for unnumbered oxygen (general name, not PIN).",
+        "CCS2017 9.2.2 printed441-442 PDF467-468 isotope before affected name part, with actual position; 6.3.1 hydroxy root. The neutral O with one H and one C single bond owns the label."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    },
+    {
+      "id": "C-acid-O18-carbonyl",
+      "smiles": "CC(=[18O])O",
+      "en": "(carbonyl-¹⁸O)acetic acid",
+      "zh": "(羰基-¹⁸O)乙酸",
+      "rules": [
+        "IUPAC P-82.6.3.1 word locant; CCS2017 9.2.2 printed441-442 PDF467-468.",
+        "The O with a C double bond and no H owns the label. This cannot be coalesced with hydroxyl18O or inferred from formula."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    }
+  ],
+  "revision137": "Only three explicit scope upgrades; original89 reference file preserved."
+}

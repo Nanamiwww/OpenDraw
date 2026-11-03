@@ -1,0 +1,939 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Independent English small-graph oracle commitments. Direct primary examples are distinguished from composed rule derivations; all are general-systematic targets without an automatic PIN claim. No product naming output used. Chinese drafts are not acceptance oracles until CCS evidence is read.",
+  "sources": {
+    "IUPAC13-P67.1.3.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.3.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit formulas and names of partial ester salts, P chloridates and amidates"
+    },
+    "IUPAC13-P67.3.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.3.1",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit mixed phosphoric/phosphonic two-P formula and name; acid parent precedence"
+    },
+    "IUPAC13-P72.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.3",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "uide parent for formal added hydride; explicit tetramethylboranuide example"
+    },
+    "IUPAC13-P63.1.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "hydroxy used as a prefix when a senior suffix/ionic parent is selected"
+    },
+    "IUPAC13-P63.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.2 and P-63.2.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "alkoxy prefixes for ether linkages; skeleton and atomic attachment retained"
+    },
+    "IUPAC13-P68.1.5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-68.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "substitutive treatment of organic boron parents; not a claim that the new four-coordinate formula is an explicit book example"
+    },
+    "IUPAC13-P63.1.3-5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.3 and P-63.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "heterol parent and its thiol analogue, applied to neutral tetracoordinate Si"
+    },
+    "IUPAC13-P72.2.2.2.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.2.2.2.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "anions from hydroxy groups by ol-to-olate change, applied to silanol"
+    },
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-77",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "separate cation plus anion naming; one sodium balances one negative charge"
+    },
+    "CCS17-access-gate": {
+      "url": "https://www.chemsoc.org.cn/read/?id=24",
+      "edition": "有机化合物命名原则2017",
+      "read": false,
+      "scope": "needed pages beyond public preview; awaiting lawful local/authorized source"
+    },
+    "CCS17-6.5.4": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.5.4.1–6.5.4.2",
+      "printedPages": [
+        228,
+        229,
+        230,
+        231
+      ],
+      "pdfPages": [
+        254,
+        255,
+        256,
+        257
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        255,
+        256
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "acid salt order, acidic hydrogen, partial ester/cation/organyl order; selected complete local pages, not full-book reproduction"
+    },
+    "CCS17-4.4-table4.3": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "4.4 表4-3；6.5.3.1 表6-10",
+      "printedPages": [
+        149,
+        227,
+        228
+      ],
+      "pdfPages": [
+        175,
+        253,
+        254
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        175
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "amido=氨基替, chlorido=氯替 and explicit P-phenyl replacement acid formulas"
+    },
+    "CCS17-Si-thiol-anion": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.3.1.1–6.3.1.2；6.6.1.1；6.7.3；6.5.4.1",
+      "printedPages": [
+        185,
+        189,
+        248,
+        249,
+        268,
+        229
+      ],
+      "pdfPages": [
+        211,
+        215,
+        274,
+        275,
+        294,
+        255
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        215,
+        275,
+        294,
+        255
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "silane hydrocarbon analogue + SH suffix; ol-derived anion and cation salt order; rule derivation, no claim of a literal trimethylSi example"
+    },
+    "IUPAC13-P42-PH-balance": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P4.html",
+      "clause": "P-42.3",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Maximum functional acid OH mother before oxidation state; independent original-graph nonacid PH replacement balance, not an erratum claim."
+    },
+    "CCS17-PH-prefix148": {
+      "edition": "中国化学会 有机化合物命名原则2017",
+      "printedPages": [
+        147,
+        148
+      ],
+      "pdfPages": [
+        173,
+        174
+      ],
+      "read": true,
+      "scope": "Explicit PH(O)(OH) free-one-valence 氢(羟基)膦酰基 / hydrohydroxyphosphoryl and PH2(O) dihydrophosphoryl; substitute actual methoxy for hydroxy while retaining one explicit hydro/氢."
+    },
+    "IUPAC-CCS-PH1-independent-20261031": {
+      "goldFile": "independent-PH1-general-oracles.json",
+      "goldSHA256": "53a35e11481db688e32f1b082085deb83b43aa22d6861271403493ad2d8b74c9",
+      "sourceRefs": [
+        "P15.1/P15.1.2-functional-parent-compounds-PDF85-86",
+        "P42.3/42.4-PDF358-359",
+        "P67.1.2.4.2-PDF698",
+        "P67.1.4.1.1.2/1.1.5-PDF705-707",
+        "P67.1.4.1.3-PDF708",
+        "P67.3.1-PDF722",
+        "CCS2017-4.3-table4-2-print147-148",
+        "CCS2017-6.5.4.2-print229-230"
+      ],
+      "manualInformationLedger": {
+        "formula": "C3H10O6P2",
+        "netCharge": 0,
+        "suffixParentAtomIndex": 7,
+        "remotePrefixPAtomIndex": 2,
+        "P": [
+          {
+            "label": "P1",
+            "atomIndex": 2,
+            "charge": 0,
+            "hydrogens": 0,
+            "isotope": 0,
+            "stereo": "unspecified",
+            "specifiedCIP": null,
+            "bondOrderSum": 5,
+            "counts": {
+              "oxo": 1,
+              "OH": 0,
+              "Ominus": 0,
+              "OR": 2,
+              "P-O-P bridge": 1,
+              "direct P-C": 0
+            },
+            "groups": [
+              {
+                "atomIndex": 1,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "OR",
+                "other": [
+                  {
+                    "index": 0,
+                    "z": 6,
+                    "order": 1
+                  }
+                ]
+              },
+              {
+                "atomIndex": 3,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 2,
+                "role": "oxo",
+                "other": []
+              },
+              {
+                "atomIndex": 4,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "OR",
+                "other": [
+                  {
+                    "index": 5,
+                    "z": 6,
+                    "order": 1
+                  }
+                ]
+              },
+              {
+                "atomIndex": 6,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "P-O-P bridge",
+                "other": [
+                  {
+                    "index": 7,
+                    "z": 15,
+                    "order": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "P2",
+            "atomIndex": 7,
+            "charge": 0,
+            "hydrogens": 1,
+            "isotope": 0,
+            "stereo": "unspecified",
+            "specifiedCIP": null,
+            "bondOrderSum": 4,
+            "counts": {
+              "oxo": 1,
+              "OH": 0,
+              "Ominus": 0,
+              "OR": 1,
+              "P-O-P bridge": 1,
+              "direct P-C": 0
+            },
+            "groups": [
+              {
+                "atomIndex": 6,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "P-O-P bridge",
+                "other": [
+                  {
+                    "index": 2,
+                    "z": 15,
+                    "order": 1
+                  }
+                ]
+              },
+              {
+                "atomIndex": 8,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 2,
+                "role": "oxo",
+                "other": []
+              },
+              {
+                "atomIndex": 9,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "OR",
+                "other": [
+                  {
+                    "index": 10,
+                    "z": 6,
+                    "order": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitlySpecifiedCIPConsumed": [],
+        "explicitNuclidesConsumed": []
+      },
+      "reviewers": [
+        "independent I author",
+        "root independent exact-graph review"
+      ],
+      "scope": "Actual PH1 suffix centre; methyl ester of its only acid OH. General rule composition, neither literal example nor PIN claim."
+    }
+  },
+  "rows": [
+    {
+      "id": "M0-F05-phosphate-salt",
+      "package": "F05",
+      "smiles": "COP(=O)(O)[O-].[Na+]",
+      "ruleFamily": "partial-phosphate-ester-anion",
+      "skeletonGroup": "one-P-one-methoxy-acid-anion",
+      "en": {
+        "name": "sodium methyl hydrogen phosphate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "The primary example specifies one O-methyl, one P=O, one OH and one O- balanced by Na+. Do not omit the remaining acidic hydrogen."
+      },
+      "zhDraft": {
+        "name": "磷酸氢甲酯钠",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium dimethyl phosphate",
+            "violation": "connectivity",
+            "reason": "adds another O-methyl and removes the acidic OH"
+          },
+          {
+            "name": "disodium methyl phosphate",
+            "violation": "stoichiometry",
+            "reason": "wrong cation and proton count"
+          }
+        ],
+        "zh": [
+          {
+            "name": "磷酸二甲酯钠",
+            "violation": "connectivity",
+            "reason": "wrong number of O-methyl groups"
+          }
+        ]
+      },
+      "zhPreviousDraft": {
+        "name": "磷酸氢甲酯钠",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "zh": {
+        "name": "磷酸氢钠甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-from-read-CCS-pages",
+        "derivation": "印230的部分酯/盐规则：酸名后依次列氢、正离子、烷基及酯；不是按英文顺序直接翻译。"
+      }
+    },
+    {
+      "id": "M0-F05-mixed-two-P",
+      "package": "F05",
+      "smiles": "COP(=O)(OC)O[PH](=O)OC",
+      "ruleFamily": "P-O-P-mixed-functional-parent",
+      "skeletonGroup": "two-P-one-shared-oxygen-three-methoxy",
+      "en": {
+        "name": "methyl [(dimethoxyphosphoryl)oxy]phosphinate",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC-CCS-PH1-independent-20261031"
+        ],
+        "claimPIN": false,
+        "proofMode": "independent-general-construction-before-PH1-route-patch",
+        "derivation": "Use the actual PH1 P(V) centre as a phosphinic functional parent: one P-H replaced by the complete original oxy-P fragment, sole acid OH esterified, and the other P-H retained. Remote P(III/V) oxo state is named separately."
+      },
+      "zhDraft": {
+        "name": null,
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl [(dimethoxyphosphanyl)oxy]phosphinate",
+            "violation": "connectivity",
+            "reason": "Changes the remote P=O presence; one oxygen differs."
+          },
+          {
+            "name": "ethyl [(dimethoxyphosphoryl)oxy]phosphinate",
+            "violation": "connectivity",
+            "reason": "Adds one ester carbon."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[(二甲氧基亚膦基)氧基]次膦酸甲酯",
+            "violation": "connectivity",
+            "reason": "Changes remote P=O presence."
+          },
+          {
+            "name": "[(二甲氧基膦酰基)氧基]次膦酸乙酯",
+            "violation": "connectivity",
+            "reason": "Ethyl ester instead of methyl."
+          }
+        ]
+      },
+      "zh": {
+        "name": "[(二甲氧基膦酰基)氧基]次膦酸甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC-CCS-PH1-independent-20261031"
+        ],
+        "claimPIN": false,
+        "proofMode": "independent-general-construction-before-PH1-route-patch",
+        "derivation": "Use the actual PH1 P(V) centre as a phosphinic functional parent: one P-H replaced by the complete original oxy-P fragment, sole acid OH esterified, and the other P-H retained. Remote P(III/V) oxo state is named separately."
+      },
+      "sourceConflict": {
+        "date": "2026-10-31",
+        "formulaKept": "COP(=O)(OC)O[PH](=O)OC",
+        "originalEnglish": "methyl [(dimethoxyphosphoryl)oxy]phosphonate",
+        "originalChinese": "[(二甲氧基膦酰基)氧基]膦酸甲酯",
+        "evidence": "IUPAC P-67.3.1 prints PH1 formula but its phosphonate name replaces the nonacid P-H with the oxy prefix, leaving no PH. Independent P-42/P-67 substitution atom balance agrees with offline parser contradiction. This cannot support a general graph naming rule; preserve source discrepancy and require independent resolution.",
+        "evidenceFile": "m0-evidence/opsin-pbsi-M4.json"
+      },
+      "previousUnverifiedOracle": {
+        "en": {
+          "name": "methyl [(dimethoxyphosphoryl)oxy]phosphonate",
+          "acceptedAlternatives": [],
+          "sourceRefs": [
+            "IUPAC13-P67.3.1"
+          ],
+          "reviewState": "draft",
+          "claimPIN": false,
+          "proofMode": "explicit-formula-example",
+          "derivation": "One P has a P-H bond and one O-methyl; the other P has two O-methyl groups. The bridge oxygen is one shared input atom. No proton or charge is moved. SOURCE CONFLICT: retained as unverified source/formula pair; not accepted as a positive oracle.",
+          "previousReviewState": "verified"
+        },
+        "zh": {
+          "name": "[(二甲氧基膦酰基)氧基]膦酸甲酯",
+          "acceptedAlternatives": [],
+          "sourceRefs": [
+            "CCS17-4.4-table4.3",
+            "CCS17-6.5.4",
+            "IUPAC13-P67.3.1"
+          ],
+          "reviewState": "draft",
+          "claimPIN": false,
+          "proofMode": "rule-derived",
+          "derivation": "CCS印147–148表4-2膦酰/甲氧基与6.5.4酯规则，结合P67.3.1酸母体优先级独立规则组合；根代理另行读页复核，非原文整名例。 SOURCE CONFLICT: retained as unverified source/formula pair; not accepted as a positive oracle.",
+          "previousReviewState": "verified"
+        }
+      },
+      "previousOracleBeforeIndependentPH1Closure": {
+        "en": {
+          "name": "dimethyl {[hydro(methoxy)phosphoryl]oxy}phosphonate",
+          "acceptedAlternatives": [],
+          "sourceRefs": [
+            "IUPAC13-P42-PH-balance",
+            "IUPAC13-P67.3.1",
+            "CCS17-PH-prefix148"
+          ],
+          "reviewState": "verified",
+          "claimPIN": false,
+          "proofMode": "actual-graph-rule-derived",
+          "derivation": "Independent from the contradictory original whole-name example: select the dimethoxy-bearing P as the phosphonic parent with two functional acid O slots. Its nonacid PH is replaced by the oxy bridge prefix. The other P remains PH1, explicitly hydro(methoxy)phosphoryl. No acid/PH/O/charge is changed. Root independently verified the mother selection and PH atom balance."
+        },
+        "zh": {
+          "name": "{[氢(甲氧基)膦酰基]氧基}膦酸二甲酯",
+          "acceptedAlternatives": [],
+          "sourceRefs": [
+            "CCS17-PH-prefix148",
+            "CCS17-6.5.4",
+            "IUPAC13-P42-PH-balance"
+          ],
+          "reviewState": "verified",
+          "claimPIN": false,
+          "proofMode": "actual-graph-rule-derived",
+          "derivation": "按实际图选择两酸氧位点的膦酸母体，tail PH1/OMe/oxo/桥的一自由价前缀严格类比CCS印148氢(羟基)膦酰基，写氢(甲氧基)膦酰基；共享括号嵌套。根代理先独立复核PH与母体，非官方原例改正声明/非PIN。"
+        },
+        "negativeAnswers": {
+          "en": [
+            {
+              "name": "trimethyl diphosphate",
+              "violation": "hydrogen",
+              "reason": "does not encode the specified P-H phosphonate centre"
+            },
+            {
+              "name": "methyl dimethoxyphosphonate",
+              "violation": "connectivity",
+              "reason": "drops the second P and shared bridge"
+            }
+          ],
+          "zh": [
+            {
+              "name": "磷酸三甲酯",
+              "violation": "connectivity",
+              "reason": "one P instead of two"
+            }
+          ]
+        },
+        "sourceConflict": {
+          "date": "2026-10-31",
+          "formulaKept": "COP(=O)(OC)O[PH](=O)OC",
+          "originalEnglish": "methyl [(dimethoxyphosphoryl)oxy]phosphonate",
+          "originalChinese": "[(二甲氧基膦酰基)氧基]膦酸甲酯",
+          "evidence": "IUPAC P-67.3.1 prints PH1 formula but its phosphonate name replaces the nonacid P-H with the oxy prefix, leaving no PH. Independent P-42/P-67 substitution atom balance agrees with offline parser contradiction. This cannot support a general graph naming rule; preserve source discrepancy and require independent resolution.",
+          "evidenceFile": "m0-evidence/opsin-pbsi-M4.json"
+        },
+        "classification": "Earlier general construction is not independently adjudicated as chemically wrong; original official PH1 literal/source conflict remains unaccepted as an alias."
+      },
+      "independentPH1Closure": {
+        "goldId": "M0-F05-mixed-two-P-original",
+        "goldSHA256": "53a35e11481db688e32f1b082085deb83b43aa22d6861271403493ad2d8b74c9",
+        "previousAuthorFileSHA256": "5bc566a9a400277be35c5d68dfe5e4e17f75a00b80a76e1e8b1f283c5ab5902c",
+        "roleAndPopulationUnchanged": true,
+        "oldOfficialLiteralNotAcceptedAlias": true,
+        "oldGeneralRouteNotUsedAsChemicalNegative": true
+      }
+    },
+    {
+      "id": "M0-F06-phosphoramidate",
+      "package": "F06",
+      "smiles": "COP(=O)(OC)N(C)C",
+      "ruleFamily": "phosphoramidate-N-substitution",
+      "skeletonGroup": "one-P-two-OR-one-NR2",
+      "en": {
+        "name": "dimethyl N,N-dimethylphosphoramidate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "Two O-methyl groups and two N-methyl groups are distinguished by N locants; all four methyl groups must remain."
+      },
+      "zhDraft": {
+        "name": "N,N-二甲基氨基磷酸二甲酯",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethyl phosphate",
+            "violation": "connectivity",
+            "reason": "replaces the P-N bond and changes substituent composition"
+          },
+          {
+            "name": "dimethyl N-methylphosphoramidate",
+            "violation": "multiplicity",
+            "reason": "loses one N-methyl"
+          }
+        ],
+        "zh": [
+          {
+            "name": "磷酸三甲酯",
+            "violation": "connectivity",
+            "reason": "loses P-N and one methyl carbon"
+          }
+        ]
+      },
+      "zhPreviousDraft": {
+        "name": "N,N-二甲基氨基磷酸二甲酯",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "zh": {
+        "name": "N,N-二甲基氨基替磷酸二甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-4.4-table4.3",
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-from-read-CCS-pages",
+        "derivation": "表4-3把OH→NH2定义为氨基替；氮上两个甲基用N,N定位，余下两个O甲基按酯规则。"
+      }
+    },
+    {
+      "id": "M0-F06-phosphonochloridate",
+      "package": "F06",
+      "smiles": "COP(=O)(Cl)c1ccccc1",
+      "ruleFamily": "phosphonochloridate",
+      "skeletonGroup": "one-P-phenyl-OR-Cl",
+      "en": {
+        "name": "methyl phenylphosphonochloridate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67.1.3.2"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "The primary formula has direct P-phenyl and P-Cl connections, with one O-methyl. It is not a phenoxy phosphate."
+      },
+      "zhDraft": {
+        "name": null,
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl phenyl phosphate",
+            "violation": "connectivity",
+            "reason": "wrong P-aryl/O-aryl connectivity and no chlorine"
+          },
+          {
+            "name": "dimethyl phenylphosphonate",
+            "violation": "connectivity",
+            "reason": "replaces Cl by another methoxy group"
+          }
+        ],
+        "zh": [
+          {
+            "name": "磷酸甲基苯基酯",
+            "violation": "connectivity",
+            "reason": "wrong P-phenyl bond and missing Cl"
+          }
+        ]
+      },
+      "zhPreviousDraft": {
+        "name": null,
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "zh": {
+        "name": "苯基氯替膦酸甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-4.4-table4.3",
+          "CCS17-6.5.4"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-from-read-CCS-pages",
+        "derivation": "印149有苯基氯替膦酸明确公式；将剩余OH按甲酯规则衍生，保留直接P-苯基及P-Cl。"
+      }
+    },
+    {
+      "id": "M0-F07-hydroxyboranuide",
+      "package": "F07",
+      "smiles": "C[B-](O)(O)O.[Na+]",
+      "ruleFamily": "four-coordinate-hydroxy-organoboron-anion",
+      "skeletonGroup": "one-B-four-sigma-three-OH-one-C",
+      "en": {
+        "name": "sodium trihydroxy(methyl)boranuide",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P72.3",
+          "IUPAC13-P63.1.4",
+          "IUPAC13-P68.1.5",
+          "IUPAC13-P77"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independently-reviewed",
+        "derivation": "P72.3的四sigma B− uide母体，按hydroxy/alkoxy替代前缀与binary盐顺序构造；根代理独立复核。非原文整名/不标PIN。"
+      },
+      "zhDraft": {
+        "name": "三羟基(甲基)硼酸钠",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium methylboronate",
+            "violation": "connectivity",
+            "reason": "three-coordinate B/O-deprotonation topology instead of specified four-coordinate B-"
+          },
+          {
+            "name": "trihydroxy(methyl)borane",
+            "violation": "charge",
+            "reason": "omits anionic state and counterion"
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲基硼酸",
+            "violation": "charge",
+            "reason": "wrong B coordination and omitted Na+/negative charge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M0-F07-methoxyboranuide",
+      "package": "F07",
+      "smiles": "CO[B-](OC)(OC)OC.[Na+]",
+      "ruleFamily": "four-coordinate-alkoxyboron-anion",
+      "skeletonGroup": "one-B-four-O-alkyl",
+      "en": {
+        "name": "sodium tetramethoxyboranuide",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P72.3",
+          "IUPAC13-P63.2",
+          "IUPAC13-P68.1.5",
+          "IUPAC13-P77"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independently-reviewed",
+        "derivation": "P72.3的四sigma B− uide母体，按hydroxy/alkoxy替代前缀与binary盐顺序构造；根代理独立复核。非原文整名/不标PIN。"
+      },
+      "zhDraft": {
+        "name": "四甲氧基硼酸钠",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium tetramethylboranuide",
+            "violation": "connectivity",
+            "reason": "four B-C bonds replace the specified four B-O-C linkages"
+          },
+          {
+            "name": "trimethyl borate",
+            "violation": "charge",
+            "reason": "three methoxy groups and neutral state instead of four-coordinate anion"
+          }
+        ],
+        "zh": [
+          {
+            "name": "四甲基硼酸钠",
+            "violation": "connectivity",
+            "reason": "B-C instead of B-O-C"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M0-F08-silanethiol",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)S",
+      "ruleFamily": "tetracoordinate-silicon-thiol",
+      "skeletonGroup": "Si-three-C-one-SH",
+      "en": {
+        "name": "trimethylsilanethiol",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P63.1.3-5"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Apply the heterol-to-thiol analogue suffix to the silane parent with three methyl substituents. Neutral Si has four sigma bonds; the terminal S bears H. This is a rule derivation, not a literal-page-example claim."
+      },
+      "zhDraft": {
+        "name": "三甲基硅硫醇",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethylsilanol",
+            "violation": "connectivity",
+            "reason": "O instead of S"
+          },
+          {
+            "name": "tetramethylsilane",
+            "violation": "connectivity",
+            "reason": "terminal methyl instead of SH"
+          }
+        ],
+        "zh": [
+          {
+            "name": "三甲基硅醇",
+            "violation": "connectivity",
+            "reason": "O replaces S"
+          }
+        ]
+      },
+      "zhPreviousDraft": {
+        "name": "三甲基硅硫醇",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "zh": {
+        "name": "三甲基硅硫醇",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-Si-thiol-anion"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-from-read-CCS-pages",
+        "derivation": "由硅烷烃类似物母体和硫醇后缀规则推导；不是声称原书逐字列有本例。"
+      }
+    },
+    {
+      "id": "M0-F08-silanolate",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)[O-].[Na+]",
+      "ruleFamily": "silanol-O-anion-salt",
+      "skeletonGroup": "Si-three-C-one-Ominus",
+      "en": {
+        "name": "sodium trimethylsilanolate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P63.1.3-5",
+          "IUPAC13-P72.2.2.2.2",
+          "IUPAC13-P77"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "The O-deprotonated silanol uses the ol-to-olate transformation; the one Na+ counterion balances the one terminal O-. No anionic charge is moved onto Si."
+      },
+      "zhDraft": {
+        "name": "三甲基硅醇钠",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "sodium trimethylsilanuide",
+            "violation": "charge",
+            "reason": "puts anionic centre on Si and omits oxygen"
+          },
+          {
+            "name": "trimethylsilanol",
+            "violation": "charge",
+            "reason": "neutral OH instead of O-/Na+"
+          }
+        ],
+        "zh": [
+          {
+            "name": "三甲基硅醇",
+            "violation": "charge",
+            "reason": "neutral instead of sodium O-anion salt"
+          }
+        ]
+      },
+      "zhPreviousDraft": {
+        "name": "三甲基硅醇钠",
+        "reviewState": "derived-pending",
+        "sourceRefs": [
+          "CCS17-access-gate"
+        ]
+      },
+      "zh": {
+        "name": "三甲基硅醇钠",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-Si-thiol-anion"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-from-read-CCS-pages",
+        "derivation": "硅醇O上失H的负离子按羟基负离子规则和盐名顺序衍生，不将负电荷移到Si。"
+      }
+    }
+  ],
+  "chineseRevision": {
+    "when": "2026-10-30T15:47:49.683Z",
+    "verified": 5,
+    "pending": 3,
+    "scope": "Local PDF supplied by user; required pages actually read and selected complete pages visually checked. Mixed two-P Chinese parent spelling and precise four-coordinate B parent forms remain pending."
+  }
+}

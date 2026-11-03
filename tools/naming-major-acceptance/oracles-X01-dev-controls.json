@@ -1,0 +1,771 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "X01 development complement9 bilingual controls+10 concrete unsupported nuclide/charge/graph boundaries. P83 isotope enrichment labeling is not fabricated using bare SMILES or MDL enhanced stereo groups.",
+  "sources": {
+    "IUPAC13-X01-CR": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "edition": "IUPAC Blue Book2013 official online",
+      "clauses": [
+        "P82.2.1",
+        "P82.2.4",
+        "P82.6.1.1",
+        "P82.6.1.3",
+        "P82.6.3.2",
+        "P82.6.4",
+        "P83.2/P83.3 distinct model"
+      ],
+      "read": true,
+      "scope": "Atom-specific substitution names and valid omission of redundant isotope locants; not enrichment-labeling claims."
+    },
+    "CCS17-X01-CR": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "clauses": [
+        "9.2.2",
+        "9.3.1–9.3.3 distinction",
+        "6.5.4.2"
+      ],
+      "pdfPages": [
+        467,
+        468,
+        255
+      ],
+      "read": true,
+      "scope": "中文核素描述符放在受影响名称部分前；不是英文反解证明中文。"
+    }
+  },
+  "rows": [
+    {
+      "id": "M0-X01-C01",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "control",
+      "smiles": "CC(=[18O])[18OH]",
+      "ruleFamily": "existing-isotope-site-control",
+      "skeletonGroup": "01",
+      "en": {
+        "name": "ethan(¹⁸O₂)oic acid",
+        "acceptedAlternatives": [
+          "(¹⁸O₂)acetic acid"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Both carboxyl oxygens are18O. One descriptor with O count2; no distinction between unmodified and modified O sites remains. P82.2.1/P82.6.1.3; CCS9.2.2."
+      },
+      "zh": {
+        "name": "乙(¹⁸O₂)酸",
+        "acceptedAlternatives": [
+          "(¹⁸O₂)乙酸"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Both carboxyl oxygens are18O. One descriptor with O count2; no distinction between unmodified and modified O sites remains. P82.2.1/P82.6.1.3; CCS9.2.2."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "ethan(¹⁸O₁)oic acid",
+            "violation": "isotope",
+            "reason": "Deliberately lost/moved/changed a specified nuclide."
+          }
+        ],
+        "zh": [
+          {
+            "name": "乙(¹⁸O₁)酸",
+            "violation": "isotope",
+            "reason": "刻意遗漏、移动或更改指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-controls.mjs; independent old-capability class selection",
+        "selection": "fixed nuclide-site control before current and actual1.0.27 probes"
+      }
+    },
+    {
+      "id": "M0-X01-C02",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "control",
+      "smiles": "CC(=[18O])[18O]C",
+      "ruleFamily": "existing-isotope-site-control",
+      "skeletonGroup": "02",
+      "en": {
+        "name": "methyl ethan(¹⁸O₂)oate",
+        "acceptedAlternatives": [
+          "methyl (¹⁸O₂)acetate"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Both ester oxygens are18O, acid descriptor count2; no O/18O organyl distinction is needed for identical masses. P82.2.1/P82.6.1.3/P82.6.4 and ester acid/organyl ordering."
+      },
+      "zh": {
+        "name": "乙(¹⁸O₂)酸甲酯",
+        "acceptedAlternatives": [
+          "(¹⁸O₂)乙酸甲酯"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Both ester oxygens are18O, acid descriptor count2; no O/18O organyl distinction is needed for identical masses. P82.2.1/P82.6.1.3/P82.6.4 and ester acid/organyl ordering."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl ethan(¹⁸O₁)oate",
+            "violation": "isotope",
+            "reason": "Deliberately lost/moved/changed a specified nuclide."
+          }
+        ],
+        "zh": [
+          {
+            "name": "乙(¹⁸O₁)酸甲酯",
+            "violation": "isotope",
+            "reason": "刻意遗漏、移动或更改指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-controls.mjs; independent old-capability class selection",
+        "selection": "fixed nuclide-site control before current and actual1.0.27 probes"
+      }
+    },
+    {
+      "id": "M0-X01-C03",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "control",
+      "smiles": "O[13C](=O)c1ccccc1",
+      "ruleFamily": "existing-isotope-site-control",
+      "skeletonGroup": "03",
+      "en": {
+        "name": "benzene(¹³C)carboxylic acid",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Exact P82.6.3.2 nuclear carbon lies in external carboxylic acid, not benzene C1; CCS9.2.2 affected-part descriptor."
+      },
+      "zh": {
+        "name": "苯(¹³C)甲酸",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Exact P82.6.3.2 nuclear carbon lies in external carboxylic acid, not benzene C1; CCS9.2.2 affected-part descriptor."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(1-¹³C)benzoic acid",
+            "violation": "isotope",
+            "reason": "Deliberately lost/moved/changed a specified nuclide."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(1-¹³C)苯甲酸",
+            "violation": "isotope",
+            "reason": "刻意遗漏、移动或更改指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-controls.mjs; independent old-capability class selection",
+        "selection": "fixed nuclide-site control before current and actual1.0.27 probes"
+      }
+    },
+    {
+      "id": "M0-X01-C04",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "control",
+      "smiles": "C[13C](=O)O",
+      "ruleFamily": "existing-isotope-site-control",
+      "skeletonGroup": "04",
+      "en": {
+        "name": "(1-¹³C)acetic acid",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Two-carbon retained acetic-acid name has carbonyl C1; place13C at that locant, not methyl C2. P82.2.1/P82.2.4; CCS9.2.2."
+      },
+      "zh": {
+        "name": "(1-¹³C)乙酸",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Two-carbon retained acetic-acid name has carbonyl C1; place13C at that locant, not methyl C2. P82.2.1/P82.2.4; CCS9.2.2."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(2-¹³C)acetic acid",
+            "violation": "isotope",
+            "reason": "Deliberately lost/moved/changed a specified nuclide."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(2-¹³C)乙酸",
+            "violation": "isotope",
+            "reason": "刻意遗漏、移动或更改指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-controls.mjs; independent old-capability class selection",
+        "selection": "fixed nuclide-site control before current and actual1.0.27 probes"
+      }
+    },
+    {
+      "id": "M0-X01-C05",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "control",
+      "smiles": "[13CH3]C(=O)O",
+      "ruleFamily": "existing-isotope-site-control",
+      "skeletonGroup": "05",
+      "en": {
+        "name": "(2-¹³C)acetic acid",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Same acetic acid numbering, isotope on methyl carbonC2. P82.2.1/P82.2.4; CCS9.2.2."
+      },
+      "zh": {
+        "name": "(2-¹³C)乙酸",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Same acetic acid numbering, isotope on methyl carbonC2. P82.2.1/P82.2.4; CCS9.2.2."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(1-¹³C)acetic acid",
+            "violation": "isotope",
+            "reason": "Deliberately lost/moved/changed a specified nuclide."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(1-¹³C)乙酸",
+            "violation": "isotope",
+            "reason": "刻意遗漏、移动或更改指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-controls.mjs; independent old-capability class selection",
+        "selection": "fixed nuclide-site control before current and actual1.0.27 probes"
+      }
+    },
+    {
+      "id": "M0-X01-C06",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "control",
+      "smiles": "[2H]OC(=O)C1CCCCC1",
+      "ruleFamily": "existing-isotope-site-control",
+      "skeletonGroup": "06",
+      "en": {
+        "name": "cyclohexane(²H)carboxylic acid",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Exact P82.2.4 example: acidOH H is deuterium; it is not a ring carbon hydrogen. CCS9.2.2 affected-part descriptor."
+      },
+      "zh": {
+        "name": "环己烷(²H)甲酸",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Exact P82.2.4 example: acidOH H is deuterium; it is not a ring carbon hydrogen. CCS9.2.2 affected-part descriptor."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(1-²H₁)cyclohexanecarboxylic acid",
+            "violation": "isotope",
+            "reason": "Deliberately lost/moved/changed a specified nuclide."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(1-²H₁)环己烷甲酸",
+            "violation": "isotope",
+            "reason": "刻意遗漏、移动或更改指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-controls.mjs; independent old-capability class selection",
+        "selection": "fixed nuclide-site control before current and actual1.0.27 probes"
+      }
+    },
+    {
+      "id": "M0-X01-C07",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "control",
+      "smiles": "[13CH3]CO",
+      "ruleFamily": "existing-isotope-site-control",
+      "skeletonGroup": "07",
+      "en": {
+        "name": "(2-¹³C)ethan-1-ol",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Exact P82.6.1.1 graph: alcohol C1, labelled terminal carbonC2. English OH locant retained when nuclear modification creates a locant."
+      },
+      "zh": {
+        "name": "(2-¹³C)乙醇",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Exact P82.6.1.1 graph: alcohol C1, labelled terminal carbonC2. English OH locant retained when nuclear modification creates a locant."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(1-¹³C)ethan-1-ol",
+            "violation": "isotope",
+            "reason": "Deliberately lost/moved/changed a specified nuclide."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(1-¹³C)乙醇",
+            "violation": "isotope",
+            "reason": "刻意遗漏、移动或更改指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-controls.mjs; independent old-capability class selection",
+        "selection": "fixed nuclide-site control before current and actual1.0.27 probes"
+      }
+    },
+    {
+      "id": "M0-X01-C08",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "control",
+      "smiles": "[2H]CCO",
+      "ruleFamily": "existing-isotope-site-control",
+      "skeletonGroup": "08",
+      "en": {
+        "name": "(2-²H₁)ethan-1-ol",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Carbon2 of ethanol has one explicit deuterium replacing one of its three possible H; count1 required P82.2.1, alcoholC1. CCS9.2.2."
+      },
+      "zh": {
+        "name": "(2-²H₁)乙醇",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Carbon2 of ethanol has one explicit deuterium replacing one of its three possible H; count1 required P82.2.1, alcoholC1. CCS9.2.2."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(1-²H₁)ethan-1-ol",
+            "violation": "isotope",
+            "reason": "Deliberately lost/moved/changed a specified nuclide."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(1-²H₁)乙醇",
+            "violation": "isotope",
+            "reason": "刻意遗漏、移动或更改指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-controls.mjs; independent old-capability class selection",
+        "selection": "fixed nuclide-site control before current and actual1.0.27 probes"
+      }
+    },
+    {
+      "id": "M0-X01-C09",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "control",
+      "smiles": "N#[13C]c1ccccc1",
+      "ruleFamily": "existing-isotope-site-control",
+      "skeletonGroup": "09",
+      "en": {
+        "name": "benzene(¹³C)carbonitrile",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "IUPAC13-X01-CR"
+        ],
+        "derivation": "Exact P82.6.3.2 example: nuclear C is the external nitrile carbon, never ringC1. CCS9.2.2 affected-name-part rule."
+      },
+      "zh": {
+        "name": "苯(¹³C)甲腈",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-corresponding-product-probe",
+        "sourceRefs": [
+          "CCS17-X01-CR"
+        ],
+        "derivation": "Exact P82.6.3.2 example: nuclear C is the external nitrile carbon, never ringC1. CCS9.2.2 affected-name-part rule."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(1-¹³C)benzonitrile",
+            "violation": "isotope",
+            "reason": "Deliberately lost/moved/changed a specified nuclide."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(1-¹³C)苯甲腈",
+            "violation": "isotope",
+            "reason": "刻意遗漏、移动或更改指定核素。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-controls.mjs; independent old-capability class selection",
+        "selection": "fixed nuclide-site control before current and actual1.0.27 probes"
+      }
+    },
+    {
+      "id": "M0-X01-R01",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "[13CH2]C",
+      "ruleFamily": "isotopic-carbon-radical",
+      "skeletonGroup": "01",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Explicit13C radical carbon outside closed-shell naming scope; preserve/reject radical rather than naming ordinary ethane.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "author-controls.mjs; fixed unsupported chemical/model class",
+        "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+      }
+    },
+    {
+      "id": "M0-X01-R02",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "[13CH3+]",
+      "ruleFamily": "isotopic-carbon-cation",
+      "skeletonGroup": "02",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Explicit13C carbon cation; current ion work does not include carbon cations. No loss of charge allowed.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "author-controls.mjs; fixed unsupported chemical/model class",
+        "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+      }
+    },
+    {
+      "id": "M0-X01-R03",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "[13CH3-]",
+      "ruleFamily": "isotopic-carbon-anion",
+      "skeletonGroup": "03",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Explicit13C carbanion; current organic anion batch covers bounded N/S/O/P classes, not arbitrary carbanions.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "author-controls.mjs; fixed unsupported chemical/model class",
+        "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+      }
+    },
+    {
+      "id": "M0-X01-R06",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "C[127I](C)C",
+      "ruleFamily": "isotopic-hypervalent-iodine",
+      "skeletonGroup": "06",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Explicit127I has three I-C single bonds, outside ordinary monovalent iodine support. It must not be named as ordinary iodopropane.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "author-controls.mjs; fixed unsupported chemical/model class",
+        "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+      }
+    },
+    {
+      "id": "M0-X01-R07",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "[13CH3][Mg]Br",
+      "ruleFamily": "isotopic-covalent-metal",
+      "skeletonGroup": "07",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Covalent13C-Mg-Br organometallic graph, outside this organic nonmetal naming batch. Not a disconnected magnesium salt.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "author-controls.mjs; fixed unsupported chemical/model class",
+        "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+      }
+    },
+    {
+      "id": "M0-X01-R08",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "C[75As](C)C",
+      "ruleFamily": "isotopic-arsenic",
+      "skeletonGroup": "08",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Explicit75As organoarsenic centre; P/B/Si extension does not cover As. Unsupported element must be refused.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "author-controls.mjs; fixed unsupported chemical/model class",
+        "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+      }
+    },
+    {
+      "id": "M0-X01-R09",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "[18O]=S1CCNCC1",
+      "ruleFamily": "isotopic-ring-sulfur-oxide-O",
+      "skeletonGroup": "09",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "R02 finite cyclic sulfur oxide excludes oxygen-site isotope mapping; this X01 batch adds carboxyl/ester and N-oxide O sites, not cyclic S-oxide O.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "Independent same predetermined cyclic S-oxide O isotope boundary, replacement committed before naming probe after canonical duplicate audit",
+        "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+      },
+      "previousDuplicateCommitment": {
+        "smiles": "[18O]=S1CCCC1",
+        "reason": "Same formal graph already owned by R02-boundary-03; retained in history, not double counted.",
+        "replacementEvidence": "work/major128/x01-evidence/replacement-R09-preprobe.json; replacement-R09-exposure.json"
+      }
+    },
+    {
+      "id": "M0-X01-R10",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "[18O]=P1CCCC1",
+      "ruleFamily": "isotopic-ring-phosphorus-oxide-O",
+      "skeletonGroup": "10",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "R02 finite cyclic P oxide excludes oxygen-site isotope mapping; do not put the18O descriptor on a ring carbon or drop it.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "author-controls.mjs; fixed unsupported chemical/model class",
+        "selection": "before corresponding current/1.0.27 probe, not a surrogate for unrepresented P83 labeling"
+      }
+    },
+    {
+      "id": "M0-X01-R11",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "C[18O+](C)CC[O+](C)C",
+      "ruleFamily": "isotopic-two-oxonium-centres",
+      "skeletonGroup": "11",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Two connected positive oxygen centres, total+2. I01 finite O/S extension owns exactly one q+1 centre with no other charge; this is a genuine additional-charge boundary, not a P83 projection.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "revise-boundary-commitment.mjs; frozen before replacement-case product probe",
+        "selection": "Explicit I01 single-q+1-centre or R01 exactly-one-P/B/Si boundary, not selected from current failure output"
+      }
+    },
+    {
+      "id": "M0-X01-R12",
+      "package": "X01",
+      "population": "formal",
+      "split": "dev",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "smiles": "[PH]1[13CH]=C[PH]C=C1",
+      "ruleFamily": "isotopic-two-P-ring",
+      "skeletonGroup": "12",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "One neutral six-membered ring with two P centres and a specified13C carbon. R01 permits exactly one P/B/Si centre; poly-P Hantzsch-Widman combinations are not in this batch.",
+      "provenance": {
+        "kind": "bounded-scope-real-nuclide-graph",
+        "origin": "revise-boundary-commitment.mjs; frozen before replacement-case product probe",
+        "selection": "Explicit I01 single-q+1-centre or R01 exactly-one-P/B/Si boundary, not selected from current failure output"
+      }
+    }
+  ],
+  "errata": [
+    {
+      "id": "M0-X01-R04",
+      "movedTo": "COV-X01-scope-correction-O18",
+      "reason": "Initial author wrongly excluded this I01 single q+1 O/S centre. After observing a name, independently reviewed IUPAC P73.1.1.2 parent hydride+ium and CCS2017 printed263–264/PDF289–290 table6-13; P82.2.4 and CCS9.2.2 put the mass descriptor before the affected parent word. Post-probe author correction, not an initially independent positive oracle or formal new success."
+    },
+    {
+      "id": "M0-X01-R05",
+      "movedTo": "COV-X01-scope-correction-S34",
+      "reason": "Initial author wrongly excluded this I01 single q+1 O/S centre. After observing a name, independently reviewed IUPAC P73.1.1.2 parent hydride+ium and CCS2017 printed263–264/PDF289–290 table6-13; P82.2.4 and CCS9.2.2 put the mass descriptor before the affected parent word. Post-probe author correction, not an initially independent positive oracle or formal new success."
+    }
+  ]
+}

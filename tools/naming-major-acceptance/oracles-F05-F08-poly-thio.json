@@ -1,0 +1,733 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Independent P polyacid and functional-replacement rule fixtures; no database answer or product name copied.",
+  "sources": {
+    "IUPAC13-P67.1.3.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.3.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit formulas and names of partial ester salts, P chloridates and amidates"
+    },
+    "IUPAC13-P67.3.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.3.1",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "explicit mixed phosphoric/phosphonic two-P formula and name; acid parent precedence"
+    },
+    "IUPAC13-P72.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.3",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "uide parent for formal added hydride; explicit tetramethylboranuide example"
+    },
+    "IUPAC13-P63.1.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "hydroxy used as a prefix when a senior suffix/ionic parent is selected"
+    },
+    "IUPAC13-P63.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.2 and P-63.2.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "alkoxy prefixes for ether linkages; skeleton and atomic attachment retained"
+    },
+    "IUPAC13-P68.1.5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-68.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "substitutive treatment of organic boron parents; not a claim that the new four-coordinate formula is an explicit book example"
+    },
+    "IUPAC13-P63.1.3-5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-63.1.3 and P-63.1.5",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "heterol parent and its thiol analogue, applied to neutral tetracoordinate Si"
+    },
+    "IUPAC13-P72.2.2.2.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.2.2.2.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "anions from hydroxy groups by ol-to-olate change, applied to silanol"
+    },
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-77",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "separate cation plus anion naming; one sodium balances one negative charge"
+    },
+    "CCS17-access-gate": {
+      "url": "https://www.chemsoc.org.cn/read/?id=24",
+      "edition": "有机化合物命名原则2017",
+      "read": false,
+      "scope": "needed pages beyond public preview; awaiting lawful local/authorized source"
+    },
+    "CCS17-6.5.4": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.5.4.1–6.5.4.2",
+      "printedPages": [
+        228,
+        229,
+        230,
+        231
+      ],
+      "pdfPages": [
+        254,
+        255,
+        256,
+        257
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        255,
+        256
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "acid salt order, acidic hydrogen, partial ester/cation/organyl order; selected complete local pages, not full-book reproduction"
+    },
+    "CCS17-4.4-table4.3": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "4.4 表4-3；6.5.3.1 表6-10",
+      "printedPages": [
+        149,
+        227,
+        228
+      ],
+      "pdfPages": [
+        175,
+        253,
+        254
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        175
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "amido=氨基替, chlorido=氯替 and explicit P-phenyl replacement acid formulas"
+    },
+    "CCS17-Si-thiol-anion": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "clause": "6.3.1.1–6.3.1.2；6.6.1.1；6.7.3；6.5.4.1",
+      "printedPages": [
+        185,
+        189,
+        248,
+        249,
+        268,
+        229
+      ],
+      "pdfPages": [
+        211,
+        215,
+        274,
+        275,
+        294,
+        255
+      ],
+      "read": true,
+      "visualCheckedPdfPages": [
+        215,
+        275,
+        294,
+        255
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "silane hydrocarbon analogue + SH suffix; ol-derived anion and cation salt order; rule derivation, no claim of a literal trimethylSi example"
+    },
+    "IUPAC13-P67-poly": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.2.1, P-67.2.5.2",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "retained di/tri-P parent acid graph and complete ester naming; uniform complete ester avoids position ambiguity"
+    },
+    "IUPAC13-P67-thio": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.2.3, P-67.1.2.5, P-67.1.3.2, P-67.3.1",
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "exact P=S/P-S ester examples, O/S locants; full halide, amidochloridite and acetyloxy examples"
+    },
+    "CCS17-P-thio-halide": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clause": "4.4表4-3、6.5.3.1表6-10、6.5.4.2、6.5.6",
+      "printedPages": [
+        148,
+        149,
+        227,
+        228,
+        230,
+        236
+      ],
+      "pdfPages": [
+        174,
+        175,
+        253,
+        254,
+        256,
+        262
+      ],
+      "read": true,
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "thio O/O-prime/S acid distinction, amido/halido insertion and ester ordering; explicit phenylphosphonic dichloride Chinese formula/name"
+    },
+    "CCS17-hyphen18": {
+      "edition": "中国化学会 有机化合物命名原则2017",
+      "clause": "1.3.5.4",
+      "printedPages": [
+        18,
+        230
+      ],
+      "pdfPages": [
+        44,
+        256
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Western letter locants joined to Chinese words with hyphens; explicit acid-S-ethyl ester example. No structural equivalence relaxed."
+    }
+  },
+  "rows": [
+    {
+      "id": "M1-F05-tetramethyl-diphosphate",
+      "package": "F05",
+      "smiles": "COP(=O)(OC)OP(=O)(OC)OC",
+      "ruleFamily": "uniform-poly-P-full-ester",
+      "skeletonGroup": "two-P-shared-O-four-OR",
+      "en": {
+        "name": "tetramethyl diphosphate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-poly"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "二磷酸四甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide",
+          "IUPAC13-P67-poly"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "tetramethyl phosphate",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "磷酸四甲酯",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F05-pentamethyl-triphosphate",
+      "package": "F05",
+      "smiles": "COP(=O)(OC)OP(=O)(OC)OP(=O)(OC)OC",
+      "ruleFamily": "uniform-poly-P-full-ester",
+      "skeletonGroup": "three-P-two-shared-O-five-OR",
+      "en": {
+        "name": "pentamethyl triphosphate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-poly"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "三磷酸五甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide",
+          "IUPAC13-P67-poly"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "pentamethyl diphosphate",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二磷酸五甲酯",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-dithio-all-S",
+      "package": "F06",
+      "smiles": "CCP(=S)(CC)SCC",
+      "ruleFamily": "P-thio-ester",
+      "skeletonGroup": "P-S-double-and-P-S-ethyl",
+      "en": {
+        "name": "ethyl diethylphosphinodithioate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-thio"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "二乙基二硫代次膦酸乙酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "ethyl diethylphosphinothioate",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二乙基硫代次膦酸乙酯",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-mixed-OS-ester",
+      "package": "F06",
+      "smiles": "CCSP(=O)(OC)c1ccccc1",
+      "ruleFamily": "P-OS-distinct-ester",
+      "skeletonGroup": "P=O-one-S-ethyl-one-O-methyl",
+      "en": {
+        "name": "S-ethyl O-methyl phenylphosphonothioate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-thio"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "苯基硫代膦酸-S-乙-O-甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide",
+          "CCS17-hyphen18"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "O-ethyl S-methyl phenylphosphonothioate",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基硫代膦酸-O-乙-S-甲酯",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      },
+      "oracleErrata": {
+        "date": "2026-10-31",
+        "previousName": "苯基硫代膦酸S-乙O-甲酯",
+        "previousNegativeAnswers": [
+          {
+            "name": "苯基硫代膦酸-O-乙-S-甲酯",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ],
+        "reason": "Original independent author missed Chinese hyphens around element locants. Corrected after reading CCS1.3.5.4, before product fix; neither a chemical nor a classifier equivalence relaxation."
+      }
+    },
+    {
+      "id": "M1-F06-same-R-OS-ester",
+      "package": "F06",
+      "smiles": "CSP(=O)(OC)c1ccccc1",
+      "ruleFamily": "P-OS-same-organyl",
+      "skeletonGroup": "P=O-one-S-methyl-one-O-methyl",
+      "en": {
+        "name": "O,S-dimethyl phenylphosphonothioate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-thio"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "苯基硫代膦酸-O,S-二甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide",
+          "CCS17-hyphen18"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "O,O-dimethyl phenylphosphonothioate",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基硫代膦酸-O,O-二甲酯",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      },
+      "oracleErrata": {
+        "date": "2026-10-31",
+        "previousName": "苯基硫代膦酸O,S-二甲酯",
+        "previousNegativeAnswers": [
+          {
+            "name": "苯基硫代膦酸-O,O-二甲酯",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ],
+        "reason": "Original independent author missed Chinese hyphens around element locants. Corrected after reading CCS1.3.5.4, before product fix; neither a chemical nor a classifier equivalence relaxation."
+      }
+    },
+    {
+      "id": "M1-F06-thio-O-acid",
+      "package": "F06",
+      "smiles": "CCP(=S)(CC)O",
+      "ruleFamily": "P-thio-acid-tautomer",
+      "skeletonGroup": "P=S-one-OH",
+      "en": {
+        "name": "diethylphosphinothioic O-acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-thio"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "二乙基硫代次膦-O-酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "diethylphosphinothioic S-acid",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二乙基硫代次膦-S-酸",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-thio-S-acid",
+      "package": "F06",
+      "smiles": "CCP(=O)(CC)S",
+      "ruleFamily": "P-thio-acid-tautomer",
+      "skeletonGroup": "P=O-one-SH",
+      "en": {
+        "name": "diethylphosphinothioic S-acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-thio"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "二乙基硫代次膦-S-酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "diethylphosphinothioic O-acid",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二乙基硫代次膦-O-酸",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-thiono-OO-acid",
+      "package": "F06",
+      "smiles": "OP(=S)(O)c1ccccc1",
+      "ruleFamily": "P-thio-acid-tautomer",
+      "skeletonGroup": "P=S-two-OH",
+      "en": {
+        "name": "phenylphosphonothioic O,O-acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-thio"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "苯基硫代膦-O,O′-酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "phenylphosphonothioic O,S-acid",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基硫代膦-O,S-酸",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-phenyl-dichloride",
+      "package": "F06",
+      "smiles": "O=P(Cl)(Cl)c1ccccc1",
+      "ruleFamily": "P-full-acid-halide",
+      "skeletonGroup": "P=O-phenyl-two-Cl",
+      "en": {
+        "name": "phenylphosphonic dichloride",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-thio"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "苯膦酰二氯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "phenylphosphonic chloride",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯膦酰氯",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-amidochloridite",
+      "package": "F06",
+      "smiles": "COP(Cl)N(C)C",
+      "ruleFamily": "P-III-amido-halido-ester",
+      "skeletonGroup": "P-III-OR-NR2-Cl",
+      "en": {
+        "name": "methyl N,N-dimethylphosphoramidochloridite",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-thio"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "N,N-二甲基氨基替氯替亚磷酸甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl N,N-dimethylphosphoramidochloridate",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "N,N-二甲基氨基替氯替磷酸甲酯",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M1-F06-acyl-phosphate",
+      "package": "F06",
+      "smiles": "CC(=O)OP(=O)(O)O",
+      "ruleFamily": "P-acyl-anhydride",
+      "skeletonGroup": "acyl-O-P-two-OH",
+      "en": {
+        "name": "(acetyloxy)phosphonic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-P67-thio"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "explicit-formula-example",
+        "derivation": "Actual attachment, terminal double bond, acidic proton and ester atom are distinguished; expected before the new-family probe."
+      },
+      "zh": {
+        "name": "乙酰氧基膦酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-P-thio-halide"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "由已读CCS功能置换、O/S酸位次、酯/酰卤规则组合；多磷同级全酯仅均一完全酯化，不把位置分布不同的偏酯合并。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(ethoxy)phosphonic acid",
+            "violation": "connectivity",
+            "reason": "Intentionally changes P count, P=O/P=S position, O/S alkyl attachment, P oxidation state or a functional group."
+          }
+        ],
+        "zh": [
+          {
+            "name": "乙氧基膦酸",
+            "violation": "connectivity",
+            "reason": "刻意改变P个数、酯O/S连接、硫双键/SH位置、卤素计数、氧化态或羰基；必须拒绝等价。"
+          }
+        ]
+      }
+    }
+  ]
+}

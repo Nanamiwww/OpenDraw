@@ -1,0 +1,18 @@
+{
+  "purpose": "Rendering fixtures; not a nomenclature acceptance set.",
+  "generator": "tools/gen_preview_text.mjs",
+  "chineseName": "Self-contained pyridine drawing with a Chinese name and normal nameSrc binding metadata.",
+  "fonts": [
+    "Arial",
+    "Helvetica",
+    "Times New Roman",
+    "Microsoft YaHei",
+    "SimSun"
+  ],
+  "styles": [
+    "regular",
+    "bold",
+    "italic"
+  ],
+  "longText": "8 independent runs; tests OLE presentation size/chunking and colors, not chemical truth."
+}

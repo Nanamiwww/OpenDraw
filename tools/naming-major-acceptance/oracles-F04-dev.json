@@ -1,0 +1,670 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "F04 fixed development complement only: 8 existing bilingual controls,9 adjacent bounded refusals. No holdouts opened or executed.",
+  "sources": {
+    "IUPAC13-F04-CR": {
+      "urls": [
+        "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+        "https://iupac.qmul.ac.uk/BlueBook/P6a.html"
+      ],
+      "clauses": [
+        "P63.1.2",
+        "P63.2.2.1.2",
+        "P63.2.5",
+        "P63.3.1",
+        "P63.6",
+        "P65.3.1",
+        "P65.3.2.2.2",
+        "P65.5.1",
+        "P65.6",
+        "P66.1.1.2"
+      ],
+      "read": true,
+      "scope": "English systematic general constructions, not a PIN claim."
+    },
+    "CCS17-F04-CR": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "clauses": [
+        "6.3.1",
+        "6.3.4.1",
+        "6.3.6",
+        "6.3.7",
+        "6.5.2.1",
+        "6.5.4.2",
+        "6.5.6",
+        "6.5.8.1"
+      ],
+      "pdfPages": [
+        217,
+        218,
+        220,
+        221,
+        222,
+        250,
+        255,
+        261,
+        266
+      ],
+      "read": true,
+      "scope": "逐类一般规则推导；不是所有单例在原文逐字出现。"
+    }
+  },
+  "rows": [
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-C01",
+      "smiles": "CCS",
+      "role": "control",
+      "population": "formal",
+      "ruleFamily": "existing-thiol",
+      "skeletonGroup": "existing-thiol",
+      "en": {
+        "name": "ethanethiol",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "Two-carbon unbranched chain ends in SH. Thiol suffix; CCS6.3.1 and IUPAC P63.1.2."
+      },
+      "zh": {
+        "name": "乙硫醇",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "Two-carbon unbranched chain ends in SH. Thiol suffix; CCS6.3.1 and IUPAC P63.1.2."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "propan-1-thiol",
+            "violation": "connectivity",
+            "reason": "Deliberate different substituent/oxidation state, not an accepted alternative."
+          }
+        ],
+        "zh": [
+          {
+            "name": "丙-1-硫醇",
+            "violation": "connectivity",
+            "reason": "刻意改变基团或氧化状态，不是可接受的同义名称。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-dev.mjs; fixed old-capability class selection before current and old product probes",
+        "selection": "existing neutral sulfur controls; not selected from current refusals"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-C02",
+      "smiles": "CSC",
+      "role": "control",
+      "population": "formal",
+      "ruleFamily": "existing-sulfide",
+      "skeletonGroup": "existing-sulfide",
+      "en": {
+        "name": "(methylsulfanyl)methane",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S-CH3: methylsulfanyl substituent on methane, P63.2.2.1.2/P63.2.5; CCS6.3.4.1."
+      },
+      "zh": {
+        "name": "(甲硫基)甲烷",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S-CH3: methylsulfanyl substituent on methane, P63.2.2.1.2/P63.2.5; CCS6.3.4.1."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(ethylsulfanyl)methane",
+            "violation": "connectivity",
+            "reason": "Deliberate different substituent/oxidation state, not an accepted alternative."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(乙硫基)甲烷",
+            "violation": "connectivity",
+            "reason": "刻意改变基团或氧化状态，不是可接受的同义名称。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-dev.mjs; fixed old-capability class selection before current and old product probes",
+        "selection": "existing neutral sulfur controls; not selected from current refusals"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-C03",
+      "smiles": "CS(C)=O",
+      "role": "control",
+      "population": "formal",
+      "ruleFamily": "existing-sulfoxide",
+      "skeletonGroup": "existing-sulfoxide",
+      "en": {
+        "name": "(methanesulfinyl)methane",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S(O)-CH3 uses the methanesulfinyl acyl prefix. Chinese alkylsulfinyl general form permitted CCS6.3.7 printed196; IUPAC P63.6/P65.3.2.2.2."
+      },
+      "zh": {
+        "name": "(甲基亚磺酰基)甲烷",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S(O)-CH3 uses the methanesulfinyl acyl prefix. Chinese alkylsulfinyl general form permitted CCS6.3.7 printed196; IUPAC P63.6/P65.3.2.2.2."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(methanesulfonyl)methane",
+            "violation": "connectivity",
+            "reason": "Deliberate different substituent/oxidation state, not an accepted alternative."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(甲基磺酰基)甲烷",
+            "violation": "connectivity",
+            "reason": "刻意改变基团或氧化状态，不是可接受的同义名称。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-dev.mjs; fixed old-capability class selection before current and old product probes",
+        "selection": "existing neutral sulfur controls; not selected from current refusals"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-C04",
+      "smiles": "CS(=O)(=O)c1ccccc1",
+      "role": "control",
+      "population": "formal",
+      "ruleFamily": "existing-sulfone",
+      "skeletonGroup": "existing-sulfone",
+      "en": {
+        "name": "(methanesulfonyl)benzene",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S(O)2-Ph; benzene parent and methanesulfonyl prefix, two oxo groups retained. CCS6.3.7/P63.6."
+      },
+      "zh": {
+        "name": "(甲基磺酰基)苯",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S(O)2-Ph; benzene parent and methanesulfonyl prefix, two oxo groups retained. CCS6.3.7/P63.6."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(methanesulfinyl)benzene",
+            "violation": "connectivity",
+            "reason": "Deliberate different substituent/oxidation state, not an accepted alternative."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(甲基亚磺酰基)苯",
+            "violation": "connectivity",
+            "reason": "刻意改变基团或氧化状态，不是可接受的同义名称。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-dev.mjs; fixed old-capability class selection before current and old product probes",
+        "selection": "existing neutral sulfur controls; not selected from current refusals"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-C05",
+      "smiles": "NS(=O)(=O)c1ccc(C)cc1",
+      "role": "control",
+      "population": "formal",
+      "ruleFamily": "existing-sulfonamide",
+      "skeletonGroup": "existing-sulfonamide",
+      "en": {
+        "name": "4-methylbenzene-1-sulfonamide",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "Para methyl vs SO2NH2 on benzene. Sulfonamide suffix, principal group locant1, methyl4; CCS6.5.8.1 printed240 and P66.1.1.2."
+      },
+      "zh": {
+        "name": "4-甲基苯-1-磺酰胺",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "Para methyl vs SO2NH2 on benzene. Sulfonamide suffix, principal group locant1, methyl4; CCS6.5.8.1 printed240 and P66.1.1.2."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "3-methylbenzene-1-sulfonamide",
+            "violation": "connectivity",
+            "reason": "Deliberate different substituent/oxidation state, not an accepted alternative."
+          }
+        ],
+        "zh": [
+          {
+            "name": "3-甲基苯-1-磺酰胺",
+            "violation": "connectivity",
+            "reason": "刻意改变基团或氧化状态，不是可接受的同义名称。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-dev.mjs; fixed old-capability class selection before current and old product probes",
+        "selection": "existing neutral sulfur controls; not selected from current refusals"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-C06",
+      "smiles": "CS(=O)(=O)Cl",
+      "role": "control",
+      "population": "formal",
+      "ruleFamily": "existing-sulfonyl-halide",
+      "skeletonGroup": "existing-sulfonyl-halide",
+      "en": {
+        "name": "methanesulfonyl chloride",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "One-carbon sulfonyl acyl group plus chloride. CCS6.5.6 and P65.5.1/P65.3.2.2.2."
+      },
+      "zh": {
+        "name": "甲磺酰氯",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "One-carbon sulfonyl acyl group plus chloride. CCS6.5.6 and P65.5.1/P65.3.2.2.2."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "ethanesulfonyl chloride",
+            "violation": "connectivity",
+            "reason": "Deliberate different substituent/oxidation state, not an accepted alternative."
+          }
+        ],
+        "zh": [
+          {
+            "name": "乙磺酰氯",
+            "violation": "connectivity",
+            "reason": "刻意改变基团或氧化状态，不是可接受的同义名称。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-dev.mjs; fixed old-capability class selection before current and old product probes",
+        "selection": "existing neutral sulfur controls; not selected from current refusals"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-C07",
+      "smiles": "CSSC",
+      "role": "control",
+      "population": "formal",
+      "ruleFamily": "existing-disulfide-chain",
+      "skeletonGroup": "existing-disulfide-chain",
+      "en": {
+        "name": "(methyldisulfanyl)methane",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S-S-CH3. English disulfanyl substitutive form P63.3.1; Chinese linear disulfane hydride derivative CCS6.3.6 printed194–195. Explicit existing S-S capability control."
+      },
+      "zh": {
+        "name": "二甲基二硫烷",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S-S-CH3. English disulfanyl substitutive form P63.3.1; Chinese linear disulfane hydride derivative CCS6.3.6 printed194–195. Explicit existing S-S capability control."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(methylsulfanyl)methane",
+            "violation": "connectivity",
+            "reason": "Deliberate different substituent/oxidation state, not an accepted alternative."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二甲基硫烷",
+            "violation": "connectivity",
+            "reason": "刻意改变基团或氧化状态，不是可接受的同义名称。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-dev.mjs; fixed old-capability class selection before current and old product probes",
+        "selection": "existing neutral sulfur controls; not selected from current refusals"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-C08",
+      "smiles": "CS(=O)(=O)OC",
+      "role": "control",
+      "population": "formal",
+      "ruleFamily": "existing-sulfonate-ester",
+      "skeletonGroup": "existing-sulfonate-ester",
+      "en": {
+        "name": "methyl methanesulfonate",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S(O)2-O-CH3, methyl ester of methanesulfonic acid. P65.3/P65.6 and CCS6.5.4.2 printed229."
+      },
+      "zh": {
+        "name": "甲磺酸甲酯",
+        "reviewState": "verified",
+        "proofMode": "rule-derived-independent-before-product-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "claimPIN": false,
+        "derivation": "CH3-S(O)2-O-CH3, methyl ester of methanesulfonic acid. P65.3/P65.6 and CCS6.5.4.2 printed229."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "ethyl methanesulfonate",
+            "violation": "connectivity",
+            "reason": "Deliberate different substituent/oxidation state, not an accepted alternative."
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲磺酸乙酯",
+            "violation": "connectivity",
+            "reason": "刻意改变基团或氧化状态，不是可接受的同义名称。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-dev.mjs; fixed old-capability class selection before current and old product probes",
+        "selection": "existing neutral sulfur controls; not selected from current refusals"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-R01",
+      "smiles": "CS(=N)C",
+      "role": "reject",
+      "population": "formal",
+      "expectedStatus": "refuse",
+      "ruleFamily": "excluded-S=N-sulfilimine",
+      "skeletonGroup": "excluded-S=N-sulfilimine",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Explicit S=N bond, excluded from this F04 batch even though nomenclature exists.",
+      "provenance": {
+        "kind": "bounded-scope-adjacent-graph",
+        "origin": "author-dev.mjs; F04 fixed 1–2 external-centre scope",
+        "selection": "independent excluded topology/bonding class before product probe; not inferred from observed refusal"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-R02",
+      "smiles": "CS(=O)(=N)C",
+      "role": "reject",
+      "population": "formal",
+      "expectedStatus": "refuse",
+      "ruleFamily": "excluded-S=N-sulfoximine",
+      "skeletonGroup": "excluded-S=N-sulfoximine",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "One S=O plus S=N, preserving imino hydrogen; no replacement by a sulfoxide name.",
+      "provenance": {
+        "kind": "bounded-scope-adjacent-graph",
+        "origin": "author-dev.mjs; F04 fixed 1–2 external-centre scope",
+        "selection": "independent excluded topology/bonding class before product probe; not inferred from observed refusal"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-R03",
+      "smiles": "CS(=N)(=O)O",
+      "role": "reject",
+      "population": "formal",
+      "expectedStatus": "refuse",
+      "ruleFamily": "excluded-S=N-oxoacid",
+      "skeletonGroup": "excluded-S=N-oxoacid",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Acid OH and imino double bond; excluded S=N functional replacement, never drop NH or OH.",
+      "provenance": {
+        "kind": "bounded-scope-adjacent-graph",
+        "origin": "author-dev.mjs; F04 fixed 1–2 external-centre scope",
+        "selection": "independent excluded topology/bonding class before product probe; not inferred from observed refusal"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-R04",
+      "smiles": "CS(C)(C)(C)(C)C",
+      "role": "reject",
+      "population": "formal",
+      "expectedStatus": "refuse",
+      "ruleFamily": "excluded-six-coordinate-sulfurane",
+      "skeletonGroup": "excluded-six-coordinate-sulfurane",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Six S-C single bonds, outside the finite ordinary external sulfur centres; not a sulfone.",
+      "provenance": {
+        "kind": "bounded-scope-adjacent-graph",
+        "origin": "author-dev.mjs; F04 fixed 1–2 external-centre scope",
+        "selection": "independent excluded topology/bonding class before product probe; not inferred from observed refusal"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-R05",
+      "smiles": "CS(=O)SC",
+      "role": "reject",
+      "population": "formal",
+      "expectedStatus": "refuse",
+      "ruleFamily": "excluded-oxidized-S-S",
+      "skeletonGroup": "excluded-oxidized-S-S",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Direct S-S link with one oxidized S, outside existing unoxidized linear S-chain support.",
+      "provenance": {
+        "kind": "bounded-scope-adjacent-graph",
+        "origin": "author-dev.mjs; F04 fixed 1–2 external-centre scope",
+        "selection": "independent excluded topology/bonding class before product probe; not inferred from observed refusal"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-R06",
+      "smiles": "CS(=O)(=O)S(=O)(=O)C",
+      "role": "reject",
+      "population": "formal",
+      "expectedStatus": "refuse",
+      "ruleFamily": "excluded-oxidized-S-S-both",
+      "skeletonGroup": "excluded-oxidized-S-S-both",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Two directly linked oxidized S centres; excluded oxide-polysulfur topology.",
+      "provenance": {
+        "kind": "bounded-scope-adjacent-graph",
+        "origin": "author-dev.mjs; F04 fixed 1–2 external-centre scope",
+        "selection": "independent excluded topology/bonding class before product probe; not inferred from observed refusal"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-R07",
+      "smiles": "CS(=O)(=O)OS(=O)(=O)C",
+      "role": "reject",
+      "population": "formal",
+      "expectedStatus": "refuse",
+      "ruleFamily": "excluded-S-O-S-sulfonic-anhydride",
+      "skeletonGroup": "excluded-S-O-S-sulfonic-anhydride",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Explicit S-O-S sulfonic anhydride, excluded topology, not sulfate ester.",
+      "provenance": {
+        "kind": "bounded-scope-adjacent-graph",
+        "origin": "author-dev.mjs; F04 fixed 1–2 external-centre scope",
+        "selection": "independent excluded topology/bonding class before product probe; not inferred from observed refusal"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-R08",
+      "smiles": "CS(=O)OS(=O)C",
+      "role": "reject",
+      "population": "formal",
+      "expectedStatus": "refuse",
+      "ruleFamily": "excluded-S-O-S-sulfinic-anhydride",
+      "skeletonGroup": "excluded-S-O-S-sulfinic-anhydride",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Explicit S-O-S sulfinic anhydride, excluded topology, not two independent esters.",
+      "provenance": {
+        "kind": "bounded-scope-adjacent-graph",
+        "origin": "author-dev.mjs; F04 fixed 1–2 external-centre scope",
+        "selection": "independent excluded topology/bonding class before product probe; not inferred from observed refusal"
+      }
+    },
+    {
+      "package": "F04",
+      "split": "dev",
+      "id": "M0-F04-R09",
+      "smiles": "O=S(O)CC(S(O)=O)CS(O)=O",
+      "role": "reject",
+      "population": "formal",
+      "expectedStatus": "refuse",
+      "ruleFamily": "excluded-three-new-sulfinic-centres",
+      "skeletonGroup": "excluded-three-new-sulfinic-centres",
+      "en": null,
+      "zh": null,
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "refusalBoundary": "Three separate newly added sulfinic acid centres exceed the fixed 1–2-centre scope. Does not revoke old working multi-sulfide/sulfone/S-chain names.",
+      "provenance": {
+        "kind": "bounded-scope-adjacent-graph",
+        "origin": "author-dev.mjs; F04 fixed 1–2 external-centre scope",
+        "selection": "independent excluded topology/bonding class before product probe; not inferred from observed refusal"
+      }
+    }
+  ]
+}

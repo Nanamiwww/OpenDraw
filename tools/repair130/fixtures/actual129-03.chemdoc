@@ -1,0 +1,272 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 20,
+  "atoms": [
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -8.313904787292,
+      "y": 25.60028160619537,
+      "id": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 4.156632390125921,
+      "y": 18.400202404452923,
+      "id": 2
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 16.628129578104076,
+      "y": 25.60028160619537,
+      "id": 3
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 4.156632390125921,
+      "y": 4.000044000968026,
+      "id": 4
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 16.628129578104076,
+      "y": -3.200035200774423,
+      "id": 5
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -8.313904787292,
+      "y": -3.200035200774423,
+      "id": 6
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -8.313904787292,
+      "y": -17.60019360425932,
+      "id": 7
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 4.156632390125921,
+      "y": -24.800272806001768,
+      "id": 8
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -20.78444196470992,
+      "y": -24.800272806001768,
+      "id": 9
+    }
+  ],
+  "bonds": [
+    {
+      "id": 10,
+      "a": 1,
+      "b": 2,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 11,
+      "a": 2,
+      "b": 3,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 12,
+      "a": 2,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 13,
+      "a": 4,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 14,
+      "a": 4,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 15,
+      "a": 6,
+      "b": 7,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 16,
+      "a": 7,
+      "b": 8,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 17,
+      "a": 7,
+      "b": 9,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 100,
+      "text": "formic acid",
+      "id": 18,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "src": {
+          "key": "33ca812c01a24ea0",
+          "topo": "113025259cb249eb",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CC(=N)N(C)NC(=O)O",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 8,
+        "eng": "OpenDraw 1.0.29"
+      }
+    },
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 130,
+      "text": "甲酸",
+      "id": 19,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "src": {
+          "key": "33ca812c01a24ea0",
+          "topo": "113025259cb249eb",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CC(=N)N(C)NC(=O)O",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 8,
+        "eng": "OpenDraw 1.0.29"
+      }
+    }
+  ],
+  "arrows": [],
+  "records": [],
+  "checks": []
+}

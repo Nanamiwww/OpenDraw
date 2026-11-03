@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "package": "F04",
+  "population": "coverage",
+  "split": "dev",
+  "provenance": "Post-first-blind exposed repair. These independent rule-derived expectations were written before the N-parent product patch/probe. They are development/coverage, never replacements for the original blind score or new blind cases.",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P6.html#P-62.2.1.3",
+    "https://iupac.qmul.ac.uk/BlueBook/P6.html#P-62.2.1.2",
+    "https://iupac.qmul.ac.uk/BlueBook/P6.html#P-62.2.2.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P1.html#P-16.5.1.3.1"
+  ],
+  "chineseSources": "CCS2017 6.2.1 print178–179/PDF204–205 principal-NH2 and azane alternatives; 6.2.2 print180–182/PDF206–208 N-substitution; 6.3.2 print190/PDF216 explicitly RS– = R硫基; 6.6.2.1 print251/PDF277 permits nitrogen parent hydride substitution. General names derived from these clauses, not claimed printed whole-name examples or PINs.",
+  "boundaryPolicy": "Only the existing acyclic neutral two-sigma C–S–N family is moved to a nitrogen parent. N is ordinary three-valent with zero to two carbon-side substitutions. Unique parent-N isotope descriptors are explicitly attached immediately before azane/氮烷; S-center isotope/center CIP absent independently established mapping must refuse. Carbon-side isotope and specified CIP continue through the original fragment mapping.",
+  "supplementaryReviewBeforeProductPatch": "Revision2: direct initial-source probe showed old N15 and N-D fragment descriptors already preserve these nuclides. The initial safe-refusal tests are preserved in review-pbsi/postblind-sulfenamide-oracles-initial.json. On independent re-reading CCS9.2.2 print441 (descriptor preferably before the substituted part) and IUPAC P82.2, the sole parent N can carry its unambiguous nuclide/H descriptor immediately before azane; positive oracles below were frozen before the product patch, rather than unnecessarily revoking that existing information capability. Chinese carbon-side stereo has explicit locant1, independently permitted by CCS7.3.2.2 print285–287/PDF311–313; earlier draft omitted1 and is preserved, not a broad equivalence change.",
+  "directSourceCIP": {
+    "smiles": "NS[C@H](F)C",
+    "sourceAtoms": [
+      [
+        2,
+        "S"
+      ]
+    ],
+    "method": "Direct bundled RDKit get_stereo_tags before any naming call; C priority S > F > C > H independently checked. One CIP algorithm, not a second implementation."
+  },
+  "cases": [
+    {
+      "id": "POST-F04-NS-methyl",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CSN",
+      "en": "(methylsulfanyl)azane",
+      "zh": "(甲硫基)氮烷",
+      "bad": [
+        "amino(methyl)sulfane",
+        "methanesulfinamide",
+        "methylazane"
+      ],
+      "badZh": [
+        "氨基(甲基)硫烷",
+        "甲亚磺酰胺",
+        "甲基氮烷"
+      ],
+      "proof": "Unique NH2 is principal; R–S– is an N substituent methylsulfanyl/甲硫基, S remains divalent, N keeps two H."
+    },
+    {
+      "id": "POST-F04-NS-methylN",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CSNC",
+      "en": "methyl(methylsulfanyl)azane",
+      "zh": "甲基(甲硫基)氮烷",
+      "bad": [
+        "(methylamino)(methyl)sulfane",
+        "dimethylazane"
+      ],
+      "badZh": [
+        "(甲基氨基)(甲基)硫烷",
+        "二甲基氮烷"
+      ],
+      "proof": "N has one carbon-side methyl, one methylsulfanyl and one H. Prefix methyl sorts before methylsulfanyl; no N-H invented or removed."
+    },
+    {
+      "id": "POST-F04-NS-dimethylN",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CSN(C)C",
+      "en": "dimethyl(methylsulfanyl)azane",
+      "zh": "二甲基(甲硫基)氮烷",
+      "bad": [
+        "(dimethylamino)(methyl)sulfane",
+        "trimethylazane"
+      ],
+      "badZh": [
+        "(二甲基氨基)(甲基)硫烷",
+        "三甲基氮烷"
+      ],
+      "proof": "Two N-side methyls and a single methylsulfanyl occupy all three N sigma positions. N-H=0; P62.2.2.1 azane method plus RS prefix."
+    },
+    {
+      "id": "POST-F04-NS-cyclopropylmethyl",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "NSCC1CC1",
+      "en": "[(cyclopropylmethyl)sulfanyl]azane",
+      "zh": "[(环丙基甲基)硫基]氮烷",
+      "bad": [
+        "amino(cyclopropylmethyl)sulfane",
+        "(cyclopropylsulfanyl)azane"
+      ],
+      "badZh": [
+        "氨基(环丙基甲基)硫烷",
+        "(环丙硫基)氮烷"
+      ],
+      "proof": "Exposed blind graph retained as development repair, no extra blind credit. S-side CH2 between S and ring must remain; RS prefix not literal硫烷基 translation."
+    },
+    {
+      "id": "POST-F04-NS-cyclopropyl",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "NSC1CC1",
+      "en": "(cyclopropylsulfanyl)azane",
+      "zh": "(环丙硫基)氮烷",
+      "bad": [
+        "[(cyclopropylmethyl)sulfanyl]azane",
+        "amino(cyclopropyl)sulfane"
+      ],
+      "badZh": [
+        "[(环丙基甲基)硫基]氮烷",
+        "氨基(环丙基)硫烷"
+      ],
+      "proof": "Control of the S–ring direct attachment versus the preceding S–CH2–ring. R硫基 allows omission of the connecting基 in the simple R prefix."
+    },
+    {
+      "id": "POST-F04-NS-ethylS-methylN",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CNSCC",
+      "en": "(ethylsulfanyl)(methyl)azane",
+      "zh": "(乙硫基)(甲基)氮烷",
+      "bad": [
+        "ethyl(methylsulfanyl)azane",
+        "(ethylamino)(methyl)sulfane"
+      ],
+      "badZh": [
+        "乙基(甲硫基)氮烷",
+        "(乙基氨基)(甲基)硫烷"
+      ],
+      "proof": "Ethyl is attached to S, methyl to N. Their positions cannot be exchanged; compound ethylsulfanyl alphabetically precedes methyl."
+    },
+    {
+      "id": "POST-F04-NS-C13",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "[13CH3]SN",
+      "en": "[(¹³C)methylsulfanyl]azane",
+      "zh": "[(¹³C)甲硫基]氮烷",
+      "bad": [
+        "(methylsulfanyl)azane",
+        "[(¹³S)methylsulfanyl]azane"
+      ],
+      "badZh": [
+        "(甲硫基)氮烷",
+        "[(¹³S)甲硫基]氮烷"
+      ],
+      "proof": "The supplied13C belongs to the S-side methyl carbon, not S/N; preserve its descriptor inside the actual S substituent."
+    },
+    {
+      "id": "POST-F04-NS-stereoC",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "NS[C@H](F)C",
+      "en": "{[(1S)-1-fluoroethyl]sulfanyl}azane",
+      "zh": "{[(1S)-1-氟乙基]硫基}氮烷",
+      "bad": [
+        "{[(1R)-1-fluoroethyl]sulfanyl}azane",
+        "[(1-fluoroethyl)sulfanyl]azane"
+      ],
+      "badZh": [
+        "{[(1R)-1-氟乙基]硫基}氮烷",
+        "[(1-氟乙基)硫基]氮烷"
+      ],
+      "proof": "Direct-source CIP S before product probe; local descriptor follows the carbon-side root, all explicitly specified units must be consumed. Explicit1 is retained in Chinese under print285–287 rather than removing the locant."
+    },
+    {
+      "id": "POST-F04-NS-guard-S34",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "C[34S]N",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "en": null,
+      "zh": null,
+      "bad": [],
+      "badZh": [],
+      "proof": "Information guard, not a claim of impossible chemistry or a new formal scope exclusion: current independently established S-center nuclide prefix mapping is absent, so retain explicit refusal rather than emitting the unlabelled methylsulfanyl name."
+    },
+    {
+      "id": "POST-F04-NS-guard-N15",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CS[15NH2]",
+      "en": "(methylsulfanyl)(¹⁵N)azane",
+      "zh": "(甲硫基)(¹⁵N)氮烷",
+      "bad": [
+        "(methylsulfanyl)azane",
+        "(¹⁵N)amino(methyl)sulfane"
+      ],
+      "badZh": [
+        "(甲硫基)氮烷",
+        "(¹⁵N)氨基(甲基)硫烷"
+      ],
+      "proof": "Unique parent N is15N, so descriptor immediately precedes that substituted parent hydride under P82.2/CCS9.2.2; methylsulfanyl is unchanged and must not inherit the N nuclide."
+    },
+    {
+      "id": "POST-F04-NS-guard-ND",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CSN[2H]",
+      "en": "(methylsulfanyl)(²H₁)azane",
+      "zh": "(甲硫基)(²H₁)氮烷",
+      "bad": [
+        "(methylsulfanyl)azane",
+        "[(²H₁)methylsulfanyl]azane"
+      ],
+      "badZh": [
+        "(甲硫基)氮烷",
+        "[(²H₁)甲硫基]氮烷"
+      ],
+      "proof": "One of the actual two N hydrogens is2H. The unique parent N carries its H descriptor; carbon-side deuteration is a different graph and a required wrong answer."
+    }
+  ]
+}

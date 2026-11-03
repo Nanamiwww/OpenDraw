@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 1,
+  "provenance": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese commitments were subsequently completed in the existing chineseSources CCS2017 chapter/page references; these are rule-derived commitments, not literal book examples or fresh independent certification.",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-66.4.1.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-66.4.1.4",
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-66.4.2.1"
+  ],
+  "chineseSources": [
+    {
+      "reference": "CCS2017 printed p145 table4-1 (PDF171), p220 section6.5.1.3.2 (PDF246), pp229-230 section6.5.4.2 (PDF255-256)",
+      "readText": true,
+      "visualCheckedPages": [
+        171,
+        255
+      ],
+      "scope": "amidine suffixes; imidic acid suffix; ester ordering and S attachment. Chinese N/N-prime follows the actual amino/imino atom map, not a tautomer rewrite."
+    },
+    {
+      "reference": "CCS2017 printed145/PDF171 amidine parent and amino prefix; printed181/PDF207 N substitution and locant principles; printed184/PDF210 methylamino composition. Rule-derived Chinese amidine N-amino substitution names, preserving which N bears the N–N bond, rather than inventing an unlisted amidrazone Chinese suffix.",
+      "readText": true,
+      "scope": "one amidrazone core only; no tautomer rewriting"
+    }
+  ],
+  "chineseOracles": [
+    {
+      "smiles": "CC(=N)N",
+      "zh": "乙脒",
+      "badZh": [
+        "丙脒",
+        "乙酰胺"
+      ]
+    },
+    {
+      "smiles": "NC=N",
+      "zh": "甲脒",
+      "badZh": [
+        "乙脒",
+        "甲酰胺"
+      ]
+    },
+    {
+      "smiles": "CCCCCC(=N)N",
+      "zh": "己脒",
+      "badZh": [
+        "戊脒",
+        "己酰胺"
+      ]
+    },
+    {
+      "smiles": "NC(=N)C1CCCCC1",
+      "zh": "环己烷甲脒",
+      "badZh": [
+        "环己烷甲酰胺",
+        "环戊烷甲脒"
+      ]
+    },
+    {
+      "smiles": "NC(=N)c1ccccc1",
+      "zh": "苯甲脒",
+      "badZh": [
+        "苯甲酰胺",
+        "苯脒"
+      ]
+    },
+    {
+      "smiles": "CC(=N)NC",
+      "zh": "N-甲基乙脒",
+      "badZh": [
+        "N′-甲基乙脒",
+        "N-甲基乙酰胺"
+      ]
+    },
+    {
+      "smiles": "CC(=NC)N",
+      "zh": "N′-甲基乙脒",
+      "badZh": [
+        "N-甲基乙脒",
+        "N′-乙基乙脒"
+      ]
+    },
+    {
+      "smiles": "CC(=N)OC",
+      "zh": "乙亚氨酸甲酯",
+      "badZh": [
+        "乙酸甲酯",
+        "乙亚氨酸乙酯"
+      ]
+    },
+    {
+      "smiles": "N=C(N)OC",
+      "zh": "O-甲基异脲",
+      "badZh": [
+        "N-甲基异脲",
+        "O-甲基脲"
+      ]
+    },
+    {
+      "smiles": "CC(N)=NN",
+      "zh": "N′-氨基乙脒",
+      "badZh": [
+        "N-氨基乙脒",
+        "N′-氨基乙酰胺"
+      ]
+    },
+    {
+      "smiles": "N=CNN",
+      "zh": "N-氨基甲脒",
+      "badZh": [
+        "N′-氨基甲脒",
+        "N-氨基乙脒"
+      ]
+    },
+    {
+      "smiles": "CC(NC)=NNC",
+      "zh": "N-甲基-N′-(甲基氨基)乙脒",
+      "badZh": [
+        "N′-甲基-N-(甲基氨基)乙脒",
+        "N,N′-二甲基乙脒"
+      ]
+    },
+    {
+      "smiles": "CC(=NC)NN",
+      "zh": "N-氨基-N′-甲基乙脒",
+      "badZh": [
+        "N′-氨基-N-甲基乙脒",
+        "N-甲基乙脒"
+      ]
+    },
+    {
+      "smiles": "CC(=N)SC",
+      "zh": "乙亚氨硫代酸-S-甲酯",
+      "badZh": [
+        "乙亚氨酸甲酯",
+        "乙硫代酸-S-甲酯"
+      ]
+    },
+    {
+      "smiles": "NC(=N)CCC(=N)N",
+      "zh": "丁二脒",
+      "badZh": [
+        "丁二酰胺",
+        "丙二脒"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "F01-hydrazonamide-N-substitution",
+      "smiles": "CC(NC)=NNC",
+      "en": "N,N′-dimethylethanehydrazonamide",
+      "bad": [
+        "N,N-dimethylethanehydrazonamide",
+        "N,N′-dimethylethanimidohydrazide"
+      ],
+      "family": "hydrazonamide-N-locants",
+      "proof": "P66.4.2.1 diagram P66421a: amino N unprimed, terminal hydrazine N prime, independently visually checked."
+    },
+    {
+      "id": "F01-imidohydrazide-Ndoubleprime",
+      "smiles": "CC(=NC)NN",
+      "en": "N″-methylethanimidohydrazide",
+      "bad": [
+        "N′-methylethanimidohydrazide",
+        "N-methylethanimidohydrazide"
+      ],
+      "family": "imidohydrazide-N-locants",
+      "proof": "P66.4.2.1 diagram P66421b: carbon-bound single N=N, terminal N=N-prime, imino N=N-double-prime; no tautomer rearrangement."
+    },
+    {
+      "id": "F01-thioimidate",
+      "smiles": "CC(=N)SC",
+      "en": "methyl ethanimidothioate",
+      "bad": [
+        "S-methyl ethanimidate",
+        "methyl ethanimidate"
+      ],
+      "family": "thioimidate",
+      "proof": "P65.6.3.3.7.1 explicit phenyl-C(=NH)-S-methyl example; independently replace the phenyl parent by the two-carbon acyclic parent. No S organyl locant for this imidothioate name."
+    },
+    {
+      "id": "F01-isourea",
+      "smiles": "N=C(N)OC",
+      "en": "methyl carbamimidate",
+      "bad": [
+        "methyl carbamate",
+        "methyl ethanimidate"
+      ],
+      "family": "isourea",
+      "proof": "Carbamimidic acid (P66.4.1.3.1) plus ester functionalization (P65.6.3.3.7.2); CCS2017 printed p210 functional isourea parent, O substitution."
+    },
+    {
+      "id": "F01-amidine-C1",
+      "smiles": "NC=N",
+      "en": "methanimidamide",
+      "bad": [
+        "methanamide",
+        "ethanimidamide"
+      ],
+      "family": "amidine"
+    },
+    {
+      "id": "F01-amidine-C6",
+      "smiles": "CCCCCC(=N)N",
+      "en": "hexanimidamide",
+      "bad": [
+        "pentanimidamide",
+        "hexanamide"
+      ],
+      "family": "amidine"
+    },
+    {
+      "id": "F01-amidine-cyclohexane",
+      "smiles": "NC(=N)C1CCCCC1",
+      "en": "cyclohexanecarboximidamide",
+      "bad": [
+        "cyclohexaneimidamide",
+        "cyclohexanecarboxamide"
+      ],
+      "family": "amidine"
+    },
+    {
+      "id": "F01-amidine-benzene",
+      "smiles": "NC(=N)c1ccccc1",
+      "en": "benzenecarboximidamide",
+      "bad": [
+        "benzenecarboxamide",
+        "pyridinecarboximidamide"
+      ],
+      "family": "amidine"
+    },
+    {
+      "id": "F01-amidine-N",
+      "smiles": "CC(=N)NC",
+      "en": "N-methylethanimidamide",
+      "bad": [
+        "N′-methylethanimidamide",
+        "N-methylethanamide"
+      ],
+      "family": "amidine"
+    },
+    {
+      "id": "F01-amidine-Nprime",
+      "smiles": "CC(=NC)N",
+      "en": "N′-methylethanimidamide",
+      "bad": [
+        "N-methylethanimidamide",
+        "N′-ethylethanimidamide"
+      ],
+      "family": "amidine"
+    },
+    {
+      "id": "F01-amidine-di",
+      "smiles": "NC(=N)CCC(=N)N",
+      "en": "butanediimidamide",
+      "bad": [
+        "propanediimidamide",
+        "butanediamide"
+      ],
+      "family": "two-amidine"
+    },
+    {
+      "id": "F01-amidrazone-hydrazonamide",
+      "smiles": "CC(N)=NN",
+      "en": "ethanehydrazonamide",
+      "bad": [
+        "ethanimidohydrazide",
+        "ethanimidamide"
+      ],
+      "family": "hydrazonamide"
+    },
+    {
+      "id": "F01-amidrazone-imidohydrazide",
+      "smiles": "N=CNN",
+      "en": "methanimidohydrazide",
+      "bad": [
+        "methanehydrazonamide",
+        "methanimidamide"
+      ],
+      "family": "imidohydrazide"
+    },
+    {
+      "id": "F01-isourea-N-amino-Me",
+      "smiles": "CNC(=N)OC",
+      "en": "methyl N-methylcarbamimidate",
+      "zh": "N,O-二甲基异脲",
+      "bad": [
+        "methyl N′-methylcarbamimidate",
+        "methyl methylcarbamate"
+      ],
+      "badZh": [
+        "N′,O-二甲基异脲",
+        "N,O-二甲基脲"
+      ],
+      "family": "isourea-N-substitution",
+      "proof": "P66.1.6.1.2.1 N/N-prime applied to the drawn amino/imino atom, CCS printed210 functional isourea parent plus O/N locants."
+    },
+    {
+      "id": "F01-isourea-N-imino-Me",
+      "smiles": "CN=C(N)OC",
+      "en": "methyl N′-methylcarbamimidate",
+      "zh": "N′,O-二甲基异脲",
+      "bad": [
+        "methyl N-methylcarbamimidate",
+        "methyl carbamimidate"
+      ],
+      "badZh": [
+        "N,O-二甲基异脲",
+        "O-甲基异脲"
+      ],
+      "family": "isourea-N-substitution"
+    },
+    {
+      "id": "F01-isourea-N-two",
+      "smiles": "CN=C(NC)OC",
+      "en": "methyl N,N′-dimethylcarbamimidate",
+      "zh": "N,N′,O-三甲基异脲",
+      "bad": [
+        "methyl N,N-dimethylcarbamimidate",
+        "ethyl N,N′-dimethylcarbamimidate"
+      ],
+      "badZh": [
+        "N,N,O-三甲基异脲",
+        "N,N′,O-三甲基脲"
+      ],
+      "family": "isourea-N-substitution"
+    },
+    {
+      "id": "F01-branched",
+      "smiles": "CC(C)C(N)=N",
+      "en": "2-methylpropanimidamide",
+      "zh": "2-甲基丙脒",
+      "bad": [
+        "3-methylpropanimidamide",
+        "2-methylpropanamide"
+      ],
+      "badZh": [
+        "3-甲基丙脒",
+        "2-甲基丙酰胺"
+      ],
+      "family": "branched-amidine",
+      "proof": "Independent characteristic-parent/substituent rule combination, committed before product probe; same primary F01 clauses and CCS table4-1/6.5.1/6.5.4.2."
+    },
+    {
+      "id": "F01-aromatic-halo",
+      "smiles": "NC(=N)c1ccc(Cl)cc1",
+      "en": "4-chlorobenzene-1-carboximidamide",
+      "zh": "4-氯苯-1-甲脒",
+      "bad": [
+        "3-chlorobenzenecarboximidamide",
+        "4-chlorobenzamide"
+      ],
+      "badZh": [
+        "3-氯苯甲脒",
+        "4-氯苯甲酰胺"
+      ],
+      "family": "aryl-halo-amidine",
+      "proof": "Independent characteristic-parent/substituent rule combination, committed before product probe; same primary F01 clauses and CCS table4-1/6.5.1/6.5.4.2."
+    },
+    {
+      "id": "F01-Nphenyl",
+      "smiles": "CC(=N)Nc1ccccc1",
+      "en": "N-phenylethanimidamide",
+      "zh": "N-苯基乙脒",
+      "bad": [
+        "N′-phenylethanimidamide",
+        "N-phenylethanamide"
+      ],
+      "badZh": [
+        "N′-苯基乙脒",
+        "N-苯基乙酰胺"
+      ],
+      "family": "amidine-N-ring-substituent",
+      "proof": "Independent characteristic-parent/substituent rule combination, committed before product probe; same primary F01 clauses and CCS table4-1/6.5.1/6.5.4.2."
+    },
+    {
+      "id": "F01-Ncyclopropyl",
+      "smiles": "CC(=N)NC1CC1",
+      "en": "N-cyclopropylethanimidamide",
+      "zh": "N-环丙基乙脒",
+      "bad": [
+        "N′-cyclopropylethanimidamide",
+        "N-cyclobutylethanimidamide"
+      ],
+      "badZh": [
+        "N′-环丙基乙脒",
+        "N-环丁基乙脒"
+      ],
+      "family": "amidine-N-ring-substituent",
+      "proof": "Independent characteristic-parent/substituent rule combination, committed before product probe; same primary F01 clauses and CCS table4-1/6.5.1/6.5.4.2."
+    },
+    {
+      "id": "F01-imidate-NMe",
+      "smiles": "CC(=NC)OC",
+      "en": "methyl N-methylethanimidate",
+      "zh": "N-甲基乙亚氨酸甲酯",
+      "bad": [
+        "ethyl N-methylethanimidate",
+        "methyl N-methylpropanimidate"
+      ],
+      "badZh": [
+        "N-甲基乙亚氨酸乙酯",
+        "N-甲基丙亚氨酸甲酯"
+      ],
+      "family": "imidate-N-substitution",
+      "proof": "Independent characteristic-parent/substituent rule combination, committed before product probe; same primary F01 clauses and CCS table4-1/6.5.1/6.5.4.2."
+    },
+    {
+      "id": "F01-thioimidate-ring",
+      "smiles": "CCSC(=N)c1ccccc1",
+      "en": "ethyl benzenecarboximidothioate",
+      "zh": "苯亚氨硫代甲酸-S-乙酯",
+      "bad": [
+        "ethyl benzenecarboximidate",
+        "methyl benzenecarboximidothioate"
+      ],
+      "badZh": [
+        "苯亚氨甲酸乙酯",
+        "苯亚氨硫代甲酸-S-甲酯"
+      ],
+      "family": "thioimidate-ring",
+      "proof": "Independent characteristic-parent/substituent rule combination, committed before product probe; same primary F01 clauses and CCS table4-1/6.5.1/6.5.4.2."
+    },
+    {
+      "id": "F01-amidrazone-terminal",
+      "smiles": "CC(=N)NNC",
+      "en": "N′-methylethanimidohydrazide",
+      "zh": "N-(甲基氨基)乙脒",
+      "bad": [
+        "N-methylethanimidohydrazide",
+        "N′-methylethanehydrazonamide"
+      ],
+      "badZh": [
+        "N′-(甲基氨基)乙脒",
+        "N-甲基乙脒"
+      ],
+      "family": "amidrazone-tautomer-terminal",
+      "proof": "Independent characteristic-parent/substituent rule combination, committed before product probe; same primary F01 clauses and CCS table4-1/6.5.1/6.5.4.2."
+    },
+    {
+      "id": "F01-hydroxy",
+      "smiles": "CC(O)C(N)=N",
+      "en": "2-hydroxypropanimidamide",
+      "zh": "2-羟基丙脒",
+      "bad": [
+        "3-hydroxypropanimidamide",
+        "2-hydroxypropanamide"
+      ],
+      "badZh": [
+        "3-羟基丙脒",
+        "2-羟基丙酰胺"
+      ],
+      "family": "amidine-hydroxy-priority",
+      "proof": "Independent characteristic-parent/substituent rule combination, committed before product probe; same primary F01 clauses and CCS table4-1/6.5.1/6.5.4.2."
+    }
+  ],
+  "errata": [
+    {
+      "id": "F01-aromatic-halo",
+      "old": {
+        "en": "4-chlorobenzenecarboximidamide",
+        "zh": "4-氯苯甲脒"
+      },
+      "reason": "Canonical spelling follows the unretained ring+carboximidamide construction with explicit attachment locant when other positional prefixes are present (P14.3.4 and P66.4.1.1). No graph or isotope/stereo change; not an engine chemical-success claim from parser correspondence."
+    }
+  ],
+  "provenanceHistory": [
+    {
+      "state": "original-before-Chinese-evidence-completed",
+      "text": "Committed from IUPAC P-66.4.1.1, P-66.4.1.4 and P-66.4.2.1 before running these inputs on the modified engine. Structural formulas were constructed independently. Chinese expectations are gated pending the required CCS pages."
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "items": [
+    {
+      "t": "line",
+      "x1": 4,
+      "y1": 5,
+      "x2": 84,
+      "y2": 19,
+      "w": 0.6,
+      "c": "#000000",
+      "cap": "round"
+    },
+    {
+      "t": "circle",
+      "cx": 105,
+      "cy": 12,
+      "r": 8,
+      "stroke": "#000000",
+      "w": 0.6
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 38,
+      "size": 11,
+      "font": "Arial",
+      "c": "#000000"
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 57,
+      "size": 11,
+      "font": "Arial",
+      "c": "#000000",
+      "bold": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 76,
+      "size": 11,
+      "font": "Arial",
+      "c": "#000000",
+      "italic": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 95,
+      "size": 11,
+      "font": "Arial",
+      "c": "#000000",
+      "bold": true,
+      "italic": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 114,
+      "size": 11,
+      "font": "Helvetica",
+      "c": "#000000"
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 133,
+      "size": 11,
+      "font": "Helvetica",
+      "c": "#000000",
+      "bold": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 152,
+      "size": 11,
+      "font": "Helvetica",
+      "c": "#000000",
+      "italic": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 171,
+      "size": 11,
+      "font": "Helvetica",
+      "c": "#000000",
+      "bold": true,
+      "italic": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 190,
+      "size": 11,
+      "font": "Times New Roman",
+      "c": "#000000"
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 209,
+      "size": 11,
+      "font": "Times New Roman",
+      "c": "#000000",
+      "bold": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 228,
+      "size": 11,
+      "font": "Times New Roman",
+      "c": "#000000",
+      "italic": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 247,
+      "size": 11,
+      "font": "Times New Roman",
+      "c": "#000000",
+      "bold": true,
+      "italic": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 266,
+      "size": 11,
+      "font": "Microsoft YaHei",
+      "c": "#000000"
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 285,
+      "size": 11,
+      "font": "Microsoft YaHei",
+      "c": "#000000",
+      "bold": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 304,
+      "size": 11,
+      "font": "Microsoft YaHei",
+      "c": "#000000",
+      "italic": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 323,
+      "size": 11,
+      "font": "Microsoft YaHei",
+      "c": "#000000",
+      "bold": true,
+      "italic": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 342,
+      "size": 11,
+      "font": "SimSun",
+      "c": "#000000"
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 361,
+      "size": 11,
+      "font": "SimSun",
+      "c": "#000000",
+      "bold": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 380,
+      "size": 11,
+      "font": "SimSun",
+      "c": "#000000",
+      "italic": true
+    },
+    {
+      "t": "text",
+      "s": "¹⁸O₀₁₂₃₄₅₆₇₈₉ (¹³C₁) αβγ 中文",
+      "x": 4,
+      "y": 399,
+      "size": 11,
+      "font": "SimSun",
+      "c": "#000000",
+      "bold": true,
+      "italic": true
+    }
+  ],
+  "bbox": {
+    "x1": 0,
+    "y1": 0,
+    "x2": 320,
+    "y2": 423
+  },
+  "opts": {
+    "margin": 0
+  },
+  "purpose": "Finite Unicode subscript rendering regression, not a nomenclature oracle or Office acceptance."
+}

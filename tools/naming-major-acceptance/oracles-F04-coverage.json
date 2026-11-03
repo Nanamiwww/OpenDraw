@@ -1,0 +1,344 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Six extra developer coverage structures only; none count toward formal900/holdouts.",
+  "sources": {
+    "IUPAC13-F04-CR": {
+      "urls": [
+        "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+        "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+        "https://iupac.qmul.ac.uk/BlueBook/P4.html"
+      ],
+      "clauses": [
+        "P63.1.2",
+        "P63.2.2.1.2",
+        "P63.2.5",
+        "P63.3.1",
+        "P63.6",
+        "P65.3.1",
+        "P65.3.2.2.2",
+        "P65.5.1",
+        "P65.6",
+        "P66.1.1.2",
+        "P41",
+        "P42.1"
+      ],
+      "read": true,
+      "scope": "English systematic general constructions, not a PIN claim."
+    },
+    "CCS17-F04-CR": {
+      "edition": "中国化学会《有机化合物命名原则2017》",
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "clauses": [
+        "6.3.1",
+        "6.3.4.1",
+        "6.3.6",
+        "6.3.7",
+        "6.5.2.1",
+        "6.5.4.2",
+        "6.5.6",
+        "6.5.8.1",
+        "5.2表5-2"
+      ],
+      "pdfPages": [
+        217,
+        218,
+        220,
+        221,
+        222,
+        250,
+        255,
+        261,
+        266,
+        178,
+        179
+      ],
+      "read": true,
+      "scope": "逐类一般规则推导；不是所有单例在原文逐字出现。"
+    }
+  },
+  "rows": [
+    {
+      "id": "COV-F04-01",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "role": "target",
+      "smiles": "O=S(O)CCS",
+      "ruleFamily": "finite-S-mixed-and-legacy-boundary",
+      "skeletonGroup": "01",
+      "en": {
+        "name": "2-sulfanylethane-1-sulfinic acid",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "derivation": "Sfinic acid outranks thiol; 2-carbon chain, acid on C1, SH on C2. Both sulfur atoms and acid OH retained. CCS5.2/6.5.2.1 and P41/P65.3."
+      },
+      "zh": {
+        "name": "2-巯基乙-1-亚磺酸",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "derivation": "Sfinic acid outranks thiol; 2-carbon chain, acid on C1, SH on C2. Both sulfur atoms and acid OH retained. CCS5.2/6.5.2.1 and P41/P65.3."
+      },
+      "expectedStatus": "name",
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "ethane-1,2-disulfinic acid",
+            "violation": "hydrogen",
+            "reason": "Intentional changed centre count or lost acid hydrogen."
+          }
+        ],
+        "zh": [
+          {
+            "name": "乙-1,2-二亚磺酸",
+            "violation": "hydrogen",
+            "reason": "刻意改变硫中心、氧化态或酸氢。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-coverage.mjs; independent fixed mixed1–2 centre combinations",
+        "selection": "authored before corresponding product probe"
+      }
+    },
+    {
+      "id": "COV-F04-02",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "role": "target",
+      "smiles": "CS(=O)CCS(=O)O",
+      "ruleFamily": "finite-S-mixed-and-legacy-boundary",
+      "skeletonGroup": "02",
+      "en": {
+        "name": "2-(methanesulfinyl)ethane-1-sulfinic acid",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "derivation": "Sulfinic acid outranks mandatory sulfinyl prefix; C1 acid, C2 methanesulfinyl. New SIV acid+existing SIV sulfoxide is an allowed two-centre combination."
+      },
+      "zh": {
+        "name": "2-(甲基亚磺酰基)乙-1-亚磺酸",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "derivation": "Sulfinic acid outranks mandatory sulfinyl prefix; C1 acid, C2 methanesulfinyl. New SIV acid+existing SIV sulfoxide is an allowed two-centre combination."
+      },
+      "expectedStatus": "name",
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "2-(methanesulfonyl)ethane-1-sulfinic acid",
+            "violation": "hydrogen",
+            "reason": "Intentional changed centre count or lost acid hydrogen."
+          }
+        ],
+        "zh": [
+          {
+            "name": "2-(甲基磺酰基)乙-1-亚磺酸",
+            "violation": "hydrogen",
+            "reason": "刻意改变硫中心、氧化态或酸氢。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-coverage.mjs; independent fixed mixed1–2 centre combinations",
+        "selection": "authored before corresponding product probe"
+      }
+    },
+    {
+      "id": "COV-F04-03",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "role": "target",
+      "smiles": "O=S(O)CCS(=O)(=O)O",
+      "ruleFamily": "finite-S-mixed-and-legacy-boundary",
+      "skeletonGroup": "03",
+      "en": {
+        "name": "2-sulfinoethane-1-sulfonic acid",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "derivation": "Sulfonic acid ranks above sulfinic acid, CCS5.2 table5-2 and P41/P42.1; lower SIV acid becomes sulfino, not an acid hydrogen deletion."
+      },
+      "zh": {
+        "name": "2-亚磺酸基乙-1-磺酸",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "derivation": "Sulfonic acid ranks above sulfinic acid, CCS5.2 table5-2 and P41/P42.1; lower SIV acid becomes sulfino, not an acid hydrogen deletion."
+      },
+      "expectedStatus": "name",
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "2-sulfoethane-1-sulfinic acid",
+            "violation": "hydrogen",
+            "reason": "Intentional changed centre count or lost acid hydrogen."
+          }
+        ],
+        "zh": [
+          {
+            "name": "2-磺酸基乙-1-亚磺酸",
+            "violation": "hydrogen",
+            "reason": "刻意改变硫中心、氧化态或酸氢。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-coverage.mjs; independent fixed mixed1–2 centre combinations",
+        "selection": "authored before corresponding product probe"
+      }
+    },
+    {
+      "id": "COV-F04-04",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "role": "control",
+      "smiles": "CSSSC",
+      "ruleFamily": "finite-S-mixed-and-legacy-boundary",
+      "skeletonGroup": "04",
+      "en": {
+        "name": "dimethyltrisulfane",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "derivation": "Existing three-atom unoxidized S chain; CCS6.3.6 and P68.4.1. The new finite oxidized-centre gate must not revoke it."
+      },
+      "zh": {
+        "name": "二甲基三硫烷",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "derivation": "Existing three-atom unoxidized S chain; CCS6.3.6 and P68.4.1. The new finite oxidized-centre gate must not revoke it."
+      },
+      "expectedStatus": "name",
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "dimethyldisulfane",
+            "violation": "hydrogen",
+            "reason": "Intentional changed centre count or lost acid hydrogen."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二甲基二硫烷",
+            "violation": "hydrogen",
+            "reason": "刻意改变硫中心、氧化态或酸氢。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-coverage.mjs; independent fixed mixed1–2 centre combinations",
+        "selection": "authored before corresponding product probe"
+      }
+    },
+    {
+      "id": "COV-F04-05",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "role": "reject",
+      "smiles": "CS(=O)CS(=O)(=O)CS(=O)O",
+      "ruleFamily": "finite-S-mixed-and-legacy-boundary",
+      "skeletonGroup": "05",
+      "en": null,
+      "zh": null,
+      "expectedStatus": "refuse",
+      "negativeAnswers": {
+        "en": [],
+        "zh": []
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-coverage.mjs; independent fixed mixed1–2 centre combinations",
+        "selection": "authored before corresponding product probe"
+      },
+      "refusalBoundary": "One new sulfinic acid with two existing-type sulfoxide/sulfone centres is three external functional S centres; exceeds fixed new-combination limit of two."
+    },
+    {
+      "id": "COV-F04-06",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "role": "control",
+      "smiles": "O=S(=O)(O)CC(S(=O)(=O)O)CS(=O)(=O)O",
+      "ruleFamily": "finite-S-mixed-and-legacy-boundary",
+      "skeletonGroup": "06",
+      "en": {
+        "name": "propane-1,2,3-trisulfonic acid",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "IUPAC13-F04-CR"
+        ],
+        "derivation": "Existing three sulfonic acid suffixes, P65.3.1 permits tri multiplicity; not a new F04 family. Guard must retain this old capability."
+      },
+      "zh": {
+        "name": "丙-1,2,3-三磺酸",
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived-independent-before-coverage-probe",
+        "sourceRefs": [
+          "CCS17-F04-CR"
+        ],
+        "derivation": "Existing three sulfonic acid suffixes, P65.3.1 permits tri multiplicity; not a new F04 family. Guard must retain this old capability."
+      },
+      "expectedStatus": "name",
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "propane-1,2,3-trisulfinic acid",
+            "violation": "hydrogen",
+            "reason": "Intentional changed centre count or lost acid hydrogen."
+          }
+        ],
+        "zh": [
+          {
+            "name": "丙-1,2,3-三亚磺酸",
+            "violation": "hydrogen",
+            "reason": "刻意改变硫中心、氧化态或酸氢。"
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "author-coverage.mjs; independent fixed mixed1–2 centre combinations",
+        "selection": "authored before corresponding product probe"
+      }
+    }
+  ]
+}

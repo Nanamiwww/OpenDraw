@@ -1,0 +1,832 @@
+// Document model: atoms, bonds, free text and arrows. Coordinates are in
+// points (pt), y axis pointing down.
+
+import { defaultStyle, makeStyle } from './styles.js';
+import { median, bboxOfPoints, deepClone } from './util.js';
+import { isElement, MAX_ISO } from './elements.js';
+
+export const FORMAT = 'StructureStudio'; // document format id, unchanged by the rename to OpenDraw
+export const FORMAT_VERSION = 1;
+
+// ('either': a double bond of unknown cis / trans, drawn crossed; the others
+// belong to single bonds)
+export const BOND_STEREO = ['', 'wedge', 'hashw', 'hash', 'wavy', 'bold', 'dash', 'either'];
+const DBL = ['auto', 'center', 'left', 'right'];
+const ARROW_KINDS = ['arrow', 'equil', 'resonance', 'retro', 'curved', 'fishhook', 'noreact', 'dashed'];
+const SID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e7 ? v : null);
+const int = (v, lo, hi, dflt, real = false) => {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return dflt;
+  const x = real ? v : Math.round(v);
+  return Math.min(hi, Math.max(lo, x));
+};
+const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : v == null ? null : null);
+
+// molecule records (one SDF entry: name + data fields, possibly several
+// disconnected pieces such as a salt)
+export const MAX_RECORDS = 20000;
+export const MAX_FIELDS = 500; // data fields per record
+export const MAX_KEY = 100, MAX_VALUE = 100000;
+// import checks: what a file import could only guess or could not keep
+export const CHECK_KINDS = ['nh-guess', 'rdkit-kekule', '3d', 'sgroups', 'stereo-groups'];
+const MAX_CHECKS = 20000;
+// eslint-disable-next-line no-control-regex
+const CTRL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
+export const recordName = (s) => (typeof s === 'string' ? s.replace(/[\r\n\t]+/g, ' ').replace(CTRL_RE, '').slice(0, 500) : '');
+export const fieldKey = (s) => (typeof s === 'string' ? s.replace(/[\r\n\t<>]+/g, ' ').replace(CTRL_RE, '').trim().slice(0, MAX_KEY) : '');
+export const fieldValue = (s) => (s == null ? '' : String(s).replace(/\r\n?/g, '\n').replace(CTRL_RE, '').slice(0, MAX_VALUE));
+function cleanProps(list) {
+  const out = [];
+  if (!Array.isArray(list)) return out;
+  for (const p of list) {
+    if (out.length >= MAX_FIELDS) break;
+    if (!Array.isArray(p)) continue;
+    const k = fieldKey(p[0]);
+    if (k) out.push([k, fieldValue(p[1])]);
+  }
+  return out;
+}
+
+// What a record's identity (a looked-up name, identity fields) is tied to:
+// a key of the structure it described (see identity.js). Kept also with
+// nothing left to watch, as a mark that the user has taken it over.
+export function cleanSrc(s) {
+  if (!s || typeof s !== 'object' || typeof s.key !== 'string' || !/^[0-9a-f]{16}$/.test(s.key)) return undefined;
+  const fields = Array.isArray(s.fields) ? [...new Set(s.fields.map(fieldKey).filter(Boolean))].slice(0, MAX_FIELDS) : [];
+  const out = { via: typeof s.via === 'string' ? s.via.replace(CTRL_RE, '').slice(0, 20) : 'file', key: s.key, nameAuto: s.nameAuto === true, fields };
+  for (const k of ['topo', 'geo']) if (typeof s[k] === 'string' && /^[0-9a-f]{16}$/.test(s[k])) out[k] = s[k];
+  if (typeof s.smi === 'string' && s.smi.length <= 4000) {
+    out.smi = s.smi.replace(CTRL_RE, '');
+    if (typeof s.rd === 'string') out.rd = s.rd.replace(CTRL_RE, '').slice(0, 40);
+  }
+  // the values the tracked fields had (cleaned like the fields themselves)
+  if (s.vals && typeof s.vals === 'object') {
+    out.vals = {};
+    for (const k of fields) if (Object.prototype.hasOwnProperty.call(s.vals, k)) out.vals[k] = fieldValue(s.vals[k]);
+  }
+  // with nothing tracked it still marks the record as one whose identity the
+  // user has taken over (not to be tracked again when the file is opened)
+  return out;
+}
+
+// A generated name (a text under a structure, see namer.js): the language,
+// the atoms it was made for and what their structure was then (see
+// identity.js nameSrc). Out of date once the structure is another molecule.
+export function cleanGen(g) {
+  if (!g || typeof g !== 'object' || (g.lang !== 'zh' && g.lang !== 'en')) return undefined;
+  const atoms = Array.isArray(g.atoms) ? [...new Set(g.atoms.filter((v) => Number.isSafeInteger(v) && v > 0))].slice(0, 5000) : [];
+  const s = g.src;
+  if (!atoms.length || !s || typeof s !== 'object' || typeof s.key !== 'string' || !/^[0-9a-f]{16}$/.test(s.key)) return undefined;
+  const src = { key: s.key };
+  for (const k of ['topo', 'geo']) if (typeof s[k] === 'string' && /^[0-9a-f]{16}$/.test(s[k])) src[k] = s[k];
+  if (typeof s.smi === 'string' && s.smi.length <= 4000) {
+    src.smi = s.smi.replace(CTRL_RE, '');
+    if (typeof s.rd === 'string') src.rd = s.rd.replace(CTRL_RE, '').slice(0, 40);
+  }
+  const out = { lang: g.lang, atoms, src };
+  // (the rule revision the name was made with, see naming.js NAMING_VERSION)
+  if (Number.isSafeInteger(g.ver) && g.ver > 0 && g.ver < 1000) out.ver = g.ver;
+  // (and the engine, 'OpenDraw 1.0.24'; from 1.0.24)
+  if (typeof g.eng === 'string' && g.eng) out.eng = g.eng.replace(CTRL_RE, '').slice(0, 40);
+  return out;
+}
+
+function cleanCheck(c) {
+  const items = [];
+  for (const it of Array.isArray(c.items) ? c.items.slice(0, 8) : []) {
+    if (it && CHECK_KINDS.includes(it.kind) && !items.some((x) => x.kind === it.kind)) items.push({ kind: it.kind, text: typeof it.text === 'string' ? it.text.replace(CTRL_RE, '').slice(0, 300) : '' });
+  }
+  const focus = Array.isArray(c.focus) ? c.focus.filter((v) => Number.isSafeInteger(v) && v > 0).slice(0, 5000) : [];
+  const t = typeof c.t === 'number' && Number.isFinite(c.t) && c.t > 0 && c.t < 1e14 ? c.t : 0;
+  return { id: c.id, src: typeof c.src === 'string' ? c.src.replace(CTRL_RE, '').slice(0, 260) : '', t, items, focus, done: c.done === true };
+}
+
+// ---------- merging records ----------
+// What differs between records about to become one (recs[0] stays): their
+// names, and fields the records give different values. values: [{rec, value}]
+// in record order, each distinct value once.
+export function recordConflicts(recs) {
+  const names = [];
+  for (const r of recs) if (r.name && !names.includes(r.name)) names.push(r.name);
+  const byKey = new Map();
+  recs.forEach((r, i) => {
+    for (const [k, val] of r.props) {
+      if (!byKey.has(k)) byKey.set(k, []);
+      const list = byKey.get(k);
+      if (!list.some((x) => x.value === val)) list.push({ rec: i, value: val });
+    }
+  });
+  const fields = [...byKey].filter(([, l]) => l.length > 1).map(([key, values]) => ({ key, values }));
+  return { names, fields };
+}
+
+// key for another record's value of a conflicting field: KEY_<record name>
+// (KEY_2, KEY_3… for unnamed records), unique among `used`. A long key is
+// shortened so the suffix always fits within MAX_KEY.
+export function sourceKey(key, rec, i, used) {
+  const tag = (rec.name || '').replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || String(i + 1);
+  const mk = (suffix) => fieldKey(key.slice(0, Math.max(1, MAX_KEY - suffix.length)) + suffix);
+  let k = mk(`_${tag}`);
+  for (let n = 2; used.has(k) && n < 100000; n++) k = mk(`_${tag}_${n}`);
+  return k;
+}
+
+// Name and fields of the merged record. choice.name: the name to use (default:
+// the first record's, else the first one given); choice.fields[key]: {pick: i}
+// keeps only values[i] of a conflicting field, {keys: [...]} keeps every value
+// under these keys (default: the first value keeps the key, the others get
+// sourceKey). Fields the records agree on are kept once, in record order.
+// origin: for each field of the result, [index of the record it came from,
+// its key there] (a field renamed for its source stays traceable).
+export function mergeRecordData(recs, choice = {}) {
+  const { names, fields } = recordConflicts(recs);
+  const conf = new Map(fields.map((f) => [f.key, f]));
+  const used = new Set(recs.flatMap((r) => r.props.map(([k]) => k)));
+  const props = [], origin = [];
+  const done = new Set();
+  recs.forEach((r, ri) => {
+    for (const [k, val] of r.props) {
+      if (done.has(k)) continue;
+      done.add(k);
+      const f = conf.get(k);
+      if (!f) { props.push([k, val]); origin.push([ri, k]); continue; }
+      const c = choice.fields?.[k];
+      if (c && Number.isInteger(c.pick) && f.values[c.pick]) { props.push([k, f.values[c.pick].value]); origin.push([f.values[c.pick].rec, k]); continue; }
+      f.values.forEach((x, i) => {
+        let key = c?.keys?.[i];
+        if (!key) key = i === 0 ? k : sourceKey(k, recs[x.rec], x.rec, used);
+        used.add(key);
+        props.push([key, x.value]);
+        origin.push([x.rec, k]);
+      });
+    }
+  });
+  const name = typeof choice.name === 'string' ? recordName(choice.name) : recs[0].name || names[0] || '';
+  return { name, props, origin };
+}
+
+export class Doc {
+  constructor() {
+    this.atoms = new Map();
+    this.bonds = new Map();
+    this.texts = new Map();
+    this.arrows = new Map();
+    // id -> {id, name, props: [[key, value], ...], src?}; atoms point here via `rec`
+    this.records = new Map();
+    // import checks: id -> {id, src, t, items: [{kind, text}], focus: [atom ids], done};
+    // the imported atoms point here via `chk`
+    this.checks = new Map();
+    this.nextId = 1;
+    this.style = defaultStyle();
+    this.styles = {}; // per-object style overrides: sid -> style
+    this.settings = { atomColors: false, showTerminalMethyl: false, showCarbonLabels: false, showStereo: false, showAtomNumbers: false };
+    this.version = 0;
+    this._adj = null;
+  }
+
+  newId() { return this.nextId++; }
+  touch() { this._adj = null; this.version++; }
+
+  // ---------- atoms & bonds ----------
+  addAtom(x, y, props = {}) {
+    const { id: _ignored, ...rest } = props;
+    const a = { el: 'C', charge: 0, iso: 0, rad: 0, hc: null, label: null, ...rest, x, y, id: this.newId() };
+    this.atoms.set(a.id, a);
+    // (the adjacency is kept up to date rather than rebuilt: importing or
+    // pasting thousands of atoms stays linear)
+    this.version++;
+    if (this._adj) this._adj.set(a.id, []);
+    return a;
+  }
+
+  addBond(a, b, props = {}) {
+    if (a === b || !this.atoms.has(a) || !this.atoms.has(b)) return null;
+    const ex = this.bondBetween(a, b);
+    if (ex) return ex;
+    const bd = { id: this.newId(), a, b, order: 1, stereo: '', dbl: 'auto', ...props };
+    this.bonds.set(bd.id, bd);
+    this.version++;
+    if (this._adj) { this._adj.get(a)?.push(bd.id); this._adj.get(b)?.push(bd.id); }
+    return bd;
+  }
+
+  removeBond(id) {
+    if (this.bonds.delete(id)) this.touch();
+  }
+
+  removeAtom(id) {
+    if (!this.atoms.has(id)) return;
+    for (const bid of this.bondIdsOf(id)) this.bonds.delete(bid);
+    this.atoms.delete(id);
+    this.touch();
+  }
+
+  adjacency() {
+    if (this._adj) return this._adj;
+    const adj = new Map();
+    for (const id of this.atoms.keys()) adj.set(id, []);
+    for (const b of this.bonds.values()) {
+      if (adj.has(b.a)) adj.get(b.a).push(b.id);
+      if (adj.has(b.b)) adj.get(b.b).push(b.id);
+    }
+    this._adj = adj;
+    return adj;
+  }
+
+  bondIdsOf(aid) { return this.adjacency().get(aid) || []; }
+
+  neighbors(aid) {
+    const out = [];
+    for (const bid of this.bondIdsOf(aid)) {
+      const b = this.bonds.get(bid);
+      const o = b.a === aid ? b.b : b.a;
+      out.push({ atom: this.atoms.get(o), bond: b });
+    }
+    return out;
+  }
+
+  degree(aid) { return this.bondIdsOf(aid).length; }
+
+  bondBetween(a, b) {
+    for (const bid of this.bondIdsOf(a)) {
+      const bd = this.bonds.get(bid);
+      if ((bd.a === a && bd.b === b) || (bd.a === b && bd.b === a)) return bd;
+    }
+    return null;
+  }
+
+  other(bond, aid) { return bond.a === aid ? bond.b : bond.a; }
+
+  // merge atom `src` into `dst` (bonds re-pointed; duplicates dropped)
+  mergeAtom(src, dst) {
+    if (src === dst) return { ok: true, changed: false };
+    const s = this.atoms.get(src);
+    const d = this.atoms.get(dst);
+    if (!s || !d) return { ok: false, reason: '合并原子不存在' };
+    // Decide chemical properties before touching atoms, bonds or adjacency.
+    // A plain C may serve as the drawing placeholder for a heteroatom, but
+    // an annotated carbon is a specific atom (13C must not become 13N).
+    const plainC = (a) => a.el === 'C' && !a.label && !a.iso && !a.charge && !a.rad && a.hc == null;
+    if (s.el !== d.el && !plainC(s) && !plainC(d)) return { ok: false, reason: '原子元素冲突，无法合并' };
+    const merged = { el: plainC(d) ? s.el : d.el };
+    for (const [key, absent, text] of [['label', null, '标签'], ['iso', 0, '同位素'], ['charge', 0, '电荷'], ['rad', 0, '自由基'], ['hc', null, '固定氢']]) {
+      const a = s[key] ?? absent, b = d[key] ?? absent;
+      const missing = (x) => x === absent || (key === 'label' && x === '');
+      if (!missing(a) && !missing(b) && a !== b) return { ok: false, reason: `原子${text}冲突，无法合并` };
+      merged[key] = missing(b) ? a : b;
+    }
+    for (const bid of [...this.bondIdsOf(src)]) {
+      const b = this.bonds.get(bid);
+      const o = b.a === src ? b.b : b.a;
+      this.bonds.delete(bid);
+      this._adj = null;
+      if (o === dst) continue;
+      const ex = this.bondBetween(o, dst);
+      if (ex) {
+        // duplicate bond: keep the higher order and any stereo mark / style it carried
+        if (b.order > ex.order) { ex.order = b.order; ex.stereo = ''; }
+        if (!ex.stereo && b.stereo && ex.order === 1) {
+          ex.a = b.a === src ? dst : b.a;
+          ex.b = b.b === src ? dst : b.b;
+          ex.stereo = b.stereo;
+        }
+        if (!ex.sid && b.sid) ex.sid = b.sid;
+        continue;
+      }
+      const nb = { ...b, a: b.a === src ? dst : b.a, b: b.b === src ? dst : b.b };
+      this.bonds.set(nb.id, nb);
+      this._adj = null;
+    }
+    Object.assign(d, merged);
+    if (s.cshow || d.cshow) d.cshow = true;
+    if (!d.sid && s.sid) d.sid = s.sid;
+    this.atoms.delete(src);
+    this.touch();
+    return { ok: true, changed: true };
+  }
+
+  fragments(atomIds = null) {
+    const ids = atomIds ? [...atomIds] : [...this.atoms.keys()];
+    const allowed = new Set(ids);
+    const seen = new Set();
+    const frags = [];
+    for (const start of ids) {
+      if (seen.has(start)) continue;
+      const comp = [];
+      const stack = [start];
+      seen.add(start);
+      while (stack.length) {
+        const a = stack.pop();
+        comp.push(a);
+        for (const bid of this.bondIdsOf(a)) {
+          const b = this.bonds.get(bid);
+          const o = b.a === a ? b.b : b.a;
+          if (!seen.has(o) && (!atomIds || allowed.has(o))) { seen.add(o); stack.push(o); }
+        }
+      }
+      frags.push(comp);
+    }
+    return frags;
+  }
+
+  fragmentOf(aid) {
+    const seen = new Set([aid]);
+    const stack = [aid];
+    while (stack.length) {
+      const a = stack.pop();
+      for (const bid of this.bondIdsOf(a)) {
+        const b = this.bonds.get(bid);
+        const o = b.a === a ? b.b : b.a;
+        if (!seen.has(o)) { seen.add(o); stack.push(o); }
+      }
+    }
+    return [...seen];
+  }
+
+  bondsWithin(atomIdSet) {
+    const out = [];
+    for (const b of this.bonds.values()) if (atomIdSet.has(b.a) && atomIdSet.has(b.b)) out.push(b);
+    return out;
+  }
+
+  medianBondLength(atomIds = null) {
+    const set = atomIds ? new Set(atomIds) : null;
+    const ls = [];
+    for (const b of this.bonds.values()) {
+      if (set && !(set.has(b.a) && set.has(b.b))) continue;
+      const p = this.atoms.get(b.a), q = this.atoms.get(b.b);
+      ls.push(Math.hypot(p.x - q.x, p.y - q.y));
+    }
+    return ls.length ? median(ls) : NaN;
+  }
+
+  // ---------- styles ----------
+  styleOf(obj) {
+    if (obj && obj.sid && this.styles[obj.sid]) return this.styles[obj.sid];
+    return this.style;
+  }
+
+  ensureStyle(style) {
+    // register a style object for per-object use; returns sid
+    for (const [sid, s] of Object.entries(this.styles)) {
+      if (s.id === style.id && JSON.stringify(s) === JSON.stringify(style)) return sid;
+    }
+    let sid = style.id || 'style';
+    let i = 1;
+    while (this.styles[sid]) sid = `${style.id || 'style'}-${++i}`;
+    this.styles[sid] = makeStyle(style);
+    this.styles[sid].name = style.name;
+    return sid;
+  }
+
+  pruneStyles() {
+    const used = new Set();
+    for (const m of [this.atoms, this.bonds, this.texts, this.arrows]) for (const o of m.values()) if (o.sid) used.add(o.sid);
+    for (const sid of Object.keys(this.styles)) if (!used.has(sid)) delete this.styles[sid];
+  }
+
+  // ---------- texts & arrows ----------
+  addText(x, y, text, props = {}) {
+    const { id: _ignored, ...rest } = props;
+    const t = { size: null, align: 'left', chem: true, bold: false, italic: false, ...rest, x, y, text, id: this.newId() };
+    this.texts.set(t.id, t);
+    this.touch();
+    return t;
+  }
+
+  addArrow(x1, y1, x2, y2, props = {}) {
+    const { id: _ignored, ...rest } = props;
+    const a = { kind: 'arrow', curv: 0, ...rest, x1, y1, x2, y2, id: this.newId() };
+    this.arrows.set(a.id, a);
+    this.touch();
+    return a;
+  }
+
+  isEmpty() { return !this.atoms.size && !this.texts.size && !this.arrows.size; }
+
+  // ---------- molecule records ----------
+  // returns null once the document holds MAX_RECORDS records
+  addRecord(name = '', props = []) {
+    if (this.records.size >= MAX_RECORDS) return null;
+    let id = 1;
+    for (const k of this.records.keys()) id = Math.max(id, k + 1);
+    const r = { id, name: recordName(name), props: cleanProps(props) };
+    this.records.set(id, r);
+    this.touch();
+    return r;
+  }
+
+  // a structure belongs to the record most of its recorded atoms point to
+  fragmentRecord(frag) {
+    const cnt = new Map();
+    for (const id of frag) {
+      const r = this.atoms.get(id)?.rec;
+      if (r != null && this.records.has(r)) cnt.set(r, (cnt.get(r) || 0) + 1);
+    }
+    let best = null, bc = 0;
+    for (const [r, c] of cnt) if (c > bc || (c === bc && r < best)) { best = r; bc = c; }
+    return best;
+  }
+
+  // structures grouped by record, in drawing order: [{rec, frags}]; unrecorded
+  // structures form one group each (rec = null)
+  recordGroups(atomIds = null) {
+    const groups = [];
+    const byRec = new Map();
+    for (const f of this.fragments(atomIds)) {
+      const rec = this.fragmentRecord(f);
+      if (rec == null) { groups.push({ rec: null, frags: [f] }); continue; }
+      if (byRec.has(rec)) { byRec.get(rec).frags.push(f); continue; }
+      const g = { rec, frags: [f] };
+      byRec.set(rec, g);
+      groups.push(g);
+    }
+    return groups;
+  }
+
+  // the structures (atom id lists) that make up a record
+  recordFragments(rec) {
+    const out = [];
+    const seen = new Set();
+    for (const a of this.atoms.values()) {
+      if (a.rec !== rec || seen.has(a.id)) continue;
+      const f = this.fragmentOf(a.id);
+      f.forEach((x) => seen.add(x));
+      if (this.fragmentRecord(f) === rec) out.push(f);
+    }
+    return out;
+  }
+
+  recordAtoms(rec) { return this.recordFragments(rec).flat(); }
+
+  // Structures holding atoms of two or more records, e.g. two named molecules
+  // joined by a new bond. Such a structure is written with its main record
+  // (most atoms) only: [{atoms, main, others (most atoms first), counts}]
+  mixedRecords(atomIds = null) {
+    const out = [];
+    if (this.records.size < 2) return out;
+    for (const f of this.fragments(atomIds)) {
+      const cnt = new Map();
+      for (const id of f) {
+        const r = this.atoms.get(id)?.rec;
+        if (r != null && this.records.has(r)) cnt.set(r, (cnt.get(r) || 0) + 1);
+      }
+      if (cnt.size < 2) continue;
+      const main = this.fragmentRecord(f);
+      const others = [...cnt.keys()].filter((r) => r !== main).sort((a, b) => cnt.get(b) - cnt.get(a) || a - b);
+      out.push({ atoms: f, main, others, counts: cnt });
+    }
+    return out;
+  }
+
+  usedRecords() {
+    const used = new Set();
+    for (const a of this.atoms.values()) if (a.rec != null) used.add(a.rec);
+    return [...this.records.values()].filter((r) => used.has(r.id));
+  }
+
+  // ---------- import checks ----------
+  addCheck(src, items, focus = []) {
+    if (this.checks.size >= MAX_CHECKS) return null;
+    let id = 1;
+    for (const k of this.checks.keys()) id = Math.max(id, k + 1);
+    const c = cleanCheck({ id, src, t: Date.now(), items, focus, done: false });
+    this.checks.set(id, c);
+    this.touch();
+    return c;
+  }
+
+  // checks some atom still points to, in import order
+  usedChecks() {
+    const used = new Set();
+    for (const a of this.atoms.values()) if (a.chk != null) used.add(a.chk);
+    return [...this.checks.values()].filter((c) => used.has(c.id));
+  }
+
+  checkAtoms(id) {
+    const out = [];
+    for (const a of this.atoms.values()) if (a.chk === id) out.push(a.id);
+    return out;
+  }
+
+  // ---------- geometry ----------
+  atomBox(ids = null) {
+    const pts = [];
+    const src = ids ? ids.map((i) => this.atoms.get(i)).filter(Boolean) : [...this.atoms.values()];
+    for (const a of src) pts.push(a);
+    return pts.length ? bboxOfPoints(pts) : null;
+  }
+
+  // ---------- serialization ----------
+  toJSON() {
+    return {
+      format: FORMAT,
+      version: FORMAT_VERSION,
+      style: this.style,
+      styles: this.styles,
+      settings: this.settings,
+      nextId: this.nextId,
+      atoms: [...this.atoms.values()],
+      bonds: [...this.bonds.values()],
+      texts: [...this.texts.values()],
+      arrows: [...this.arrows.values()],
+      records: this.usedRecords(),
+      checks: this.usedChecks(),
+    };
+  }
+
+  // Documents and clipboard fragments may come from anywhere: rebuild every
+  // object from known fields only, with numbers checked and ids made unique.
+  static fromJSON(o) {
+    const d = new Doc();
+    if (!o || typeof o !== 'object') return d;
+    if (o.style && typeof o.style === 'object') d.style = makeStyle(o.style);
+    if (o.styles && typeof o.styles === 'object') {
+      for (const [k, st] of Object.entries(o.styles)) if (SID_RE.test(k) && st && typeof st === 'object') d.styles[k] = makeStyle(st);
+    }
+    if (o.settings && typeof o.settings === 'object') {
+      for (const k of Object.keys(d.settings)) if (typeof o.settings[k] === 'boolean') d.settings[k] = o.settings[k];
+    }
+    const used = new Set();
+    const idOk = (v) => Number.isSafeInteger(v) && v > 0 && !used.has(v);
+    const sidOf = (v) => (typeof v === 'string' && d.styles[v] ? v : undefined);
+    const later = []; // objects whose id was missing or duplicated
+    const take = (map, src, obj) => {
+      if (idOk(src.id)) { obj.id = src.id; used.add(obj.id); map.set(obj.id, obj); } else later.push([map, obj]);
+    };
+    const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+    // records have their own id space; atoms refer to them by `rec`
+    for (const r of list(o.records)) {
+      if (d.records.size >= MAX_RECORDS) break;
+      if (!Number.isSafeInteger(r.id) || r.id <= 0 || d.records.has(r.id)) continue;
+      const rec = { id: r.id, name: recordName(r.name), props: cleanProps(r.props) };
+      const src = cleanSrc(r.src);
+      if (src) rec.src = src;
+      d.records.set(r.id, rec);
+    }
+    for (const c of list(o.checks)) {
+      if (d.checks.size >= MAX_CHECKS) break;
+      if (!Number.isSafeInteger(c.id) || c.id <= 0 || d.checks.has(c.id)) continue;
+      const ck = cleanCheck(c);
+      if (ck.items.length) d.checks.set(ck.id, ck);
+    }
+    for (const a of list(o.atoms)) {
+      const x = num(a.x), y = num(a.y);
+      if (x == null || y == null) continue;
+      const at = { el: 'C', charge: int(a.charge, -8, 8, 0), iso: int(a.iso, 0, MAX_ISO, 0), rad: int(a.rad, 0, 2, 0), hc: a.hc == null ? null : int(a.hc, 0, 12, null), label: str(a.label, 200), x, y };
+      if (isElement(a.el)) at.el = a.el;
+      else if (!at.label && a.el != null) at.label = str(String(a.el), 200); // keep unknown symbols visible as a label
+      // a mass number no atom can hold (not written by this program): kept
+      // visible as a label, as typed, rather than cut down to another isotope
+      if (isElement(a.el) && !at.label && typeof a.iso === 'number' && Number.isFinite(a.iso) && Math.round(a.iso) > MAX_ISO) {
+        at.label = `${Math.round(a.iso)}${a.el}`.slice(0, 200);
+        at.iso = 0;
+      }
+      if (a.cshow === true) at.cshow = true;
+      if (Number.isSafeInteger(a.rec) && d.records.has(a.rec)) at.rec = a.rec;
+      if (Number.isSafeInteger(a.chk) && d.checks.has(a.chk)) at.chk = a.chk;
+      const sid = sidOf(a.sid); if (sid) at.sid = sid;
+      take(d.atoms, a, at);
+    }
+    const bkeys = new Set();
+    for (const b of list(o.bonds)) {
+      if (!Number.isSafeInteger(b.a) || !Number.isSafeInteger(b.b) || b.a === b.b || !d.atoms.has(b.a) || !d.atoms.has(b.b)) continue;
+      const bd = { a: b.a, b: b.b, order: [1, 2, 3].includes(b.order) ? b.order : 1, stereo: BOND_STEREO.includes(b.stereo) ? b.stereo : '', dbl: DBL.includes(b.dbl) ? b.dbl : 'auto' };
+      if (bd.stereo === 'either' && bd.order !== 2) bd.stereo = ''; // (only a double bond is crossed)
+      const sid = sidOf(b.sid); if (sid) bd.sid = sid;
+      const key = bd.a < bd.b ? `${bd.a}-${bd.b}` : `${bd.b}-${bd.a}`;
+      if (bkeys.has(key)) continue;
+      bkeys.add(key);
+      take(d.bonds, b, bd);
+    }
+    for (const t of list(o.texts)) {
+      const x = num(t.x), y = num(t.y);
+      if (x == null || y == null) continue;
+      const tx = { x, y, text: str(t.text, 100000) || '', size: t.size == null ? null : int(t.size, 2, 400, null, true), align: ['left', 'center', 'right'].includes(t.align) ? t.align : 'left', chem: t.chem !== false, bold: t.bold === true, italic: t.italic === true };
+      if (typeof t.color === 'string' && COLOR_RE.test(t.color)) tx.color = t.color;
+      const sid = sidOf(t.sid); if (sid) tx.sid = sid;
+      const gen = cleanGen(t.gen); if (gen) tx.gen = gen;
+      take(d.texts, t, tx);
+    }
+    for (const r of list(o.arrows)) {
+      const c = [r.x1, r.y1, r.x2, r.y2].map(num);
+      if (c.some((v) => v == null)) continue;
+      const ar = { x1: c[0], y1: c[1], x2: c[2], y2: c[3], kind: ARROW_KINDS.includes(r.kind) ? r.kind : 'arrow', curv: num(r.curv) == null ? 0 : Math.max(-1.5, Math.min(1.5, num(r.curv))) };
+      if (typeof r.color === 'string' && COLOR_RE.test(r.color)) ar.color = r.color;
+      const sid = sidOf(r.sid); if (sid) ar.sid = sid;
+      take(d.arrows, r, ar);
+    }
+    let maxId = 0;
+    for (const id of used) maxId = Math.max(maxId, id);
+    d.nextId = Math.max(Number.isSafeInteger(o.nextId) ? o.nextId : 1, maxId + 1);
+    for (const [map, obj] of later) { obj.id = d.nextId++; map.set(obj.id, obj); }
+    d.touch();
+    return d;
+  }
+
+  clone() { return Doc.fromJSON(deepClone(this.toJSON())); }
+
+  // Extract a sub-document (fragment clipboard) for the given item keys.
+  extract(sel) {
+    const atomIds = new Set(sel.atoms || []);
+    // bonds whose both ends are included
+    const bonds = [];
+    for (const b of this.bonds.values()) if (atomIds.has(b.a) && atomIds.has(b.b)) bonds.push(deepClone(b));
+    const atoms = [...atomIds].map((i) => deepClone(this.atoms.get(i))).filter(Boolean);
+    const recIds = new Set(atoms.map((a) => a.rec).filter((r) => r != null));
+    const chkIds = new Set(atoms.map((a) => a.chk).filter((c) => c != null));
+    const out = {
+      format: FORMAT + '.Fragment', version: FORMAT_VERSION,
+      style: this.style, styles: this.styles,
+      atoms,
+      bonds,
+      // (a generated name keeps its link only to the atoms that go along:
+      // copied without them, it is a plain text)
+      texts: (sel.texts || []).map((i) => deepClone(this.texts.get(i))).filter(Boolean).map((t) => {
+        const kept = t.gen && Array.isArray(t.gen.atoms) ? t.gen.atoms.filter((id) => atomIds.has(id)) : [];
+        if (kept.length) t.gen.atoms = kept; else delete t.gen;
+        return t;
+      }),
+      arrows: (sel.arrows || []).map((i) => deepClone(this.arrows.get(i))).filter(Boolean),
+      records: [...recIds].map((r) => this.records.get(r)).filter(Boolean).map(deepClone),
+      checks: [...chkIds].map((c) => this.checks.get(c)).filter(Boolean).map(deepClone),
+    };
+    return out;
+  }
+
+  // Insert a fragment (from extract / clipboard) with an offset; returns new ids.
+  insertFragment(frag, dx = 0, dy = 0, opts = {}) {
+    const map = new Map();
+    const res = { atoms: [], bonds: [], texts: [], arrows: [] };
+    const sidMap = {};
+    const mapSid = (sid) => {
+      if (!sid) return undefined;
+      if (sidMap[sid] !== undefined) return sidMap[sid];
+      const st = frag.styles && frag.styles[sid];
+      sidMap[sid] = st ? this.ensureStyle(st) : undefined;
+      return sidMap[sid];
+    };
+    // when pasting between documents with different styles keep the source look
+    let fragSid;
+    if (opts.keepSourceStyle && frag.style && JSON.stringify(makeStyle(frag.style)) !== JSON.stringify(makeStyle(this.style))) {
+      fragSid = this.ensureStyle(frag.style);
+    }
+    // pasted records become new records (a copy is a separate entry)
+    const recMap = new Map();
+    const mapRec = (rid) => {
+      if (rid == null || opts.records === false) return undefined;
+      if (!recMap.has(rid)) {
+        const src = (frag.records || []).find((r) => r && r.id === rid);
+        const nr = src ? this.addRecord(src.name, src.props) : null;
+        const ns = nr && cleanSrc(src.src);
+        if (ns) nr.src = ns; // a copy is the same structure: its identity goes along
+        recMap.set(rid, nr?.id);
+      }
+      return recMap.get(rid);
+    };
+    // import checks travel with copies too (the copy is just as unverified)
+    const chkMap = new Map();
+    const mapChk = (cid) => {
+      if (cid == null || opts.checks === false) return undefined;
+      if (!chkMap.has(cid)) {
+        const src = (frag.checks || []).find((c) => c && c.id === cid);
+        let nc;
+        if (src) {
+          const ck = cleanCheck(src);
+          nc = ck.items.length ? this.addCheck(ck.src, ck.items) : null;
+          if (nc) { nc.t = ck.t; nc.done = ck.done; nc._focus = ck.focus; }
+        }
+        chkMap.set(cid, nc || null);
+      }
+      return chkMap.get(cid)?.id;
+    };
+    for (const a of frag.atoms || []) {
+      const na = this.addAtom(a.x + dx, a.y + dy, a);
+      const sid = a.sid ? mapSid(a.sid) : fragSid;
+      if (sid) na.sid = sid; else delete na.sid;
+      const rec = mapRec(a.rec);
+      if (rec) na.rec = rec; else delete na.rec;
+      const chk = mapChk(a.chk);
+      if (chk) na.chk = chk; else delete na.chk;
+      map.set(a.id, na.id);
+      res.atoms.push(na.id);
+    }
+    for (const c of chkMap.values()) {
+      if (!c) continue;
+      c.focus = (c._focus || []).map((id) => map.get(id)).filter((id) => id != null);
+      delete c._focus;
+    }
+    for (const b of frag.bonds || []) {
+      const A = map.get(b.a), B = map.get(b.b);
+      if (A == null || B == null) continue;
+      const nb = this.addBond(A, B, { order: b.order, stereo: b.stereo, dbl: b.dbl });
+      if (nb) {
+        const sid = b.sid ? mapSid(b.sid) : fragSid;
+        if (sid) nb.sid = sid;
+        // preserve wedge direction
+        if (nb.a !== A) { const t = nb.a; nb.a = nb.b; nb.b = t; }
+        res.bonds.push(nb.id);
+      }
+    }
+    for (const t of frag.texts || []) {
+      const nt = this.addText(t.x + dx, t.y + dy, t.text, t);
+      const sid = t.sid ? mapSid(t.sid) : fragSid;
+      if (sid) nt.sid = sid; else delete nt.sid;
+      // a generated name goes along with the atoms it names (copied without
+      // them, it is a plain text)
+      delete nt.gen;
+      const gen = cleanGen(t.gen);
+      const atoms = gen ? gen.atoms.map((id) => map.get(id)).filter((id) => id != null) : [];
+      if (atoms.length) nt.gen = { ...gen, atoms };
+      res.texts.push(nt.id);
+    }
+    for (const r of frag.arrows || []) {
+      const nr = this.addArrow(r.x1 + dx, r.y1 + dy, r.x2 + dx, r.y2 + dy, r);
+      const sid = r.sid ? mapSid(r.sid) : fragSid;
+      if (sid) nr.sid = sid; else delete nr.sid;
+      res.arrows.push(nr.id);
+    }
+    this.touch();
+    return res;
+  }
+}
+
+// ---------- undo / redo ----------
+export class History {
+  constructor(app) {
+    this.app = app;
+    this.undoStack = [];
+    this.redoStack = [];
+    // a serial number for each step, parallel to the stacks: lets a notice
+    // tell whether its own edit is still the latest one, already undone, or
+    // followed by other edits
+    this.marks = [];
+    this.redoMarks = [];
+    this.serial = 0;
+    this.pending = null;
+    this.limit = 200;
+  }
+  lastMark() { return this.marks.length ? this.marks[this.marks.length - 1] : null; }
+  snapshot() { return JSON.stringify(this.app.doc.toJSON()); }
+  begin() {
+    if (this.pending) return;
+    this.pending = { snap: this.snapshot(), version: this.app.doc.version };
+  }
+  commit() {
+    if (!this.pending) return false;
+    const p = this.pending;
+    this.pending = null;
+    if (this.app.doc.version === p.version) return false;
+    this.undoStack.push(p.snap);
+    this.marks.push(++this.serial);
+    if (this.undoStack.length > this.limit) { this.undoStack.shift(); this.marks.shift(); }
+    this.redoStack.length = 0;
+    this.redoMarks.length = 0;
+    this.app.onDocChanged?.('edit');
+    return true;
+  }
+  cancel() {
+    if (!this.pending) return;
+    const p = this.pending;
+    this.pending = null;
+    if (this.app.doc.version !== p.version) this.app.replaceDoc(Doc.fromJSON(JSON.parse(p.snap)), true);
+  }
+  // convenience wrapper
+  run(fn) {
+    this.begin();
+    try { fn(); } finally { this.commit(); }
+  }
+  canUndo() { return this.undoStack.length > 0; }
+  canRedo() { return this.redoStack.length > 0; }
+  // an open step that has not changed anything yet is simply dropped
+  dropIdlePending() {
+    if (this.pending && this.app.doc.version === this.pending.version) this.pending = null;
+    return !this.pending;
+  }
+  undo() {
+    if (!this.dropIdlePending() || !this.undoStack.length) return; // never under an edit in progress
+    this.redoStack.push(this.snapshot());
+    this.redoMarks.push(this.marks.pop());
+    const s = this.undoStack.pop();
+    this.app.replaceDoc(Doc.fromJSON(JSON.parse(s)), true);
+    this.app.onDocChanged?.('undo');
+  }
+  redo() {
+    if (!this.dropIdlePending() || !this.redoStack.length) return;
+    this.undoStack.push(this.snapshot());
+    this.marks.push(this.redoMarks.pop());
+    const s = this.redoStack.pop();
+    this.app.replaceDoc(Doc.fromJSON(JSON.parse(s)), true);
+    this.app.onDocChanged?.('redo');
+  }
+  clear() { this.undoStack.length = 0; this.redoStack.length = 0; this.marks.length = 0; this.redoMarks.length = 0; this.pending = null; }
+}
+
+export function docBounds(doc) {
+  const pts = [];
+  for (const a of doc.atoms.values()) pts.push(a);
+  for (const t of doc.texts.values()) pts.push(t);
+  for (const r of doc.arrows.values()) pts.push({ x: r.x1, y: r.y1 }, { x: r.x2, y: r.y2 });
+  return pts.length ? bboxOfPoints(pts) : null;
+}

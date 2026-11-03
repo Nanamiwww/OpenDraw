@@ -1,0 +1,225 @@
+{
+ "note": "1.0.24 开发时用 OPSIN 反解析的 44+ 个稠环模板衍生物英文名（不在验收集中）：input 为画入的结构，opsin 为 OPSIN 解析结果",
+ "items": [
+  {
+   "name": "2-methylpentalene",
+   "input": "CC1=CC2=CC=CC2=C1",
+   "opsin": "CC1=CC2=CC=CC2=C1"
+  },
+  {
+   "name": "3-chloro-5H-benzo[7]annulene",
+   "input": "Clc1ccc2c(c1)CC=CC=C2",
+   "opsin": "Clc1ccc2C=CC=CCc2c1"
+  },
+  {
+   "name": "2-methylbiphenylene",
+   "input": "Cc1ccc2c(c1)-c1ccccc1-2",
+   "opsin": "Cc1ccc2c3ccccc3c2c1"
+  },
+  {
+   "name": "3-methyl-1,2-benzothiazole",
+   "input": "Cc1nsc2ccccc12",
+   "opsin": "Cc1nsc2ccccc12"
+  },
+  {
+   "name": "3-methyl-2,1-benzoxazole",
+   "input": "Cc1onc2ccccc12",
+   "opsin": "Cc1onc2ccccc12"
+  },
+  {
+   "name": "4-methyl-2,1,3-benzoxadiazole",
+   "input": "Cc1cccc2nonc12",
+   "opsin": "Cc1cccc2nonc12"
+  },
+  {
+   "name": "4-methyl-2,1,3-benzothiadiazole",
+   "input": "Cc1cccc2nsnc12",
+   "opsin": "Cc1cccc2nsnc12"
+  },
+  {
+   "name": "1-methyl-2-benzothiophene",
+   "input": "Cc1scc2ccccc12",
+   "opsin": "Cc1scc2ccccc12"
+  },
+  {
+   "name": "2-methyl-1,6-naphthyridine",
+   "input": "Cc1ccc2cnccc2n1",
+   "opsin": "Cc1ccc2cnccc2n1"
+  },
+  {
+   "name": "2-methyl-1,7-naphthyridine",
+   "input": "Cc1ccc2ccncc2n1",
+   "opsin": "Cc1ccc2ccncc2n1"
+  },
+  {
+   "name": "3-methyl-2,6-naphthyridine",
+   "input": "Cc1cc2cnccc2cn1",
+   "opsin": "Cc1cc2cnccc2cn1"
+  },
+  {
+   "name": "3-methyl-2,7-naphthyridine",
+   "input": "Cc1cc2ccncc2cn1",
+   "opsin": "Cc1cc2ccncc2cn1"
+  },
+  {
+   "name": "7-methyl-4H-quinolizin-4-one",
+   "input": "Cc1ccc2cccc(=O)n2c1",
+   "opsin": "CC1=CN2C(=O)C=CC=C2C=C1"
+  },
+  {
+   "name": "2,3-dihydro-1H-pyrrolizine-5-carboxylic acid",
+   "input": "OC(=O)c1ccc2n1CCC2",
+   "opsin": "OC(=O)c1ccc2CCCn12"
+  },
+  {
+   "name": "1H-2-benzopyran",
+   "input": "C1OC=Cc2ccccc12",
+   "opsin": "C1OC=Cc2ccccc12"
+  },
+  {
+   "name": "3,4-dihydro-1H-2-benzopyran-1-one",
+   "input": "O=C1OCCc2ccccc12",
+   "opsin": "O=C1OCCc2ccccc12"
+  },
+  {
+   "name": "3,4-dihydro-2H-1,4-benzoxazine",
+   "input": "C1COc2ccccc2N1",
+   "opsin": "C1COc2ccccc2N1"
+  },
+  {
+   "name": "3,4-dihydro-2H-1,4-benzothiazine",
+   "input": "C1CSc2ccccc2N1",
+   "opsin": "C1CSc2ccccc2N1"
+  },
+  {
+   "name": "2,3,4,5-tetrahydro-1H-1-benzazepine",
+   "input": "C1CCc2ccccc2NC1",
+   "opsin": "C1CCc2ccccc2NC1"
+  },
+  {
+   "name": "2,3,4,5-tetrahydro-1H-3-benzazepine",
+   "input": "C1CNCCc2ccccc21",
+   "opsin": "C1Cc2ccccc2CCN1"
+  },
+  {
+   "name": "7-chloro-1-methyl-5-phenyl-1,3-dihydro-2H-1,4-benzodiazepin-2-one",
+   "input": "CN1C(=O)CN=C(c2ccccc2)c2cc(Cl)ccc21",
+   "opsin": "CN1C(=O)CN=C(c2ccccc2)c3cc(Cl)ccc13"
+  },
+  {
+   "name": "2,3,4,5-tetrahydro-1H-1,5-benzodiazepine",
+   "input": "C1CNc2ccccc2NC1",
+   "opsin": "C1CNc2ccccc2NC1"
+  },
+  {
+   "name": "2-methyldibenzo[b,d]thiophene",
+   "input": "Cc1ccc2sc3ccccc3c2c1",
+   "opsin": "Cc1ccc2sc3ccccc3c2c1"
+  },
+  {
+   "name": "2-chloro-10H-phenoxazine",
+   "input": "Clc1ccc2Oc3ccccc3Nc2c1",
+   "opsin": "Clc1ccc2Oc3ccccc3Nc2c1"
+  },
+  {
+   "name": "9H-xanthen-9-one",
+   "input": "O=C1c2ccccc2Oc2ccccc12",
+   "opsin": "O=C1c2ccccc2Oc3ccccc13"
+  },
+  {
+   "name": "2-methyl-9H-xanthene",
+   "input": "Cc1ccc2Oc3ccccc3Cc2c1",
+   "opsin": "Cc1ccc2Oc3ccccc3Cc2c1"
+  },
+  {
+   "name": "9H-thioxanthen-9-one",
+   "input": "O=C1c2ccccc2Sc2ccccc12",
+   "opsin": "O=C1c2ccccc2Sc3ccccc13"
+  },
+  {
+   "name": "1-methyl-9H-pyrido[3,4-b]indole",
+   "input": "Cc1nccc2c1[nH]c1ccccc12",
+   "opsin": "Cc1nccc2c1[nH]c3ccccc23"
+  },
+  {
+   "name": "7H-pyrrolo[2,3-d]pyrimidin-4-amine",
+   "input": "Nc1ncnc2[nH]ccc12",
+   "opsin": "Nc1ncnc2[nH]ccc12"
+  },
+  {
+   "name": "1,5-dihydro-4H-pyrazolo[3,4-d]pyrimidin-4-one",
+   "input": "O=c1[nH]cnc2[nH]ncc12",
+   "opsin": "O=C1NC=Nc2[nH]ncc12"
+  },
+  {
+   "name": "4,5,6,7-tetrahydrothieno[3,2-c]pyridine",
+   "input": "C1Cc2sccc2CN1",
+   "opsin": "C1Cc2sccc2CN1"
+  },
+  {
+   "name": "pyrido[2,3-d]pyrimidin-4-amine",
+   "input": "Nc1ncnc2ncccc12",
+   "opsin": "Nc1ncnc2ncccc12"
+  },
+  {
+   "name": "5H-dibenzo[b,f]azepine-5-carboxamide",
+   "input": "NC(=O)N1c2ccccc2C=Cc2ccccc21",
+   "opsin": "NC(=O)N1c2ccccc2C=Cc3ccccc13"
+  },
+  {
+   "name": "2-methylthieno[2,3-b]pyridine",
+   "input": "Cc1cc2cccnc2s1",
+   "opsin": "Cc1sc2ncccc2c1"
+  },
+  {
+   "name": "2-methylimidazo[1,2-a]pyridine",
+   "input": "Cc1cn2ccccc2n1",
+   "opsin": "Cc1cn2ccccc2n1"
+  },
+  {
+   "name": "3-methyl-1H-pyrrolo[2,3-b]pyridine",
+   "input": "Cc1c[nH]c2ncccc12",
+   "opsin": "Cc1c[nH]c2ncccc12"
+  },
+  {
+   "name": "2,3-dihydro-1,4-benzodioxine",
+   "input": "C1COc2ccccc2O1",
+   "opsin": "C1COc2ccccc2O1"
+  },
+  {
+   "name": "2-methylindolizine",
+   "input": "Cc1cc2ccccn2c1",
+   "opsin": "Cc1cn2ccccc2c1"
+  },
+  {
+   "name": "pteridine-2,4-diamine",
+   "input": "Nc1nc(N)c2nccnc2n1",
+   "opsin": "Nc1nc(N)c2nccnc2n1"
+  },
+  {
+   "name": "10H-phenothiazine",
+   "input": "c1ccc2c(c1)Nc1ccccc1S2",
+   "opsin": "N1c2ccccc2Sc3ccccc13"
+  },
+  {
+   "name": "9-chloroacridine",
+   "input": "Clc1c2ccccc2nc2ccccc12",
+   "opsin": "Clc1c2ccccc2nc3ccccc13"
+  },
+  {
+   "name": "2,9-dimethyl-1,10-phenanthroline",
+   "input": "Cc1ccc2ccc3ccc(C)nc3c2n1",
+   "opsin": "Cc1ccc2ccc3ccc(C)nc3c2n1"
+  },
+  {
+   "name": "2-methyl-1H-indene",
+   "input": "CC1=Cc2ccccc2C1",
+   "opsin": "CC1=Cc2ccccc2C1"
+  },
+  {
+   "name": "2-methylazulene",
+   "input": "Cc1cc2cccccc2c1",
+   "opsin": "Cc1cc2cccccc2c1"
+  }
+ ]
+}

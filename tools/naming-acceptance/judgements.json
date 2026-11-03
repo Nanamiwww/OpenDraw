@@ -1,0 +1,636 @@
+{
+ "about": "验收集（set-v1.json）冻结后对结果的判定：每条写明针对的引擎输出（got），输出变了即失效、回到“未确认”。verdict：variant＝另一种正确写法（附依据），wrong＝错名，na＝不适用。errata：期望名本身有误时的更正（附依据），集合文件不改。",
+ "entries": [
+  {
+   "id": "C0054",
+   "lang": "en",
+   "got": "trichloro-1,3,5-triazine",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-14.3.4.5：全部可取代位置都被同一种基团取代、化合物中不再有可取代的氢时，位次全部省略（例：dichlorotrioxetane (PIN)、chlorotrioxetane）；期望名写出位次是通行写法，同样指向该结构"
+  },
+  {
+   "id": "C0054",
+   "lang": "zh",
+   "got": "三氯-1,3,5-三嗪",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-14.3.4.5：全部可取代位置都被同一种基团取代、化合物中不再有可取代的氢时，位次全部省略（例：dichlorotrioxetane (PIN)、chlorotrioxetane）；期望名写出位次是通行写法，同样指向该结构"
+  },
+  {
+   "id": "C0067",
+   "lang": "en",
+   "got": "dichloro-1,2,5-thiadiazole",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-14.3.4.5：全部可取代位置都被同一种基团取代、化合物中不再有可取代的氢时，位次全部省略（例：dichlorotrioxetane (PIN)、chlorotrioxetane）；期望名写出位次是通行写法，同样指向该结构"
+  },
+  {
+   "id": "C0067",
+   "lang": "zh",
+   "got": "二氯-1,2,5-噻二唑",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-14.3.4.5：全部可取代位置都被同一种基团取代、化合物中不再有可取代的氢时，位次全部省略（例：dichlorotrioxetane (PIN)、chlorotrioxetane）；期望名写出位次是通行写法，同样指向该结构"
+  },
+  {
+   "id": "C0212",
+   "lang": "en",
+   "got": "benzylbenzene",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-15.3：多元（multiplicative）名称是 PIN，取代名 benzylbenzene / (benzenesulfonyl)benzene 是允许的一般名称；结构唯一"
+  },
+  {
+   "id": "C0212",
+   "lang": "zh",
+   "got": "苯甲基苯",
+   "verdict": "variant",
+   "basis": "期望名是类名（二甲硫醚、二甲亚砜、二甲基砜、二苯砜、二苯基甲烷），本程序给取代名（(甲硫基)甲烷 等，按 IUPAC 2013 取代名的中文写法，含硫基团写法注明未核定）；两者都指向该结构"
+  },
+  {
+   "id": "B0233",
+   "lang": "en",
+   "got": "(benzenesulfonyl)benzene",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-15.3：多元（multiplicative）名称是 PIN，取代名 benzylbenzene / (benzenesulfonyl)benzene 是允许的一般名称；结构唯一"
+  },
+  {
+   "id": "B0233",
+   "lang": "zh",
+   "got": "(苯基磺酰基)苯",
+   "verdict": "variant",
+   "basis": "期望名是类名（二甲硫醚、二甲亚砜、二甲基砜、二苯砜、二苯基甲烷），本程序给取代名（(甲硫基)甲烷 等，按 IUPAC 2013 取代名的中文写法，含硫基团写法注明未核定）；两者都指向该结构"
+  },
+  {
+   "id": "C0216",
+   "lang": "en",
+   "got": "2-[(E)-2-phenylethen-1-yl]pyridine",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-9 的 PIN 示例写作 4-[(E)-2-{…}ethen-1-yl]（两原子链的双键不写描述符位次，取代基名写出自由价位次 1）；期望名 (1E)-2-phenylethenyl 是另一种通行写法"
+  },
+  {
+   "id": "C0216",
+   "lang": "zh",
+   "got": "2-[(E)-2-苯基乙烯-1-基]吡啶",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-9 的 PIN 示例写作 4-[(E)-2-{…}ethen-1-yl]（两原子链的双键不写描述符位次，取代基名写出自由价位次 1）；期望名 (1E)-2-phenylethenyl 是另一种通行写法"
+  },
+  {
+   "id": "C0217",
+   "lang": "en",
+   "got": "2-[(Z)-2-phenylethen-1-yl]pyridine",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-9 的 PIN 示例写作 4-[(E)-2-{…}ethen-1-yl]（两原子链的双键不写描述符位次，取代基名写出自由价位次 1）；期望名 (1E)-2-phenylethenyl 是另一种通行写法"
+  },
+  {
+   "id": "C0217",
+   "lang": "zh",
+   "got": "2-[(Z)-2-苯基乙烯-1-基]吡啶",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-9 的 PIN 示例写作 4-[(E)-2-{…}ethen-1-yl]（两原子链的双键不写描述符位次，取代基名写出自由价位次 1）；期望名 (1E)-2-phenylethenyl 是另一种通行写法"
+  },
+  {
+   "id": "C0238",
+   "lang": "en",
+   "got": "diphenylethanedione",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-64.2.2.1 示例：diphenylethanedione (PIN)（not benzil）；期望名写出位次的形式同样指向该结构"
+  },
+  {
+   "id": "C0238",
+   "lang": "zh",
+   "got": "二苯基乙二酮",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-64.2.2.1 示例：diphenylethanedione (PIN)（not benzil）；期望名写出位次的形式同样指向该结构"
+  },
+  {
+   "id": "B0095",
+   "lang": "en",
+   "got": "1-oxacyclohexadecan-2-one",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 置换（“a”）名称写出杂原子位次，单个杂原子也写 1：1-azacyclotridecine、1-azacyclododeca-1,5,7,9,11-pentaen-6-yl（P-31.1.4.2.4、P-22.2.3 示例）；期望名省去“1-”是 CAS 式写法"
+  },
+  {
+   "id": "B0095",
+   "lang": "zh",
+   "got": "1-氧杂环十六-2-酮",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 置换（“a”）名称写出杂原子位次，单个杂原子也写 1：1-azacyclotridecine、1-azacyclododeca-1,5,7,9,11-pentaen-6-yl（P-31.1.4.2.4、P-22.2.3 示例）；期望名省去“1-”是 CAS 式写法"
+  },
+  {
+   "id": "B0096",
+   "lang": "en",
+   "got": "1-oxacyclotridecan-2-one",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 置换（“a”）名称写出杂原子位次，单个杂原子也写 1：1-azacyclotridecine、1-azacyclododeca-1,5,7,9,11-pentaen-6-yl（P-31.1.4.2.4、P-22.2.3 示例）；期望名省去“1-”是 CAS 式写法"
+  },
+  {
+   "id": "B0096",
+   "lang": "zh",
+   "got": "1-氧杂环十三-2-酮",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 置换（“a”）名称写出杂原子位次，单个杂原子也写 1：1-azacyclotridecine、1-azacyclododeca-1,5,7,9,11-pentaen-6-yl（P-31.1.4.2.4、P-22.2.3 示例）；期望名省去“1-”是 CAS 式写法"
+  },
+  {
+   "id": "B0097",
+   "lang": "en",
+   "got": "1-azacyclotridecan-2-one",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 置换（“a”）名称写出杂原子位次，单个杂原子也写 1：1-azacyclotridecine、1-azacyclododeca-1,5,7,9,11-pentaen-6-yl（P-31.1.4.2.4、P-22.2.3 示例）；期望名省去“1-”是 CAS 式写法"
+  },
+  {
+   "id": "B0097",
+   "lang": "zh",
+   "got": "1-氮杂环十三-2-酮",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 置换（“a”）名称写出杂原子位次，单个杂原子也写 1：1-azacyclotridecine、1-azacyclododeca-1,5,7,9,11-pentaen-6-yl（P-31.1.4.2.4、P-22.2.3 示例）；期望名省去“1-”是 CAS 式写法"
+  },
+  {
+   "id": "B0098",
+   "lang": "en",
+   "got": "1-methyl-1-azacyclododecan-2-one",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 置换（“a”）名称写出杂原子位次，单个杂原子也写 1：1-azacyclotridecine、1-azacyclododeca-1,5,7,9,11-pentaen-6-yl（P-31.1.4.2.4、P-22.2.3 示例）；期望名省去“1-”是 CAS 式写法"
+  },
+  {
+   "id": "B0098",
+   "lang": "zh",
+   "got": "1-甲基-1-氮杂环十二-2-酮",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 置换（“a”）名称写出杂原子位次，单个杂原子也写 1：1-azacyclotridecine、1-azacyclododeca-1,5,7,9,11-pentaen-6-yl（P-31.1.4.2.4、P-22.2.3 示例）；期望名省去“1-”是 CAS 式写法"
+  },
+  {
+   "id": "B0123",
+   "lang": "en",
+   "got": "(1E)-N-methyl-1-phenylmethanimine",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-9 中两种写法都作 PIN 出现：(1E)-1-[…]-N-[…]methanimine 与 (Z)-N-hydroxy(4-chlorophenyl)(phenyl)methanimine；本程序与名称中的 1-phenyl 位次一致，写 (1E)"
+  },
+  {
+   "id": "B0128",
+   "lang": "en",
+   "got": "(1E)-N-hydroxy-1-phenylmethanimine",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-9 中两种写法都作 PIN 出现：(1E)-1-[…]-N-[…]methanimine 与 (Z)-N-hydroxy(4-chlorophenyl)(phenyl)methanimine；本程序与名称中的 1-phenyl 位次一致，写 (1E)"
+  },
+  {
+   "id": "B0124",
+   "lang": "zh",
+   "got": "丙-2-酮肟",
+   "verdict": "variant",
+   "basis": "肟按 CCS 2017 写作“羰基化合物名 + 肟”（戊-3-酮肟，CCS 示例）；丙-2-酮 是本程序对丙酮的系统名，期望名用保留名 丙酮"
+  },
+  {
+   "id": "B0214",
+   "lang": "zh",
+   "got": "(甲硫基)甲烷",
+   "verdict": "variant",
+   "basis": "期望名是类名（二甲硫醚、二甲亚砜、二甲基砜、二苯砜、二苯基甲烷），本程序给取代名（(甲硫基)甲烷 等，按 IUPAC 2013 取代名的中文写法，含硫基团写法注明未核定）；两者都指向该结构"
+  },
+  {
+   "id": "B0226",
+   "lang": "zh",
+   "got": "(甲基亚磺酰基)甲烷",
+   "verdict": "variant",
+   "basis": "期望名是类名（二甲硫醚、二甲亚砜、二甲基砜、二苯砜、二苯基甲烷），本程序给取代名（(甲硫基)甲烷 等，按 IUPAC 2013 取代名的中文写法，含硫基团写法注明未核定）；两者都指向该结构"
+  },
+  {
+   "id": "B0231",
+   "lang": "zh",
+   "got": "(甲基磺酰基)甲烷",
+   "verdict": "variant",
+   "basis": "期望名是类名（二甲硫醚、二甲亚砜、二甲基砜、二苯砜、二苯基甲烷），本程序给取代名（(甲硫基)甲烷 等，按 IUPAC 2013 取代名的中文写法，含硫基团写法注明未核定）；两者都指向该结构"
+  },
+  {
+   "id": "D0059",
+   "lang": "en",
+   "got": "(1R,2S)-1-bromo-2-chlorocyclopropane",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用（app 中以 AND / OR 增强立体表示外消旋或相对构型，此类输入明确拒绝）"
+  },
+  {
+   "id": "D0059",
+   "lang": "zh",
+   "got": "(1R,2S)-1-溴-2-氯环丙烷",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用（app 中以 AND / OR 增强立体表示外消旋或相对构型，此类输入明确拒绝）"
+  },
+  {
+   "id": "D0060",
+   "lang": "en",
+   "got": "(2R)-pentan-2-ol",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用（app 中以 AND / OR 增强立体表示外消旋或相对构型，此类输入明确拒绝）"
+  },
+  {
+   "id": "D0060",
+   "lang": "zh",
+   "got": "(R)-戊-2-醇",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用（app 中以 AND / OR 增强立体表示外消旋或相对构型，此类输入明确拒绝）"
+  },
+  {
+   "id": "D0062",
+   "lang": "en",
+   "got": "(2R,3S)-3-phenylbutan-2-ol",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用（app 中以 AND / OR 增强立体表示外消旋或相对构型，此类输入明确拒绝）"
+  },
+  {
+   "id": "D0062",
+   "lang": "zh",
+   "got": "(2R,3S)-3-苯基丁-2-醇",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用（app 中以 AND / OR 增强立体表示外消旋或相对构型，此类输入明确拒绝）"
+  },
+  {
+   "id": "D0063",
+   "lang": "en",
+   "got": "(1R,3S)-3-methylcyclohexan-1-amine",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用（app 中以 AND / OR 增强立体表示外消旋或相对构型，此类输入明确拒绝）"
+  },
+  {
+   "id": "D0063",
+   "lang": "zh",
+   "got": "(1R,3S)-3-甲基环己-1-胺",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用（app 中以 AND / OR 增强立体表示外消旋或相对构型，此类输入明确拒绝）"
+  },
+  {
+   "id": "A0241",
+   "lang": "en",
+   "got": "2-methylpyrazine",
+   "verdict": "variant",
+   "basis": "P-14.3.4.3 的示例（pyrazinecarboxylic acid）省去单取代对称杂环的位次；本程序对杂环有取代即写位次（第 2 节）。两种写法指同一结构"
+  },
+  {
+   "id": "A0241",
+   "lang": "zh",
+   "got": "2-甲基吡嗪",
+   "verdict": "variant",
+   "basis": "P-14.3.4.3 的示例（pyrazinecarboxylic acid）省去单取代对称杂环的位次；本程序对杂环有取代即写位次（第 2 节）。两种写法指同一结构"
+  },
+  {
+   "id": "B0129",
+   "lang": "en",
+   "got": "(1Z)-N-hydroxy-1-phenylmethanimine",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-9 中两种写法都作 PIN 出现：(1E)-1-[…]-N-[…]methanimine 与 (Z)-N-hydroxy(4-chlorophenyl)(phenyl)methanimine；本程序与名称中的 1-phenyl 位次一致，写 (1E) / (1Z)"
+  },
+  {
+   "id": "B0130",
+   "lang": "en",
+   "got": "(1E)-N-hydroxy-1-phenylethan-1-imine",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-9 中两种写法都作 PIN 出现：(1E)-1-[…]-N-[…]methanimine 与 (Z)-N-hydroxy(4-chlorophenyl)(phenyl)methanimine；本程序与名称中的 1-phenyl 位次一致，写 (1E) / (1Z)"
+  },
+  {
+   "id": "B0130",
+   "lang": "zh",
+   "got": "(E)-1-苯基乙-1-酮肟",
+   "verdict": "variant",
+   "basis": "肟按 CCS 2017 写作“羰基化合物名 + 肟”（戊-3-酮肟，CCS 示例）；1-苯基乙-1-酮 是本程序对苯乙酮的系统名，期望名用俗名 苯乙酮"
+  },
+  {
+   "id": "B0234",
+   "lang": "en",
+   "got": "4-(4-aminobenzene-1-sulfonyl)aniline",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-15.3：多元（multiplicative）名称是 PIN，取代名是允许的一般名称；结构唯一"
+  },
+  {
+   "id": "B0234",
+   "lang": "zh",
+   "got": "4-[(4-氨基苯基)磺酰基]苯胺",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-15.3：多元（multiplicative）名称是 PIN，取代名是允许的一般名称；结构唯一"
+  },
+  {
+   "id": "B0157",
+   "lang": "zh",
+   "got": "N-(氨基羰基)乙酰胺",
+   "verdict": "variant",
+   "basis": "carbamoyl 的中文按 CCS 书正文写作 氨基羰基（“(氨基羰基氨基)”）；氨基甲酰基 是 1980 年版的写法"
+  },
+  {
+   "id": "B0191",
+   "lang": "zh",
+   "got": "4-(羟基氨亚基)环己-2,5-二烯-1-酮",
+   "verdict": "variant",
+   "basis": "=NH 的前缀 CCS 2017 写作 氨亚基（CCS 书：“氨亚基 (imino)”，1980 年版 亚氨基）"
+  },
+  {
+   "id": "D0061",
+   "lang": "en",
+   "got": "(1R,2R)-2-chlorocyclohexan-1-ol",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用"
+  },
+  {
+   "id": "D0061",
+   "lang": "zh",
+   "got": "(1R,2R)-2-氯环己-1-醇",
+   "verdict": "na",
+   "basis": "期望名带 rel- / rac-，但集合中的 SMILES 是绝对构型（@ / @@），输入不含“相对 / 外消旋”的信息；程序按所画的绝对构型命名，本条不适用"
+  },
+  {
+   "id": "D0067",
+   "lang": "en",
+   "got": "hexa-2,3-diene",
+   "verdict": "variant",
+   "basis": "条目说明：SMILES 的累积二烯构型（OpenSMILES @）在 RDKit 2023.09 读入时丢失；读入的结构不含轴手性时，唯一可接受的输出是不带描述符的 hexa-2,3-diene（本程序另注明构型未定）"
+  },
+  {
+   "id": "D0067",
+   "lang": "zh",
+   "got": "己-2,3-二烯",
+   "verdict": "variant",
+   "basis": "条目说明：SMILES 的累积二烯构型（OpenSMILES @）在 RDKit 2023.09 读入时丢失；读入的结构不含轴手性时，唯一可接受的输出是不带描述符的 hexa-2,3-diene（本程序另注明构型未定）"
+  },
+  {
+   "id": "C0295",
+   "lang": "en",
+   "got": "2,2′-bi-1,3-thiazole",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-28.2.1：括号“必要时”使用，用来避免与 von Baeyer 名称混淆（1,1′-bi(cyclopropane)）；组分名以位次开头时的 PIN 示例为 2,2′-bi-3,1,5-benzoxadiarsepine（连字符、无括号）。期望名的 bi(1,3-thiazole) 是另一常见写法，两者指同一结构"
+  },
+  {
+   "id": "C0295",
+   "lang": "zh",
+   "got": "2,2′-联-1,3-噻唑",
+   "verdict": "variant",
+   "basis": "IUPAC 2013 P-28.2.1：括号“必要时”使用，用来避免与 von Baeyer 名称混淆（1,1′-bi(cyclopropane)）；组分名以位次开头时的 PIN 示例为 2,2′-bi-3,1,5-benzoxadiarsepine（连字符、无括号）。期望名的 bi(1,3-thiazole) 是另一常见写法，两者指同一结构；中文按英文结构写出，名称提示注明环集合写法未经 CCS 2017 原文核定"
+  },
+  {
+   "id": "A0099",
+   "lang": "zh",
+   "got": "乙酸(丙-2-基)酯",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 231：醇部分为带位次或复杂的烃基时加括号并保留“基”（丁二酸(2-乙酰氧基乙基)甲基酯）；期望名 乙酸丙-2-基酯 为不加括号的通行写法，两者指同一化合物"
+  },
+  {
+   "id": "A0101",
+   "lang": "zh",
+   "got": "丁酸(2-甲基丙基)酯",
+   "verdict": "variant",
+   "basis": "同 A0099（CCS 2017 p. 231 括号写法）"
+  },
+  {
+   "id": "A0106",
+   "lang": "zh",
+   "got": "乙酸[(2S)-丁-2-基]酯",
+   "verdict": "variant",
+   "basis": "同 A0099（CCS 2017 p. 231 括号写法），立体描述在醇部分之内"
+  },
+  {
+   "id": "A0108",
+   "lang": "zh",
+   "got": "乙酸(2-氧亚基丙基)酯",
+   "verdict": "variant",
+   "basis": "同 A0099（CCS 2017 p. 231 括号写法）"
+  },
+  {
+   "id": "B0131",
+   "lang": "zh",
+   "got": "(丙-2-亚基)肼",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 207：腙可按肼的取代名命名（1,2-二异丙亚基乙氮烷(肼)）；官能类名“丙酮腙”（p. 147 丙醛腙）也可用"
+  },
+  {
+   "id": "B0132",
+   "lang": "zh",
+   "got": "1-苯基-2-(丙-2-亚基)肼",
+   "verdict": "variant",
+   "basis": "同 B0131（肼的取代名，CCS 2017 p. 207）"
+  },
+  {
+   "id": "B0134",
+   "lang": "zh",
+   "got": "(E)-苯甲亚基肼",
+   "verdict": "variant",
+   "basis": "同 B0131（肼的取代名，CCS 2017 p. 207），(E) 为 C=N 的构型"
+  },
+  {
+   "id": "B0133",
+   "lang": "zh",
+   "got": "苯基(丙-2-基)乙氮烯",
+   "verdict": "variant",
+   "basis": "CCS 2017 pp. 173–175：HN=NH 称 乙氮烯（diazene）；“二氮烯”为另一写法"
+  },
+  {
+   "id": "B0146",
+   "lang": "zh",
+   "got": "(E)-二苯基乙氮烯",
+   "verdict": "variant",
+   "basis": "同 B0133（乙氮烯，CCS 2017 pp. 173–175）"
+  },
+  {
+   "id": "B0147",
+   "lang": "zh",
+   "got": "(Z)-二苯基乙氮烯",
+   "verdict": "variant",
+   "basis": "同 B0133（乙氮烯，CCS 2017 pp. 173–175）"
+  },
+  {
+   "id": "B0148",
+   "lang": "zh",
+   "got": "4-[(E)-苯基乙氮烯基]苯胺",
+   "verdict": "variant",
+   "basis": "同 B0133（乙氮烯基，CCS 2017 pp. 173–175）"
+  },
+  {
+   "id": "B0149",
+   "lang": "zh",
+   "got": "2-[(2-氰基丙-2-基)乙氮烯基]-2-甲基丙腈",
+   "verdict": "variant",
+   "basis": "取代命名（以较优先的腈为母体，另一半为取代基）；期望名为乘法命名，两者均为系统名，指同一结构"
+  },
+  {
+   "id": "B0191",
+   "lang": "zh",
+   "got": "4-(羟氨亚基)环己-2,5-二烯-1-酮",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 206：=N–OH 作前缀写 羟氨亚基；“羟基亚氨基”为旧写法"
+  },
+  {
+   "id": "B0192",
+   "lang": "zh",
+   "got": "2-(叔丁基过氧基)-2-甲基丙烷",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 194：R–O–O– 作前缀写 R-过氧基（乙基过氧基）；“二叔丁基过氧化物”为官能类名称"
+  },
+  {
+   "id": "B0193",
+   "lang": "zh",
+   "got": "2-过羟基-2-甲基丙烷",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 194：氢过氧化物在中文中只用前缀 过羟基（1-过羟基-1,2,3,4-四氢萘）；“叔丁基过氧化氢”为通俗名"
+  },
+  {
+   "id": "B0222",
+   "lang": "zh",
+   "got": "二甲基二硫烷",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 195：二硫化物以 二硫烷 为母体（二苯基二硫烷、乙基二硫烷）；“二硫醚”为旧写法"
+  },
+  {
+   "id": "B0223",
+   "lang": "zh",
+   "got": "二苯基二硫烷",
+   "verdict": "variant",
+   "basis": "同 B0222（CCS 2017 p. 195 二苯基二硫烷）"
+  },
+  {
+   "id": "B0224",
+   "lang": "zh",
+   "got": "二(丙-2-烯-1-基)二硫烷",
+   "verdict": "variant",
+   "basis": "同 B0222（CCS 2017 p. 195 二硫烷为母体）"
+  },
+  {
+   "id": "B0270",
+   "lang": "zh",
+   "got": "磷酸氢二乙酯",
+   "verdict": "variant",
+   "basis": "对应英文 diethyl hydrogen phosphate（P-65.6.3.2.3），写出未成酯的酸性氢；“磷酸二乙酯”省去“氢”，两者指同一化合物"
+  },
+  {
+   "id": "B0279",
+   "lang": "zh",
+   "got": "三苯基磷烷",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 252：PH3 的烃基取代物命名为 X基(甲)磷烷，括注 X基膦（乙基(甲)磷烷(乙基膦)）"
+  },
+  {
+   "id": "B0280",
+   "lang": "zh",
+   "got": "三甲基磷烷",
+   "verdict": "variant",
+   "basis": "同 B0279（CCS 2017 p. 252）"
+  },
+  {
+   "id": "B0281",
+   "lang": "zh",
+   "got": "三苯基-λ⁵-磷烷酮",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 252–253：五价磷母体为 λ5-磷烷；P=O 用后缀“酮”（英文 triphenyl-λ5-phosphanone）；“三苯基氧化膦”为官能类旧名"
+  },
+  {
+   "id": "B0282",
+   "lang": "zh",
+   "got": "三甲基-λ⁵-磷烷酮",
+   "verdict": "variant",
+   "basis": "同 B0281（λ5-磷烷酮）"
+  },
+  {
+   "id": "B0305",
+   "lang": "zh",
+   "got": "叔丁基(二甲基)(苯氧基)硅烷",
+   "verdict": "variant",
+   "basis": "单核母体上后续取代基加括号（CCS 2017 p. 185 苄基(三甲基)铵）；期望名部分加括号，两者指同一化合物"
+  },
+  {
+   "id": "B0306",
+   "lang": "zh",
+   "got": "4-[叔丁基(二甲基)硅氧基]丁-1-醇",
+   "verdict": "variant",
+   "basis": "“硅氧基”是 硅基+氧基 的缩写，与 甲基+氧基→甲氧基 相同；期望名不缩写，两者指同一基团"
+  },
+  {
+   "id": "B0309",
+   "lang": "zh",
+   "got": "2,2,4,4,6,6,8,8-八甲基-1,3,5,7,2,4,6,8-四氧四硅杂环辛烷",
+   "verdict": "variant",
+   "basis": "Hantzsch–Widman 名称（P-22.2.2；英文备选名 2,2,4,4,6,6,8,8-octamethyl-1,3,5,7,2,4,6,8-tetroxatetrasilocane）；“八甲基环四硅氧烷”为交替原子环的名称（P-22.2.4），两者指同一化合物"
+  },
+  {
+   "id": "B0310",
+   "lang": "zh",
+   "got": "1,1,1-三甲基-N-(三甲基硅基)硅胺",
+   "verdict": "variant",
+   "basis": "以硅胺（silanamine）为母体的取代名（与英文 1,1,1-trimethyl-N-(trimethylsilyl)silanamine 对应）；“六甲基二硅氮烷”以交替原子链为母体，两者指同一化合物"
+  },
+  {
+   "id": "D0086",
+   "lang": "zh",
+   "got": "四甲基铵",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 264：季铵正离子写 四甲基铵"
+  },
+  {
+   "id": "D0087",
+   "lang": "zh",
+   "got": "乙酸根离子",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 268：单独的负离子写 乙酸根离子"
+  },
+  {
+   "id": "D0088",
+   "lang": "zh",
+   "got": "吡啶-1-正离子",
+   "verdict": "variant",
+   "basis": "CCS 2017 pp. 264–265：环中氮正离子写 吡啶-1-正离子（不用“鎓”）"
+  },
+  {
+   "id": "D0090",
+   "lang": "zh",
+   "got": "苯酚根离子",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 268：单独的负离子写 …根离子"
+  },
+  {
+   "id": "D0093",
+   "lang": "zh",
+   "got": "1-乙基-3-甲基-1H-咪唑-3-正离子",
+   "verdict": "variant",
+   "basis": "同 D0088（-3-正离子，CCS 2017 p. 265）"
+  },
+  {
+   "id": "D0094",
+   "lang": "zh",
+   "got": "(2-羟基乙基)(三甲基)铵",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 185：苄基(三甲基)铵 —— 铵正离子上的取代基按字母顺序列出，后续的加括号"
+  },
+  {
+   "id": "D0104",
+   "lang": "zh",
+   "got": "氯化-N,N-二乙基乙铵",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 185：溴化-N-甲基苯铵 —— 字母位次前加短横"
+  },
+  {
+   "id": "D0106",
+   "lang": "zh",
+   "got": "二乙酸钙",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 229：二乙酸钙（写出负离子个数）"
+  },
+  {
+   "id": "D0107",
+   "lang": "zh",
+   "got": "氯化四甲基铵",
+   "verdict": "variant",
+   "basis": "同 D0086（CCS 2017 p. 264 四甲基铵）"
+  },
+  {
+   "id": "D0108",
+   "lang": "zh",
+   "got": "氯化(2-羟基乙基)(三甲基)铵",
+   "verdict": "variant",
+   "basis": "同 D0094（取代铵的系统名）；“氯化胆碱”为俗名"
+  },
+  {
+   "id": "B0283",
+   "lang": "zh",
+   "got": "溴化四苯基磷正离子",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 264：PH4⁺ 写 (甲)磷(烷)正离子，注 b 说明曾仿“铵(离子)”用“鏻(离子)”，本建议倾向于不用这类生僻字；“鏻”为旧写法，两者指同一正离子"
+  },
+  {
+   "id": "B0284",
+   "lang": "zh",
+   "got": "溴化甲基(三苯基)磷正离子",
+   "verdict": "variant",
+   "basis": "CCS 2017 p. 264：PH4⁺ 写 (甲)磷(烷)正离子，注 b 说明曾仿“铵(离子)”用“鏻(离子)”，本建议倾向于不用这类生僻字；“鏻”为旧写法，两者指同一正离子"
+  }
+ ],
+ "errata": []
+}

@@ -1,0 +1,11 @@
+{
+  "status": "Explicit rule adjudications; immutable pre-implementation matrices retained",
+  "changes": [
+    {"id":"BOUND-20","expected":"name","category":"control","referenceEn":"zinc diacetate","referenceZh":"二乙酸锌","reason":"Original 1.0.36 with matching delivered frontend hashes already names this charge-balanced simple zinc salt. It was an incorrect refusal fixture, not newly enabled transition-metal coordination."}
+  ],
+  "referenceNotes": [
+    {"ids":"SUP-01..12","rule":"CCS2017 3.5.5.2(3), printed87-88 / PDF113-114; IUPAC P25.4.2.3/P25.4.3.2.2","correction":"Composite bridge Chinese references use enclosed substituent names, e.g. 氧甲叉基, 氧乙叉基, not 氧甲桥/氧乙桥. Sulfano is the preferred English bridge term; epithio is allowed general nomenclature. Endpoints follow the written bridge orientation. The original provisional reference wording is retained for traceability."},
+    {"ids":"B-23..28","rule":"CCS2017 3.5.5, printed84-88 / PDF110-114","correction":"The original broad reference page range92-94 denotes von Baeyer material. The implemented bridged-fused rule uses84-88."},
+    {"ids":"SUP-13..16","rule":"IUPAC P25.7 / CCS2017 3.5; explicit graph contains no additional H at O/S","correction":"The draft 1H prefix is unnecessary for these fully unsaturated fusion graphs; OPSIN consumed it without changing the graph. Final reference omits it."}
+  ]
+}

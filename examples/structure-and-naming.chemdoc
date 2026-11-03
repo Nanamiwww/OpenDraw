@@ -1,0 +1,280 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 21,
+  "atoms": [
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 27.713249698200112,
+      "y": 27.200598419747926,
+      "id": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 15.242575340346272,
+      "y": 20.000440014520535,
+      "id": 2
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 15.242575340346272,
+      "y": 5.60012320406575,
+      "id": 3
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 2.77094096137173,
+      "y": -1.6000352011616423,
+      "id": 4
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -9.699733396482113,
+      "y": 5.60012320406575,
+      "id": 5
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -22.17040775433595,
+      "y": -1.6000352011616423,
+      "id": 6
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -22.17040775433595,
+      "y": -16.000352011616425,
+      "id": 7
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -9.699733396482113,
+      "y": -23.20051041684382,
+      "id": 8
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 2.77094096137173,
+      "y": -16.000352011616425,
+      "id": 9
+    }
+  ],
+  "bonds": [
+    {
+      "id": 10,
+      "a": 1,
+      "b": 2,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 11,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 12,
+      "a": 3,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 13,
+      "a": 4,
+      "b": 5,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 14,
+      "a": 5,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 15,
+      "a": 6,
+      "b": 7,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 16,
+      "a": 7,
+      "b": 8,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 17,
+      "a": 8,
+      "b": 9,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 18,
+      "a": 9,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          9,
+          8,
+          7,
+          6
+        ],
+        "src": {
+          "key": "4356f84a671ef18e",
+          "topo": "cd38123599188624",
+          "geo": "19785a501140cf7e",
+          "smi": "OCCc1ccccn1",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 14,
+        "eng": "OpenDraw 1.0.39"
+      },
+      "x": 8.176420971932082,
+      "y": 40.820598419747924,
+      "text": "2-(pyridin-2-yl)ethan-1-ol",
+      "id": 19
+    },
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          9,
+          8,
+          7,
+          6
+        ],
+        "src": {
+          "key": "4356f84a671ef18e",
+          "topo": "cd38123599188624",
+          "geo": "19785a501140cf7e",
+          "smi": "OCCc1ccccn1",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 14,
+        "eng": "OpenDraw 1.0.39"
+      },
+      "x": 8.176420971932082,
+      "y": 54.870599419747926,
+      "text": "2-(吡啶-2-基)乙-1-醇",
+      "id": 20
+    }
+  ],
+  "arrows": [],
+  "records": [],
+  "checks": []
+}

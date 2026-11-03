@@ -1,0 +1,13 @@
+actual125-native-salt-names.chemdoc
+
+Byte-for-byte copy of the original 1.0.25 Windows EXE audit save:
+OpenDraw-1.0.26_独立复核证据-2.zip/evidence/input-fixtures/native-bilingual-saved.chemdoc
+The earlier 1.0.25 audit records this as a real Windows EXE-produced file.
+This task did not regenerate or hand-edit its names, gen metadata, atoms or bonds.
+SHA-256: efd48c5708daf00369fb3fc4c2fa5ce8092f48068fd7f441f72a7d83cd08be16
+
+The four targeted old generated names belong to records 14 and 15.
+The other 28 old generated names are retained as adjacent correct controls.
+
+Current checks run in an isolated headless frontend, with all backend output
+intercepted; those checks are not native Windows or Office verification.

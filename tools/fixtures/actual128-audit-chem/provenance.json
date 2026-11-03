@@ -1,0 +1,401 @@
+{
+  "scope": "Synthetic structures run on actual verified1.0.28 product modules and bound with that old public nameSrc API; serialized through old Doc.toJSON. Not old native EXE/GUI generation or a research file.",
+  "baseline": "private-evidence/OpenDraw",
+  "sourceBefore": {
+    "js/abbrcoords.js": "928ffc7c971ffbfe5dfd5c3f6103f5d319b6e51258612ae0414088c46fdadbb9",
+    "js/abbrev.js": "0afba473a0c64c5a74da41e4bcf7648bf82ec2d6fd4cbad47a0831fcb752f6e5",
+    "js/arrange.js": "f525dc42c8a37af956610a1a80ef014acb5264d95552d6ccc5b683be013b9ea8",
+    "js/backend.js": "1f5aaeac32c329329e8b2b9a10bdd7792d2a0d06ebb9eb17c00ed5453717b460",
+    "js/cdxml.js": "03e227caa744af8da9a3352ed74b960e81ecc3c09eea94cba49885de1a4b0213",
+    "js/chem.js": "d4efda5084c134a88cd8baf74100ffe28d5e3d4af3823b029d39c33a6100515a",
+    "js/editor.js": "1059c25af7392016fb8a4f64de28e96094bb8d4a6de26ab5134367ba8e6da929",
+    "js/elements.js": "edc260b9f80798ce5aeb3afff9fe1b7716b93c2d2d43552ff06e41ec64b7e804",
+    "js/emf.js": "65dc7be3e578f26503c5f6cc877f2cdd3a6f0b3048ed2e1765419c5c1d77e84d",
+    "js/exporter.js": "5b22b8e2c93f0b8ce60babab1316d419b398b9c265911389b4a58dd87bdfc6fd",
+    "js/icons.js": "8552314846879bd6b7aa94106df4140efcd39c6d3353b93b42ba7e2dde349ee8",
+    "js/identity.js": "7945b372d000a1408e9fdceecf057b77b1c80722a70d26e36a7de7afbddb1203",
+    "js/io.js": "6dfa3658174b615941668244394338b0b0546b5c4faf25ec8513bc276afb02dd",
+    "js/isotopes.js": "b7f9bb17f72dcee60e5a255b9427e0e87de4bd84a8bfb268cb8129354dabb0ff",
+    "js/layout.js": "aeed5eb0938a4a9aa8169a968fabe2d9adcfa233c3eebc4b2b308ace7d3776a3",
+    "js/main.js": "85c823243e16dbebc19177e451c2f165a915c4744e78f3017e17134a2b7cd227",
+    "js/model.js": "2d34f77b9e6c8c4c2e88de9295042bd3f6103ae450a5cd6db6c6f6ba0beb940e",
+    "js/molfile.js": "225b33823e282c0f87cac43959dbd9c91560c796d9b25e05017479b5574703e7",
+    "js/namer.js": "e5cdbc5eb6e307a4f1813dad2cd2185da5b85d19b2e2bb836775a9e2843b08c7",
+    "js/naming-contract.js": "08cc4bf76300e20ec8d740bea530fec5a41dc7d2ef21e913faf24c04edf0c1bf",
+    "js/naming-fusion.js": "e3e7ae62e0fff96337f25159122c5ec74baa062adf3590cf70cd1da8cbb98452",
+    "js/naming-ions-major.js": "e7f80b90e7571a32ffb2575e9a0db28a23849a2a7607efa7c40c334cd22a754f",
+    "js/naming-pbsi-major.js": "d709c3f2a7feedab28518b69e9f9e1232f59dd6e046749bab66fdff89eb97ebc",
+    "js/naming-rings-major.js": "822d5e22c274f2a797b9a004948ffc74ca4fc34705222eaabddeac7d33bb6097",
+    "js/naming-rings.js": "ea973193d8671ef74ca2ee6e2e052ec54d0a41990b202fa631a0e6498da176be",
+    "js/naming-rings2.js": "c606c7b32a782f1df61efe2f1b0f624f6c8281d0cd039275e59902dc4b29cde7",
+    "js/naming-vb.js": "e6cb890ae9e0da1547491e1a8d50ae1518ad3131443ec9db8a71170bc0703e50",
+    "js/naming-worker.js": "e81abc9cb9c2dbb1fc0e902017fabbdf1c1ffe3bc4d04971d1e94a31b98f62bf",
+    "js/naming.js": "f8cf79f24cf8149c29f9014b85c0e1f3328975867b095a5ea2d2f464798daf27",
+    "js/rdkit.js": "82ab5c0f2399f5b85a3f0c50f39a43eecfa86311a5a5575ee5e00aa914d5af8f",
+    "js/recovery.js": "24081b36de3b4fef8710e773f0707df761b70642c643732a71e6eb24167e8ee1",
+    "js/render.js": "a48c67e0c7a8a8133b613572106bd411f73da3795971fce1980fb256b9b037e1",
+    "js/smiles.js": "4942f17f7dc0961eb07dc77dc3d0113cba340e45a51596ce7c968dcddd465431",
+    "js/styles.js": "9b941df26f4f53fd9d3440bc37aaf0e3b7eee478a4f41682479f398bc13d04f5",
+    "js/svgout.js": "6bed0886d0580c21922c7b50a3f0ccc607b5c7430709060ad46ca638a352509b",
+    "js/templates.js": "01b2c29592822ce0edbc7da3ab4cd501d0600eda7d52b97adea317294b110fdf",
+    "js/textmetrics.js": "79fe46547ee247f6f1a791d8a3089122c096306ef8927aa168d24f368f3e50f0",
+    "js/ui.js": "57ce622db30ae3efe1fbbae377d5a71c5f3ccdb4042cd0f5323c0e90da648217",
+    "js/usertemplates.js": "352c7d75a2e34cdde89ce1e799306b9d3f9b234dee81bea8aae9c1a98f77b107",
+    "js/util.js": "f660b3335a5ca1b68fb45a92928d83402be2b4ddb76301b5146a7acb3bdf0256",
+    "lib/RDKit_minimal.js": "ac559efda84efaa0936c89aa55a5520070a57e99ccc452a3ab2c1dc8b47ea108",
+    "lib/RDKit_minimal.wasm": "81e989437cb3f5f6142536c8162f6582f313e5cc12a2dbc784d2058283364b78"
+  },
+  "sourceAfter": {
+    "js/abbrcoords.js": "928ffc7c971ffbfe5dfd5c3f6103f5d319b6e51258612ae0414088c46fdadbb9",
+    "js/abbrev.js": "0afba473a0c64c5a74da41e4bcf7648bf82ec2d6fd4cbad47a0831fcb752f6e5",
+    "js/arrange.js": "f525dc42c8a37af956610a1a80ef014acb5264d95552d6ccc5b683be013b9ea8",
+    "js/backend.js": "1f5aaeac32c329329e8b2b9a10bdd7792d2a0d06ebb9eb17c00ed5453717b460",
+    "js/cdxml.js": "03e227caa744af8da9a3352ed74b960e81ecc3c09eea94cba49885de1a4b0213",
+    "js/chem.js": "d4efda5084c134a88cd8baf74100ffe28d5e3d4af3823b029d39c33a6100515a",
+    "js/editor.js": "1059c25af7392016fb8a4f64de28e96094bb8d4a6de26ab5134367ba8e6da929",
+    "js/elements.js": "edc260b9f80798ce5aeb3afff9fe1b7716b93c2d2d43552ff06e41ec64b7e804",
+    "js/emf.js": "65dc7be3e578f26503c5f6cc877f2cdd3a6f0b3048ed2e1765419c5c1d77e84d",
+    "js/exporter.js": "5b22b8e2c93f0b8ce60babab1316d419b398b9c265911389b4a58dd87bdfc6fd",
+    "js/icons.js": "8552314846879bd6b7aa94106df4140efcd39c6d3353b93b42ba7e2dde349ee8",
+    "js/identity.js": "7945b372d000a1408e9fdceecf057b77b1c80722a70d26e36a7de7afbddb1203",
+    "js/io.js": "6dfa3658174b615941668244394338b0b0546b5c4faf25ec8513bc276afb02dd",
+    "js/isotopes.js": "b7f9bb17f72dcee60e5a255b9427e0e87de4bd84a8bfb268cb8129354dabb0ff",
+    "js/layout.js": "aeed5eb0938a4a9aa8169a968fabe2d9adcfa233c3eebc4b2b308ace7d3776a3",
+    "js/main.js": "85c823243e16dbebc19177e451c2f165a915c4744e78f3017e17134a2b7cd227",
+    "js/model.js": "2d34f77b9e6c8c4c2e88de9295042bd3f6103ae450a5cd6db6c6f6ba0beb940e",
+    "js/molfile.js": "225b33823e282c0f87cac43959dbd9c91560c796d9b25e05017479b5574703e7",
+    "js/namer.js": "e5cdbc5eb6e307a4f1813dad2cd2185da5b85d19b2e2bb836775a9e2843b08c7",
+    "js/naming-contract.js": "08cc4bf76300e20ec8d740bea530fec5a41dc7d2ef21e913faf24c04edf0c1bf",
+    "js/naming-fusion.js": "e3e7ae62e0fff96337f25159122c5ec74baa062adf3590cf70cd1da8cbb98452",
+    "js/naming-ions-major.js": "e7f80b90e7571a32ffb2575e9a0db28a23849a2a7607efa7c40c334cd22a754f",
+    "js/naming-pbsi-major.js": "d709c3f2a7feedab28518b69e9f9e1232f59dd6e046749bab66fdff89eb97ebc",
+    "js/naming-rings-major.js": "822d5e22c274f2a797b9a004948ffc74ca4fc34705222eaabddeac7d33bb6097",
+    "js/naming-rings.js": "ea973193d8671ef74ca2ee6e2e052ec54d0a41990b202fa631a0e6498da176be",
+    "js/naming-rings2.js": "c606c7b32a782f1df61efe2f1b0f624f6c8281d0cd039275e59902dc4b29cde7",
+    "js/naming-vb.js": "e6cb890ae9e0da1547491e1a8d50ae1518ad3131443ec9db8a71170bc0703e50",
+    "js/naming-worker.js": "e81abc9cb9c2dbb1fc0e902017fabbdf1c1ffe3bc4d04971d1e94a31b98f62bf",
+    "js/naming.js": "f8cf79f24cf8149c29f9014b85c0e1f3328975867b095a5ea2d2f464798daf27",
+    "js/rdkit.js": "82ab5c0f2399f5b85a3f0c50f39a43eecfa86311a5a5575ee5e00aa914d5af8f",
+    "js/recovery.js": "24081b36de3b4fef8710e773f0707df761b70642c643732a71e6eb24167e8ee1",
+    "js/render.js": "a48c67e0c7a8a8133b613572106bd411f73da3795971fce1980fb256b9b037e1",
+    "js/smiles.js": "4942f17f7dc0961eb07dc77dc3d0113cba340e45a51596ce7c968dcddd465431",
+    "js/styles.js": "9b941df26f4f53fd9d3440bc37aaf0e3b7eee478a4f41682479f398bc13d04f5",
+    "js/svgout.js": "6bed0886d0580c21922c7b50a3f0ccc607b5c7430709060ad46ca638a352509b",
+    "js/templates.js": "01b2c29592822ce0edbc7da3ab4cd501d0600eda7d52b97adea317294b110fdf",
+    "js/textmetrics.js": "79fe46547ee247f6f1a791d8a3089122c096306ef8927aa168d24f368f3e50f0",
+    "js/ui.js": "57ce622db30ae3efe1fbbae377d5a71c5f3ccdb4042cd0f5323c0e90da648217",
+    "js/usertemplates.js": "352c7d75a2e34cdde89ce1e799306b9d3f9b234dee81bea8aae9c1a98f77b107",
+    "js/util.js": "f660b3335a5ca1b68fb45a92928d83402be2b4ddb76301b5146a7acb3bdf0256",
+    "lib/RDKit_minimal.js": "ac559efda84efaa0936c89aa55a5520070a57e99ccc452a3ab2c1dc8b47ea108",
+    "lib/RDKit_minimal.wasm": "81e989437cb3f5f6142536c8162f6582f313e5cc12a2dbc784d2058283364b78"
+  },
+  "sourceChanged": [],
+  "rows": [
+    {
+      "id": "si-isotope-wrong",
+      "file": "si-isotope-wrong.chemdoc",
+      "smiles": "[13CH3][SiH2]OC",
+      "lang": "en",
+      "expectedStale": "rules",
+      "oldResult": {
+        "ok": true,
+        "name": "methoxy(¹³C)methylsilane",
+        "notes": [],
+        "meta": {
+          "zhUnverified": []
+        },
+        "version": 7,
+        "engine": "OpenDraw 1.0.28"
+      },
+      "oldBinding": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "src": {
+          "key": "2cb3728c8566a0e4",
+          "topo": "644bff032c658379",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CO[SiH2][13CH3]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 7,
+        "eng": "OpenDraw 1.0.28"
+      },
+      "textId": 8
+    },
+    {
+      "id": "si-isotope-other-connectivity-correct",
+      "file": "si-isotope-other-connectivity-correct.chemdoc",
+      "smiles": "CO[13CH2][SiH3]",
+      "lang": "en",
+      "expectedStale": null,
+      "oldResult": {
+        "ok": true,
+        "name": "[methoxy(¹³C)methyl]silane",
+        "notes": [],
+        "meta": {
+          "zhUnverified": []
+        },
+        "version": 7,
+        "engine": "OpenDraw 1.0.28"
+      },
+      "oldBinding": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "src": {
+          "key": "2dd4e829669255f4",
+          "topo": "145c9d99238ba0b8",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CO[13CH2][SiH3]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 7,
+        "eng": "OpenDraw 1.0.28"
+      },
+      "textId": 8
+    },
+    {
+      "id": "sulfate-numeric-wrong",
+      "file": "sulfate-numeric-wrong.chemdoc",
+      "smiles": "CCCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCCC",
+      "lang": "zh",
+      "expectedStale": "rules",
+      "oldResult": {
+        "ok": true,
+        "name": "硫酸二十二酯",
+        "notes": [],
+        "meta": {
+          "zhUnverified": []
+        },
+        "version": 7,
+        "engine": "OpenDraw 1.0.28"
+      },
+      "oldBinding": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "src": {
+          "key": "8cfbbbb97aabefad",
+          "topo": "688f7d77fb8441b2",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CCCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCCC",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 7,
+        "eng": "OpenDraw 1.0.28"
+      },
+      "textId": 58
+    },
+    {
+      "id": "sulfate-short-correct",
+      "file": "sulfate-short-correct.chemdoc",
+      "smiles": "CCOS(=O)(=O)OCC",
+      "lang": "zh",
+      "expectedStale": null,
+      "oldResult": {
+        "ok": true,
+        "name": "硫酸二乙酯",
+        "notes": [],
+        "meta": {
+          "zhUnverified": []
+        },
+        "version": 7,
+        "engine": "OpenDraw 1.0.28"
+      },
+      "oldBinding": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "src": {
+          "key": "9007a7cf187231f3",
+          "topo": "9a7f6fd1c58d5ee3",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CCOS(=O)(=O)OCC",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 7,
+        "eng": "OpenDraw 1.0.28"
+      },
+      "textId": 18
+    },
+    {
+      "id": "macro-placeholder-en",
+      "file": "macro-placeholder-en.chemdoc",
+      "smiles": "O1CCOCCOCCOCCOCCOCCOCCOCCOCCOCCOCC1",
+      "lang": "en",
+      "expectedStale": "rules",
+      "oldResult": {
+        "ok": true,
+        "name": "1,4,7,10,13,16,19,22,25,28,31-undefinedoxacyclotritriacontane",
+        "notes": [],
+        "meta": {
+          "zhUnverified": []
+        },
+        "version": 7,
+        "engine": "OpenDraw 1.0.28"
+      },
+      "oldBinding": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "src": {
+          "key": "eed54a38bfa9c085",
+          "topo": "b47480dcc288d8e4",
+          "geo": "488bdcb81aee8d83",
+          "smi": "C1COCCOCCOCCOCCOCCOCCOCCOCCOCCOCCO1",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 7,
+        "eng": "OpenDraw 1.0.28"
+      },
+      "textId": 67
+    },
+    {
+      "id": "macro-placeholder-zh",
+      "file": "macro-placeholder-zh.chemdoc",
+      "smiles": "O1CCOCCOCCOCCOCCOCCOCCOCCOCCOCCOCC1",
+      "lang": "zh",
+      "expectedStale": "rules",
+      "oldResult": {
+        "ok": true,
+        "name": "1,4,7,10,13,16,19,22,25,28,31-undefined氧杂环三十三烷",
+        "notes": [],
+        "meta": {
+          "zhUnverified": [
+            "置换（氧杂、氮杂）写法"
+          ]
+        },
+        "version": 7,
+        "engine": "OpenDraw 1.0.28"
+      },
+      "oldBinding": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "src": {
+          "key": "eed54a38bfa9c085",
+          "topo": "b47480dcc288d8e4",
+          "geo": "488bdcb81aee8d83",
+          "smi": "C1COCCOCCOCCOCCOCCOCCOCCOCCOCCOCCO1",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 7,
+        "eng": "OpenDraw 1.0.28"
+      },
+      "textId": 67
+    }
+  ]
+}

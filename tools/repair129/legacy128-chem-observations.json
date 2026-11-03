@@ -1,0 +1,551 @@
+{
+  "scope": "Actual read-only1.0.28 outputs, copied only to test exact historical-format predicates; N–N old names are not declared chemical errors",
+  "rows": [
+    {
+      "id": "SiH2-isotope/en",
+      "smiles": "[13CH3][SiH2]OC",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "SiH2-isotope/zh",
+      "smiles": "[13CH3][SiH2]OC",
+      "lang": "zh",
+      "oldText": "甲氧基[(¹³C)甲基]硅烷",
+      "expectedIssue": false
+    },
+    {
+      "id": "SiH2-natural/en",
+      "smiles": "C[SiH2]OC",
+      "lang": "en",
+      "oldText": "methoxy(methyl)silane",
+      "expectedIssue": false
+    },
+    {
+      "id": "SiH2-natural/zh",
+      "smiles": "C[SiH2]OC",
+      "lang": "zh",
+      "oldText": "甲氧基(甲基)硅烷",
+      "expectedIssue": false
+    },
+    {
+      "id": "SiH2-other-connectivity/en",
+      "smiles": "CO[13CH2][SiH3]",
+      "lang": "en",
+      "oldText": "[methoxy(¹³C)methyl]silane",
+      "expectedIssue": false
+    },
+    {
+      "id": "SiH2-other-connectivity/zh",
+      "smiles": "CO[13CH2][SiH3]",
+      "lang": "zh",
+      "oldText": "[甲氧基(¹³C)甲基]硅烷",
+      "expectedIssue": false
+    },
+    {
+      "id": "SiH-Me-isotope/en",
+      "smiles": "[13CH3][SiH](C)OC",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methyl(methyl)silane",
+      "expectedIssue": true
+    },
+    {
+      "id": "SiH-Me-isotope/zh",
+      "smiles": "[13CH3][SiH](C)OC",
+      "lang": "zh",
+      "oldText": "甲氧基[(¹³C)甲基](甲基)硅烷",
+      "expectedIssue": false
+    },
+    {
+      "id": "SiH-Et-isotope/en",
+      "smiles": "[13CH3][SiH](CC)OC",
+      "lang": "en",
+      "oldText": "ethyl(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "SiH-Et-isotope/zh",
+      "smiles": "[13CH3][SiH](CC)OC",
+      "lang": "zh",
+      "oldText": "乙基(甲氧基)[(¹³C)甲基]硅烷",
+      "expectedIssue": false
+    },
+    {
+      "id": "SiH-OH-isotope/en",
+      "smiles": "[13CH3][SiH](O)OC",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methylsilanol",
+      "expectedIssue": true
+    },
+    {
+      "id": "SiH-OH-isotope/zh",
+      "smiles": "[13CH3][SiH](O)OC",
+      "lang": "zh",
+      "oldText": "甲氧基[(¹³C)甲基]硅醇",
+      "expectedIssue": false
+    },
+    {
+      "id": "SiH-OMe2-isotope/en",
+      "smiles": "[13CH3][SiH](OC)OC",
+      "lang": "en",
+      "oldText": "dimethoxy(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "SiH-OMe2-isotope/zh",
+      "smiles": "[13CH3][SiH](OC)OC",
+      "lang": "zh",
+      "oldText": "二甲氧基[(¹³C)甲基]硅烷",
+      "expectedIssue": false
+    },
+    {
+      "id": "SiH-NH2-isotope/en",
+      "smiles": "[13CH3][SiH](N)O",
+      "lang": "en",
+      "oldText": "amino(¹³C)methylsilanol",
+      "expectedIssue": true
+    },
+    {
+      "id": "SiH-NH2-isotope/zh",
+      "smiles": "[13CH3][SiH](N)O",
+      "lang": "zh",
+      "oldText": "氨基[(¹³C)甲基]硅醇",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C1-two/en",
+      "smiles": "COS(=O)(=O)OC",
+      "lang": "en",
+      "oldText": "dimethyl sulfate",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C1-two/zh",
+      "smiles": "COS(=O)(=O)OC",
+      "lang": "zh",
+      "oldText": "硫酸二甲酯",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C2-two/en",
+      "smiles": "CCOS(=O)(=O)OCC",
+      "lang": "en",
+      "oldText": "diethyl sulfate",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C2-two/zh",
+      "smiles": "CCOS(=O)(=O)OCC",
+      "lang": "zh",
+      "oldText": "硫酸二乙酯",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C10-two/en",
+      "smiles": "CCCCCCCCCCOS(=O)(=O)OCCCCCCCCCC",
+      "lang": "en",
+      "oldText": "didecyl sulfate",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C10-two/zh",
+      "smiles": "CCCCCCCCCCOS(=O)(=O)OCCCCCCCCCC",
+      "lang": "zh",
+      "oldText": "硫酸二癸酯",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C11-two/en",
+      "smiles": "CCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCC",
+      "lang": "en",
+      "oldText": "diundecyl sulfate",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C11-two/zh",
+      "smiles": "CCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCC",
+      "lang": "zh",
+      "oldText": "硫酸二十一酯",
+      "expectedIssue": true
+    },
+    {
+      "id": "sulfate/C12-two/en",
+      "smiles": "CCCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCCC",
+      "lang": "en",
+      "oldText": "didodecyl sulfate",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C12-two/zh",
+      "smiles": "CCCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCCC",
+      "lang": "zh",
+      "oldText": "硫酸二十二酯",
+      "expectedIssue": true
+    },
+    {
+      "id": "sulfate/C11-C12/en",
+      "smiles": "CCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCCC",
+      "lang": "en",
+      "oldText": "dodecyl undecyl sulfate",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C11-C12/zh",
+      "smiles": "CCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCCC",
+      "lang": "zh",
+      "oldText": "硫酸十二十一酯",
+      "expectedIssue": true
+    },
+    {
+      "id": "sulfate/C22-hydrogen/en",
+      "smiles": "CCCCCCCCCCCCCCCCCCCCCCOS(=O)(=O)O",
+      "lang": "en",
+      "oldText": "docosyl hydrogen sulfate",
+      "expectedIssue": false
+    },
+    {
+      "id": "sulfate/C22-hydrogen/zh",
+      "smiles": "CCCCCCCCCCCCCCCCCCCCCCOS(=O)(=O)O",
+      "lang": "zh",
+      "oldText": "硫酸氢二十二酯",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/acetyl/a/en",
+      "smiles": "N=CNNC(C)=O",
+      "lang": "en",
+      "oldText": "N-[(iminomethyl)amino]acetamide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/acetyl/a/zh",
+      "smiles": "N=CNNC(C)=O",
+      "lang": "zh",
+      "oldText": "N-[(氨亚基甲基)氨基]乙酰胺",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/acetyl/b/en",
+      "smiles": "CC(=O)NNC=N",
+      "lang": "en",
+      "oldText": "N′-acetylmethanimidohydrazide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/acetyl/b/zh",
+      "smiles": "CC(=O)NNC=N",
+      "lang": "zh",
+      "oldText": "N-(乙酰基氨基)甲脒",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/benzoyl/a/en",
+      "smiles": "N=CNNC(=O)c1ccccc1",
+      "lang": "en",
+      "oldText": "N-[(iminomethyl)amino]benzamide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/benzoyl/a/zh",
+      "smiles": "N=CNNC(=O)c1ccccc1",
+      "lang": "zh",
+      "oldText": "N-[(氨亚基甲基)氨基]苯甲酰胺",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/benzoyl/b/en",
+      "smiles": "O=C(NNC=N)c1ccccc1",
+      "lang": "en",
+      "oldText": "N′-benzoylmethanimidohydrazide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/benzoyl/b/zh",
+      "smiles": "O=C(NNC=N)c1ccccc1",
+      "lang": "zh",
+      "oldText": "N-(苯甲酰基氨基)甲脒",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/hydroxyacetyl/a/en",
+      "smiles": "N=CNNC(=O)CO",
+      "lang": "en",
+      "oldText": "2-hydroxy-N-[(iminomethyl)amino]acetamide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/hydroxyacetyl/a/zh",
+      "smiles": "N=CNNC(=O)CO",
+      "lang": "zh",
+      "oldText": "2-羟基-N-[(氨亚基甲基)氨基]乙酰胺",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/hydroxyacetyl/b/en",
+      "smiles": "OCC(=O)NNC=N",
+      "lang": "en",
+      "oldText": "N′-(hydroxyacetyl)methanimidohydrazide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/hydroxyacetyl/b/zh",
+      "smiles": "OCC(=O)NNC=N",
+      "lang": "zh",
+      "oldText": "N-[(羟基乙酰基)氨基]甲脒",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/chiral-lactyl/a/en",
+      "smiles": "N=CNNC(=O)[C@H](O)C",
+      "lang": "en",
+      "oldText": "(2R)-2-hydroxy-N-[(iminomethyl)amino]propanamide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/chiral-lactyl/a/zh",
+      "smiles": "N=CNNC(=O)[C@H](O)C",
+      "lang": "zh",
+      "oldText": "(R)-2-羟基-N-[(氨亚基甲基)氨基]丙酰胺",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/chiral-lactyl/b/en",
+      "smiles": "C[C@@H](O)C(=O)NNC=N",
+      "lang": "en",
+      "oldText": "N′-[(2R)-2-hydroxypropanoyl]methanimidohydrazide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/chiral-lactyl/b/zh",
+      "smiles": "C[C@@H](O)C(=O)NNC=N",
+      "lang": "zh",
+      "oldText": "N-{[(2R)-2-羟基丙酰基]氨基}甲脒",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/ordinary-hydrazide/a/en",
+      "smiles": "NNC(C)=O",
+      "lang": "en",
+      "oldText": "acetohydrazide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/ordinary-hydrazide/a/zh",
+      "smiles": "NNC(C)=O",
+      "lang": "zh",
+      "oldText": "乙酰肼",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/ordinary-hydrazide/b/en",
+      "smiles": "CC(=O)NN",
+      "lang": "en",
+      "oldText": "acetohydrazide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/ordinary-hydrazide/b/zh",
+      "smiles": "CC(=O)NN",
+      "lang": "zh",
+      "oldText": "乙酰肼",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/ordinary-amidrazone/a/en",
+      "smiles": "N=CNNC",
+      "lang": "en",
+      "oldText": "N′-methylmethanimidohydrazide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/ordinary-amidrazone/a/zh",
+      "smiles": "N=CNNC",
+      "lang": "zh",
+      "oldText": "N-(甲基氨基)甲脒",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/ordinary-amidrazone/b/en",
+      "smiles": "CNNC=N",
+      "lang": "en",
+      "oldText": "N′-methylmethanimidohydrazide",
+      "expectedIssue": false
+    },
+    {
+      "id": "nn/ordinary-amidrazone/b/zh",
+      "smiles": "CNNC=N",
+      "lang": "zh",
+      "oldText": "N-(甲基氨基)甲脒",
+      "expectedIssue": false
+    },
+    {
+      "id": "ring-0-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2ccccc2c1",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methyl(naphthalen-2-yl)silane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-1-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2ncccc2c1",
+      "lang": "en",
+      "oldText": "6-[methoxy(¹³C)methylsilyl]quinoline",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-2-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2[nH]ccc2c1",
+      "lang": "en",
+      "oldText": "5-[methoxy(¹³C)methylsilyl]-1H-indole",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-3-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2occc2c1",
+      "lang": "en",
+      "oldText": "(1-benzofuran-5-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-4-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2sccc2c1",
+      "lang": "en",
+      "oldText": "(1-benzothiophen-5-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-5-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2nc[nH]c2c1",
+      "lang": "en",
+      "oldText": "6-[methoxy(¹³C)methylsilyl]-1H-benzimidazole",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-6-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2cc3ccccc3cc2c1",
+      "lang": "en",
+      "oldText": "(anthracen-2-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-7-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2c(c1)ccc1ccccc12",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methyl(phenanthren-2-yl)silane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-8-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2oc3ccccc3c2c1",
+      "lang": "en",
+      "oldText": "(dibenzo[b,d]furan-2-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-9-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2c(c1)sc1ccccc12",
+      "lang": "en",
+      "oldText": "(dibenzo[b,d]thiophen-3-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-10-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2c(c1)cc1ccc3cccc4ccc2c1c34",
+      "lang": "en",
+      "oldText": "(benzo[pqr]tetraphen-8-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-11-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CCC2CCCCC2C1",
+      "lang": "en",
+      "oldText": "(decahydronaphthalen-2-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-12-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CC2CCC1C2",
+      "lang": "en",
+      "oldText": "(bicyclo[2.2.1]heptan-2-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-13-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CC2CCC1CC2",
+      "lang": "en",
+      "oldText": "(bicyclo[2.2.2]octan-2-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-14-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CC2CCC1C2=O",
+      "lang": "en",
+      "oldText": "2-[methoxy(¹³C)methylsilyl]bicyclo[2.2.1]heptan-7-one",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-15-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CC2C3CC1CC(C2)C3",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methyl(octahydro-1H-2,5-methanoinden-6-yl)silane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-16-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CC2(C1)CCCC2",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methyl(spiro[3.4]octan-2-yl)silane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-17-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CCC2(CC1)CCCCC2",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methyl(spiro[5.5]undecan-3-yl)silane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-18-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CCC2(CC1)CCC1(CC2)CCCC1",
+      "lang": "en",
+      "oldText": "[dispiro[4.2.5⁸.2⁵]pentadecan-11-yl](methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-19-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CCC2(CC1)c1ccccc1-c1ccccc12",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methyl[spiro[cyclohexane-1,9′-fluoren]-4-yl]silane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-20-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CC2(CC1)CC1(CC2)CCCCC1",
+      "lang": "en",
+      "oldText": "[dispiro[4.1.5⁷.2⁵]tetradecan-2-yl](methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-21-10/en",
+      "smiles": "[13CH3][SiH](OC)c1ccc2c(c1)C1(CCCCC1)c1ccccc1-2",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methyl[spiro[cyclohexane-1,9′-fluoren]-2′-yl]silane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-22-10/en",
+      "smiles": "[13CH3][SiH](OC)C1CC2OC3CCC(C1)C23",
+      "lang": "en",
+      "oldText": "methoxy(¹³C)methyl[2-oxatricyclo[4.3.1.0³,¹⁰]decan-8-yl]silane",
+      "expectedIssue": true
+    },
+    {
+      "id": "ring-23-10/en",
+      "smiles": "[13CH3][SiH](OC)c1cc2c(cc1)CCc1ccccc1-2",
+      "lang": "en",
+      "oldText": "(9,10-dihydrophenanthren-3-yl)(methoxy)(¹³C)methylsilane",
+      "expectedIssue": true
+    }
+  ]
+}

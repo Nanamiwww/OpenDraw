@@ -1,0 +1,350 @@
+{
+  "at": "2026-11-01T18:57:39.632050",
+  "baselineMatrixSHA256": "96cf30ae8a2be88e0456412727b45fcea6171ba2616177d255e20ccbd2fa2786",
+  "changes": [
+    {
+      "id": "B-iso-lactam-base",
+      "original": {
+        "en": "2,3-dihydrospiro[isoindole-1,9′-xanthen]-3-one",
+        "zh": "2,3-二氢螺[异吲哚-1,9′-呫吨]-3-酮"
+      },
+      "acceptedExact": {
+        "en": "spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "B-iso-lactam-diOH",
+      "original": {
+        "en": "3′,6′-dihydroxy-2,3-dihydrospiro[isoindole-1,9′-xanthen]-3-one",
+        "zh": "3′,6′-二羟基-2,3-二氢螺[异吲哚-1,9′-呫吨]-3-酮"
+      },
+      "acceptedExact": {
+        "en": "3′,6′-dihydroxy-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "3′,6′-二羟基-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "B-iso-lactam-diOMe",
+      "original": {
+        "en": "3′,6′-dimethoxy-2,3-dihydrospiro[isoindole-1,9′-xanthen]-3-one",
+        "zh": "3′,6′-二甲氧基-2,3-二氢螺[异吲哚-1,9′-呫吨]-3-酮"
+      },
+      "acceptedExact": {
+        "en": "3′,6′-dimethoxy-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "3′,6′-二甲氧基-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "B-iso-lactam-Cl",
+      "original": {
+        "en": "5-chloro-2,3-dihydrospiro[isoindole-1,9′-xanthen]-3-one",
+        "zh": "5-氯-2,3-二氢螺[异吲哚-1,9′-呫吨]-3-酮"
+      },
+      "acceptedExact": {
+        "en": "5-chloro-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "5-氯-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "B-iso-lactam-Me",
+      "original": {
+        "en": "5-methyl-2,3-dihydrospiro[isoindole-1,9′-xanthen]-3-one",
+        "zh": "5-甲基-2,3-二氢螺[异吲哚-1,9′-呫吨]-3-酮"
+      },
+      "acceptedExact": {
+        "en": "5-methyl-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "5-甲基-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "B-iso-lactam-amino",
+      "original": {
+        "en": "3′-amino-2,3-dihydrospiro[isoindole-1,9′-xanthen]-3-one",
+        "zh": "3′-氨基-2,3-二氢螺[异吲哚-1,9′-呫吨]-3-酮"
+      },
+      "acceptedExact": {
+        "en": "3′-amino-spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "3′-氨基-螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "B-iso-lactam-13C",
+      "original": {
+        "en": "2,3-dihydro(3-¹³C)spiro[isoindole-1,9′-xanthen]-3-one",
+        "zh": "2,3-二氢(3-¹³C)螺[异吲哚-1,9′-呫吨]-3-酮"
+      },
+      "acceptedExact": {
+        "en": "(3-¹³C)spiro[isoindole-1,9′-xanthen]-3(2H)-one",
+        "zh": "(3-¹³C)螺[异吲哚-1,9′-呫吨]-3(2H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: N2-H follows introduction of carbonyl at C3; added-H spelling is an exact rule-derived alternative to the frozen dihydro name."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "B-indole-lactam-base",
+      "original": {
+        "en": "1,2-dihydrospiro[indole-3,9′-xanthen]-2-one",
+        "zh": "1,2-二氢螺[吲哚-3,9′-呫吨]-2-酮"
+      },
+      "acceptedExact": {
+        "en": "spiro[indole-3,9′-xanthen]-2(1H)-one",
+        "zh": "螺[吲哚-3,9′-呫吨]-2(1H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: carbonyl C2, hydrogen N1; both frozen hydro and this added-H name are retained exactly."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "B-indole-lactam-diOH",
+      "original": {
+        "en": "3′,6′-dihydroxy-1,2-dihydrospiro[indole-3,9′-xanthen]-2-one",
+        "zh": "3′,6′-二羟基-1,2-二氢螺[吲哚-3,9′-呫吨]-2-酮"
+      },
+      "acceptedExact": {
+        "en": "3′,6′-dihydroxy-spiro[indole-3,9′-xanthen]-2(1H)-one",
+        "zh": "3′,6′-二羟基-螺[吲哚-3,9′-呫吨]-2(1H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: carbonyl C2, hydrogen N1; both frozen hydro and this added-H name are retained exactly."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "B-indole-lactam-diOMe",
+      "original": {
+        "en": "3′,6′-dimethoxy-1,2-dihydrospiro[indole-3,9′-xanthen]-2-one",
+        "zh": "3′,6′-二甲氧基-1,2-二氢螺[吲哚-3,9′-呫吨]-2-酮"
+      },
+      "acceptedExact": {
+        "en": "3′,6′-dimethoxy-spiro[indole-3,9′-xanthen]-2(1H)-one",
+        "zh": "3′,6′-二甲氧基-螺[吲哚-3,9′-呫吨]-2(1H)-酮"
+      },
+      "rules": [
+        "IUPAC P-14.7.2",
+        "CCS2017 2.3 printed43 PDF69: carbonyl C2, hydrogen N1; both frozen hydro and this added-H name are retained exactly."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "A-open-phenyl-ylium",
+      "original": {
+        "en": "3,6-dihydroxy-9-phenylxanthen-9-ylium",
+        "zh": "3,6-二羟基-9-苯基呫吨-9-基正离子"
+      },
+      "acceptedExact": {
+        "en": "3,6-dihydroxy-9-phenyl9H-xanthen-9-ylium",
+        "zh": "3,6-二羟基-9-苯基9H-呫吨-9-基正离子"
+      },
+      "rules": [
+        "IUPAC P-14.7.1/P-71.2.1/P-25.7.1.3: explicit 9H parent hydrogen or its retained-parent omission; cation suffix removes hydride and 9-aryl replaces the other H.",
+        "CCS2017 6.7.2 printed265 PDF291; 1.3.5.4 numeric salt separator retained."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "A-open-phenyl-ylium-Cl",
+      "original": {
+        "en": "3,6-dihydroxy-9-phenylxanthen-9-ylium chloride",
+        "zh": "氯化3,6-二羟基-9-苯基呫吨-9-基正离子"
+      },
+      "acceptedExact": {
+        "en": "3,6-dihydroxy-9-phenyl9H-xanthen-9-ylium chloride",
+        "zh": "氯化-3,6-二羟基-9-苯基9H-呫吨-9-基正离子"
+      },
+      "rules": [
+        "IUPAC P-14.7.1/P-71.2.1/P-25.7.1.3: explicit 9H parent hydrogen or its retained-parent omission; cation suffix removes hydride and 9-aryl replaces the other H.",
+        "CCS2017 6.7.2 printed265 PDF291; 1.3.5.4 numeric salt separator retained."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "A-open-carboxyphenyl-ylium",
+      "original": {
+        "en": "9-(2-carboxyphenyl)-3,6-dihydroxyxanthen-9-ylium",
+        "zh": "9-(2-羧基苯基)-3,6-二羟基呫吨-9-基正离子"
+      },
+      "acceptedExact": {
+        "en": "9-(2-carboxyphenyl)-3,6-dihydroxy9H-xanthen-9-ylium",
+        "zh": "9-(2-羧基苯基)-3,6-二羟基9H-呫吨-9-基正离子"
+      },
+      "rules": [
+        "IUPAC P-14.7.1/P-71.2.1/P-25.7.1.3: explicit 9H parent hydrogen or its retained-parent omission; cation suffix removes hydride and 9-aryl replaces the other H.",
+        "CCS2017 6.7.2 printed265 PDF291; 1.3.5.4 numeric salt separator retained."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "A-open-carboxyphenyl-ylium-Cl",
+      "original": {
+        "en": "9-(2-carboxyphenyl)-3,6-dihydroxyxanthen-9-ylium chloride",
+        "zh": "氯化9-(2-羧基苯基)-3,6-二羟基呫吨-9-基正离子"
+      },
+      "acceptedExact": {
+        "en": "9-(2-carboxyphenyl)-3,6-dihydroxy9H-xanthen-9-ylium chloride",
+        "zh": "氯化-9-(2-羧基苯基)-3,6-二羟基9H-呫吨-9-基正离子"
+      },
+      "rules": [
+        "IUPAC P-14.7.1/P-71.2.1/P-25.7.1.3: explicit 9H parent hydrogen or its retained-parent omission; cation suffix removes hydride and 9-aryl replaces the other H.",
+        "CCS2017 6.7.2 printed265 PDF291; 1.3.5.4 numeric salt separator retained."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "A-open-quinone-olate",
+      "original": {
+        "en": "9-(2-carboxyphenyl)-6-oxo-6H-xanthen-3-olate",
+        "zh": "9-(2-羧基苯基)-6-氧亚基-6H-呫吨-3-醇根离子"
+      },
+      "acceptedExact": {
+        "en": "9-(2-carboxyphenyl)-3-oxo-3H-xanthen-6-olate",
+        "zh": "9-(2-羧基苯基)-3-氧亚基-3H-呫吨-6-醇根离子"
+      },
+      "rules": [
+        "IUPAC P-14.4(b): lowest indicated parent hydrogen precedes suffix numbering. Frozen 6H form is graph-equivalent but not the selected numbering.",
+        "CCS2017 2.3/3.5 parent numbering; existing 1.0.34 result is a control, not new coverage."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    },
+    {
+      "id": "A-open-quinone-olate-Na",
+      "original": {
+        "en": "sodium 9-(2-carboxyphenyl)-6-oxo-6H-xanthen-3-olate",
+        "zh": "9-(2-羧基苯基)-6-氧亚基-6H-呫吨-3-醇钠"
+      },
+      "acceptedExact": {
+        "en": "sodium 9-(2-carboxyphenyl)-3-oxo-3H-xanthen-6-olate",
+        "zh": "9-(2-羧基苯基)-3-氧亚基-3H-呫吨-6-醇钠"
+      },
+      "rules": [
+        "IUPAC P-14.4(b): lowest indicated parent hydrogen precedes suffix numbering. Frozen 6H form is graph-equivalent but not the selected numbering.",
+        "CCS2017 2.3/3.5 parent numbering; existing 1.0.34 result is a control, not new coverage."
+      ],
+      "englishIndependentGraphProof": "repair135/first-actual-opsin-identity.json; all62 graphs equal",
+      "status": "rule-adjudicated alternative or numbering correction; original immutable"
+    }
+  ],
+  "additionalCases": [
+    {
+      "id": "C-boron-hydroxy",
+      "smiles": "C[B-](O)(O)O.[Na+]",
+      "en": "sodium trihydroxy(methyl)boranuide",
+      "zh": "三羟基·甲基合硼(III)酸钠",
+      "rules": [
+        "CCS2017 6.7.3 printed268 PDF294 defines substituted boranuide anion; printed248 explicitly defers B inorganic nomenclature.",
+        "Supplemental Zhejiang University of Science and Technology primary course 9.1.3 PDFpage2: inorganic ligands first; count/ligand/合/central oxidation state/酸/cation. The explicit four anionic ligands give B(III), one -1 anion and Na+. This is a rule-derived coordination name, not an asserted CCS2017 verbatim example."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    },
+    {
+      "id": "C-boron-methoxy",
+      "smiles": "CO[B-](OC)(OC)OC.[Na+]",
+      "en": "sodium tetramethoxyboranuide",
+      "zh": "四甲氧基合硼(III)酸钠",
+      "rules": [
+        "CCS2017 6.3.2 printed190 PDF216 alkoxy prefix; 6.7.3 printed268 PDF294 boranuide.",
+        "Supplemental primary coordination rules 9.1.3 PDFpage2: four methoxide ligands, B(III), acid-anion before sodium. No ligand proton added."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    },
+    {
+      "id": "C-phosphate-repeat",
+      "smiles": "[Ca+2].COP(=O)(OC)[O-].COP(=O)(OC)[O-]",
+      "en": "calcium bis(dimethyl phosphate)",
+      "zh": "双(磷酸二甲酯根)钙",
+      "rules": [
+        "CCS2017 1.2.3.5 printed13 PDF39 root denotes ionic unit; 1.3.2.2 printed14 PDF40 complex multiplier; 6.5.4 printed228-230 PDF254-256.",
+        "Two distinct dimethyl phosphate anions, each esterified at two O atoms and with one O−, balanced by one Ca2+. Group complete ester anion as 双(...根), preventing confusion with one diphosphate skeleton or four ester sites on a single P. This compositional assembly is derived, not a quoted example."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    },
+    {
+      "id": "C-acid-O18-hydroxy",
+      "smiles": "CC(=O)[18OH]",
+      "en": "(hydroxy-¹⁸O)acetic acid",
+      "zh": "(羟基-¹⁸O)乙酸",
+      "rules": [
+        "IUPAC P-82.6.3.1 word locant for unnumbered oxygen (general name, not PIN).",
+        "CCS2017 9.2.2 printed441-442 PDF467-468 isotope before affected name part, with actual position; 6.3.1 hydroxy root. The neutral O with one H and one C single bond owns the label."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    },
+    {
+      "id": "C-acid-O18-carbonyl",
+      "smiles": "CC(=[18O])O",
+      "en": "(carbonyl-¹⁸O)acetic acid",
+      "zh": "(羰基-¹⁸O)乙酸",
+      "rules": [
+        "IUPAC P-82.6.3.1 word locant; CCS2017 9.2.2 printed441-442 PDF467-468.",
+        "The O with a C double bond and no H owns the label. This cannot be coalesced with hydroxyl18O or inferred from formula."
+      ],
+      "expected": "name",
+      "family": "five-historical-Chinese-targets",
+      "preImplementationOfThisClosure": true
+    }
+  ],
+  "sources": {
+    "ccs2017": "CCS 2017《有机化合物命名原则》",
+    "coordination": "https://zlq.zust.edu.cn/__local/7/83/5C/BE9DF5D383757D940C18D589DC8_42A7FD4C_2C22E.pdf?e=.pdf"
+  },
+  "qualification": "Rules were read directly by the implementing agent. This is not independent human certification, not a PIN guarantee; final frozen release still requires independent agent audit."
+}

@@ -1,0 +1,10 @@
+{
+  "test": "tools/test_modal_toasts.cjs centre()",
+  "old": "Toast centred in full canvasWrap bounds; the fixed sidebar used to occupy a separate layout column.",
+  "new": "Canvas extends underneath floating inspector. Toast centred in the unobscured full-height region to its left (12 px gap), or full width when hidden. Expected coordinates are independently measured from DOM bounds.",
+  "reason": "User-requested floating panel requires automatic content and notices to avoid the overlay. Modal hide/restore, no jumping, focus, pointer and scroll assertions remain unchanged.",
+  "initialRun": "12 pass / 5 fail, all five the old centring expectation; no page exceptions. Initial logs retained.",
+  "otherFixtureRefresh": "Go cross-layer test correctly rejected the old 1.0.32 frontend payload after editor.js changed. Recapture actual 1.0.33 frontend output before rerunning; do not remove hash guard.",
+  "focusWait": "Second modal run: 16 pass / 1 focus assertion failure at its fixed 30 ms sample. Product focuses asynchronously with setTimeout. Test now waits at most 1 second for focus to enter the dialog before asserting; no product focus code changed, and the first failure is retained.",
+  "supersededIn134": "User now explicitly requests full canvas centre for empty-state and notices, invariant under inspector hide/show/resize. Earlier unobscured-region expectation is historical."
+}

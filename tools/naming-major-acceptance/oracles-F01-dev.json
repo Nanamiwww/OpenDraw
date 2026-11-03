@@ -1,0 +1,201 @@
+{
+  "package": "F01",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-66.4",
+    "CCS2017 printed145/PDF171; existing organic parent and prefix chapters"
+  ],
+  "cases": [
+    {
+      "id": "F01-C01",
+      "smiles": "CCC(C)O",
+      "en": "butan-2-ol",
+      "zh": "丁-2-醇",
+      "role": "control",
+      "family": "existing-basic-N-organic-control",
+      "bad": [
+        "butan-1-ol"
+      ],
+      "badZh": [
+        "丁-1-醇"
+      ],
+      "proof": "Explicit existing ordinary organic naming control; parent/substituent rules P6 and CCS2017; chemistry-changing wrong answers are replaced below."
+    },
+    {
+      "id": "F01-C02",
+      "smiles": "CC(C)(C)N",
+      "en": "2-methylpropan-2-amine",
+      "zh": "2-甲基丙-2-胺",
+      "role": "control",
+      "family": "existing-basic-N-organic-control",
+      "bad": [
+        "2-methylpropan-1-amine"
+      ],
+      "badZh": [
+        "2-甲基丙-1-胺"
+      ],
+      "proof": "Explicit existing ordinary organic naming control; parent/substituent rules P6 and CCS2017; chemistry-changing wrong answers are replaced below."
+    },
+    {
+      "id": "F01-C03",
+      "smiles": "CCC(=O)NC",
+      "en": "N-methylpropanamide",
+      "zh": "N-甲基丙酰胺",
+      "role": "control",
+      "family": "existing-basic-N-organic-control",
+      "bad": [
+        "N-ethylpropanamide"
+      ],
+      "badZh": [
+        "N-乙基丙酰胺"
+      ],
+      "proof": "Explicit existing ordinary organic naming control; parent/substituent rules P6 and CCS2017; chemistry-changing wrong answers are replaced below."
+    },
+    {
+      "id": "F01-C04",
+      "smiles": "N#CCCC",
+      "en": "butanenitrile",
+      "zh": "丁腈",
+      "role": "control",
+      "family": "existing-basic-N-organic-control",
+      "bad": [
+        "propanenitrile"
+      ],
+      "badZh": [
+        "丙腈"
+      ],
+      "proof": "Explicit existing ordinary organic naming control; parent/substituent rules P6 and CCS2017; chemistry-changing wrong answers are replaced below."
+    },
+    {
+      "id": "F01-C05",
+      "smiles": "CCCCC(=O)O",
+      "en": "pentanoic acid",
+      "zh": "戊酸",
+      "role": "control",
+      "family": "existing-basic-N-organic-control",
+      "bad": [
+        "butanoic acid"
+      ],
+      "badZh": [
+        "丁酸"
+      ],
+      "proof": "Explicit existing ordinary organic naming control; parent/substituent rules P6 and CCS2017; chemistry-changing wrong answers are replaced below."
+    },
+    {
+      "id": "F01-C06",
+      "smiles": "O=CNC",
+      "en": "N-methylformamide",
+      "zh": "N-甲基甲酰胺",
+      "role": "control",
+      "family": "existing-basic-N-organic-control",
+      "bad": [
+        "N,N-dimethylformamide"
+      ],
+      "badZh": [
+        "N,N-二甲基甲酰胺"
+      ],
+      "proof": "Explicit existing ordinary organic naming control; parent/substituent rules P6 and CCS2017; chemistry-changing wrong answers are replaced below."
+    },
+    {
+      "id": "F01-C07",
+      "smiles": "O=C(N)C1CCCC1",
+      "en": "cyclopentanecarboxamide",
+      "zh": "环戊烷甲酰胺",
+      "role": "control",
+      "family": "existing-basic-N-organic-control",
+      "bad": [
+        "cyclohexanecarboxamide"
+      ],
+      "badZh": [
+        "环己烷甲酰胺"
+      ],
+      "proof": "Explicit existing ordinary organic naming control; parent/substituent rules P6 and CCS2017; chemistry-changing wrong answers are replaced below."
+    },
+    {
+      "id": "F01-C08",
+      "smiles": "COc1ccccc1O",
+      "en": "2-methoxyphenol",
+      "zh": "2-甲氧基苯酚",
+      "role": "control",
+      "family": "existing-basic-N-organic-control",
+      "bad": [
+        "3-methoxyphenol"
+      ],
+      "badZh": [
+        "3-甲氧基苯酚"
+      ],
+      "proof": "Explicit existing ordinary organic naming control; parent/substituent rules P6 and CCS2017; chemistry-changing wrong answers are replaced below."
+    },
+    {
+      "id": "F01-R01",
+      "smiles": "NC(=N)C(CC(N)=N)C(N)=N",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "three-amidine-centres",
+      "proof": "Explicit fixed F01/adjacent product boundary: max two acyclic C=N cores, one amidrazone; no formazan network, radicals, unhandled charge pattern, or P=C/S=N."
+    },
+    {
+      "id": "F01-R02",
+      "smiles": "N=C(N)CC(N)=NCC(N)=N",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "three-amidine-imidate-centres",
+      "proof": "Explicit fixed F01/adjacent product boundary: max two acyclic C=N cores, one amidrazone; no formazan network, radicals, unhandled charge pattern, or P=C/S=N."
+    },
+    {
+      "id": "F01-R03",
+      "smiles": "NN=C(N)CCC(N)=NN",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "two-amidrazone-centres",
+      "proof": "Explicit fixed F01/adjacent product boundary: max two acyclic C=N cores, one amidrazone; no formazan network, radicals, unhandled charge pattern, or P=C/S=N."
+    },
+    {
+      "id": "F01-R04",
+      "smiles": "NN=C(N)N=NN",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "formazan-like-N-network",
+      "proof": "Explicit fixed F01/adjacent product boundary: max two acyclic C=N cores, one amidrazone; no formazan network, radicals, unhandled charge pattern, or P=C/S=N."
+    },
+    {
+      "id": "F01-R05",
+      "smiles": "N=C([N-])N",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "guanidinide-outside-ion-boundary",
+      "proof": "Explicit fixed F01/adjacent product boundary: max two acyclic C=N cores, one amidrazone; no formazan network, radicals, unhandled charge pattern, or P=C/S=N."
+    },
+    {
+      "id": "F01-R06",
+      "smiles": "C[N-]N=C(N)C",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "charged-amidrazone",
+      "proof": "Explicit fixed F01/adjacent product boundary: max two acyclic C=N cores, one amidrazone; no formazan network, radicals, unhandled charge pattern, or P=C/S=N."
+    },
+    {
+      "id": "F01-R07",
+      "smiles": "[NH]C(=N)C",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "radical-amidine",
+      "proof": "Explicit fixed F01/adjacent product boundary: max two acyclic C=N cores, one amidrazone; no formazan network, radicals, unhandled charge pattern, or P=C/S=N."
+    },
+    {
+      "id": "F01-R08",
+      "smiles": "CN=S(C)C",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "S=N-outside-boundary",
+      "proof": "Explicit fixed F01/adjacent product boundary: max two acyclic C=N cores, one amidrazone; no formazan network, radicals, unhandled charge pattern, or P=C/S=N."
+    },
+    {
+      "id": "F01-R09",
+      "smiles": "C=P(C)C",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "P=C-outside-boundary",
+      "proof": "Explicit fixed F01/adjacent product boundary: max two acyclic C=N cores, one amidrazone; no formazan network, radicals, unhandled charge pattern, or P=C/S=N."
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+// Chemistry on the drawing: implicit hydrogens, valence checks, rings,
+// formulae, masses and elemental analysis.
+
+import { ELEMENTS, isotopeMass } from './elements.js';
+import { escapeHtml } from './util.js';
+import { valenceList } from './smiles.js';
+import { resolveAbbr, abbrComposition, parseLabel, formulaComposition } from './abbrev.js';
+
+const cache = new WeakMap();
+
+// What an atom stands for chemically.
+export function atomKind(a) {
+  if (!a.label) return { kind: 'element' };
+  const ab = resolveAbbr(a.label);
+  if (ab) return { kind: 'abbr', abbr: ab };
+  const p = parseLabel(a.label);
+  if (p && p.kind === 'formula') return { kind: 'formula', counts: p.counts };
+  return { kind: 'generic' };
+}
+
+function bondValence(b) { return b.order || 1; }
+
+export function analyze(doc) {
+  const c = cache.get(doc);
+  if (c && c.version === doc.version) return c;
+  const info = new Map();
+  for (const a of doc.atoms.values()) {
+    let sum = 0;
+    for (const bid of doc.bondIdsOf(a.id)) sum += bondValence(doc.bonds.get(bid));
+    const k = atomKind(a);
+    const rec = { bondSum: sum, kind: k.kind, h: 0, err: false, warn: null };
+    if (k.kind === 'element') {
+      const vl = valenceList(a.el, a.charge || 0);
+      const rad = a.rad === 1 ? 1 : a.rad === 2 ? 2 : 0;
+      if (a.hc != null) {
+        rec.h = a.hc;
+        if (vl && vl.length && sum + a.hc + rad > Math.max(...vl)) rec.err = true;
+      } else if (vl && vl.length) {
+        let h = null;
+        for (const v of vl) if (v >= sum + rad) { h = v - sum - rad; break; }
+        if (h == null) { rec.err = true; h = 0; }
+        rec.h = h;
+      } else {
+        rec.h = 0; // metals etc.: no implicit hydrogens
+      }
+    } else if (k.kind === 'abbr') {
+      if (sum > 1) rec.warn = '缩写基团连接了多个键';
+    } else if (k.kind === 'generic') {
+      rec.warn = '未定义的基团';
+    }
+    info.set(a.id, rec);
+  }
+  const rings = perceiveRings(doc);
+  const res = { version: doc.version, info, rings };
+  cache.set(doc, res);
+  return res;
+}
+
+// A double bond of unknown cis / trans (stereo 'either') is drawn crossed,
+// except where cis / trans cannot be told apart in the drawing anyway:
+//   'small': in a ring of fewer than 8 atoms (also a chelate ring through a
+//            metal), where it can only be cis;
+//   'conj':  in a conjugated ring of 8 or more atoms (porphyrins,
+//            phthalocyanines, annulenes, cyclooctatetraene: RDKit marks their
+//            unspecified ring bonds as unknown), drawn as usual.
+// Only the drawing: the bond stays "unknown" in the model, in MOL files and in
+// SMILES / InChI ('' : drawn crossed).
+export function eitherPlainReason(doc, b, an = analyze(doc)) {
+  const rs = an.rings?.byBond?.get(b.id);
+  if (!rs || !rs.length) return '';
+  let ring = null;
+  for (const i of rs) { const r = an.rings.list[i]; if (!ring || r.size < ring.size) ring = r; }
+  if (!ring) return '';
+  if (ring.size < 8) return 'small';
+  const conj = ring.atoms.every((id) => {
+    const a = doc.atoms.get(id);
+    if (!a) return false;
+    const nb = doc.neighbors(id);
+    if (nb.some(({ bond }) => bond.order >= 2)) return true; // (double or triple)
+    if (a.charge || a.rad) return true; // carbanion, cation, radical: part of the π system
+    // an atom carrying the conjugation with a lone pair: pyrrole NH, furan O…
+    const lp = ['N', 'O', 'S', 'Se', 'P'].includes(a.el);
+    return lp && nb.length <= (a.el === 'N' || a.el === 'P' ? 3 : 2);
+  });
+  return conj ? 'conj' : '';
+}
+export const eitherDrawnPlain = (doc, b, an) => !!eitherPlainReason(doc, b, an);
+
+// Rings: for every bond, the smallest ring through it (BFS). Collected rings
+// are then indexed per bond so fused bonds know all their rings.
+export function perceiveRings(doc) {
+  const list = [];
+  const keySet = new Map();
+  const adj = doc.adjacency();
+  for (const b of doc.bonds.values()) {
+    const path = shortestPath(doc, adj, b.b, b.a, b.id, 40);
+    if (!path) continue;
+    const key = [...path].sort((x, y) => x - y).join(',');
+    if (keySet.has(key)) continue;
+    keySet.set(key, list.length);
+    list.push(path);
+  }
+  const rings = list.map((atoms) => {
+    let cx = 0, cy = 0;
+    const bonds = [];
+    for (let i = 0; i < atoms.length; i++) {
+      const a = doc.atoms.get(atoms[i]);
+      cx += a.x; cy += a.y;
+      const bd = doc.bondBetween(atoms[i], atoms[(i + 1) % atoms.length]);
+      if (bd) bonds.push(bd.id);
+    }
+    return { atoms, bonds, size: atoms.length, center: { x: cx / atoms.length, y: cy / atoms.length } };
+  });
+  const byBond = new Map();
+  rings.forEach((r, i) => {
+    for (const bid of r.bonds) {
+      if (!byBond.has(bid)) byBond.set(bid, []);
+      byBond.get(bid).push(i);
+    }
+  });
+  const byAtom = new Map();
+  rings.forEach((r, i) => { for (const a of r.atoms) { if (!byAtom.has(a)) byAtom.set(a, []); byAtom.get(a).push(i); } });
+  return { list: rings, byBond, byAtom };
+}
+
+function shortestPath(doc, adj, from, to, skipBond, maxLen) {
+  // BFS from `from` to `to` avoiding `skipBond`; returns atom path [to ... from]
+  const prev = new Map([[from, null]]);
+  let frontier = [from];
+  let depth = 0;
+  while (frontier.length && depth < maxLen) {
+    const next = [];
+    for (const u of frontier) {
+      for (const bid of adj.get(u) || []) {
+        if (bid === skipBond) continue;
+        const b = doc.bonds.get(bid);
+        const w = b.a === u ? b.b : b.a;
+        if (prev.has(w)) continue;
+        prev.set(w, u);
+        if (w === to) {
+          const path = [];
+          let x = w;
+          while (x != null) { path.push(x); x = prev.get(x); }
+          return path;
+        }
+        next.push(w);
+      }
+    }
+    frontier = next;
+    depth++;
+  }
+  return null;
+}
+
+export function implicitH(doc, aid) {
+  const r = analyze(doc).info.get(aid);
+  return r ? r.h : 0;
+}
+
+// ------------------------------------------------------------------
+// Composition of a set of atoms (one fragment or a selection).
+export function composition(doc, atomIds) {
+  const an = analyze(doc);
+  const counts = {};
+  const isoMass = []; // extra exact-mass corrections for isotopes
+  const isoMissing = []; // isotopes with no mass in the table (e.g. "500C"): masses not computed
+  let charge = 0;
+  const unknown = [];
+  let abbrevCount = 0;
+  const add = (el, n) => { if (n) counts[el] = (counts[el] || 0) + n; };
+  for (const id of atomIds) {
+    const a = doc.atoms.get(id);
+    if (!a) continue;
+    const rec = an.info.get(id);
+    if (rec.kind === 'element') {
+      if (a.el === 'H' && a.iso === 2) add('D', 1);
+      else if (a.el === 'H' && a.iso === 3) add('T', 1);
+      else {
+        add(a.el, 1);
+        if (a.iso && ELEMENTS[a.el]) {
+          // (the mass number is no stand-in for an exact mass: without the
+          // isotope's mass nothing mass-based is computed)
+          const m = isotopeMass(a.el, a.iso);
+          if (m == null) isoMissing.push(`${a.iso}${a.el}`);
+          else isoMass.push({ el: a.el, iso: a.iso, mono: m - ELEMENTS[a.el].mono, avg: m - ELEMENTS[a.el].avg });
+        }
+      }
+      add('H', rec.h);
+      charge += a.charge || 0;
+    } else if (rec.kind === 'abbr') {
+      const c = abbrComposition(atomKind(a).abbr);
+      for (const [el, n] of Object.entries(c.counts)) add(el, n);
+      charge += c.charge || 0;
+      abbrevCount++;
+    } else if (rec.kind === 'formula') {
+      for (const [el, n] of Object.entries(atomKind(a).counts)) add(el, n);
+    } else {
+      unknown.push(a.label || '?');
+    }
+  }
+  return { counts, charge, unknown, isoMass, isoMissing, abbrevCount };
+}
+
+const HILL_SPECIAL = ['C', 'H', 'D', 'T'];
+
+export function hillOrder(counts) {
+  const els = Object.keys(counts).filter((e) => counts[e] > 0);
+  if (counts.C) {
+    const rest = els.filter((e) => !HILL_SPECIAL.includes(e)).sort();
+    return HILL_SPECIAL.filter((e) => counts[e]).concat(rest);
+  }
+  return els.sort();
+}
+
+export function formulaParts(comp) {
+  // [{el, n}] in Hill order plus charge
+  return hillOrder(comp.counts).map((el) => ({ el, n: comp.counts[el] }));
+}
+
+export function formulaText(comp) {
+  let s = formulaParts(comp).map(({ el, n }) => el + (n > 1 ? n : '')).join('');
+  if (comp.charge) s += (Math.abs(comp.charge) > 1 ? Math.abs(comp.charge) : '') + (comp.charge > 0 ? '+' : '-');
+  return s;
+}
+
+// The formula as written next to a calculated value in SI text: labelled atoms
+// (13C, 15N…) shown with their mass number after their element, e.g. C¹³CH5O2
+// for [1-13C]acetic acid + H (the value is calculated for the labelled ion)
+const SUPDIG = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+export function siFormulaText(counts, isoMass) {
+  const lab = new Map();
+  for (const d of isoMass || []) if (d.el && d.iso) { const k = `${d.el}|${d.iso}`; lab.set(k, (lab.get(k) || 0) + 1); }
+  if (!lab.size) return formulaText({ counts, charge: 0 });
+  const rest = { ...counts };
+  for (const [k, n] of lab) { const el = k.split('|')[0]; rest[el] = (rest[el] || 0) - n; }
+  let out = '';
+  for (const el of hillOrder(counts)) {
+    if (rest[el] > 0) out += el + (rest[el] > 1 ? rest[el] : '');
+    const isos = [...lab].filter(([k]) => k.split('|')[0] === el).map(([k, n]) => [+k.split('|')[1], n]).sort((x, y) => x[0] - y[0]);
+    for (const [iso, n] of isos) out += String(iso).replace(/\d/g, (d) => SUPDIG[d]) + el + (n > 1 ? n : '');
+  }
+  return out;
+}
+
+export function formulaHtml(comp) {
+  let s = formulaParts(comp).map(({ el, n }) => escapeHtml(el) + (n > 1 ? `<sub>${n}</sub>` : '')).join('');
+  if (comp.charge) s += `<sup>${Math.abs(comp.charge) > 1 ? Math.abs(comp.charge) : ''}${comp.charge > 0 ? '+' : '−'}</sup>`;
+  return s;
+}
+
+const SPECIAL_MASS = {
+  D: { avg: 2.014102, mono: 2.01410177785 },
+  T: { avg: 3.016049, mono: 3.0160492777 },
+};
+
+export function masses(comp) {
+  if (comp.isoMissing?.length) return { mw: NaN, exact: NaN };
+  let avg = 0, mono = 0;
+  for (const [el, n] of Object.entries(comp.counts)) {
+    const e = SPECIAL_MASS[el] || ELEMENTS[el];
+    if (!e) continue;
+    avg += e.avg * n;
+    mono += e.mono * n;
+  }
+  for (const d of comp.isoMass || []) { mono += d.mono; avg += d.avg; }
+  return { mw: avg, exact: mono };
+}
+
+// Monoisotopic m/z for a charged species (electron mass correction)
+export function mzOf(comp) {
+  const { exact } = masses(comp);
+  const z = comp.charge || 0;
+  if (!z) return null;
+  return (exact - z * 0.000548579909) / Math.abs(z);
+}
+
+// ---- data for the characterisation section of a paper (SI)
+
+export const ELECTRON_MASS = 0.000548579909;
+
+// Degree of unsaturation (rings + π bonds) from the formula; null when an
+// element has no usual valence here (metals) or a group is unknown
+const DBE_VALENCE = { C: 4, Si: 4, Ge: 4, Sn: 4, N: 3, P: 3, As: 3, B: 3, H: 1, D: 1, T: 1, F: 1, Cl: 1, Br: 1, I: 1, O: 2, S: 2, Se: 2, Te: 2 };
+export function unsaturation(comp) {
+  if (comp.unknown?.length) return null;
+  let d = 1;
+  for (const [el, n] of Object.entries(comp.counts)) {
+    const v = DBE_VALENCE[el];
+    if (v == null) return null;
+    d += n * (v - 2) / 2;
+  }
+  return d;
+}
+
+// Calculated monoisotopic m/z of the usual ESI ions of a neutral molecule
+// (electron mass counted); a charged one: its own ion only. Labels as in a
+// paper ([M + H]+); formula: the ion's, in Hill order, without its charge.
+const ADDUCTS = [
+  { label: '[M + H]+', add: { H: 1 }, z: 1 },
+  { label: '[M + Na]+', add: { Na: 1 }, z: 1 },
+  { label: '[M + K]+', add: { K: 1 }, z: 1 },
+  { label: '[M + NH4]+', add: { N: 1, H: 4 }, z: 1 },
+  { label: '[M − H]−', add: { H: -1 }, z: -1 },
+];
+export function hrmsIons(comp) {
+  if (comp.unknown?.length || comp.isoMissing?.length || !Object.keys(comp.counts).length) return [];
+  const ion = (counts, z, label) => {
+    const c = { ...comp, counts, charge: z };
+    return { label, z, formula: siFormulaText(counts, comp.isoMass), mz: (masses(c).exact - z * ELECTRON_MASS) / Math.abs(z) };
+  };
+  if (comp.charge) {
+    const z = comp.charge, n = Math.abs(z);
+    return [ion({ ...comp.counts }, z, `[M]${n > 1 ? n : ''}${z > 0 ? '+' : '−'}`)];
+  }
+  const out = [];
+  for (const a of ADDUCTS) {
+    const counts = { ...comp.counts };
+    let ok = true;
+    for (const [el, n] of Object.entries(a.add)) { counts[el] = (counts[el] || 0) + n; if (counts[el] < 0) ok = false; if (!counts[el]) delete counts[el]; }
+    if (ok) out.push(ion(counts, a.z, a.label));
+  }
+  return out;
+}
+// "HRMS (ESI) m/z: [M + H]+ Calcd for C9H9O4 181.0495; Found" (ACS style; the
+// found value is the author's)
+export const hrmsText = (ion) => `HRMS (ESI) m/z: ${ion.label} Calcd for ${ion.formula} ${ion.mz.toFixed(4)}; Found`;
+// "Anal. Calcd for C9H8O4: C, 60.00; H, 4.48. Found:" (C, H, N, S as reported)
+// (an ion on its own is not analysed: drawn with its counter-ion the total
+// is neutral)
+export function eaText(comp, ea) {
+  const pick = ['C', 'H', 'N', 'S'].map((el) => ea.find((e) => e.el === el)).filter(Boolean);
+  if (!pick.length || comp.charge) return '';
+  return `Anal. Calcd for ${siFormulaText(comp.counts, comp.isoMass)}: ${pick.map((e) => `${e.el}, ${e.pct.toFixed(2)}`).join('; ')}. Found:`;
+}
+
+export function elementalAnalysis(comp) {
+  const { mw } = masses(comp);
+  if (!(mw > 0)) return [];
+  // labelled atoms (13C, 15N…) contribute their isotope mass to their element
+  const extra = {};
+  for (const d of comp.isoMass || []) if (d.el) extra[d.el] = (extra[d.el] || 0) + d.avg;
+  return hillOrder(comp.counts).map((el) => {
+    const e = SPECIAL_MASS[el] || ELEMENTS[el];
+    return { el, pct: ((e ? e.avg * comp.counts[el] : 0) + (extra[el] || 0)) * 100 / mw };
+  });
+}
+
+export function mergeCompositions(list) {
+  const out = { counts: {}, charge: 0, unknown: [], isoMass: [], isoMissing: [], abbrevCount: 0 };
+  for (const c of list) {
+    for (const [el, n] of Object.entries(c.counts)) out.counts[el] = (out.counts[el] || 0) + n;
+    out.charge += c.charge;
+    out.unknown.push(...c.unknown);
+    out.isoMass.push(...(c.isoMass || []));
+    out.isoMissing.push(...(c.isoMissing || []));
+    out.abbrevCount += c.abbrevCount || 0;
+  }
+  return out;
+}
+
+// Summary for a set of atoms: per-fragment formulae + totals
+export function summarize(doc, atomIds = null) {
+  const ids = atomIds ? [...atomIds] : [...doc.atoms.keys()];
+  if (!ids.length) return null;
+  const frags = doc.fragments(ids).sort((p, q) => {
+    const a = doc.atomBox(p), b = doc.atomBox(q);
+    return a.x1 - b.x1 || a.y1 - b.y1;
+  });
+  const comps = frags.map((f) => composition(doc, f));
+  const total = mergeCompositions(comps);
+  const an = analyze(doc);
+  const errors = ids.filter((id) => an.info.get(id)?.err);
+  return { frags, comps, total, masses: masses(total), ea: elementalAnalysis(total), errors };
+}
+
+export { formulaComposition };

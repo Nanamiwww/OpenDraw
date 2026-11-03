@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 1,
+  "provenance": "Independent formulas and expected names before F02 tuning. IUPAC P65.1.3/P65.6.3.3.7 and P66.1.4/P66.1.6.2; CCS2017 printed pp2-3,222-223,229-230,240 (PDF28-29,248-249,255-256,266). Sulfur attachment and tautomer positions are explicit; no formula-only identity.",
+  "chineseOracles": [
+    {
+      "smiles": "COC(=S)SC",
+      "zh": "二硫代碳酸-O,S-二甲酯",
+      "badZh": [
+        "二硫代碳酸-O,O-二甲酯",
+        "碳酸二甲酯"
+      ]
+    },
+    {
+      "smiles": "CCCCCC(=O)SCC",
+      "zh": "己硫代酸-S-乙酯",
+      "badZh": [
+        "己硫代酸-O-乙酯",
+        "己酸乙酯"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "F02-carbamic-acid",
+      "smiles": "NC(=O)O",
+      "en": "carbamic acid",
+      "zh": "氨基甲酸",
+      "bad": [
+        "formic acid",
+        "carbonic acid"
+      ],
+      "badZh": [
+        "甲酸",
+        "碳酸"
+      ],
+      "family": "carbamic-acid",
+      "proof": "IUPAC P65.2.1.1 exact formula/name; CCS2017 printed p216/PDF242 table6-6 exact carbamic-acid formula/name."
+    },
+    {
+      "id": "F02-dimethylcarbamic-acid",
+      "smiles": "CN(C)C(=O)O",
+      "en": "dimethylcarbamic acid",
+      "zh": "N,N-二甲基氨基甲酸",
+      "bad": [
+        "ethylcarbamic acid",
+        "dimethyl carbonate"
+      ],
+      "badZh": [
+        "N-乙基氨基甲酸",
+        "碳酸二甲酯"
+      ],
+      "family": "carbamic-acid-N-substitution",
+      "proof": "IUPAC P65.2.1.1 exact formula/name; CCS2017 p216 permits substitution and p240 N-substituent principle."
+    },
+    {
+      "id": "F02-chlorocarbonate",
+      "smiles": "COC(=O)Cl",
+      "en": "methyl carbonochloridate",
+      "zh": "氯替碳酸甲酯",
+      "bad": [
+        "methyl acetate",
+        "ethyl carbonochloridate"
+      ],
+      "badZh": [
+        "乙酸甲酯",
+        "氯替碳酸乙酯"
+      ],
+      "family": "carbonohalidate",
+      "proof": "P65.2.1.4 ClCOOH + P65.6 ester functionalization. CCS2017 pp148-149 OH→Cl functional replacement in retained oxoacid plus pp229-230 ester rule; derived general name, not an exact full-name example."
+    },
+    {
+      "id": "F02-carbamoyl-chloride",
+      "smiles": "CN(C)C(=O)Cl",
+      "en": "dimethylcarbamoyl chloride",
+      "zh": "N,N-二甲基氨基甲酰氯",
+      "bad": [
+        "dimethylcarbamic acid",
+        "methyl carbonochloridate"
+      ],
+      "badZh": [
+        "N,N-二甲基氨基甲酸",
+        "氯替碳酸甲酯"
+      ],
+      "family": "carbamoyl-halide",
+      "proof": "P65.5.3.1 carbamoyl group+halide and permitted N substitution; CCS2017 6.5.6 pp234-235 acyl+halide and N substitution, rule-derived."
+    },
+    {
+      "id": "F02-thioamide-C2",
+      "smiles": "CC(=S)N",
+      "en": "ethanethioamide",
+      "zh": "乙硫代酰胺",
+      "bad": [
+        "ethanamide",
+        "propanethioamide"
+      ],
+      "badZh": [
+        "乙酰胺",
+        "丙硫代酰胺"
+      ],
+      "family": "thioamide-zh"
+    },
+    {
+      "id": "F02-thioamide-phenyl",
+      "smiles": "NC(=S)c1ccccc1",
+      "en": "benzenecarbothioamide",
+      "zh": "苯硫代甲酰胺",
+      "bad": [
+        "benzamide",
+        "benzenecarboximidamide"
+      ],
+      "badZh": [
+        "苯甲酰胺",
+        "苯硫代酰胺"
+      ],
+      "family": "thioamide-zh",
+      "population": "coverage"
+    },
+    {
+      "id": "F02-thioester-C2",
+      "smiles": "CC(=O)SC",
+      "en": "S-methyl ethanethioate",
+      "zh": "乙硫代酸-S-甲酯",
+      "bad": [
+        "O-methyl ethanethioate",
+        "methyl acetate"
+      ],
+      "badZh": [
+        "乙酸甲酯",
+        "乙硫代酸-O-甲酯"
+      ],
+      "family": "S-thioester-zh",
+      "population": "coverage"
+    },
+    {
+      "id": "F02-S-thioacid",
+      "smiles": "CC(=O)S",
+      "en": "ethanethioic S-acid",
+      "zh": "乙硫代-S-酸",
+      "bad": [
+        "ethanethioic O-acid",
+        "acetic acid"
+      ],
+      "badZh": [
+        "乙硫代-O-酸",
+        "乙酸"
+      ],
+      "family": "S-thioacid"
+    },
+    {
+      "id": "F02-O-thioacid",
+      "smiles": "CC(=S)O",
+      "en": "ethanethioic O-acid",
+      "zh": "乙硫代-O-酸",
+      "bad": [
+        "ethanethioic S-acid",
+        "acetic acid"
+      ],
+      "badZh": [
+        "乙硫代-S-酸",
+        "乙酸"
+      ],
+      "family": "O-thioacid"
+    },
+    {
+      "id": "F02-dithioacid",
+      "smiles": "CC(=S)S",
+      "en": "ethanedithioic acid",
+      "zh": "乙二硫代酸",
+      "bad": [
+        "ethanethioic S-acid",
+        "propanedithioic acid"
+      ],
+      "badZh": [
+        "乙硫代-S-酸",
+        "丙二硫代酸"
+      ],
+      "family": "dithioacid"
+    },
+    {
+      "id": "F02-thionoester",
+      "smiles": "CC(=S)OC",
+      "en": "O-methyl ethanethioate",
+      "zh": "乙硫代酸-O-甲酯",
+      "bad": [
+        "S-methyl ethanethioate",
+        "methyl acetate"
+      ],
+      "badZh": [
+        "乙硫代酸-S-甲酯",
+        "乙酸甲酯"
+      ],
+      "family": "O-thionoester"
+    },
+    {
+      "id": "F02-dithioester",
+      "smiles": "CC(=S)SC",
+      "en": "methyl ethanedithioate",
+      "zh": "乙二硫代酸甲酯",
+      "bad": [
+        "O-methyl ethanethioate",
+        "methyl ethanethioate"
+      ],
+      "badZh": [
+        "乙硫代酸-O-甲酯",
+        "乙酸甲酯"
+      ],
+      "family": "dithioester"
+    },
+    {
+      "id": "F02-cyanamide",
+      "smiles": "NC#N",
+      "en": "cyanamide",
+      "zh": "氰胺",
+      "bad": [
+        "methanimidamide",
+        "methanamine"
+      ],
+      "badZh": [
+        "甲脒",
+        "甲胺"
+      ],
+      "family": "cyanamide"
+    },
+    {
+      "id": "F02-dialkylcyanamide",
+      "smiles": "CCN(C#N)CC",
+      "en": "diethylcyanamide",
+      "zh": "二乙基氰胺",
+      "bad": [
+        "dimethylcyanamide",
+        "triethylamine"
+      ],
+      "badZh": [
+        "二甲基氰胺",
+        "三乙胺"
+      ],
+      "family": "cyanamide-N-substitution"
+    },
+    {
+      "id": "F02-cyanate",
+      "smiles": "COC#N",
+      "en": "methyl cyanate",
+      "zh": "氰酸甲酯",
+      "bad": [
+        "methyl isocyanate",
+        "ethyl cyanate"
+      ],
+      "badZh": [
+        "异氰酸甲酯",
+        "氰酸乙酯"
+      ],
+      "family": "cyanate"
+    },
+    {
+      "id": "F02-thiocyanate",
+      "smiles": "CC(C)SC#N",
+      "en": "propan-2-yl thiocyanate",
+      "zh": "硫氰酸丙-2-基酯",
+      "zh_alt": [
+        "硫氰酸(丙-2-基)酯"
+      ],
+      "bad": [
+        "propan-2-yl isothiocyanate",
+        "propyl thiocyanate"
+      ],
+      "badZh": [
+        "异硫氰酸丙-2-基酯",
+        "硫氰酸丙酯"
+      ],
+      "family": "thiocyanate"
+    },
+    {
+      "id": "F02-S-thioacid-C1",
+      "smiles": "O=CS",
+      "en": "methanethioic S-acid",
+      "zh": "甲硫代-S-酸",
+      "bad": [
+        "methanethioic O-acid",
+        "methanoic acid"
+      ],
+      "badZh": [
+        "甲硫代-O-酸",
+        "甲酸"
+      ],
+      "family": "thioacid-position",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-S-thioacid-aryl",
+      "smiles": "O=C(S)c1ccccc1",
+      "en": "benzenecarbothioic S-acid",
+      "zh": "苯硫代甲-S-酸",
+      "bad": [
+        "benzenecarbothioic O-acid",
+        "benzenecarboxylic acid"
+      ],
+      "badZh": [
+        "苯硫代甲-O-酸",
+        "苯甲酸"
+      ],
+      "family": "thioacid-position",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-O-thioacid-aryl",
+      "smiles": "OC(=S)c1ccccc1",
+      "en": "benzenecarbothioic O-acid",
+      "zh": "苯硫代甲-O-酸",
+      "bad": [
+        "benzenecarbothioic S-acid",
+        "benzenecarboxylic acid"
+      ],
+      "badZh": [
+        "苯硫代甲-S-酸",
+        "苯甲酸"
+      ],
+      "family": "thioacid-position",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-thionoester-aryl",
+      "smiles": "COC(=S)c1ccccc1",
+      "en": "O-methyl benzenecarbothioate",
+      "zh": "苯硫代甲酸-O-甲酯",
+      "bad": [
+        "S-methyl benzenecarbothioate",
+        "methyl benzoate"
+      ],
+      "badZh": [
+        "苯硫代甲酸-S-甲酯",
+        "苯甲酸甲酯"
+      ],
+      "family": "thionoester-aryl",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-dithioester-branched",
+      "smiles": "CC(C)C(=S)SC",
+      "en": "methyl 2-methylpropanedithioate",
+      "zh": "2-甲基丙二硫代酸甲酯",
+      "bad": [
+        "methyl 2-methylpropanethioate",
+        "ethyl 2-methylpropanedithioate"
+      ],
+      "badZh": [
+        "2-甲基丙硫代酸甲酯",
+        "2-甲基丙二硫代酸乙酯"
+      ],
+      "family": "dithioester-branched",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-carbamic-Nphenyl",
+      "smiles": "O=C(O)Nc1ccccc1",
+      "en": "phenylcarbamic acid",
+      "zh": "N-苯基氨基甲酸",
+      "bad": [
+        "cyclohexylcarbamic acid",
+        "phenylcarbamimidic acid"
+      ],
+      "badZh": [
+        "N-环己基氨基甲酸",
+        "N-苯基乙酸"
+      ],
+      "family": "carbamic-acid-N-ring",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-carbonobromidate",
+      "smiles": "CCOC(=O)Br",
+      "en": "ethyl carbonobromidate",
+      "zh": "溴替碳酸乙酯",
+      "bad": [
+        "ethyl carbonochloridate",
+        "methyl carbonobromidate"
+      ],
+      "badZh": [
+        "氯替碳酸乙酯",
+        "溴替碳酸甲酯"
+      ],
+      "family": "carbonohalidate",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-carbamoyl-N2ethyl",
+      "smiles": "CCN(CC)C(=O)Cl",
+      "en": "diethylcarbamoyl chloride",
+      "zh": "N,N-二乙基氨基甲酰氯",
+      "bad": [
+        "diethylcarbamoyl bromide",
+        "ethylcarbamoyl chloride"
+      ],
+      "badZh": [
+        "N,N-二乙基氨基甲酰溴",
+        "N-乙基氨基甲酰氯"
+      ],
+      "family": "carbamoylhalide",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-cyclopropylcyanamide",
+      "smiles": "N#CNC1CC1",
+      "en": "cyclopropylcyanamide",
+      "zh": "环丙基氰胺",
+      "bad": [
+        "cyclobutylcyanamide",
+        "cyclopropylamine"
+      ],
+      "badZh": [
+        "环丁基氰胺",
+        "环丙胺"
+      ],
+      "family": "cyanamide-ring-N-substituent",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-carbonodithioate-Oethyl-Sphenyl",
+      "smiles": "CCOC(=S)Sc1ccccc1",
+      "en": "O-ethyl S-phenyl carbonodithioate",
+      "zh": "二硫代碳酸-O-乙-S-苯酯",
+      "bad": [
+        "S-ethyl O-phenyl carbonodithioate",
+        "ethyl phenyl carbonate"
+      ],
+      "badZh": [
+        "二硫代碳酸-S-乙-O-苯酯",
+        "碳酸乙苯酯"
+      ],
+      "family": "mixed-O-S-ester",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-carbonodithioate-SS",
+      "smiles": "CSC(=O)SC",
+      "en": "S,S-dimethyl carbonodithioate",
+      "zh": "二硫代碳酸-S,S-二甲酯",
+      "bad": [
+        "O,S-dimethyl carbonodithioate",
+        "dimethyl carbonate"
+      ],
+      "badZh": [
+        "二硫代碳酸-O,S-二甲酯",
+        "碳酸二甲酯"
+      ],
+      "family": "same-formula-connectivity-control",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-carbonothioate-OO",
+      "smiles": "COC(=S)OC",
+      "en": "O,O-dimethyl carbonothioate",
+      "zh": "硫代碳酸-O,O-二甲酯",
+      "bad": [
+        "O,S-dimethyl carbonothioate",
+        "dimethyl carbonate"
+      ],
+      "badZh": [
+        "硫代碳酸-O,S-二甲酯",
+        "碳酸二甲酯"
+      ],
+      "family": "same-formula-connectivity-control",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-carbonotrithioate-SS",
+      "smiles": "CSC(=S)SC",
+      "en": "S,S-dimethyl carbonotrithioate",
+      "zh": "三硫代碳酸-S,S-二甲酯",
+      "bad": [
+        "S,S-dimethyl carbonodithioate",
+        "O,S-dimethyl carbonodithioate"
+      ],
+      "badZh": [
+        "二硫代碳酸-S,S-二甲酯",
+        "二硫代碳酸-O,S-二甲酯"
+      ],
+      "family": "three-S-functional-replacement",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    },
+    {
+      "id": "F02-phenylthiocyanate",
+      "smiles": "N#CSc1ccccc1",
+      "en": "phenyl thiocyanate",
+      "zh": "硫氰酸苯酯",
+      "bad": [
+        "phenyl isothiocyanate",
+        "cyclohexyl thiocyanate"
+      ],
+      "badZh": [
+        "异硫氰酸苯酯",
+        "硫氰酸环己酯"
+      ],
+      "family": "thiocyanate-aryl",
+      "proof": "Independent graph and compositional functional-replacement expectations before product probe. Original primary F02 clauses; CCS2017 printed148–150 replacement terms, 222–223 C=O/C=S and OH/SH identities, 229–230 ester ordering."
+    }
+  ]
+}

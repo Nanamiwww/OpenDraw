@@ -1,0 +1,15 @@
+import fs from'node:fs';import path from'node:path';import assert from'node:assert/strict';import{fileURLToPath}from'node:url';
+import{normalizeOracleBundle}from'../naming-major-acceptance/normalize-oracles.mjs';
+const here=path.dirname(fileURLToPath(import.meta.url)),dir=path.resolve(here,'../naming-major-acceptance'),data=JSON.parse(fs.readFileSync(path.join(dir,'cases-dev.json'),'utf8')),changes=JSON.parse(fs.readFileSync(path.join(here,'reference-repair-original-fields.json'),'utf8')),checks=[];
+const check=(id,fn)=>{try{fn();checks.push({id,ok:true});}catch(e){checks.push({id,ok:false,error:e.message});}};
+check('only source/present-tense metadata changed',()=>assert(changes.protectedChemicalCommitmentsUnchanged));
+check('16 source rows restored, not137 removed',()=>assert.equal(changes.affectedSharedSourceRows,16));
+check('17 pending rows corrected, history retained',()=>assert.equal(changes.pendingCaseIDs.length,17));
+for(const file of ['oracles-F01-dev.json','oracles-F02-dev.json']){const author=JSON.parse(fs.readFileSync(path.join(dir,file),'utf8')),source=normalizeOracleBundle(file,author).sources[file+':Chinese'];check(file+'/fallback',()=>assert(source.sharedSourceFallback&&source.evidence.length>0));check(file+'/origin',()=>assert.equal(source.origin,file));check(file+'/current-source',()=>assert.deepEqual(data.sources[file+':Chinese'],source));}
+const formal=data.cases.filter(c=>c.population==='formal'&&c.languagePlan.zh.normativeExpected?.reviewState==='verified'),internal=formal.filter(c=>c.languagePlan.zh.normativeExpected.sourceRefs.some(r=>r.endsWith(':Chinese')));
+check('553 formal verified commitments retained',()=>assert.equal(formal.length,553));check('137 internal Chinese-key rows retained',()=>assert.equal(internal.length,137));
+for(const c of internal)for(const ref of c.languagePlan.zh.normativeExpected.sourceRefs.filter(r=>r.endsWith(':Chinese')))check(c.id+'/'+ref,()=>assert(data.sources[ref]?.evidence));
+for(const id of changes.pendingCaseIDs){const c=data.cases.find(c=>c.id===id);check(id+'/current-derivation',()=>assert(!JSON.stringify(c.languagePlan).includes('Chinese expectations are gated pending the required CCS pages.')));}
+const f01=JSON.parse(fs.readFileSync(path.join(dir,'f01-oracles.json'),'utf8'));check('author original pending retained as history',()=>assert(f01.provenanceHistory.some(x=>x.text.includes('gated pending'))));check('author current status consistent',()=>assert(!f01.provenance.includes('gated pending')));
+const report={scope:'Metadata linkage only, never independent certification of all Chinese names; no product engine called',checks:checks.length,failures:checks.filter(x=>!x.ok),results:checks};
+const i=process.argv.indexOf('--out');if(i>=0){const out=process.argv[i+1];if(fs.existsSync(out))throw Error('Existing output protected');fs.writeFileSync(out,JSON.stringify(report,null,2));}console.log(JSON.stringify({checks:checks.length,failed:report.failures.length}));if(report.failures.length)process.exitCode=1;

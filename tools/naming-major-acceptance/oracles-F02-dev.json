@@ -1,0 +1,202 @@
+{
+  "package": "F02",
+  "sources": [
+    "IUPAC2013 P65.6, P66.1.6",
+    "CCS2017 printed210,229–230",
+    "Frozen F02 allowableScope/excludedOrGated"
+  ],
+  "cases": [
+    {
+      "id": "F02-C01",
+      "smiles": "CCOC(=O)N",
+      "en": "ethyl carbamate",
+      "zh": "氨基甲酸乙酯",
+      "bad": [
+        "methyl carbamate"
+      ],
+      "badZh": [
+        "氨基甲酸甲酯"
+      ],
+      "role": "control",
+      "family": "old-carbamate-carbonate-control",
+      "proof": "Independent existing organic functional-parent and ester construction; P66.1.6/P65.6; CCS2017 printed210 and229–230. Concrete stored names are checked against actual127 only after authoring."
+    },
+    {
+      "id": "F02-C02",
+      "smiles": "COC(=O)NC",
+      "en": "methyl methylcarbamate",
+      "zh": "N-甲基氨基甲酸甲酯",
+      "bad": [
+        "methyl ethylcarbamate"
+      ],
+      "badZh": [
+        "N-乙基氨基甲酸甲酯"
+      ],
+      "role": "control",
+      "family": "old-carbamate-carbonate-control",
+      "proof": "Independent existing organic functional-parent and ester construction; P66.1.6/P65.6; CCS2017 printed210 and229–230. Concrete stored names are checked against actual127 only after authoring."
+    },
+    {
+      "id": "F02-C03",
+      "smiles": "CCNC(=O)OCC",
+      "en": "ethyl ethylcarbamate",
+      "zh": "N-乙基氨基甲酸乙酯",
+      "bad": [
+        "methyl ethylcarbamate"
+      ],
+      "badZh": [
+        "N-乙基氨基甲酸甲酯"
+      ],
+      "role": "control",
+      "family": "old-carbamate-carbonate-control",
+      "proof": "Independent existing organic functional-parent and ester construction; P66.1.6/P65.6; CCS2017 printed210 and229–230. Concrete stored names are checked against actual127 only after authoring."
+    },
+    {
+      "id": "F02-C04",
+      "smiles": "COC(=O)N(C)C",
+      "en": "methyl dimethylcarbamate",
+      "zh": "N,N-二甲基氨基甲酸甲酯",
+      "bad": [
+        "ethyl dimethylcarbamate"
+      ],
+      "badZh": [
+        "N,N-二甲基氨基甲酸乙酯"
+      ],
+      "role": "control",
+      "family": "old-carbamate-carbonate-control",
+      "proof": "Independent existing organic functional-parent and ester construction; P66.1.6/P65.6; CCS2017 printed210 and229–230. Concrete stored names are checked against actual127 only after authoring."
+    },
+    {
+      "id": "F02-C05",
+      "smiles": "CCCCNC(=O)OC",
+      "en": "methyl butylcarbamate",
+      "zh": "N-丁基氨基甲酸甲酯",
+      "bad": [
+        "methyl propylcarbamate"
+      ],
+      "badZh": [
+        "N-丙基氨基甲酸甲酯"
+      ],
+      "role": "control",
+      "family": "old-carbamate-carbonate-control",
+      "proof": "Independent existing organic functional-parent and ester construction; P66.1.6/P65.6; CCS2017 printed210 and229–230. Concrete stored names are checked against actual127 only after authoring."
+    },
+    {
+      "id": "F02-C06",
+      "smiles": "O=C(Oc1ccccc1)N",
+      "en": "phenyl carbamate",
+      "zh": "氨基甲酸苯酯",
+      "bad": [
+        "phenyl carbonate"
+      ],
+      "badZh": [
+        "氨基甲酸环己酯"
+      ],
+      "role": "control",
+      "family": "old-carbamate-carbonate-control",
+      "proof": "Independent existing organic functional-parent and ester construction; P66.1.6/P65.6; CCS2017 printed210 and229–230. Concrete stored names are checked against actual127 only after authoring."
+    },
+    {
+      "id": "F02-C07",
+      "smiles": "CCOC(=O)OCC",
+      "en": "diethyl carbonate",
+      "zh": "碳酸二乙酯",
+      "bad": [
+        "dimethyl carbonate"
+      ],
+      "badZh": [
+        "碳酸二甲酯"
+      ],
+      "role": "control",
+      "family": "old-carbamate-carbonate-control",
+      "proof": "Independent existing organic functional-parent and ester construction; P66.1.6/P65.6; CCS2017 printed210 and229–230. Concrete stored names are checked against actual127 only after authoring."
+    },
+    {
+      "id": "F02-C08",
+      "smiles": "O=C(OC1CCC1)OC1CCC1",
+      "en": "dicyclobutyl carbonate",
+      "zh": "碳酸二环丁酯",
+      "bad": [
+        "dicyclopropyl carbonate"
+      ],
+      "badZh": [
+        "碳酸二环丙酯"
+      ],
+      "role": "control",
+      "family": "old-carbamate-carbonate-control",
+      "proof": "Independent existing organic functional-parent and ester construction; P66.1.6/P65.6; CCS2017 printed210 and229–230. Concrete stored names are checked against actual127 only after authoring."
+    },
+    {
+      "id": "F02-R01",
+      "smiles": "O=C=O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "pure-carbon-dioxide-excluded",
+      "proof": "Declared F02 boundary: no pure CO2/CS2, unhandled Se/Te analogues, unsupported ionic carbon-imide/cyanate, peroxide/S-network functional replacements, or radicals. Valid finite molecular graphs, not malformed SMILES."
+    },
+    {
+      "id": "F02-R02",
+      "smiles": "S=C=S",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "pure-carbon-disulfide-excluded",
+      "proof": "Declared F02 boundary: no pure CO2/CS2, unhandled Se/Te analogues, unsupported ionic carbon-imide/cyanate, peroxide/S-network functional replacements, or radicals. Valid finite molecular graphs, not malformed SMILES."
+    },
+    {
+      "id": "F02-R03",
+      "smiles": "NC(=[Se])N",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "selenourea-analogue-excluded",
+      "proof": "Declared F02 boundary: no pure CO2/CS2, unhandled Se/Te analogues, unsupported ionic carbon-imide/cyanate, peroxide/S-network functional replacements, or radicals. Valid finite molecular graphs, not malformed SMILES."
+    },
+    {
+      "id": "F02-R04",
+      "smiles": "CC(=[Te])O",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "telluroacid-analogue-excluded",
+      "proof": "Declared F02 boundary: no pure CO2/CS2, unhandled Se/Te analogues, unsupported ionic carbon-imide/cyanate, peroxide/S-network functional replacements, or radicals. Valid finite molecular graphs, not malformed SMILES."
+    },
+    {
+      "id": "F02-R05",
+      "smiles": "[N-]=C=N",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "charged-carbodiimide-excluded",
+      "proof": "Declared F02 boundary: no pure CO2/CS2, unhandled Se/Te analogues, unsupported ionic carbon-imide/cyanate, peroxide/S-network functional replacements, or radicals. Valid finite molecular graphs, not malformed SMILES."
+    },
+    {
+      "id": "F02-R06",
+      "smiles": "[O-]C#N",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "unrecognized-inorganic-cyanate-excluded",
+      "proof": "Declared F02 boundary: no pure CO2/CS2, unhandled Se/Te analogues, unsupported ionic carbon-imide/cyanate, peroxide/S-network functional replacements, or radicals. Valid finite molecular graphs, not malformed SMILES."
+    },
+    {
+      "id": "F02-R07",
+      "smiles": "COOC(=S)OC",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "peroxy-thionocarbonate-excluded",
+      "proof": "Declared F02 boundary: no pure CO2/CS2, unhandled Se/Te analogues, unsupported ionic carbon-imide/cyanate, peroxide/S-network functional replacements, or radicals. Valid finite molecular graphs, not malformed SMILES."
+    },
+    {
+      "id": "F02-R08",
+      "smiles": "N#CSSS",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "noncarbon-thiocyanate-S-network-excluded",
+      "proof": "Declared F02 boundary: no pure CO2/CS2, unhandled Se/Te analogues, unsupported ionic carbon-imide/cyanate, peroxide/S-network functional replacements, or radicals. Valid finite molecular graphs, not malformed SMILES."
+    },
+    {
+      "id": "F02-R09",
+      "smiles": "[C](=O)N",
+      "role": "reject",
+      "expectedStatus": "refuse",
+      "family": "carbonyl-radical-excluded",
+      "proof": "Declared F02 boundary: no pure CO2/CS2, unhandled Se/Te analogues, unsupported ionic carbon-imide/cyanate, peroxide/S-network functional replacements, or radicals. Valid finite molecular graphs, not malformed SMILES."
+    }
+  ]
+}

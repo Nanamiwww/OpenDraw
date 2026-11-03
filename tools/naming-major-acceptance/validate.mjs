@@ -1,0 +1,4 @@
+import fs from'node:fs';import path from'node:path';import{fileURLToPath}from'node:url';import{validateCase,summarizeCases,auditBudget}from'./contract.mjs';
+const here=path.dirname(fileURLToPath(import.meta.url)),release=process.argv.includes('--release'),file=process.argv.find(x=>x.endsWith('.json'))||path.join(here,'cases-dev.json'),o=JSON.parse(fs.readFileSync(file,'utf8')),cases=o.cases||o.rows,errors=[],ids=new Set();for(const c of cases){if(ids.has(c.id))errors.push(c.id+': duplicate ID');ids.add(c.id);errors.push(...validateCase(c,{release}));}
+const budgetAudit=auditBudget(cases,JSON.parse(fs.readFileSync(path.join(here,'budget.json'),'utf8')),{requireComplete:release});errors.push(...budgetAudit.errors);
+console.log(JSON.stringify({scope:'case schema, fixed structural budget and oracle readiness only; does not test product naming',release,summary:summarizeCases(cases),budgetAudit,errors},null,2));process.exitCode=errors.length?1:0;

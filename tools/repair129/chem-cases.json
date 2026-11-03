@@ -1,0 +1,32 @@
+{
+  "scope": "Independent inputs and exact expected names frozen before repair code changes; graph correspondence is separate from PIN/Chinese certification.",
+  "isotopeSilicon": [
+    ["SiH2-isotope", "[13CH3][SiH2]OC", "methoxy[(¹³C)methyl]silane"],
+    ["SiH2-natural", "C[SiH2]OC", "methoxy(methyl)silane"],
+    ["SiH2-other-connectivity", "CO[13CH2][SiH3]", "[methoxy(¹³C)methyl]silane"],
+    ["SiH-Me-isotope", "[13CH3][SiH](C)OC", "methoxy[(¹³C)methyl](methyl)silane"],
+    ["SiH-Et-isotope", "[13CH3][SiH](CC)OC", "ethyl(methoxy)[(¹³C)methyl]silane"],
+    ["SiH-OH-isotope", "[13CH3][SiH](O)OC", "methoxy[(¹³C)methyl]silanol"],
+    ["SiH-OMe2-isotope", "[13CH3][SiH](OC)OC", "dimethoxy[(¹³C)methyl]silane"],
+    ["SiH-NH2-isotope", "[13CH3][SiH](N)O", "amino[(¹³C)methyl]silanol"]
+  ],
+  "isotopeBasis": ["IUPAC2013 corrected P-16.5.1.3.1: complete second/later prefix scope", "P-16.5.4.1.3 and P-82.2.1: isotope descriptor does not enclose its whole group", "CCS2017 9.2.2 printed441-442/PDF467-468; complete pages visually reviewed; new combinations derived, not literal book example claims"],
+  "sulfate": [
+    ["C1-two", "COS(=O)(=O)OC", "硫酸二甲酯"],
+    ["C2-two", "CCOS(=O)(=O)OCC", "硫酸二乙酯"],
+    ["C10-two", "CCCCCCCCCCOS(=O)(=O)OCCCCCCCCCC", "硫酸二癸酯"],
+    ["C11-two", "CCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCC", "硫酸二(十一基)酯"],
+    ["C12-two", "CCCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCCC", "硫酸二(十二基)酯"],
+    ["C11-C12", "CCCCCCCCCCCOS(=O)(=O)OCCCCCCCCCCCC", "硫酸(十二基)(十一基)酯"],
+    ["C22-hydrogen", "CCCCCCCCCCCCCCCCCCCCCCOS(=O)(=O)O", "硫酸氢二十二酯"]
+  ],
+  "sulfateBasis": ["CCS2017 1.3.5.5.1(2), printed19/PDF45: parentheses avoid ambiguity of simple groups", "CCS2017 6.5.4.2, printed229/PDF255: ester organyl groups replace cations; English alphabetic order; 基 usually omitted, not mandatory", "Derived choice: keep complete 十二基/十一基 within grouping when numerical chain stem and multiplication/adjacent group can merge. The book does not contain a literal didodecyl sulfate example; shorter alternatives are not asserted invalid."],
+  "nitrogenEquivalentGroups": [
+    ["acetyl", "N=CNNC(C)=O", "CC(=O)NNC=N"],
+    ["benzoyl", "N=CNNC(=O)c1ccccc1", "O=C(NNC=N)c1ccccc1"],
+    ["hydroxyacetyl", "N=CNNC(=O)CO", "OCC(=O)NNC=N"],
+    ["chiral-lactyl", "N=CNNC(=O)[C@H](O)C", "C[C@@H](O)C(=O)NNC=N"],
+    ["ordinary-hydrazide", "NNC(C)=O", "CC(=O)NN"],
+    ["ordinary-amidrazone", "N=CNNC", "CNNC=N"]
+  ]
+}

@@ -1,0 +1,708 @@
+{
+  "scope": "Known residual allowed/cross-rule combinations; observed refusals are unfinished targets, never correct boundary/new success. Separate from formal900 and blind holdout.",
+  "neverPartOfFormal900": true,
+  "cases": [
+    {
+      "id": "PB-pending-P2-gem-OR2",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "P2-gem-OR2",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)(OC)OP(=O)(O)O",
+        "canonical": "COP(=O)(OC)OP(=O)(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Geminal ester O prime/compound locant scheme requires direct normative closure; cannot reuse the vicinal O1/O3 name."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-P2-mixed-H-Ominus",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "P2-mixed-H-Ominus",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)([O-])OP(=O)(O)O.[Na+]",
+        "canonical": "COP(=O)([O-])OP(=O)(O)O.[Na+]",
+        "grouping": "single-record",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Acid H and O-minus association differs across already non-equivalent ends; global H/charge counts do not identify it."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-P3-terminal-monoester",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "P3-terminal-monoester",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)(O)OP(=O)(O)OP(=O)(O)O",
+        "canonical": "COP(=O)(O)OP(=O)(O)OP(=O)(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Three-P end/central ester site needs explicit retained-parent positional mapping."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-P3-central-monoester",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "P3-central-monoester",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "OP(=O)(O)OP(=O)(OC)OP(=O)(O)O",
+        "canonical": "COP(=O)(OP(=O)(O)O)OP(=O)(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Same formula as terminal example; must not be collapsed into a generic methyl tetrahydrogen triphosphate."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-C-linker-vic-OR2",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "C-linker-vic-OR2",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)(O)CCP(=O)(O)OC",
+        "canonical": "COP(=O)(O)CCP(=O)(O)OC",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Two acid units each have one OR; needed O locants belong to primed parent units, not central atoms1/3 of a P-O-P chain."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "两个酸主体的偏酯或酸氢分布位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "两个酸主体的偏酯或酸氢分布位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-asymmetric-C-linker-OR1",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "asymmetric-C-linker-OR1",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)(O)CC(C)P(=O)(O)O",
+        "canonical": "COP(=O)(O)CC(C)P(=O)(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Ester placement on an asymmetric linker is not identified by an OR total of one."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "两个酸主体的偏酯或酸氢分布位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "两个酸主体的偏酯或酸氢分布位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-two-P-given-centre-stereo",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "cross-rule-unfinished",
+      "skeletonGroup": "two-P-given-centre-stereo",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "CO[P@](=O)(O)OP(=O)(OC)OC",
+        "canonical": "COP(=O)(OC)O[P@@](=O)(O)OC",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Each specified P centre needs scoped descriptor/parent locants and complete ownership; current single-centre support does not imply multi-centre support."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "暂不支持多磷中心的构型位次",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "暂不支持多磷中心的构型位次",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-two-P-given-nuclide",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "cross-rule-unfinished",
+      "skeletonGroup": "two-P-given-nuclide",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "CO[31P](=O)(OC)OP(=O)(OC)OC",
+        "canonical": "COP(=O)(OC)O[31P](=O)(OC)OC",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Multiple P isotope descriptor positions not mapped by the new multi-centre branch."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "暂不支持多磷中心的核素位次",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "暂不支持多磷中心的核素位次",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-BOB-different-full-esters",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BOB-different-full-esters",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COB(OC)OB(OCC)OCC",
+        "canonical": "CCOB(OCC)OB(OC)OC",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "No free OH acid assembly remains; fully esterified nonidentical B units require retained-parent/ester ownership naming."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "该不同硼酸单元的硼氧桥组合暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "该不同硼酸单元的硼氧桥组合暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-BOB-different-anions",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BOB-different-anions",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "[Na+].[Na+].CB([O-])OB([O-])c1ccccc1",
+        "canonical": "CB([O-])OB([O-])c1ccccc1.[Na+].[Na+]",
+        "grouping": "single-record",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Different B-oxide unit substituents and total salt need an independently verified assembly route."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "该不同硼酸单元的硼氧桥组合暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "该不同硼酸单元的硼氧桥组合暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-BB-different-acid-parent",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BB-different-acid-parent",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "CB(O)B(O)O",
+        "canonical": "CB(O)B(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Different functional acid mother ranking/composition is not yet implemented in the B-B branch."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "不同硼酸母体的B–B优先级暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "不同硼酸母体的B–B优先级暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-BB-oxygen-anion",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BB-oxygen-anion",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "[Na+].CB([O-])B(C)O",
+        "canonical": "CB([O-])B(C)O.[Na+]",
+        "grouping": "single-record",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "B-B oxygen-anion locants/charge-bearing prefix and salt composition remain unimplemented."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "B–B多负离子的位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "B–B多负离子的位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-BB-no-acid-hydride",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BB-no-acid-hydride",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "CB(C)B(C)C",
+        "canonical": "CB(C)B(C)C",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Bare B-B hydride mother/Chinese general route remains unimplemented; not evidence for arbitrary cluster support."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "该二硼烷的母体命名暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "该二硼烷的母体命名暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1990 @@
+{
+  "scope": "Historical sealed fields are preserved in the original byte-for-byte fixture; this sidecar states current exposure. Running the old198 after repairs is exposed development, not another blind evaluation.",
+  "firstEvaluation": {
+    "inputSHA256": "788f2a84964f027d083ce7bbe90fbf657d194476fce2e089858f8f3a677b5266",
+    "reportSHA256": "c89ca9bd4f7d4fa0b21f665467de92e97cce4df8c05d5d922e26351abf05d8d6",
+    "freezeSHA256": "96aecbc3d6cddca12175404ea7008bc9f5b83b9b12dba7dc314dab2945ac9f42"
+  },
+  "entries": [
+    {
+      "id": "BL128-F01-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F01-12",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-12",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F02-13",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F03-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F04-12",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-12",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-13",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F05-14",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F06-12",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F07-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F08-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F08-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F08-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F08-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F08-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F08-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F08-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-F08-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I01-12",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I02-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-I03-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R01-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R01-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R01-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R01-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R01-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R01-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R01-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R01-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R01-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R02-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-12",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R03-13",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R04-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R05-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R05-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R05-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R05-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R05-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R05-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R05-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-R05-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-11",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-12",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X01-13",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-01",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-02",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-03",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-04",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-05",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-06",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-07",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-08",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-09",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    },
+    {
+      "id": "BL128-X02-10",
+      "historicalSplit": "holdout",
+      "currentExposure": {
+        "engineRun": true,
+        "originalFirstEvaluationHasOccurred": true,
+        "eligibleAsNewBlind": false,
+        "usedForRepairReview": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "createdUTC": "2026-10-31T05:36:39.000993+00:00",
+  "scope": "Additional post-exposure source review of three previously unreviewed Chinese literal mismatches only. No product/test/classifier modification, no engine execution, no rescoring or new blind success.",
+  "rawFirstCoverageSHA256": "64e73889059d0619cd9af16778658a95bd2484addf9b48b56cb3baa438b31222",
+  "originalPostExposureSummarySHA256": "76e38cdd9ae9ca7b42f0caff01c63df6034fb43510455f3dbd00911eae00796f",
+  "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+  "sourcePages": [
+    {
+      "id": "CCS17-PDF082",
+      "pdfPage": 82,
+      "printedPage": 56,
+      "textSHA256": "1aca3826752e8b42362f74b1e879a71034cf9ceeec41de4faa22bea63b1d7e66",
+      "fullPageVisuallyChecked": true,
+      "privatePageImageNotDelivered": true
+    },
+    {
+      "id": "CCS17-PDF211",
+      "pdfPage": 211,
+      "printedPage": 185,
+      "textSHA256": "78615ffa81da813a297410be3c56d93d3e03a7af1a6e2bb78022551cfc37b856",
+      "fullPageVisuallyChecked": true,
+      "privatePageImageNotDelivered": true
+    },
+    {
+      "id": "CCS17-PDF213",
+      "pdfPage": 213,
+      "printedPage": 187,
+      "textSHA256": "dee1714e3d2d225ac148d481f66fc6c8cb1e59426be48b30f2c2c88a47838a12",
+      "fullPageVisuallyChecked": true,
+      "privatePageImageNotDelivered": true
+    },
+    {
+      "id": "CCS17-PDF215",
+      "pdfPage": 215,
+      "printedPage": 189,
+      "textSHA256": "a1755fe1657c38162d56a095fc20d137effb5123237b059ddbb6221083af6ddb",
+      "fullPageVisuallyChecked": true,
+      "privatePageImageNotDelivered": true
+    },
+    {
+      "id": "CCS17-PDF216",
+      "pdfPage": 216,
+      "printedPage": 190,
+      "textSHA256": "3e6ec3d245cb114ab52545ab470d44084dcecc809dd9568200e18232487bfaba",
+      "fullPageVisuallyChecked": true,
+      "privatePageImageNotDelivered": true
+    }
+  ],
+  "rows": [
+    {
+      "id": "COV128-heteromonocyclic-framework-09",
+      "smiles": "C1CCNN1",
+      "language": "zh",
+      "candidate": "吡唑烷",
+      "firstExactOracle": "1,2-二氮杂环戊烷",
+      "firstStrictStatus": "wrong",
+      "exactAdditionalAcceptedName": "吡唑烷",
+      "sourceIds": [
+        "CCS17-PDF082"
+      ],
+      "reason": "CCS retained saturated heterocycle table entry18 gives the drawn five-membered adjacent NH/NH structure and this Chinese name. Its footnote excludes use as a fusion-nomenclature component, irrelevant to this standalone ring. The extra exact accepted name is source-supported; no generic synonym/fuzzy rule is added.",
+      "chemicalLedger": "Five-member ring; two adjacent neutral NH, three CH2, all five ring bonds single; no fusion or assigned stereo."
+    },
+    {
+      "id": "COV128-sulfur-functional-01",
+      "smiles": "SCC1CC(O)CC1",
+      "language": "zh",
+      "candidate": "3-(巯基甲基)环戊-1-醇",
+      "firstExactOracle": "3-(巯基甲基)环戊烷-1-醇",
+      "firstStrictStatus": "wrong",
+      "exactAdditionalAcceptedName": "3-(巯基甲基)环戊-1-醇",
+      "sourceIds": [
+        "CCS17-PDF211",
+        "CCS17-PDF213",
+        "CCS17-PDF215"
+      ],
+      "reason": "CCS6.3.1.1 permits omission of the alkane suffix character when unambiguous, and the p187 actual cyclopentanol example uses that omitted form. CCS6.3.1.2 permits 巯基 for SH, while OH remains the principal suffix. This specific name retains ring size and positions; no arbitrary deletion of 烷 is allowed.",
+      "chemicalLedger": "Ring OH carbon1, CH2SH attached at ringcarbon3; neutral terminal S-H, divalent S, no oxo or unspecified stereo invented."
+    },
+    {
+      "id": "COV128-sulfur-functional-02",
+      "smiles": "CCSCC(C)C(=O)O",
+      "language": "zh",
+      "candidate": "3-(乙硫基)-2-甲基丙酸",
+      "firstExactOracle": "3-(乙基硫烷基)-2-甲基丙酸",
+      "firstStrictStatus": "wrong",
+      "exactAdditionalAcceptedName": "3-(乙硫基)-2-甲基丙酸",
+      "sourceIds": [
+        "CCS17-PDF216"
+      ],
+      "reason": "CCS6.3.2 explicitly constructs RS substituent prefixes as R硫基 and permits omission of 基 in the organyl component, with an actual methylsulfanyl example. Setting R=ethyl yields 乙硫基 without losing carbon atoms. This adjudicates the exact candidate and does not pronounce every alternative stem valid or invalid.",
+      "chemicalLedger": "Acid C1, methyl at C2, CH2-SEt at C3; S is two-coordinate neutral, carries no H and no O; no tautomer/charge rewrite."
+    }
+  ],
+  "summary": {
+    "additionalChineseCandidateNamesNormativelySupported": 3,
+    "rawScoresRewritten": false,
+    "productChanges": 0,
+    "claimPIN": false,
+    "remainingOfOriginal47GraphsWithoutAdditionalReview": 44
+  }
+}

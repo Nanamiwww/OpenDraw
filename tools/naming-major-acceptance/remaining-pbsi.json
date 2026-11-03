@@ -1,0 +1,2836 @@
+{
+  "scope": "Original13 allowed/cross-rule input structures, never formal900/new blind. Independently closed languages carry preimplementation gold; unresolved languages stay targets. Actual127 proves one bilingual existing control restored; old target history and original bytes are retained.",
+  "neverPartOfFormal900": true,
+  "cases": [
+    {
+      "id": "PB-pending-P2-gem-OR2",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "P2-gem-OR2",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)(OC)OP(=O)(O)O",
+        "canonical": "COP(=O)(OC)OP(=O)(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Geminal ester O prime/compound locant scheme requires direct normative closure; cannot reuse the vicinal O1/O3 name."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-P2-mixed-H-Ominus",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "P2-mixed-H-Ominus",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)([O-])OP(=O)(O)O.[Na+]",
+        "canonical": "COP(=O)([O-])OP(=O)(O)O.[Na+]",
+        "grouping": "single-record",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Acid H and O-minus association differs across already non-equivalent ends; global H/charge counts do not identify it."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "该多磷偏酯的酯化位次暂不支持",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-P3-terminal-monoester",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "P3-terminal-monoester",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)(O)OP(=O)(O)OP(=O)(O)O",
+        "canonical": "COP(=O)(O)OP(=O)(O)OP(=O)(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Three-P end/central ester site needs explicit retained-parent positional mapping."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "O⁵-methyl tetrahydrogen triphosphate",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-P3-two-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "O³-methyl tetrahydrogen triphosphate",
+              "violation": "connectivity",
+              "reason": "Methyl on the middle P rather than a terminal P."
+            },
+            {
+              "name": "O⁵-ethyl tetrahydrogen triphosphate",
+              "violation": "connectivity",
+              "reason": "Ethyl instead of methyl."
+            }
+          ]
+        },
+        "zh": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "三磷酸四氢-O⁵-甲酯",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-P3-two-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "三磷酸四氢-O³-甲酯",
+              "violation": "connectivity",
+              "reason": "Methyl on the middle P rather than a terminal P."
+            },
+            {
+              "name": "三磷酸四氢-O⁵-乙酯",
+              "violation": "connectivity",
+              "reason": "Ethyl instead of methyl."
+            }
+          ]
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "Three-P end/central ester site needs explicit retained-parent positional mapping."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-P3-terminal-monoester",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "independent-certified-P3-two.json",
+          "sha256": "cc4de3920f5c506ad48cee8e67f1ff12c1738d8923ae4f5fc7ae62cf0f015f1e",
+          "derivation": "Retain triphosphoric acid P1-O2-P3-O4-P5. Acid-rich terminal receives1. One methoxy at other terminal5; OH counts on central positions1/3/5 are2/1/1. O⁵ is required to distinguish middle ester.",
+          "manualInformationLedger": {
+            "formulaAtomCounts": {
+              "C": 1,
+              "H": 7,
+              "O": 10,
+              "P": 3
+            },
+            "netCharge": 0,
+            "allP_H": 0,
+            "P": [
+              {
+                "label": "P1",
+                "atomIndex": 2,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 1,
+                  "Ominus": 0,
+                  "OR": 1,
+                  "P-O-P bridge": 1,
+                  "direct P-C": 0
+                },
+                "groups": [
+                  {
+                    "atomIndex": 1,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OR",
+                    "other": [
+                      {
+                        "index": 0,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 3,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 4,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 5,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 6,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  }
+                ],
+                "nameCentralLocant": 5,
+                "OHAtoms": [
+                  4
+                ],
+                "ORAtoms": [
+                  1
+                ],
+                "OminusAtoms": []
+              },
+              {
+                "label": "P2",
+                "atomIndex": 6,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 1,
+                  "Ominus": 0,
+                  "OR": 0,
+                  "P-O-P bridge": 2,
+                  "direct P-C": 0
+                },
+                "groups": [
+                  {
+                    "atomIndex": 5,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 2,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 7,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 8,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 9,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 10,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  }
+                ],
+                "nameCentralLocant": 3,
+                "OHAtoms": [
+                  8
+                ],
+                "ORAtoms": [],
+                "OminusAtoms": []
+              },
+              {
+                "label": "P3",
+                "atomIndex": 10,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 2,
+                  "Ominus": 0,
+                  "OR": 0,
+                  "P-O-P bridge": 1,
+                  "direct P-C": 0
+                },
+                "groups": [
+                  {
+                    "atomIndex": 9,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 6,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 11,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 12,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 13,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  }
+                ],
+                "nameCentralLocant": 1,
+                "OHAtoms": [
+                  12,
+                  13
+                ],
+                "ORAtoms": [],
+                "OminusAtoms": []
+              }
+            ],
+            "counterions": [],
+            "specifiedDescriptorConsumers": []
+          }
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    },
+    {
+      "id": "PB-pending-P3-central-monoester",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "P3-central-monoester",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "OP(=O)(O)OP(=O)(OC)OP(=O)(O)O",
+        "canonical": "COP(=O)(OP(=O)(O)O)OP(=O)(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Same formula as terminal example; must not be collapsed into a generic methyl tetrahydrogen triphosphate."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "O³-methyl tetrahydrogen triphosphate",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-P3-two-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "O⁵-methyl tetrahydrogen triphosphate",
+              "violation": "connectivity",
+              "reason": "Methyl on a terminal P rather than the middle P."
+            },
+            {
+              "name": "O³-ethyl tetrahydrogen triphosphate",
+              "violation": "connectivity",
+              "reason": "Ethyl instead of methyl."
+            }
+          ]
+        },
+        "zh": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "三磷酸四氢-O³-甲酯",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-P3-two-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "三磷酸四氢-O⁵-甲酯",
+              "violation": "connectivity",
+              "reason": "Methyl on a terminal P rather than the middle P."
+            },
+            {
+              "name": "三磷酸四氢-O³-乙酯",
+              "violation": "connectivity",
+              "reason": "Ethyl instead of methyl."
+            }
+          ]
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "Same formula as terminal example; must not be collapsed into a generic methyl tetrahydrogen triphosphate."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-P3-central-monoester",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "independent-certified-P3-two.json",
+          "sha256": "cc4de3920f5c506ad48cee8e67f1ff12c1738d8923ae4f5fc7ae62cf0f015f1e",
+          "derivation": "Retain the same P-O-P-O-P parent. Methoxy belongs to middle central3; OH counts2/0/2. O³ distinguishes the terminal monoester isomer.",
+          "manualInformationLedger": {
+            "formulaAtomCounts": {
+              "O": 10,
+              "H": 7,
+              "P": 3,
+              "C": 1
+            },
+            "netCharge": 0,
+            "allP_H": 0,
+            "P": [
+              {
+                "label": "P1",
+                "atomIndex": 1,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 2,
+                  "Ominus": 0,
+                  "OR": 0,
+                  "P-O-P bridge": 1,
+                  "direct P-C": 0
+                },
+                "groups": [
+                  {
+                    "atomIndex": 0,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 2,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 3,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 4,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 5,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  }
+                ],
+                "nameCentralLocant": 1,
+                "OHAtoms": [
+                  0,
+                  3
+                ],
+                "ORAtoms": [],
+                "OminusAtoms": []
+              },
+              {
+                "label": "P2",
+                "atomIndex": 5,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 0,
+                  "Ominus": 0,
+                  "OR": 1,
+                  "P-O-P bridge": 2,
+                  "direct P-C": 0
+                },
+                "groups": [
+                  {
+                    "atomIndex": 4,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 1,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 6,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 7,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OR",
+                    "other": [
+                      {
+                        "index": 8,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 9,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 10,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  }
+                ],
+                "nameCentralLocant": 3,
+                "OHAtoms": [],
+                "ORAtoms": [
+                  7
+                ],
+                "OminusAtoms": []
+              },
+              {
+                "label": "P3",
+                "atomIndex": 10,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 2,
+                  "Ominus": 0,
+                  "OR": 0,
+                  "P-O-P bridge": 1,
+                  "direct P-C": 0
+                },
+                "groups": [
+                  {
+                    "atomIndex": 9,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 5,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 11,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 12,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 13,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  }
+                ],
+                "nameCentralLocant": 5,
+                "OHAtoms": [
+                  12,
+                  13
+                ],
+                "ORAtoms": [],
+                "OminusAtoms": []
+              }
+            ],
+            "counterions": [],
+            "specifiedDescriptorConsumers": []
+          }
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    },
+    {
+      "id": "PB-pending-C-linker-vic-OR2",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "C-linker-vic-OR2",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)(O)CCP(=O)(O)OC",
+        "canonical": "COP(=O)(O)CCP(=O)(O)OC",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Two acid units each have one OR; needed O locants belong to primed parent units, not central atoms1/3 of a P-O-P chain."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "methyl hydrogen {2-[hydroxy(methoxy)phosphoryl]ethyl}phosphonate",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-initial3-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "{1-[hydroxy(methoxy)phosphoryl]propan-2-yl}phosphonic acid",
+              "violation": "connectivity",
+              "reason": "Same total formula but one ester and a branched C3 linker rather than two esters and C2 linker."
+            },
+            {
+              "name": "ethyl hydrogen {2-[hydroxy(methoxy)phosphoryl]ethyl}phosphonate",
+              "violation": "connectivity",
+              "reason": "Adds one carbon at the parent ester site."
+            }
+          ]
+        },
+        "zh": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "{2-[羟基(甲氧基)膦酰基]乙基}膦酸氢甲酯",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-initial3-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "{1-[羟基(甲氧基)膦酰基]丙-2-基}膦酸",
+              "violation": "connectivity",
+              "reason": "Same total formula but one ester and a branched C3 linker rather than two esters and C2 linker."
+            },
+            {
+              "name": "{2-[羟基(甲氧基)膦酰基]乙基}膦酸氢乙酯",
+              "violation": "connectivity",
+              "reason": "Adds one carbon at the parent ester site."
+            }
+          ]
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "含多个同类的磷、硼主体（如双膦酸），本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含多个同类的磷、硼主体（如双膦酸），本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "Two acid units each have one OR; needed O locants belong to primed parent units, not central atoms1/3 of a P-O-P chain."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-C-linker-vic-OR2",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "independent-certified-initial3.json",
+          "sha256": "5f0e9a0e58a7dcc5809e49e74eaec9ee65c598194ed05d0df7e366be20925086",
+          "derivation": "Both P have a real P-C bond, making a substituted phosphonic-acid parent legitimate. Choose one equivalent P as the suffix parent: OH1/OMe1 gives methyl hydrogen ...phosphonate. Traverse its C2 ethyl linker to the other P, represented exactly by hydroxy(methoxy)phosphoryl (oxo1/OH1/OMe1/free P-C bond). Chinese acid-H-organyl-ester order follows CCS6.5.4.2.",
+          "manualInformationLedger": {
+            "formulaAtomCounts": {
+              "C": 4,
+              "H": 12,
+              "O": 6,
+              "P": 2
+            },
+            "netCharge": 0,
+            "allP_H": 0,
+            "P": [
+              {
+                "label": "P1",
+                "atomIndex": 2,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 1,
+                  "Ominus": 0,
+                  "OR": 1,
+                  "P-O-P bridge": 0,
+                  "direct P-C": 1
+                },
+                "groups": [
+                  {
+                    "atomIndex": 1,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OR",
+                    "other": [
+                      {
+                        "index": 0,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 3,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 4,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 5,
+                    "atomicNumber": 6,
+                    "charge": 0,
+                    "hydrogens": 2,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "direct P-C",
+                    "other": [
+                      {
+                        "index": 6,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  }
+                ],
+                "nameCentralLocant": null,
+                "OHAtoms": [
+                  4
+                ],
+                "ORAtoms": [
+                  1
+                ],
+                "OminusAtoms": []
+              },
+              {
+                "label": "P2",
+                "atomIndex": 7,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 1,
+                  "Ominus": 0,
+                  "OR": 1,
+                  "P-O-P bridge": 0,
+                  "direct P-C": 1
+                },
+                "groups": [
+                  {
+                    "atomIndex": 6,
+                    "atomicNumber": 6,
+                    "charge": 0,
+                    "hydrogens": 2,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "direct P-C",
+                    "other": [
+                      {
+                        "index": 5,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 8,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 9,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 10,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OR",
+                    "other": [
+                      {
+                        "index": 11,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  }
+                ],
+                "nameCentralLocant": null,
+                "OHAtoms": [
+                  9
+                ],
+                "ORAtoms": [
+                  10
+                ],
+                "OminusAtoms": []
+              }
+            ],
+            "counterions": [],
+            "specifiedDescriptorConsumers": []
+          }
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    },
+    {
+      "id": "PB-pending-asymmetric-C-linker-OR1",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "asymmetric-C-linker-OR1",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COP(=O)(O)CC(C)P(=O)(O)O",
+        "canonical": "COP(=O)(O)CC(C)P(=O)(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Ester placement on an asymmetric linker is not identified by an OR total of one."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "named",
+          "role": "control",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "{1-[hydroxy(methoxy)phosphoryl]propan-2-yl}phosphonic acid",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-initial3-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "methyl hydrogen {2-[hydroxy(methoxy)phosphoryl]ethyl}phosphonate",
+              "violation": "connectivity",
+              "reason": "Same total formula but two ester groups and C2 linker rather than one ester and C3 linker."
+            },
+            {
+              "name": "{2-[hydroxy(methoxy)phosphoryl]propyl}phosphonic acid",
+              "violation": "connectivity",
+              "reason": "Moves the free phosphonic-acid end from the secondary C to a terminal C."
+            }
+          ],
+          "previousRole": "target",
+          "roleErratum": {
+            "basis": "Actual clean1.0.27 exact independently certified name. New paired-acid guard had revoked this existing capability; this patch restores it, not a new class success.",
+            "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+            "originalTargetHistoryRetained": true
+          }
+        },
+        "zh": {
+          "baselineStatus": "named",
+          "role": "control",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "{1-[羟基(甲氧基)膦酰基]丙-2-基}膦酸",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-initial3-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "{2-[羟基(甲氧基)膦酰基]乙基}膦酸氢甲酯",
+              "violation": "connectivity",
+              "reason": "Same total formula but two ester groups and C2 linker rather than one ester and C3 linker."
+            },
+            {
+              "name": "{2-[羟基(甲氧基)膦酰基]丙基}膦酸",
+              "violation": "connectivity",
+              "reason": "Moves the free phosphonic-acid end from the secondary C to a terminal C."
+            }
+          ],
+          "previousRole": "target",
+          "roleErratum": {
+            "basis": "Actual clean1.0.27 exact independently certified name. New paired-acid guard had revoked this existing capability; this patch restores it, not a new class success.",
+            "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+            "originalTargetHistoryRetained": true
+          }
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": true,
+          "name": "{1-[hydroxy(methoxy)phosphoryl]propan-2-yl}phosphonic acid",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        },
+        "zh": {
+          "ok": true,
+          "name": "{1-[羟基(甲氧基)膦酰基]丙-2-基}膦酸",
+          "notes": [],
+          "meta": {
+            "unspecifiedStereo": 2,
+            "zhUnverified": []
+          },
+          "version": 6,
+          "engine": "OpenDraw 1.0.27"
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "Ester placement on an asymmetric linker is not identified by an OR total of one."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-asymmetric-C-linker-OR1",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "independent-certified-initial3.json",
+          "sha256": "5f0e9a0e58a7dcc5809e49e74eaec9ee65c598194ed05d0df7e366be20925086",
+          "derivation": "Choose the P carrying two free OH as the phosphonic-acid suffix parent; it is directly attached to carbon. Its rooted carbon substituent is propan-2-yl, with the other hydroxy(methoxy)phosphoryl at position1. This retains the free acid at secondary C and the partial ester at terminal CH2; no P-O-P is introduced.",
+          "manualInformationLedger": {
+            "formulaAtomCounts": {
+              "C": 4,
+              "H": 12,
+              "O": 6,
+              "P": 2
+            },
+            "netCharge": 0,
+            "allP_H": 0,
+            "P": [
+              {
+                "label": "P1",
+                "atomIndex": 2,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 1,
+                  "Ominus": 0,
+                  "OR": 1,
+                  "P-O-P bridge": 0,
+                  "direct P-C": 1
+                },
+                "groups": [
+                  {
+                    "atomIndex": 1,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OR",
+                    "other": [
+                      {
+                        "index": 0,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 3,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 4,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 5,
+                    "atomicNumber": 6,
+                    "charge": 0,
+                    "hydrogens": 2,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "direct P-C",
+                    "other": [
+                      {
+                        "index": 6,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  }
+                ],
+                "nameCentralLocant": null,
+                "OHAtoms": [
+                  4
+                ],
+                "ORAtoms": [
+                  1
+                ],
+                "OminusAtoms": []
+              },
+              {
+                "label": "P2",
+                "atomIndex": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 2,
+                  "Ominus": 0,
+                  "OR": 0,
+                  "P-O-P bridge": 0,
+                  "direct P-C": 1
+                },
+                "groups": [
+                  {
+                    "atomIndex": 6,
+                    "atomicNumber": 6,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "direct P-C",
+                    "other": [
+                      {
+                        "index": 5,
+                        "z": 6,
+                        "order": 1
+                      },
+                      {
+                        "index": 7,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 9,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 10,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 11,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 1,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OH",
+                    "other": []
+                  }
+                ],
+                "nameCentralLocant": null,
+                "OHAtoms": [
+                  10,
+                  11
+                ],
+                "ORAtoms": [],
+                "OminusAtoms": []
+              }
+            ],
+            "counterions": [],
+            "specifiedDescriptorConsumers": []
+          }
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    },
+    {
+      "id": "PB-pending-two-P-given-centre-stereo",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "cross-rule-unfinished",
+      "skeletonGroup": "two-P-given-centre-stereo",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "CO[P@](=O)(O)OP(=O)(OC)OC",
+        "canonical": "COP(=O)(OC)O[P@@](=O)(O)OC",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Each specified P centre needs scoped descriptor/parent locants and complete ownership; current single-centre support does not imply multi-centre support."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        },
+        "zh": {
+          "baselineStatus": "not-run",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": []
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "暂不支持多磷中心的构型位次",
+          "zhOnly": false,
+          "version": 7
+        },
+        "zh": {
+          "ok": false,
+          "reason": "暂不支持多磷中心的构型位次",
+          "zhOnly": false,
+          "version": 7
+        }
+      }
+    },
+    {
+      "id": "PB-pending-two-P-given-nuclide",
+      "package": "F05",
+      "crossPackages": [],
+      "ruleFamily": "cross-rule-unfinished",
+      "skeletonGroup": "two-P-given-nuclide",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "CO[31P](=O)(OC)OP(=O)(OC)OC",
+        "canonical": "COP(=O)(OC)O[31P](=O)(OC)OC",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Multiple P isotope descriptor positions not mapped by the new multi-centre branch."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "tetramethyl (1-³¹P)diphosphate",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-initial3-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "tetramethyl (1-³²P)diphosphate",
+              "violation": "isotope",
+              "reason": "Specified 32P instead of 31P."
+            },
+            {
+              "name": "tetramethyl diphosphate",
+              "violation": "isotope",
+              "reason": "Drops an explicitly drawn 31P label; cannot silently discard it merely because 31P is natural phosphorus."
+            }
+          ]
+        },
+        "zh": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "(1-³¹P)二磷酸四甲酯",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "independent-certified-initial3-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "(1-³²P)二磷酸四甲酯",
+              "violation": "isotope",
+              "reason": "Specified 32P instead of 31P."
+            },
+            {
+              "name": "二磷酸四甲酯",
+              "violation": "isotope",
+              "reason": "Drops an explicitly drawn 31P label; cannot silently discard it merely because 31P is natural phosphorus."
+            }
+          ]
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "Multiple P isotope descriptor positions not mapped by the new multi-centre branch."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-two-P-given-nuclide",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "independent-certified-initial3.json",
+          "sha256": "5f0e9a0e58a7dcc5809e49e74eaec9ee65c598194ed05d0df7e366be20925086",
+          "derivation": "Fully methyl-esterified diphosphate has exactly two OMe on each P. The explicitly labelled P is numbered1 after non-isotopic symmetry, per P82.5; put (1-31P) before diphosphate, the part containing that atom, per P82.2.1/2.4. Consume exactly the one specified isotope; do not add stereodescriptors.",
+          "manualInformationLedger": {
+            "formulaAtomCounts": {
+              "C": 4,
+              "H": 12,
+              "O": 7,
+              "P": 2
+            },
+            "netCharge": 0,
+            "allP_H": 0,
+            "P": [
+              {
+                "label": "P1",
+                "atomIndex": 2,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 31,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 0,
+                  "Ominus": 0,
+                  "OR": 2,
+                  "P-O-P bridge": 1,
+                  "direct P-C": 0
+                },
+                "groups": [
+                  {
+                    "atomIndex": 1,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OR",
+                    "other": [
+                      {
+                        "index": 0,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 3,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 4,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OR",
+                    "other": [
+                      {
+                        "index": 5,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 6,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 7,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  }
+                ],
+                "nameCentralLocant": 1,
+                "OHAtoms": [],
+                "ORAtoms": [
+                  1,
+                  4
+                ],
+                "OminusAtoms": []
+              },
+              {
+                "label": "P2",
+                "atomIndex": 7,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "stereo": "unspecified",
+                "specifiedCIP": null,
+                "bondOrderSum": 5,
+                "counts": {
+                  "oxo": 1,
+                  "OH": 0,
+                  "Ominus": 0,
+                  "OR": 2,
+                  "P-O-P bridge": 1,
+                  "direct P-C": 0
+                },
+                "groups": [
+                  {
+                    "atomIndex": 6,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "P-O-P bridge",
+                    "other": [
+                      {
+                        "index": 2,
+                        "z": 15,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 8,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 2,
+                    "role": "oxo",
+                    "other": []
+                  },
+                  {
+                    "atomIndex": 9,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OR",
+                    "other": [
+                      {
+                        "index": 10,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  },
+                  {
+                    "atomIndex": 11,
+                    "atomicNumber": 8,
+                    "charge": 0,
+                    "hydrogens": 0,
+                    "isotope": 0,
+                    "order": 1,
+                    "role": "OR",
+                    "other": [
+                      {
+                        "index": 12,
+                        "z": 6,
+                        "order": 1
+                      }
+                    ]
+                  }
+                ],
+                "nameCentralLocant": 3,
+                "OHAtoms": [],
+                "ORAtoms": [
+                  9,
+                  11
+                ],
+                "OminusAtoms": []
+              }
+            ],
+            "counterions": [],
+            "specifiedDescriptorConsumers": [
+              {
+                "kind": "isotope",
+                "atomIndex": 2,
+                "mass": 31,
+                "nameLocant": 1
+              }
+            ]
+          }
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    },
+    {
+      "id": "PB-pending-BOB-different-full-esters",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BOB-different-full-esters",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "COB(OC)OB(OCC)OCC",
+        "canonical": "CCOB(OCC)OB(OC)OC",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "No free OH acid assembly remains; fully esterified nonidentical B units require retained-parent/ester ownership naming."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "[(diethoxyboranyl)oxy]di(methoxy)borane",
+            "acceptedAlternatives": [
+              "[(diethoxyboranyl)oxy]dimethoxyborane",
+              "[(dimethoxyboranyl)oxy]di(ethoxy)borane",
+              "[(dimethoxyboranyl)oxy]diethoxyborane"
+            ],
+            "sourceRefs": [
+              "boron5-independent-gold-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "[(dimethoxyboranyl)oxy]di(methoxy)borane",
+              "violation": "connectivity",
+              "reason": "把两个 OEt 换成 OMe；C6H16 变为 C4H12。"
+            },
+            {
+              "name": "(diethoxyboranyl)di(methoxy)borane",
+              "violation": "connectivity",
+              "reason": "删去桥 O6，成为 B–B 而非 B–O–B。"
+            }
+          ]
+        },
+        "zh": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "[(二乙氧基硼烷基)氧基]二甲氧基硼烷",
+            "acceptedAlternatives": [
+              "[(二甲氧基硼烷基)氧基]二乙氧基硼烷"
+            ],
+            "sourceRefs": [
+              "boron5-independent-gold-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "[(二甲氧基硼烷基)氧基]二甲氧基硼烷",
+              "violation": "connectivity",
+              "reason": "四个甲氧基不等于原图两甲氧基加两乙氧基。"
+            },
+            {
+              "name": "(二乙氧基硼烷基)二甲氧基硼烷",
+              "violation": "connectivity",
+              "reason": "丢失桥氧。"
+            }
+          ]
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "No free OH acid assembly remains; fully esterified nonidentical B units require retained-parent/ester ownership naming."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-BOB-different-full-esters",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "boron5-independent-gold.json",
+          "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+          "derivation": [
+            "B3 以两甲氧基和一个含完整 B7 尾部的 oxy 前缀取代三个 H；B7 以两乙氧基和游离价取代三个 H。",
+            "五个 O 均无 H；采用一般取代名称，不将其宣称为优先酯名或 PIN；亦不因无酸 OH 就否认它属于酸酯衍生物。",
+            "B–O–B 的 O6 只归入 oxy 前缀一次；两端 OMe/OEt 不混摊。"
+          ],
+          "ledgerSummary": {
+            "formula": "C6H16B2O5",
+            "netCharge": 0,
+            "nonHAtomCount": 13,
+            "bondCount": 12,
+            "componentCount": 1,
+            "cycleRank": 0,
+            "BHydrogens": {
+              "3": 0,
+              "7": 0
+            },
+            "BCharges": {
+              "3": 0,
+              "7": 0
+            },
+            "OHAtomIds": [],
+            "anionicAtomIds": [],
+            "counterionAtomIds": [],
+            "atomOwnershipExactlyOnce": true,
+            "allExplicitTableValencesConsistent": true
+          },
+          "atomOwnership": {
+            "parentB": [
+              3
+            ],
+            "parentMethoxy1": [
+              1,
+              2
+            ],
+            "parentMethoxy2": [
+              4,
+              5
+            ],
+            "prefixBridgeO": [
+              6
+            ],
+            "prefixB": [
+              7
+            ],
+            "prefixEthoxy1": [
+              8,
+              9,
+              10
+            ],
+            "prefixEthoxy2": [
+              11,
+              12,
+              13
+            ]
+          },
+          "sameGraphOrderControls": [
+            {
+              "smiles": "CCOB(OCC)OB(OC)OC",
+              "newEncounterIdToOriginalId": [
+                10,
+                9,
+                8,
+                7,
+                11,
+                12,
+                13,
+                6,
+                3,
+                4,
+                5,
+                2,
+                1
+              ],
+              "notAdditionalStructure": true
+            }
+          ]
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    },
+    {
+      "id": "PB-pending-BOB-different-anions",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BOB-different-anions",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "[Na+].[Na+].CB([O-])OB([O-])c1ccccc1",
+        "canonical": "CB([O-])OB([O-])c1ccccc1.[Na+].[Na+]",
+        "grouping": "single-record",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Different B-oxide unit substituents and total salt need an independently verified assembly route."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "disodium methyl{[oxido(phenyl)boranyl]oxy}borinate",
+            "acceptedAlternatives": [
+              "disodium {[methyl(oxido)boranyl]oxy}(phenyl)borinate"
+            ],
+            "sourceRefs": [
+              "boron5-independent-gold-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "sodium methyl{[oxido(phenyl)boranyl]oxy}borinate",
+              "violation": "connectivity",
+              "reason": "缺一个 Na+；不能配平输入二阴离子。"
+            },
+            {
+              "name": "disodium methyl[oxido(phenyl)boranyl]borinate",
+              "violation": "connectivity",
+              "reason": "省掉 oxy 桥氧，使 B–O–B 变 B–B。"
+            },
+            {
+              "name": "disodium methyl{[hydroxy(phenyl)boranyl]oxy}borinate",
+              "violation": "connectivity",
+              "reason": "O8− 被改成 OH，增加 H 并丢一负电。"
+            }
+          ]
+        },
+        "zh": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": [],
+          "pendingNormativeDetail": {
+            "reviewState": "unconfirmed-whole-name",
+            "missingRule": "缺少经中文无机规范核定的 H2B–OH / H2B–O− 母体词根及此二价整盐构词；CCS268 的四 σ B− 例不可代替三 σ B0、O−。",
+            "mustRemainAllowedTarget": true
+          }
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "Different B-oxide unit substituents and total salt need an independently verified assembly route."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-BOB-different-anions",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "boron5-independent-gold.json",
+          "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+          "derivation": [
+            "选择一个 borinate 作主阴离子；另一个 O− 通过 oxido 明示于完整 boranyl 尾基，桥氧不带负电。",
+            "两个 B 各三个 σ 键且 q=0；只有 O5/O8 为 −1，两个独立 Na+ 配平，整记录 q=0。",
+            "两个完整一般名称分别选择甲基侧/苯基侧为同类功能母体；此文件不作唯一优先母体断言。"
+          ],
+          "ledgerSummary": {
+            "formula": "C7H8B2Na2O3",
+            "netCharge": 0,
+            "nonHAtomCount": 14,
+            "bondCount": 12,
+            "componentCount": 3,
+            "cycleRank": 1,
+            "BHydrogens": {
+              "4": 0,
+              "7": 0
+            },
+            "BCharges": {
+              "4": 0,
+              "7": 0
+            },
+            "OHAtomIds": [],
+            "anionicAtomIds": [
+              5,
+              8
+            ],
+            "counterionAtomIds": [
+              1,
+              2
+            ],
+            "atomOwnershipExactlyOnce": true,
+            "allExplicitTableValencesConsistent": true
+          },
+          "atomOwnership": {
+            "parentBAndAnionicO": [
+              4,
+              5
+            ],
+            "parentMethyl": [
+              3
+            ],
+            "prefixBridgeO": [
+              6
+            ],
+            "prefixB": [
+              7
+            ],
+            "prefixOxido": [
+              8
+            ],
+            "prefixPhenyl": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "sodiumCations": [
+              1,
+              2
+            ]
+          },
+          "sameGraphOrderControls": []
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    },
+    {
+      "id": "PB-pending-BB-different-acid-parent",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BB-different-acid-parent",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "CB(O)B(O)O",
+        "canonical": "CB(O)B(O)O",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Different functional acid mother ranking/composition is not yet implemented in the B-B branch."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "[hydroxy(methyl)boranyl]boronic acid",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "boron5-independent-gold-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "[methoxy(methyl)boranyl]boronic acid",
+              "violation": "connectivity",
+              "reason": "把 O3–H 换成 O3–CH3，多一个 C 与两个 H。"
+            },
+            {
+              "name": "[hydroxy(methyl)boranyl]borinic acid",
+              "violation": "connectivity",
+              "reason": "母体少一个酸 OH，另引入一个 B–H；原图三 OH 不能降为二 OH。"
+            }
+          ]
+        },
+        "zh": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": [],
+          "pendingNormativeDetail": {
+            "reviewState": "unconfirmed-whole-name",
+            "missingRule": "CCS 未给 HB(OH)2 与 H2B(OH) 的可核中文酸词根及其区别；不能把英文 boronic acid 直接硬译或换成羟基硼烷绕过酸母体。",
+            "mustRemainAllowedTarget": true
+          }
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "含 P–P、P–S、B–B 等键，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含 P–P、P–S、B–B 等键，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "Different functional acid mother ranking/composition is not yet implemented in the B-B branch."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-BB-different-acid-parent",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "boron5-independent-gold.json",
+          "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+          "derivation": [
+            "在明确选用的单 B 功能母体路线中，取保留两个酸 OH 的 B4 为 boronic acid，B2 的 Me/OH/B–B 游离价完整写入 boranyl 前缀。",
+            "OH3/OH5/OH6 均保留；B–B 一条单键，两个 B 均 BH=0。",
+            "这是一条一般名推导，不宣称排除了可能的多核含氧酸路线或完成唯一 PIN 选择。"
+          ],
+          "ledgerSummary": {
+            "formula": "CH6B2O3",
+            "netCharge": 0,
+            "nonHAtomCount": 6,
+            "bondCount": 5,
+            "componentCount": 1,
+            "cycleRank": 0,
+            "BHydrogens": {
+              "2": 0,
+              "4": 0
+            },
+            "BCharges": {
+              "2": 0,
+              "4": 0
+            },
+            "OHAtomIds": [
+              3,
+              5,
+              6
+            ],
+            "anionicAtomIds": [],
+            "counterionAtomIds": [],
+            "atomOwnershipExactlyOnce": true,
+            "allExplicitTableValencesConsistent": true
+          },
+          "atomOwnership": {
+            "parentBAndTwoOH": [
+              4,
+              5,
+              6
+            ],
+            "prefixB": [
+              2
+            ],
+            "prefixMethyl": [
+              1
+            ],
+            "prefixOH": [
+              3
+            ]
+          },
+          "sameGraphOrderControls": [
+            {
+              "smiles": "OB(O)B(C)O",
+              "newEncounterIdToOriginalId": [
+                5,
+                4,
+                6,
+                2,
+                1,
+                3
+              ],
+              "notAdditionalStructure": true
+            }
+          ]
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    },
+    {
+      "id": "PB-pending-BB-oxygen-anion",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BB-oxygen-anion",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "[Na+].CB([O-])B(C)O",
+        "canonical": "CB([O-])B(C)O.[Na+]",
+        "grouping": "single-record",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "B-B oxygen-anion locants/charge-bearing prefix and salt composition remain unimplemented."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "sodium [hydroxy(methyl)boranyl](methyl)borinate",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "boron5-independent-gold-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "[hydroxy(methyl)boranyl](methyl)borinic acid",
+              "violation": "connectivity",
+              "reason": "去掉 Na+ 并把 O4− 质子化；不是输入盐。"
+            },
+            {
+              "name": "sodium [methoxy(methyl)boranyl](methyl)borinate",
+              "violation": "connectivity",
+              "reason": "将剩余酸 OH 改为 OMe；改变碳数与 H 数。"
+            }
+          ]
+        },
+        "zh": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": null,
+          "negativeAnswers": [],
+          "pendingNormativeDetail": {
+            "reviewState": "unconfirmed-whole-name",
+            "missingRule": "缺少已核中文 borinic acid/borinate 词根及盐构词；中性 B0 上的 O− 不得命名成硼烷负离子，余下 O7–H 也不能省略。",
+            "mustRemainAllowedTarget": true
+          }
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "B-B oxygen-anion locants/charge-bearing prefix and salt composition remain unimplemented."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-BB-oxygen-anion",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "boron5-independent-gold.json",
+          "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+          "derivation": [
+            "O4− 所在的一侧选 borinate，P70.2 阴离子优先于另一侧中性酸 OH；另一侧保持 hydroxy(methyl)boranyl。",
+            "O4H=0/q=−1；O7H=1/q=0；两个 B3σ/q=0/BH=0；Na+ 一个，整记录中性。"
+          ],
+          "ledgerSummary": {
+            "formula": "C2H7B2NaO2",
+            "netCharge": 0,
+            "nonHAtomCount": 7,
+            "bondCount": 5,
+            "componentCount": 2,
+            "cycleRank": 0,
+            "BHydrogens": {
+              "3": 0,
+              "5": 0
+            },
+            "BCharges": {
+              "3": 0,
+              "5": 0
+            },
+            "OHAtomIds": [
+              7
+            ],
+            "anionicAtomIds": [
+              4
+            ],
+            "counterionAtomIds": [
+              1
+            ],
+            "atomOwnershipExactlyOnce": true,
+            "allExplicitTableValencesConsistent": true
+          },
+          "atomOwnership": {
+            "parentBAndAnionicO": [
+              3,
+              4
+            ],
+            "parentMethyl": [
+              2
+            ],
+            "prefixB": [
+              5
+            ],
+            "prefixMethyl": [
+              6
+            ],
+            "prefixOH": [
+              7
+            ],
+            "sodiumCation": [
+              1
+            ]
+          },
+          "sameGraphOrderControls": []
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    },
+    {
+      "id": "PB-pending-BB-no-acid-hydride",
+      "package": "F07",
+      "crossPackages": [],
+      "ruleFamily": "in-scope-unfinished",
+      "skeletonGroup": "BB-no-acid-hydride",
+      "population": "exploratory",
+      "split": "dev",
+      "input": {
+        "smiles": "CB(C)B(C)C",
+        "canonical": "CB(C)B(C)C",
+        "grouping": "connected",
+        "chemicalInterfaceVersion": 1
+      },
+      "provenance": {
+        "kind": "known-allowed-combination-gap",
+        "origin": "Independent scope review after M10; concrete graphs authored before probe",
+        "reason": "Bare B-B hydride mother/Chinese general route remains unimplemented; not evidence for arbitrary cluster support."
+      },
+      "exposure": {
+        "engineRun": true,
+        "usedForTuning": true
+      },
+      "languagePlan": {
+        "en": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "(dimethylboranyl)di(methyl)borane",
+            "acceptedAlternatives": [
+              "(dimethylboranyl)dimethylborane"
+            ],
+            "sourceRefs": [
+              "boron5-independent-gold-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "[(dimethylboranyl)oxy]di(methyl)borane",
+              "violation": "connectivity",
+              "reason": "多一个 O，将直接 B–B 改为 B–O–B。"
+            },
+            {
+              "name": "(diethylboranyl)di(methyl)borane",
+              "violation": "connectivity",
+              "reason": "两个甲基变乙基，碳从四变六。"
+            }
+          ]
+        },
+        "zh": {
+          "baselineStatus": "refused",
+          "role": "target",
+          "expectedStatus": "name",
+          "normativeExpected": {
+            "name": "(二甲基硼烷基)二甲基硼烷",
+            "acceptedAlternatives": [],
+            "sourceRefs": [
+              "boron5-independent-gold-primary"
+            ],
+            "reviewState": "verified",
+            "claimPIN": false,
+            "proofMode": "independent-primary-rule-composition-before-implementation"
+          },
+          "negativeAnswers": [
+            {
+              "name": "[(二甲基硼烷基)氧基]二甲基硼烷",
+              "violation": "connectivity",
+              "reason": "多桥氧。"
+            },
+            {
+              "name": "(二乙基硼烷基)二甲基硼烷",
+              "violation": "connectivity",
+              "reason": "多两个碳，不同结构。"
+            }
+          ]
+        }
+      },
+      "observed": {
+        "en": {
+          "ok": false,
+          "reason": "含 P–P、P–S、B–B 等键，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        },
+        "zh": {
+          "ok": false,
+          "reason": "含 P–P、P–S、B–B 等键，本阶段暂不支持",
+          "zhOnly": false,
+          "version": 6
+        }
+      },
+      "previousPendingState": {
+        "languagePlan": {
+          "en": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          },
+          "zh": {
+            "baselineStatus": "not-run",
+            "role": "target",
+            "expectedStatus": "name",
+            "normativeExpected": null,
+            "negativeAnswers": []
+          }
+        },
+        "provenance": {
+          "kind": "known-allowed-combination-gap",
+          "origin": "Independent scope review after M10; concrete graphs authored before probe",
+          "reason": "Bare B-B hydride mother/Chinese general route remains unimplemented; not evidence for arbitrary cluster support."
+        },
+        "originalInputFile": "remaining-pbsi-original-unimplemented.json",
+        "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f"
+      },
+      "baselineProbeId": "BASE127-PB-pending-BB-no-acid-hydride",
+      "independentClosure": {
+        "sourceFixture": "pbsi-residual-certified-dev.json",
+        "sourceSHA256": "9681261e2548536c7483a0ca96970120e2ad109ab4c0510c8a37514673fb6bea",
+        "independentGold": {
+          "file": "boron5-independent-gold.json",
+          "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+          "derivation": [
+            "一个硼烷母体以两个 Me 与一个 dimethylboranyl 取代三个 H；前缀 B 以两个 Me 与游离价占尽三个标准价。",
+            "四个 Me=12H；没有 BH/OH/氧桥。不是 diborane(6) 桥氢结构，不由此承诺任何硼簇。"
+          ],
+          "ledgerSummary": {
+            "formula": "C4H12B2",
+            "netCharge": 0,
+            "nonHAtomCount": 6,
+            "bondCount": 5,
+            "componentCount": 1,
+            "cycleRank": 0,
+            "BHydrogens": {
+              "2": 0,
+              "4": 0
+            },
+            "BCharges": {
+              "2": 0,
+              "4": 0
+            },
+            "OHAtomIds": [],
+            "anionicAtomIds": [],
+            "counterionAtomIds": [],
+            "atomOwnershipExactlyOnce": true,
+            "allExplicitTableValencesConsistent": true
+          },
+          "atomOwnership": {
+            "parentB": [
+              4
+            ],
+            "parentMethyl1": [
+              5
+            ],
+            "parentMethyl2": [
+              6
+            ],
+            "prefixB": [
+              2
+            ],
+            "prefixMethyl1": [
+              1
+            ],
+            "prefixMethyl2": [
+              3
+            ]
+          },
+          "sameGraphOrderControls": []
+        },
+        "baselineReportSHA256": "83a2f40198788e3169022a9971cbddf0511a951880923209f1f6d80283d3d061",
+        "notFormal900": true,
+        "notNewBlind": true
+      }
+    }
+  ],
+  "closureHistory": {
+    "originalFile": "remaining-pbsi-original-unimplemented.json",
+    "originalSHA256": "f36b9f48bb24d874c46afef04655c7d71647b84a10d5edb79b70eb42b09a9e8f",
+    "independentCommitments": [
+      {
+        "file": "independent-certified-initial3.json",
+        "sha256": "5f0e9a0e58a7dcc5809e49e74eaec9ee65c598194ed05d0df7e366be20925086",
+        "productProbeBeforeCommitment": false
+      },
+      {
+        "file": "independent-certified-P3-two.json",
+        "sha256": "cc4de3920f5c506ad48cee8e67f1ff12c1738d8923ae4f5fc7ae62cf0f015f1e",
+        "productProbeBeforeCommitment": false
+      },
+      {
+        "file": "boron5-independent-gold.json",
+        "sha256": "b34885f31bb8c7f61b4b1f3afe8b43446389c7fc50cfd66515eabd33845b9b25",
+        "productProbeBeforeCommitment": false
+      }
+    ],
+    "updatedIDs": [
+      "PB-pending-P3-terminal-monoester",
+      "PB-pending-P3-central-monoester",
+      "PB-pending-C-linker-vic-OR2",
+      "PB-pending-asymmetric-C-linker-OR1",
+      "PB-pending-two-P-given-nuclide",
+      "PB-pending-BOB-different-full-esters",
+      "PB-pending-BOB-different-anions",
+      "PB-pending-BB-different-acid-parent",
+      "PB-pending-BB-oxygen-anion",
+      "PB-pending-BB-no-acid-hydride"
+    ],
+    "originalRoleHistoryAnd13InputGraphsPreserved": true,
+    "currentExistingControlRoleErrata": [
+      "PB-pending-asymmetric-C-linker-OR1"
+    ]
+  }
+}

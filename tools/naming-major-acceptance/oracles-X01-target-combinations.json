@@ -1,0 +1,263 @@
+{
+  "package": "X01",
+  "provenance": "Independent structural/name commitments recorded before probing the candidate. English functional word locants are general systematic derivations from P82.6.3.1, not quoted acid examples or PIN claims. Chinese functional word locants remain pending. This file contains no held-out material.",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P8.html#P-82.2.2.2",
+    "https://iupac.qmul.ac.uk/BlueBook/P8.html#P-82.4",
+    "https://iupac.qmul.ac.uk/BlueBook/P8.html#P-82.6.3.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P8.html#P-82.6.4"
+  ],
+  "chineseSources": "CCS2017 printed441–443,9.2.2 together with each actual functional parent/ester/N-oxide construction. These are combined rule derivations, not printed examples. Acid functional-word isotope locants are deliberately not marked verified in Chinese.",
+  "cases": [
+    {
+      "id": "X01-acid-hydroxy-O18",
+      "smiles": "CC(=O)[18OH]",
+      "en": "(hydroxy-¹⁸O)acetic acid",
+      "zhDraft": "(羟基-¹⁸O)乙酸",
+      "zhDraftReason": "CCS9.2.2 gives necessary locants, but no verified functional-word isotope-locant convention has been established for this acid. Remains target/pending, not a rejection role.",
+      "bad": [
+        "(carbonyl-¹⁸O)acetic acid",
+        "acetic acid"
+      ],
+      "badZh": [
+        "(羰基-¹⁸O)乙酸",
+        "乙酸"
+      ],
+      "family": "acid-functional-O-site",
+      "proof": "P82.6.3.1 permits the characteristic prefix as a word locant for an unnumbered atom. Here only the single-bond O bears 18O; no exchange of H/O or isotope site is allowed. General systematic name; Chinese pending."
+    },
+    {
+      "id": "X01-acid-carbonyl-O18",
+      "smiles": "CC(=[18O])O",
+      "en": "(carbonyl-¹⁸O)acetic acid",
+      "zhDraft": "(羰基-¹⁸O)乙酸",
+      "zhDraftReason": "Same independent Chinese normative gap as the hydroxy-O companion, not a model failure.",
+      "bad": [
+        "(hydroxy-¹⁸O)acetic acid",
+        "acetic acid"
+      ],
+      "badZh": [
+        "(羟基-¹⁸O)乙酸",
+        "乙酸"
+      ],
+      "family": "acid-functional-O-site",
+      "proof": "P82.6.3.1 word locant carbonyl identifies only the double-bond O, distinct from hydroxy O. General systematic name; Chinese pending."
+    },
+    {
+      "id": "X01-ester-carbocycle-O18",
+      "smiles": "O=C([18O]C)C1CCC1",
+      "en": "¹⁸O-methyl cyclobutane(¹⁸O₁)carboxylate",
+      "zh": "环丁烷(¹⁸O₁)甲酸-¹⁸O-甲酯",
+      "bad": [
+        "O-methyl cyclobutane(¹⁸O₁)carboxylate",
+        "¹⁸O-methyl cyclopentane(¹⁸O₁)carboxylate"
+      ],
+      "badZh": [
+        "环丁烷(¹⁸O₁)甲酸-O-甲酯",
+        "环戊烷(¹⁸O₁)甲酸-¹⁸O-甲酯"
+      ],
+      "family": "ester-ring-functional-O",
+      "proof": "P82.6.4 O-organyl locant combined with separately expressed external carboxylate parent; ring C is unmodified."
+    },
+    {
+      "id": "X01-ester-arene-O18",
+      "smiles": "O=C([18O]CC)c1ccccc1",
+      "en": "¹⁸O-ethyl benzene(¹⁸O₁)carboxylate",
+      "zh": "苯(¹⁸O₁)甲酸-¹⁸O-乙酯",
+      "bad": [
+        "O-ethyl benzene(¹⁸O₁)carboxylate",
+        "¹⁸O-ethyl cyclohexane(¹⁸O₁)carboxylate"
+      ],
+      "badZh": [
+        "苯(¹⁸O₁)甲酸-O-乙酯",
+        "苯(¹⁸O₁)甲酸-¹⁸O-甲酯"
+      ],
+      "family": "ester-aromatic-functional-O",
+      "proof": "P82.6.4 combined with benzene-carboxylate systematic parent. Neither carbonyl O nor an aromatic atom is labelled."
+    },
+    {
+      "id": "X01-ester-heteroarene-O18",
+      "smiles": "O=C([18O]C)c1ccncc1",
+      "en": "¹⁸O-methyl pyridine-4-(¹⁸O₁)carboxylate",
+      "zh": "吡啶-4-(¹⁸O₁)甲酸-¹⁸O-甲酯",
+      "bad": [
+        "¹⁸O-methyl pyridine-3-(¹⁸O₁)carboxylate",
+        "O-methyl pyridine-4-(¹⁸O₁)carboxylate"
+      ],
+      "badZh": [
+        "吡啶-3-(¹⁸O₁)甲酸-¹⁸O-甲酯",
+        "吡啶-4-(¹⁸O₁)甲酸-O-甲酯"
+      ],
+      "family": "ester-heteroring-functional-O",
+      "proof": "P82.6.4 plus pyridine fixed ring numbering: the external CO2Me is para to N, position4."
+    },
+    {
+      "id": "X01-Noxide-quinoline-O18",
+      "smiles": "[18O-][n+]1cccc2ccccc12",
+      "en": "quinoline 1-(¹⁸O)oxide",
+      "zh": "喹啉 1-(¹⁸O)氧化物",
+      "bad": [
+        "isoquinoline 2-(¹⁸O)oxide",
+        "quinoline 1-oxide"
+      ],
+      "badZh": [
+        "异喹啉 2-(¹⁸O)氧化物",
+        "喹啉 1-氧化物"
+      ],
+      "family": "Noxide-fused-site-combination",
+      "proof": "P74.2 N-oxide plus P82.2 descriptor attached to oxide, not to the fused-ring skeleton; CCS printed184 and441."
+    },
+    {
+      "id": "X01-Noxide-N15-O18",
+      "smiles": "[18O-][15n+]1ccccc1",
+      "en": "(¹⁵N)pyridine 1-(¹⁸O)oxide",
+      "zh": "(¹⁵N)吡啶 1-(¹⁸O)氧化物",
+      "bad": [
+        "(¹⁵N)pyridine 1-oxide",
+        "pyridine 1-(¹⁸O)oxide"
+      ],
+      "badZh": [
+        "(¹⁵N)吡啶 1-氧化物",
+        "吡啶 1-(¹⁸O)氧化物"
+      ],
+      "family": "Noxide-two-owned-descriptors",
+      "proof": "Only one ring N, so its isotope locant may be omitted under P82.6.1.2. Ring15N and external18O are independent owned atoms, both must remain."
+    },
+    {
+      "id": "X01-acid-C13-D-more-modified",
+      "smiles": "O=[13C](O[2H])C1(C(=O)O)CCCCC1",
+      "en": "1-carboxycyclohexane-1-(¹³C,²H)carboxylic acid",
+      "zh": "1-羧基环己烷-1-(¹³C,²H)甲酸",
+      "bad": [
+        "1-(¹³C,²H)carboxycyclohexane-1-carboxylic acid",
+        "1-carboxycyclohexane-1-(¹³C)carboxylic acid"
+      ],
+      "badZh": [
+        "1-(¹³C,²H)羧基环己烷-1-甲酸",
+        "1-羧基环己烷-1-(¹³C)甲酸"
+      ],
+      "family": "principal-group-modification-count",
+      "proof": "Exact graph/name relationship of P82.2.2.2 example: doubly modified group is suffix. The deuterium stays on its input OH."
+    },
+    {
+      "id": "X01-acid-C13-versus-D",
+      "smiles": "O=C(O[2H])C1([13C](=O)O)CCCCC1",
+      "en": "1-(²H)carboxycyclohexane-1-(¹³C)carboxylic acid",
+      "zh": "1-(²H)羧基环己烷-1-(¹³C)甲酸",
+      "bad": [
+        "1-(¹³C)carboxycyclohexane-1-(²H)carboxylic acid",
+        "1-carboxycyclohexane-1-(¹³C)carboxylic acid"
+      ],
+      "badZh": [
+        "1-(¹³C)羧基环己烷-1-(²H)甲酸",
+        "1-羧基环己烷-1-(¹³C)甲酸"
+      ],
+      "family": "principal-group-atomic-number",
+      "proof": "Exact P82.2.2.2 C13-versus-D choice: equal modification count, C has higher atomic number than H. No proton transfer."
+    },
+    {
+      "id": "X01-acid-two-O18-versus-C13",
+      "smiles": "O=[13C](O)C1(C(=[18O])[18OH])CCCCC1",
+      "en": "1-(¹³C)carboxycyclohexane-1-(¹⁸O₂)carboxylic acid",
+      "zh": "1-(¹³C)羧基环己烷-1-(¹⁸O₂)甲酸",
+      "bad": [
+        "1-(¹⁸O₂)carboxycyclohexane-1-(¹³C)carboxylic acid",
+        "1-(¹³C)carboxycyclohexane-1-(¹⁸O₁)carboxylic acid"
+      ],
+      "badZh": [
+        "1-(¹⁸O₂)羧基环己烷-1-(¹³C)甲酸",
+        "1-(¹³C)羧基环己烷-1-(¹⁸O₁)甲酸"
+      ],
+      "family": "principal-group-multiple-nuclides",
+      "proof": "Two modifications outrank one under P82.2.2.2; both O atoms in the suffix COOH are18O, so no O-site ambiguity exists."
+    },
+    {
+      "id": "X01-acid-three-identical",
+      "smiles": "O=[13C](O)c1cc([13C](=O)O)cc([13C](=O)O)c1",
+      "en": "benzene-1,3,5-tri[(¹³C)carboxylic acid]",
+      "zh": "苯-1,3,5-三[(¹³C)甲酸]",
+      "bad": [
+        "benzene-1,3,5-tri[(¹³C₃)carboxylic acid]",
+        "benzene-1,2,4-tri[(¹³C)carboxylic acid]"
+      ],
+      "badZh": [
+        "苯-1,3,5-三[(¹³C₃)甲酸]",
+        "苯-1,2,4-三[(¹³C)甲酸]"
+      ],
+      "family": "three-identically-modified-principal-groups",
+      "proof": "P82.2.2.2 identically modified groups may be multiplied. Each repeated carboxylic group contains one13C, not three."
+    },
+    {
+      "id": "X01-acid-three-distinct",
+      "smiles": "O=[14C](O)c1cc([13C](=O)O)cc([13C](=O)O)c1",
+      "en": "3,5-di[(¹³C)carboxy]benzene-1-(¹⁴C)carboxylic acid",
+      "zh": "3,5-二[(¹³C)羧基]苯-1-(¹⁴C)甲酸",
+      "bad": [
+        "3,5-di[(¹⁴C)carboxy]benzene-1-(¹³C)carboxylic acid",
+        "3,5-dicarboxybenzene-1-(¹⁴C)carboxylic acid"
+      ],
+      "badZh": [
+        "3,5-二[(¹⁴C)羧基]苯-1-(¹³C)甲酸",
+        "3,5-二羧基苯-1-(¹⁴C)甲酸"
+      ],
+      "family": "three-differently-modified-principal-groups",
+      "proof": "P82.2.2.2 chooses unique heavier14C suffix; remaining equivalent13C carboxy prefixes multiplied outside their individual isotope descriptors."
+    },
+    {
+      "id": "X01-ester-O18-E",
+      "smiles": "C/C=C/C(=O)[18O]C",
+      "en": "¹⁸O-methyl (2E)-but-2-en(¹⁸O₁)oate",
+      "zh": "(E)-丁-2-烯(¹⁸O₁)酸-¹⁸O-甲酯",
+      "bad": [
+        "¹⁸O-methyl (2Z)-but-2-en(¹⁸O₁)oate",
+        "O-methyl (2E)-but-2-en(¹⁸O₁)oate"
+      ],
+      "badZh": [
+        "(Z)-丁-2-烯(¹⁸O₁)酸-¹⁸O-甲酯",
+        "(E)-丁-2-烯(¹⁸O₁)酸-O-甲酯"
+      ],
+      "family": "functional-isotope-specified-EZ",
+      "proof": "P82.4 stereodescriptor before affected acid part, P82.6.4 organyl-O locant separate. E confirmed from source graph by independent RDKit CIP preparation before naming probe.",
+      "authorErratum": {
+        "originalChinese": "(2E)-丁-2-烯(¹⁸O₁)酸-¹⁸O-甲酯",
+        "reason": "Independent CCS2017 printed285/PDF311 expressly permits bare R/S for a single centre; printed295/PDF321 uses bare E/Z for a single relevant double bond. Location is unambiguous, so the original required numeric stereo locant was unnecessarily strict. No product or classifier change."
+      }
+    },
+    {
+      "id": "X01-ester-O18-S",
+      "smiles": "C[C@H](O)C(=O)[18O]C",
+      "en": "¹⁸O-methyl (2S)-2-hydroxypropan(¹⁸O₁)oate",
+      "zh": "(S)-2-羟基丙(¹⁸O₁)酸-¹⁸O-甲酯",
+      "bad": [
+        "¹⁸O-methyl (2R)-2-hydroxypropan(¹⁸O₁)oate",
+        "O-methyl (2S)-2-hydroxypropan(¹⁸O₁)oate"
+      ],
+      "badZh": [
+        "(R)-2-羟基丙(¹⁸O₁)酸-¹⁸O-甲酯",
+        "(S)-2-羟基丙(¹⁸O₁)酸-O-甲酯"
+      ],
+      "family": "functional-isotope-specified-RS",
+      "proof": "Source tetrahedral graph CIP S independently prepared before naming probe. Atom18O is ester single-bond O, not the separate hydroxy O; all three O sites must remain distinct.",
+      "authorErratum": {
+        "originalChinese": "(2S)-2-羟基丙(¹⁸O₁)酸-¹⁸O-甲酯",
+        "reason": "Independent CCS2017 printed285/PDF311 expressly permits bare R/S for a single centre; printed295/PDF321 uses bare E/Z for a single relevant double bond. Location is unambiguous, so the original required numeric stereo locant was unnecessarily strict. No product or classifier change."
+      }
+    },
+    {
+      "id": "X01-azoxy-O18",
+      "smiles": "c1ccc(N=[N+]([18O-])c2ccccc2)cc1",
+      "en": "diphenyldiazene (¹⁸O)oxide",
+      "zh": "二苯基乙氮烯(¹⁸O)氧化物",
+      "bad": [
+        "diphenyldiazene oxide",
+        "diphenyldiazene (¹⁵N)oxide"
+      ],
+      "badZh": [
+        "二苯基乙氮烯氧化物",
+        "二苯基乙氮烯(¹⁵N)氧化物"
+      ],
+      "family": "azoxy-owned-oxide-isotope",
+      "proof": "P74.2 azoxy neutral parent plus separately owned isotope descriptor on external oxide O. Two identical phenyl sides require no invented N-side distinction. CCS printed184 and441 combined."
+    }
+  ]
+}

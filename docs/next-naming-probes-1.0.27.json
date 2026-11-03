@@ -1,0 +1,446 @@
+[
+  {
+    "id": "P1",
+    "smiles": "COP(=O)([O-])O.[Na+]",
+    "canonical": "COP(=O)([O-])O.[Na+]",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "P2",
+    "smiles": "COP(=O)([O-])OC.[Na+]",
+    "canonical": "COP(=O)([O-])OC.[Na+]",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "P3",
+    "smiles": "CP(=O)([O-])[O-].[Na+].[Na+]",
+    "canonical": "CP(=O)([O-])[O-].[Na+].[Na+]",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "P4",
+    "smiles": "C[NH3+].COP(=O)([O-])OC",
+    "canonical": "COP(=O)([O-])OC.C[NH3+]",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "P5",
+    "smiles": "C[C@H](O)CP(=O)([O-])O.[Na+]",
+    "canonical": "C[C@H](O)CP(=O)([O-])O.[Na+]",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "P6",
+    "smiles": "COP(=O)(O)OP(=O)(O)O",
+    "canonical": "COP(=O)(O)OP(=O)(O)O",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "P7",
+    "smiles": "CO[P@@](=O)([O-])C.[Na+]",
+    "canonical": "CO[P@@](C)(=O)[O-].[Na+]",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "P8",
+    "smiles": "COP(=[18O])([O-])OC.[Na+]",
+    "canonical": "COP([O-])(=[18O])OC.[Na+]",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "A1",
+    "smiles": "CC(=N)N",
+    "canonical": "CC(=N)N",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "A2",
+    "smiles": "CC(=N)NC",
+    "canonical": "CNC(C)=N",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "A3",
+    "smiles": "N=C(N)c1ccccc1",
+    "canonical": "N=C(N)c1ccccc1",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "A4",
+    "smiles": "CC(=N)OCC",
+    "canonical": "CCOC(C)=N",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "A5",
+    "smiles": "N=C(N)CCC(=O)O",
+    "canonical": "N=C(N)CCC(=O)O",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "A6",
+    "smiles": "C/C(N)=N/C",
+    "canonical": "C/N=C(/C)N",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "A7",
+    "smiles": "C[13C](=[15NH])N",
+    "canonical": "C[13C](N)=[15NH]",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "A8",
+    "smiles": "NNC(=N)N",
+    "canonical": "N=C(N)NN",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含 N 上带杂原子的胍，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含 N 上带杂原子的胍，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "A9",
+    "smiles": "CC(=[NH2+])N.[Cl-]",
+    "canonical": "CC(N)=[NH2+].[Cl-]",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含脒、亚氨酸酯、异脲等 C=N 衍生物，本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "S1",
+    "smiles": "C1CCC2(CC1)Cc1ccccc1C2",
+    "canonical": "c1ccc2c(c1)CC1(CCCCC1)C2",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "S2",
+    "smiles": "OC1CCC2(CC1)Cc1ccccc1C2",
+    "canonical": "OC1CCC2(CC1)Cc1ccccc1C2",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "S3",
+    "smiles": "C1CC2(CC1)Cc1ccccc1C2",
+    "canonical": "c1ccc2c(c1)CC1(CCCC1)C2",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "S4",
+    "smiles": "C1CCC2(CC1)C[C@H](O)c1ccccc1C2",
+    "canonical": "O[C@H]1CC2(CCCCC2)Cc2ccccc21",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "S5",
+    "smiles": "C1CCC2(CC1)[13CH2]c1ccccc1C2",
+    "canonical": "c1ccc2c(c1)CC1(CCCCC1)[13CH2]2",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "S6",
+    "smiles": "c1ccc2c(c1)C1c3ccccc3C2c2ccccc21",
+    "canonical": "c1ccc2c(c1)C1c3ccccc3C2c2ccccc21",
+    "groups": 1,
+    "en": {
+      "ok": false,
+      "reason": "含苯环的桥连稠环（如三蝶烯、吗啡烷骨架，需桥连稠环命名法），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    },
+    "zh": {
+      "ok": false,
+      "reason": "含苯环的桥连稠环（如三蝶烯、吗啡烷骨架，需桥连稠环命名法），本阶段暂不支持",
+      "zhOnly": false,
+      "version": 6
+    }
+  },
+  {
+    "id": "S7",
+    "smiles": "C1CCC2(CC1)CC1(CC2)CCCC1",
+    "canonical": "C1CCC2(CC1)CCC1(CCCC1)C2",
+    "groups": 1,
+    "en": {
+      "ok": true,
+      "name": "dispiro[4.1.5⁷.2⁵]tetradecane",
+      "notes": [],
+      "meta": {
+        "unspecifiedStereo": 0,
+        "zhUnverified": []
+      },
+      "version": 6,
+      "engine": "OpenDraw 1.0.27"
+    },
+    "zh": {
+      "ok": true,
+      "name": "二螺[4.1.5⁷.2⁵]十四烷",
+      "notes": [],
+      "meta": {
+        "unspecifiedStereo": 0,
+        "zhUnverified": [
+          "螺环写法"
+        ]
+      },
+      "version": 6,
+      "engine": "OpenDraw 1.0.27"
+    }
+  }
+]

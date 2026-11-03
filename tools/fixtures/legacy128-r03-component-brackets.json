@@ -1,0 +1,305 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Post-unblinding development repair and exact legacy-row alternative withdrawal. Original first scores/sealed files/legacy table remain unchanged. Not new blind success.",
+  "originalLegacyTableSHA256": "7cebe7fb1ef6cfbe1644639acc154e7f0a685c3a2d9d8f47bda8ed7b73b62a77",
+  "sourceBeforeSHA256": "6004a9c09724694cc312cad6cc47efb55063b28d062fc7aa507361ef7c60aca2",
+  "sourceRefs": [
+    {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html#P-16.5.2.2",
+      "clause": "P-16.5.2.2",
+      "officialP1PDFPage": 82
+    },
+    {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P2.html#P-24.5",
+      "clause": "P-24.5; P-24.6 note1, locants in first component are bracketed"
+    },
+    {
+      "url": "https://iupac.qmul.ac.uk/bibliog/BBerrors.html",
+      "clause": "2019-05-08 correction to printed302 P-26.2.2.1(a)(2): spiro[[1,3]dioxolane-2,1′-indene]"
+    }
+  ],
+  "legacyExactCorrections": [
+    {
+      "id": "RC0228",
+      "smiles": "c1ccc2c(c1)OC1(CCCCC1)O2",
+      "originalRow": {
+        "id": "RC0228",
+        "cat": "32-spiro",
+        "family": "spiro-benzodioxole",
+        "smiles": "c1ccc2c(c1)OC1(CCCCC1)O2",
+        "expect": "name",
+        "en": "spiro[[1,3]benzodioxole-2,1′-cyclohexane]",
+        "en_alt": [
+          {
+            "name": "spiro[1,3-benzodioxole-2,1′-cyclohexane]",
+            "basis": "common usage without component brackets"
+          }
+        ],
+        "en_rule": "P-24.5.1 (spiro union with polycyclic component; components in alphanumerical order, primed locants for the second); P-24.3.2 (indicated hydrogen in front); P-24.5.3",
+        "zh": "螺[[1,3]苯并二氧杂环戊烯-2,1′-环己烷]",
+        "zh_basis": "uncertain: Chinese for 1,3-benzodioxole",
+        "part": "RC",
+        "split": "dev"
+      },
+      "originalExpectedAlreadyCorrect": "spiro[[1,3]benzodioxole-2,1′-cyclohexane]",
+      "withdrawnExactAlternatives": [
+        {
+          "name": "spiro[1,3-benzodioxole-2,1′-cyclohexane]",
+          "basis": "common usage without component brackets"
+        }
+      ],
+      "correctedExpected": "spiro[[1,3]benzodioxole-2,1′-cyclohexane]",
+      "reason": "Historical primary expected English brackets were correct. The unbracketed en_alt and the formatter shared the same unsupported omission. Preserve the old table; this exact supplement withdraws those two alternatives for current English2013 review. No blanket bracket equivalence.",
+      "sourceRefs": [
+        {
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html#P-16.5.2.2",
+          "clause": "P-16.5.2.2",
+          "officialP1PDFPage": 82
+        },
+        {
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P2.html#P-24.5",
+          "clause": "P-24.5; P-24.6 note1, locants in first component are bracketed"
+        },
+        {
+          "url": "https://iupac.qmul.ac.uk/bibliog/BBerrors.html",
+          "clause": "2019-05-08 correction to printed302 P-26.2.2.1(a)(2): spiro[[1,3]dioxolane-2,1′-indene]"
+        }
+      ],
+      "claimPIN": false,
+      "proofMode": "post-unblinding-exact-row-normative-correction"
+    },
+    {
+      "id": "RC0234",
+      "smiles": "c1ccc2c(c1)CCC1(C2)OCCO1",
+      "originalRow": {
+        "id": "RC0234",
+        "cat": "32-spiro",
+        "family": "spiro-dioxolane-naphthalene",
+        "smiles": "c1ccc2c(c1)CCC1(C2)OCCO1",
+        "expect": "name",
+        "en": "3′,4′-dihydro-1′H-spiro[[1,3]dioxolane-2,2′-naphthalene]",
+        "en_alt": [
+          {
+            "name": "3′,4′-dihydro-1′H-spiro[1,3-dioxolane-2,2′-naphthalene]",
+            "basis": "common usage without component brackets"
+          }
+        ],
+        "en_rule": "P-24.5.1 (spiro union with polycyclic component; components in alphanumerical order, primed locants for the second); P-24.3.2 (indicated hydrogen in front); P-24.3.2 (indicated hydrogen in front); P-31.2.2",
+        "zh": "3′,4′-二氢-1′H-螺[[1,3]二氧杂环戊烷-2,2′-萘]",
+        "zh_basis": "rule: CCS 2017 螺[...] names (CCS-labelled 螺[4.5]癸烷); spiro names with polycyclic components derived by the same pattern, primes as in IUPAC",
+        "part": "RC",
+        "split": "dev"
+      },
+      "originalExpectedAlreadyCorrect": "3′,4′-dihydro-1′H-spiro[[1,3]dioxolane-2,2′-naphthalene]",
+      "withdrawnExactAlternatives": [
+        {
+          "name": "3′,4′-dihydro-1′H-spiro[1,3-dioxolane-2,2′-naphthalene]",
+          "basis": "common usage without component brackets"
+        }
+      ],
+      "correctedExpected": "3′,4′-dihydro-1′H-spiro[[1,3]dioxolane-2,2′-naphthalene]",
+      "reason": "Historical primary expected English brackets were correct. The unbracketed en_alt and the formatter shared the same unsupported omission. Preserve the old table; this exact supplement withdraws those two alternatives for current English2013 review. No blanket bracket equivalence.",
+      "sourceRefs": [
+        {
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html#P-16.5.2.2",
+          "clause": "P-16.5.2.2",
+          "officialP1PDFPage": 82
+        },
+        {
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P2.html#P-24.5",
+          "clause": "P-24.5; P-24.6 note1, locants in first component are bracketed"
+        },
+        {
+          "url": "https://iupac.qmul.ac.uk/bibliog/BBerrors.html",
+          "clause": "2019-05-08 correction to printed302 P-26.2.2.1(a)(2): spiro[[1,3]dioxolane-2,1′-indene]"
+        }
+      ],
+      "claimPIN": false,
+      "proofMode": "post-unblinding-exact-row-normative-correction"
+    }
+  ],
+  "cases": [
+    {
+      "id": "R03-post-unblinding-first-HW",
+      "smiles": "O1CCOC12C=Cc1ccc(Cl)cc12",
+      "en": "6′-chlorospiro[[1,3]dioxolane-2,1′-indene]",
+      "wrongAnswers": [
+        "6′-chlorospiro[1,3-dioxolane-2,1′-indene]",
+        "6′-chlorospiro[[1,2]dioxolane-2,1′-indene]"
+      ],
+      "note": "Exposed BL128-R03-05. Original holdout is never changed or relabeled as new blind.",
+      "frozenBefore": {
+        "en": {
+          "ok": true,
+          "name": "6′-chlorospiro[1,3-dioxolane-2,1′-indene]",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 7,
+          "engine": "OpenDraw 1.0.28"
+        },
+        "zh": {
+          "ok": true,
+          "name": "6′-氯螺[1,3-二氧杂环戊烷-2,1′-茚]",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 7,
+          "engine": "OpenDraw 1.0.28"
+        }
+      },
+      "ChineseBaselineIsPreservationOnly": true
+    },
+    {
+      "id": "R03-post-unblinding-first-fused-component",
+      "smiles": "C1CCC2(CC1)OC1=CC=CC=C1O2",
+      "en": "spiro[[1,3]benzodioxole-2,1′-cyclohexane]",
+      "wrongAnswers": [
+        "spiro[1,3-benzodioxole-2,1′-cyclohexane]",
+        "spiro[[1,2]benzodioxole-2,1′-cyclohexane]"
+      ],
+      "note": "Rule-derived extension of the same component locant convention; already exposed historical acceptance sample.",
+      "frozenBefore": {
+        "en": {
+          "ok": true,
+          "name": "spiro[1,3-benzodioxole-2,1′-cyclohexane]",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 7,
+          "engine": "OpenDraw 1.0.28"
+        },
+        "zh": {
+          "ok": true,
+          "name": "螺[1,3-苯并二氧杂环戊烯-2,1′-环己烷]",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 7,
+          "engine": "OpenDraw 1.0.28"
+        }
+      },
+      "ChineseBaselineIsPreservationOnly": true
+    },
+    {
+      "id": "R03-post-unblinding-second-HW",
+      "smiles": "O1CCOC12CC3CCC2C3",
+      "en": "spiro[bicyclo[2.2.1]heptane-2,2′-[1,3]dioxolane]",
+      "wrongAnswers": [
+        "spiro[bicyclo[2.2.1]heptane-2,2′-[1,3-dioxolane]]",
+        "spiro[bicyclo[2.2.1]heptane-2,2′-[1,2]dioxolane]"
+      ],
+      "note": "Independent numbered norbornane graph: spiro atom is C2, dioxolane acetal atom C2. Tests second component, not just prefix typography.",
+      "frozenBefore": {
+        "en": {
+          "ok": true,
+          "name": "spiro[bicyclo[2.2.1]heptane-2,2′-[1,3-dioxolane]]",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 7,
+          "engine": "OpenDraw 1.0.28"
+        },
+        "zh": {
+          "ok": true,
+          "name": "螺[二环[2.2.1]庚烷-2,2′-[1,3-二氧杂环戊烷]]",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 7,
+          "engine": "OpenDraw 1.0.28"
+        }
+      },
+      "ChineseBaselineIsPreservationOnly": false,
+      "zhNormativeAfter": "螺[二环[2.2.1]庚烷-2,2′-[1,3]二氧杂环戊烷]",
+      "wrongChinese": [
+        "螺[二环[2.2.1]庚烷-2,2′-[1,3-二氧杂环戊烷]]",
+        "螺[二环[2.2.1]庚烷-2,2′-[1,2]二氧杂环戊烷]"
+      ],
+      "zhIndependentReview": {
+        "edition": "中国化学会有机化合物命名原则2017",
+        "clause": "3.7.2.2",
+        "pdfPages": [
+          134,
+          135
+        ],
+        "printedPages": [
+          108,
+          109
+        ],
+        "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+        "scope": "Second component structural positions are unprimed and bracketed. The component name itself is outside those inner brackets; first component CCS convention remains unchanged."
+      }
+    },
+    {
+      "id": "R03-post-unblinding-plain-control",
+      "smiles": "C1CCC2(C1)C=CC1=CC=CC=C12",
+      "en": "spiro[cyclopentane-1,1′-indene]",
+      "wrongAnswers": [
+        "spiro[cyclohexane-1,1′-indene]"
+      ],
+      "note": "No structural component locant prefix, output must remain unchanged.",
+      "frozenBefore": {
+        "en": {
+          "ok": true,
+          "name": "spiro[cyclopentane-1,1′-indene]",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 7,
+          "engine": "OpenDraw 1.0.28"
+        },
+        "zh": {
+          "ok": true,
+          "name": "螺[环戊烷-1,1′-茚]",
+          "notes": [],
+          "meta": {
+            "zhUnverified": []
+          },
+          "version": 7,
+          "engine": "OpenDraw 1.0.28"
+        }
+      },
+      "ChineseBaselineIsPreservationOnly": true
+    }
+  ],
+  "developmentOracleReview": {
+    "file": "tools/naming-major-acceptance/oracles-R01-R05.json",
+    "affectedRows": [],
+    "reason": "No numbered HW/fused component name in the existing179 development structures is affected. New adjacent examples explicitly fill that missed rule combination."
+  },
+  "additionalChinesePostUnblindingCorrection": {
+    "createdUTC": "2026-10-30T19:00:59.572756+00:00",
+    "scope": "Post-unblinding adjacent developer case, not part of original holdout. Frozen after the English-only patch, before the Chinese-second-component correction.",
+    "id": "R03-post-unblinding-second-HW",
+    "smiles": "O1CCOC12CC3CCC2C3",
+    "oldChinese": "螺[二环[2.2.1]庚烷-2,2′-[1,3-二氧杂环戊烷]]",
+    "expectedChinese": "螺[二环[2.2.1]庚烷-2,2′-[1,3]二氧杂环戊烷]",
+    "wrongChinese": [
+      "螺[二环[2.2.1]庚烷-2,2′-[1,3-二氧杂环戊烷]]",
+      "螺[二环[2.2.1]庚烷-2,2′-[1,2]二氧杂环戊烷]"
+    ],
+    "primarySource": {
+      "edition": "中国化学会有机化合物命名原则2017",
+      "clause": "3.7.2.2",
+      "pdfPages": [
+        134,
+        135
+      ],
+      "printedPages": [
+        108,
+        109
+      ],
+      "bookSHA256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "scope": "Second component structural positions are unprimed and bracketed. The component name itself is outside those inner brackets; first component CCS convention remains unchanged."
+    },
+    "sourceSHA256BeforeChinesePatch": "273ccc57ddc25b096c74c72cfdb1e3306bff63cfd6c638c0559b21f63a855df0"
+  }
+}

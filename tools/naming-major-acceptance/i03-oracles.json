@@ -1,0 +1,909 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "I03 first independent bilingual commitments, frozen before isotope-ion implementation. General systematic names, not a PIN claim. Existing retained ion graphs remain mandatory. English rules were read from official P7/P8; Chinese rules were read from the user-provided CCS 2017 original text and the selected page images. Each new name is a composed rule derivation, not an explicit printed example claim.",
+  "sources": {
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-77.1.1; P-77.2.1; P-77.3.1",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "binary salt composition: cation before anion, with exact structural charge balance"
+    },
+    "IUPAC13-P82.2.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.2.1",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "parenthesized nuclide symbols, isotope counts retained"
+    },
+    "IUPAC13-P82.2.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.2.4",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "nuclide descriptor belongs before the affected word/component; hydrogen carbonate separates hydrogen and carbonate descriptors"
+    },
+    "IUPAC13-P82.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.3.1; P-82.3.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "element-symbol alphabetical order, then increasing mass for the same element"
+    },
+    "IUPAC13-P82.6": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.6.1.1-4; P-82.6.2",
+      "edition": "IUPAC Blue Book 2013 current official online text",
+      "accessed": "2026-10-30",
+      "read": true,
+      "scope": "omit unnecessary locants only when no isotopic positional isomer is left ambiguous"
+    },
+    "CCS17-9.2.2": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "9.2.2",
+      "printedPages": [
+        441,
+        442
+      ],
+      "pdfPages": [
+        467,
+        468
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true,
+      "visualCheckedPdfPages": [
+        467
+      ],
+      "scope": "核素圆括号置于名称或被取代部分前；必要位次及原子个数保留。"
+    },
+    "CCS17-6.5.4.1": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "6.5.4.1",
+      "printedPages": [
+        228,
+        229
+      ],
+      "pdfPages": [
+        254,
+        255
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true,
+      "visualCheckedPdfPages": [
+        255
+      ],
+      "scope": "中文酸名后列阳离子；余氢置于阴阳离子名之间；计量与阳离子次序。"
+    },
+    "CCS17-6.2.6": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "6.2.6",
+      "printedPages": [
+        184,
+        185
+      ],
+      "pdfPages": [
+        210,
+        211
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true,
+      "visualCheckedPdfPages": [
+        211
+      ],
+      "scope": "胺盐阴离子前置及连缀化；原文氢氧化苄基(三甲基)铵等结构例。"
+    }
+  },
+  "commonDerivation": "Retain the exact previously recognized ion graph and common-ion base name; insert nuclides at the affected component/word according to P-82, then assemble the balanced binary salt by P-77. These are composed rule derivations, not claims that each formula is printed as an explicit book example. Actual product output was not consulted to choose these new expected strings.",
+  "rows": [
+    {
+      "id": "I03-C13-CN",
+      "package": "I03",
+      "smiles": "[Na+].[13C-]#N",
+      "ruleFamily": "unique-element-cyanide",
+      "en": {
+        "name": "sodium (¹³C)cyanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.2.4",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium cyanide",
+          "sodium (¹⁵N)cyanide"
+        ],
+        "zh": [
+          "氰化钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹³C)氰化钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-N15-CN",
+      "package": "I03",
+      "smiles": "[Na+].[C-]#[15N]",
+      "ruleFamily": "unique-element-cyanide",
+      "en": {
+        "name": "sodium (¹⁵N)cyanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.2.4",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium cyanide",
+          "sodium (¹³C)cyanide"
+        ],
+        "zh": [
+          "氰化钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹⁵N)氰化钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-C13N15-CN",
+      "package": "I03",
+      "smiles": "[Na+].[13C-]#[15N]",
+      "ruleFamily": "mixed-element-order",
+      "en": {
+        "name": "sodium (¹³C,¹⁵N)cyanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.3"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium (¹³C)cyanide",
+          "sodium (¹⁵N)cyanide"
+        ],
+        "zh": [
+          "氰化钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹³C,¹⁵N)氰化钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-Na22-acetate",
+      "package": "I03",
+      "smiles": "[22Na+].CC(=O)[O-]",
+      "ruleFamily": "monatomic-counterion",
+      "en": {
+        "name": "(²²Na)sodium acetate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.4",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium acetate",
+          "(²³Na)sodium acetate"
+        ],
+        "zh": [
+          "乙酸钠"
+        ]
+      },
+      "zh": {
+        "name": "乙酸(²²Na)钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-Na23-acetate",
+      "package": "I03",
+      "smiles": "[23Na+].CC(=O)[O-]",
+      "ruleFamily": "explicit-natural-nuclide",
+      "en": {
+        "name": "(²³Na)sodium acetate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.2.4"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium acetate",
+          "(²²Na)sodium acetate"
+        ],
+        "zh": [
+          "乙酸钠"
+        ]
+      },
+      "zh": {
+        "name": "乙酸(²³Na)钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-N15-nitrate",
+      "package": "I03",
+      "smiles": "[Na+].[O-][15N+](=O)[O-]",
+      "ruleFamily": "star-centre-nuclide",
+      "en": {
+        "name": "sodium (¹⁵N)nitrate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium nitrate",
+          "sodium (¹⁸O)nitrate"
+        ],
+        "zh": [
+          "硝酸钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹⁵N)硝酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-O18-nitrate",
+      "package": "I03",
+      "smiles": "[Na+].[18O-][N+](=O)[O-]",
+      "ruleFamily": "equivalent-resonance-terminal-orbit",
+      "en": {
+        "name": "sodium (¹⁸O)nitrate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium nitrate",
+          "sodium (¹⁸O₂)nitrate"
+        ],
+        "zh": [
+          "硝酸钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹⁸O)硝酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-C13-hydrogen-carbonate",
+      "package": "I03",
+      "smiles": "[Na+].[O-][13C](=O)O",
+      "ruleFamily": "appropriate-word-of-hydrogen-salt",
+      "en": {
+        "name": "sodium hydrogen (¹³C)carbonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.4",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium hydrogen carbonate",
+          "sodium (¹³C)carbonate"
+        ],
+        "zh": [
+          "碳酸氢钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹³C)碳酸氢钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-C13-carbonate",
+      "package": "I03",
+      "smiles": "[Na+].[Na+].[O-][13C](=O)[O-]",
+      "ruleFamily": "unlabelled-counterion-multiplicity",
+      "en": {
+        "name": "disodium (¹³C)carbonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium (¹³C)carbonate",
+          "disodium carbonate"
+        ],
+        "zh": [
+          "碳酸二钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹³C)碳酸二钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-C13-SCN",
+      "package": "I03",
+      "smiles": "[Na+].[S-][13C]#N",
+      "ruleFamily": "thiocyanate-unique-elements",
+      "en": {
+        "name": "sodium (¹³C)thiocyanate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium thiocyanate",
+          "sodium (¹⁵N)thiocyanate"
+        ],
+        "zh": [
+          "硫氰酸钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹³C)硫氰酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-N15-SCN",
+      "package": "I03",
+      "smiles": "[Na+].[S-]C#[15N]",
+      "ruleFamily": "thiocyanate-unique-elements",
+      "en": {
+        "name": "sodium (¹⁵N)thiocyanate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium thiocyanate",
+          "sodium (¹³C)thiocyanate"
+        ],
+        "zh": [
+          "硫氰酸钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹⁵N)硫氰酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-D-hydroxide",
+      "package": "I03",
+      "smiles": "[Na+].[2H][O-]",
+      "ruleFamily": "folded-hydrogen-isotope",
+      "en": {
+        "name": "sodium (²H)hydroxide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium hydroxide",
+          "sodium (³H)hydroxide"
+        ],
+        "zh": [
+          "氢氧化钠"
+        ]
+      },
+      "zh": {
+        "name": "(²H)氢氧化钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-O18-hydroxide",
+      "package": "I03",
+      "smiles": "[Na+].[18O-][H]",
+      "ruleFamily": "unique-oxygen-isotope",
+      "en": {
+        "name": "sodium (¹⁸O)hydroxide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium hydroxide",
+          "sodium (¹⁷O)hydroxide"
+        ],
+        "zh": [
+          "氢氧化钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹⁸O)氢氧化钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-DO18-hydroxide",
+      "package": "I03",
+      "smiles": "[Na+].[2H][18O-]",
+      "ruleFamily": "hydrogen-and-heavy-isotope-order",
+      "en": {
+        "name": "sodium (²H,¹⁸O)hydroxide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.3"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium (²H)hydroxide",
+          "sodium (¹⁸O)hydroxide"
+        ],
+        "zh": [
+          "氢氧化钠"
+        ]
+      },
+      "zh": {
+        "name": "(²H,¹⁸O)氢氧化钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-S34-SCN",
+      "package": "I03",
+      "smiles": "[Na+].[34S-]C#N",
+      "ruleFamily": "thiocyanate-unique-elements",
+      "en": {
+        "name": "sodium (³⁴S)thiocyanate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium thiocyanate",
+          "sodium (¹⁵N)thiocyanate"
+        ],
+        "zh": [
+          "硫氰酸钠"
+        ]
+      },
+      "zh": {
+        "name": "(³⁴S)硫氰酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-C13N15S34-SCN",
+      "package": "I03",
+      "smiles": "[Na+].[34S-][13C]#[15N]",
+      "ruleFamily": "three-element-nuclide-order",
+      "en": {
+        "name": "sodium (¹³C,¹⁵N,³⁴S)thiocyanate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.3"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium (¹³C,¹⁵N)thiocyanate",
+          "sodium (³⁴S)thiocyanate"
+        ],
+        "zh": [
+          "硫氰酸钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹³C,¹⁵N,³⁴S)硫氰酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-N15O18all-nitrate",
+      "package": "I03",
+      "smiles": "[Na+].[18O-][15N+](=[18O])[18O-]",
+      "ruleFamily": "all-positions-equally-substituted",
+      "en": {
+        "name": "sodium (¹⁵N,¹⁸O₃)nitrate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.3",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium (¹⁵N,¹⁸O)nitrate",
+          "sodium (¹⁸O₃)nitrate"
+        ],
+        "zh": [
+          "硝酸钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹⁵N,¹⁸O₃)硝酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-O17O18-nitrate",
+      "package": "I03",
+      "smiles": "[Na+].[17O-][N+](=[18O])[O-]",
+      "ruleFamily": "two-masses-one-equivalent-orbit",
+      "en": {
+        "name": "sodium (¹⁷O,¹⁸O)nitrate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.1",
+          "IUPAC13-P82.3",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium (¹⁸O₂)nitrate",
+          "sodium (¹⁷O)nitrate"
+        ],
+        "zh": [
+          "硝酸钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹⁷O,¹⁸O)硝酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-D-hydrogen-carbonate",
+      "package": "I03",
+      "smiles": "[Na+].[2H]OC(=O)[O-]",
+      "ruleFamily": "hydrogen-word-isotope",
+      "en": {
+        "name": "sodium (²H)hydrogen carbonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.4",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium hydrogen carbonate",
+          "sodium hydrogen (¹³C)carbonate"
+        ],
+        "zh": [
+          "碳酸氢钠"
+        ]
+      },
+      "zh": {
+        "name": "碳酸(²H)氢钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    },
+    {
+      "id": "I03-DC13-hydrogen-carbonate",
+      "package": "I03",
+      "smiles": "[Na+].[2H]O[13C](=O)[O-]",
+      "ruleFamily": "separate-affected-words",
+      "en": {
+        "name": "sodium (²H)hydrogen (¹³C)carbonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P77",
+          "IUPAC13-P82.2.4",
+          "IUPAC13-P82.6"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium (²H)hydrogen carbonate",
+          "sodium hydrogen (¹³C)carbonate"
+        ],
+        "zh": [
+          "碳酸氢钠"
+        ]
+      },
+      "zh": {
+        "name": "(¹³C)碳酸(²H)氢钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "CCS17-9.2.2",
+          "CCS17-6.5.4.1",
+          "CCS17-6.2.6"
+        ],
+        "derivation": "先按已核对的离子结构及盐规则构名，再把核素放在相应阴/阳离子或余氢部分之前；这是规则组合，不声称该具体式在原书逐字出现。"
+      }
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "I03-OO-isomer",
+      "smiles": "[Na+].[O-]ON=O",
+      "expectedStatus": "reject",
+      "reason": "O-O connectivity cannot be named nitrate"
+    },
+    {
+      "id": "I03-OO-labelled-isomer",
+      "smiles": "[Na+].[18O-]ON=O",
+      "expectedStatus": "reject",
+      "reason": "isotope extension does not relax graph identity"
+    },
+    {
+      "id": "I03-nitrite",
+      "smiles": "[Na+].[O-]N=O",
+      "expectedStatus": "reject",
+      "reason": "ion graph is outside existing supported graph templates"
+    },
+    {
+      "id": "I03-charge-unbalanced",
+      "smiles": "[Na+].[13C-]#N.[Cl-]",
+      "expectedStatus": "reject",
+      "reason": "sum of formal charges differs from zero"
+    },
+    {
+      "id": "I03-OH-vs-O-site",
+      "smiles": "[Na+].[18OH]C(=O)[O-]",
+      "expectedStatus": "gated",
+      "reason": "non-equivalent protonated/unprotonated O site requires an independently verified distinguishing locant form; no ambiguous retained name"
+    }
+  ],
+  "zhPlan": {
+    "expectedStatus": "name",
+    "normativeExpected": "per-row zh.name",
+    "reviewState": "verified-rule-derivations",
+    "sourceRefs": [
+      "CCS17-9.2.2",
+      "CCS17-6.5.4.1",
+      "CCS17-6.2.6"
+    ]
+  }
+}

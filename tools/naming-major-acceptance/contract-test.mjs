@@ -1,0 +1,31 @@
+import assert from'node:assert/strict';import{validateCase,assessLanguage,summarizeCases,auditBudget}from'./contract.mjs';
+import {oracleFiles} from './normalize-oracles.mjs';
+const lang=(role,baselineStatus='refused')=>({baselineStatus,role,expectedStatus:role==='reject'?'refuse':role==='model-gate'?'gated-name':'name',normativeExpected:null,negativeAnswers:[],...(role==='model-gate'?{gate:'record.relation'}:{})});
+const base=()=>({id:'M0-test',package:'F01',ruleFamily:'amidine',skeletonGroup:'C2-amidine',population:'formal',split:'dev',input:{smiles:'CC(=N)N'},provenance:{kind:'rule-derived',origin:'independent author fixture'},languagePlan:{en:lang('target'),zh:lang('target')}});
+let checks=0;const check=(f)=>{f();checks++;};
+check(()=>assert.deepEqual(validateCase(base()),[]));
+check(()=>{const errors=validateCase(base(),{release:true});for(const l of ['en','zh']){assert(errors.some(e=>e.includes(l+' formal name has no verified')));assert(errors.some(e=>e.includes(l+' formal positive needs')));}});
+check(()=>assert.equal(assessLanguage(base(),'en',{ok:false,reason:'outside current named scope'}).status,'unimplemented'));
+check(()=>assert.equal(assessLanguage(base(),'en',{ok:true,name:'ethanimidamide'}).status,'unconfirmed'));
+check(()=>{const c=base();c.languagePlan.zh.role='control';assert(validateCase(c).some(e=>e.includes('refused baseline')));});
+check(()=>{const c=base();c.languagePlan.en.normativeExpected={name:'',sourceRefs:['IUPAC:P66'],reviewState:'verified'};assert(validateCase(c).some(e=>e.includes('empty name')));});
+check(()=>{const c=base();c.languagePlan.en.normativeExpected={name:'x',sourceRefs:['engine:observed'],reviewState:'verified'};assert(validateCase(c).some(e=>e.includes('independent sourceRefs')));});
+check(()=>{const c=base();c.split='holdout';c.exposure={engineRun:true};assert(validateCase(c).some(e=>e.includes('exposed')));});
+check(()=>{const c=base();c.languagePlan.en.expectedStatus='refuse';assert(validateCase(c).some(e=>e.includes('in-scope')));});
+check(()=>{const c=base();c.languagePlan.en=lang('reject');const r=assessLanguage(c,'en',{ok:false,reason:'defined excluded boundary'});assert.equal(r.status,'correct-refusal');assert.equal(r.countsAsNewSuccess,false);});
+check(()=>{const c=base();c.languagePlan.en=lang('model-gate');assert.equal(assessLanguage(c,'en',{ok:false,reason:'relationship not represented'}).status,'model-gated');});
+check(()=>{const c=base();c.languagePlan.en.normativeExpected={name:'independent',sourceRefs:['IUPAC:P66'],reviewState:'verified',acceptedAlternatives:[]};assert.equal(assessLanguage(c,'en',{ok:true,name:'independent'}).countsAsNewSuccess,true);assert.equal(assessLanguage(c,'en',{ok:true,name:'almost independent'}).status,'wrong');});
+check(()=>{const c=base();c.languagePlan.en=lang('control','named');assert.equal(summarizeCases([c]).languages.en.control,1);assert.equal(summarizeCases([c]).languages.zh.target,1);});
+check(()=>{const c=base(),budget={plannedStructuralCases:900,packages:[]};assert(auditBudget([c],budget,{requireComplete:true}).errors.some(e=>e.includes('1 / 900')));});
+check(()=>{const a=base(),b={...base(),id:'duplicate'};assert(auditBudget([a,b],{plannedStructuralCases:900,packages:[]}).errors.some(e=>e.includes('duplicate formal graph')));});
+check(()=>{const a=base(),b={...base(),id:'coverage',population:'coverage'};assert.equal(auditBudget([a,b],{plannedStructuralCases:900,packages:[]}).formalStructures,1);});
+check(()=>{const a=base(),budget={plannedStructuralCases:1,packages:[{package:'F01',plannedStructuralCases:1,dev:0,holdout:1,perLanguage:{en:{target:{dev:0,holdout:1}},zh:{target:{dev:0,holdout:1}}}}]};assert(auditBudget([a],budget,{requireComplete:true}).errors.some(e=>e.includes('F01 holdout')));});
+for(const role of ['target','control','reject','model-gate'])check(()=>{
+ const c=base();c.languagePlan.en=lang(role,role==='control'?'named':'refused');
+ for(const [result,status]of[[undefined,'missing-result'],[null,'missing-result'],[{},'missing-result'],[{ok:false},'missing-result'],[{ok:true,name:''},'missing-result'],[{ok:false,reason:'crash',error:true},'program-error'],[{ok:false,reason:'cancelled',stopped:true},'interrupted'],[{ok:false,reason:'budget exhausted',timeout:true},'interrupted']]){const j=assessLanguage(c,'en',result);assert.equal(j.status,status,role);assert.equal(j.countsAsNewSuccess,false);}
+});
+check(()=>{const c=base();c.languagePlan.en=lang('model-gate');const j=assessLanguage(c,'en',{ok:true,name:'guessed hydrate'});assert.equal(j.status,'unexpected-name');assert.equal(j.countsAsNewSuccess,false);});
+check(()=>{const c=base();c.languagePlan.en=lang('reject');assert.equal(assessLanguage(c,'en',{ok:true,name:'outside-scope guess'}).status,'unexpected-name');});
+check(()=>assert.deepEqual(oracleFiles(['oracles-sealed.json','oracles-holdout.json','oracles-heldout-X.json','first-oracles.json','x01-oracles.json','oracles-F05-F08.json']),['first-oracles.json','oracles-F05-F08.json','x01-oracles.json']));
+check(()=>assert.deepEqual(oracleFiles(['postblind-sulfenamide-oracles.json','postblind-sulfenamide-adjacent-oracles.json','postblind-sealed.json','postblind-unreviewed-oracles.json']),['postblind-sulfenamide-adjacent-oracles.json','postblind-sulfenamide-oracles.json']));
+console.log(JSON.stringify({checks,failures:0,scope:'case accounting and deliberate bad-fixture controls; no product engine used'}));

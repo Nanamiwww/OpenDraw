@@ -1,0 +1,434 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Seven independently verified positive extra-coverage graphs before product probe; remaining ambiguous distributions remain unfinished.",
+  "sources": {
+    "IUPAC13-P2-linked-partial": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clauses": [
+        "P-15.3.1",
+        "P-15.3.2"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Identical acid unit multiplicative assembly; no inference of ester sites on an asymmetric linker."
+    },
+    "IUPAC13-P2-Olocants": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clauses": [
+        "P-67.2.2.1",
+        "P-67.2.2.2",
+        "P-67.2.5.2"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Number the central-atom/bridge chain from central atom to central atom; O superscript identifies terminal acid O on central positions1/3. Direct O1,O3 dimethyl thiodisulfate ester example supports one OR at each end; no claim that it settles geminal primes."
+    },
+    "CCS17-P2-linked-partial": {
+      "edition": "中国化学会 有机化合物命名原则2017",
+      "clauses": [
+        "2.2.8",
+        "6.5.4",
+        "8.6.2.3.2"
+      ],
+      "printedPages": [
+        40,
+        41,
+        229,
+        230,
+        430
+      ],
+      "pdfPages": [
+        66,
+        67,
+        255,
+        256,
+        456
+      ],
+      "read": true,
+      "scope": "Actual P-C-P guanosine trihydrogen methylenediphosphonate example plus general acid/hydrogen/cation/organyl/ester ordering, not a claim of exact methyl/ethyl whole-name examples."
+    }
+  },
+  "rows": [
+    {
+      "id": "M10-F05-C1-monoester",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(O)CP(=O)(O)O",
+      "ruleFamily": "P2-explicit-or-symmetric-partial-distribution",
+      "skeletonGroup": "C1-monoester",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules; root independently reviewed these actual seven graph/name combinations before implementation",
+        "selection": "OR1/3 only on symmetric plain terminal chain, or exact O1/O3 vicinal map on a single-O bridge."
+      },
+      "en": {
+        "name": "methyl trihydrogen P,P′-methylenebis(phosphonate)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each acid H/negative O is actual. A symmetric unsubstituted linker has equivalent endpoints and OR1/3 identical groups has a unique distribution; O-bridge OR2 is explicitly one per endpoint using O1/O3."
+      },
+      "zh": {
+        "name": "P,P′-甲叉基二膦酸三氢甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理独立读印430 P-C-P实际图、229–230及P67 O上标位次规则后核定这七图的一般名组合，保留氢、盐计量、连接基自由价位次和O1/O3实际归属；非书中逐字Me例，非PIN。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl dihydrogen P,P′-methylenebis(phosphonate)",
+            "violation": "stoichiometry",
+            "reason": "Changes actual acid H/cation/organyl count or real attachment locants."
+          }
+        ],
+        "zh": [
+          {
+            "name": "P,P′-甲叉基二膦酸二氢甲酯",
+            "violation": "stoichiometry",
+            "reason": "改变实际酸氢、盐、有机基团数量或自由价位次。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M10-F05-C1-triester",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(OC)CP(=O)(O)OC",
+      "ruleFamily": "P2-explicit-or-symmetric-partial-distribution",
+      "skeletonGroup": "C1-triester",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules; root independently reviewed these actual seven graph/name combinations before implementation",
+        "selection": "OR1/3 only on symmetric plain terminal chain, or exact O1/O3 vicinal map on a single-O bridge."
+      },
+      "en": {
+        "name": "trimethyl hydrogen P,P′-methylenebis(phosphonate)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each acid H/negative O is actual. A symmetric unsubstituted linker has equivalent endpoints and OR1/3 identical groups has a unique distribution; O-bridge OR2 is explicitly one per endpoint using O1/O3."
+      },
+      "zh": {
+        "name": "P,P′-甲叉基二膦酸氢三甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理独立读印430 P-C-P实际图、229–230及P67 O上标位次规则后核定这七图的一般名组合，保留氢、盐计量、连接基自由价位次和O1/O3实际归属；非书中逐字Me例，非PIN。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "dimethyl dihydrogen P,P′-methylenebis(phosphonate)",
+            "violation": "stoichiometry",
+            "reason": "Changes actual acid H/cation/organyl count or real attachment locants."
+          }
+        ],
+        "zh": [
+          {
+            "name": "P,P′-甲叉基二膦酸二氢二甲酯",
+            "violation": "stoichiometry",
+            "reason": "改变实际酸氢、盐、有机基团数量或自由价位次。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M10-F05-C1-monoester-salt",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "[Na+].[Na+].[Na+].COP(=O)([O-])CP(=O)([O-])[O-]",
+      "ruleFamily": "P2-explicit-or-symmetric-partial-distribution",
+      "skeletonGroup": "C1-monoester-salt",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules; root independently reviewed these actual seven graph/name combinations before implementation",
+        "selection": "OR1/3 only on symmetric plain terminal chain, or exact O1/O3 vicinal map on a single-O bridge."
+      },
+      "en": {
+        "name": "trisodium methyl P,P′-methylenebis(phosphonate)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each acid H/negative O is actual. A symmetric unsubstituted linker has equivalent endpoints and OR1/3 identical groups has a unique distribution; O-bridge OR2 is explicitly one per endpoint using O1/O3."
+      },
+      "zh": {
+        "name": "P,P′-甲叉基二膦酸三钠甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理独立读印430 P-C-P实际图、229–230及P67 O上标位次规则后核定这七图的一般名组合，保留氢、盐计量、连接基自由价位次和O1/O3实际归属；非书中逐字Me例，非PIN。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "disodium methyl P,P′-methylenebis(phosphonate)",
+            "violation": "stoichiometry",
+            "reason": "Changes actual acid H/cation/organyl count or real attachment locants."
+          }
+        ],
+        "zh": [
+          {
+            "name": "P,P′-甲叉基二膦酸二钠甲酯",
+            "violation": "stoichiometry",
+            "reason": "改变实际酸氢、盐、有机基团数量或自由价位次。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M10-F05-C1-triester-salt",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "[Na+].COP(=O)(OC)CP(=O)([O-])OC",
+      "ruleFamily": "P2-explicit-or-symmetric-partial-distribution",
+      "skeletonGroup": "C1-triester-salt",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules; root independently reviewed these actual seven graph/name combinations before implementation",
+        "selection": "OR1/3 only on symmetric plain terminal chain, or exact O1/O3 vicinal map on a single-O bridge."
+      },
+      "en": {
+        "name": "sodium trimethyl P,P′-methylenebis(phosphonate)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each acid H/negative O is actual. A symmetric unsubstituted linker has equivalent endpoints and OR1/3 identical groups has a unique distribution; O-bridge OR2 is explicitly one per endpoint using O1/O3."
+      },
+      "zh": {
+        "name": "P,P′-甲叉基二膦酸钠三甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理独立读印430 P-C-P实际图、229–230及P67 O上标位次规则后核定这七图的一般名组合，保留氢、盐计量、连接基自由价位次和O1/O3实际归属；非书中逐字Me例，非PIN。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "disodium trimethyl P,P′-methylenebis(phosphonate)",
+            "violation": "stoichiometry",
+            "reason": "Changes actual acid H/cation/organyl count or real attachment locants."
+          }
+        ],
+        "zh": [
+          {
+            "name": "P,P′-甲叉基二膦酸二钠三甲酯",
+            "violation": "stoichiometry",
+            "reason": "改变实际酸氢、盐、有机基团数量或自由价位次。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M10-F05-C2-monoester",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(O)CCP(=O)(O)O",
+      "ruleFamily": "P2-explicit-or-symmetric-partial-distribution",
+      "skeletonGroup": "C2-monoester",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules; root independently reviewed these actual seven graph/name combinations before implementation",
+        "selection": "OR1/3 only on symmetric plain terminal chain, or exact O1/O3 vicinal map on a single-O bridge."
+      },
+      "en": {
+        "name": "methyl trihydrogen P,P′-(ethane-1,2-diyl)bis(phosphonate)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each acid H/negative O is actual. A symmetric unsubstituted linker has equivalent endpoints and OR1/3 identical groups has a unique distribution; O-bridge OR2 is explicitly one per endpoint using O1/O3."
+      },
+      "zh": {
+        "name": "P,P′-(乙-1,2-叉基)二膦酸三氢甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理独立读印430 P-C-P实际图、229–230及P67 O上标位次规则后核定这七图的一般名组合，保留氢、盐计量、连接基自由价位次和O1/O3实际归属；非书中逐字Me例，非PIN。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl trihydrogen P,P′-(ethane-1,1-diyl)bis(phosphonate)",
+            "violation": "locant",
+            "reason": "Changes actual acid H/cation/organyl count or real attachment locants."
+          }
+        ],
+        "zh": [
+          {
+            "name": "P,P′-(乙-1,1-叉基)二膦酸三氢甲酯",
+            "violation": "locant",
+            "reason": "改变实际酸氢、盐、有机基团数量或自由价位次。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M10-F05-C2-triester",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(OC)CCP(=O)(O)OC",
+      "ruleFamily": "P2-explicit-or-symmetric-partial-distribution",
+      "skeletonGroup": "C2-triester",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules; root independently reviewed these actual seven graph/name combinations before implementation",
+        "selection": "OR1/3 only on symmetric plain terminal chain, or exact O1/O3 vicinal map on a single-O bridge."
+      },
+      "en": {
+        "name": "trimethyl hydrogen P,P′-(ethane-1,2-diyl)bis(phosphonate)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each acid H/negative O is actual. A symmetric unsubstituted linker has equivalent endpoints and OR1/3 identical groups has a unique distribution; O-bridge OR2 is explicitly one per endpoint using O1/O3."
+      },
+      "zh": {
+        "name": "P,P′-(乙-1,2-叉基)二膦酸氢三甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理独立读印430 P-C-P实际图、229–230及P67 O上标位次规则后核定这七图的一般名组合，保留氢、盐计量、连接基自由价位次和O1/O3实际归属；非书中逐字Me例，非PIN。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethyl hydrogen P,P′-(ethane-1,1-diyl)bis(phosphonate)",
+            "violation": "locant",
+            "reason": "Changes actual acid H/cation/organyl count or real attachment locants."
+          }
+        ],
+        "zh": [
+          {
+            "name": "P,P′-(乙-1,1-叉基)二膦酸氢三甲酯",
+            "violation": "locant",
+            "reason": "改变实际酸氢、盐、有机基团数量或自由价位次。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M10-F05-O-bridge-vicinal-OR2",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(O)OP(=O)(O)OC",
+      "ruleFamily": "P2-explicit-or-symmetric-partial-distribution",
+      "skeletonGroup": "O-bridge-vicinal-OR2",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules; root independently reviewed these actual seven graph/name combinations before implementation",
+        "selection": "OR1/3 only on symmetric plain terminal chain, or exact O1/O3 vicinal map on a single-O bridge."
+      },
+      "en": {
+        "name": "O¹,O³-dimethyl dihydrogen diphosphate",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Each acid H/negative O is actual. A symmetric unsubstituted linker has equivalent endpoints and OR1/3 identical groups has a unique distribution; O-bridge OR2 is explicitly one per endpoint using O1/O3."
+      },
+      "zh": {
+        "name": "二磷酸二氢-O¹,O³-二甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-P2-linked-partial",
+          "IUPAC13-P2-Olocants"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理独立读印430 P-C-P实际图、229–230及P67 O上标位次规则后核定这七图的一般名组合，保留氢、盐计量、连接基自由价位次和O1/O3实际归属；非书中逐字Me例，非PIN。"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "O¹,O³-diethyl dihydrogen diphosphate",
+            "violation": "stoichiometry",
+            "reason": "Changes actual acid H/cation/organyl count or real attachment locants."
+          },
+          {
+            "name": "dimethyl dihydrogen diphosphate",
+            "violation": "locant",
+            "reason": "Omits needed end-specific ester O locants; would not distinguish a geminal two-ester drawing."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二磷酸二氢-O¹,O³-二乙酯",
+            "violation": "stoichiometry",
+            "reason": "改变实际酸氢、盐、有机基团数量或自由价位次。"
+          },
+          {
+            "name": "二磷酸二氢二甲酯",
+            "violation": "locant",
+            "reason": "省略必要O位次，不能区分同P和分两P的两酯分布。"
+          }
+        ]
+      }
+    }
+  ]
+}

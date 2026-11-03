@@ -1,0 +1,15 @@
+{
+ "basis":"CCS2017 6.5.4 printed229-231: acid + substituted organyl + 酯; other acid groups become acyloxy prefixes. Chosen propanoate attachment defines organyl locant1 or3prime. P82/CCS9.2 retains nuclide on the actual organyl atom; reversing the organyl parent swaps isotope positions, not the isotope itself. No change to prior English migration expectations.",
+ "names":{
+  "review-polyester-4":"丙酸[2,3,4,5-四(乙酰氧基)(2-¹³C)环戊基]酯",
+  "review-polyester-5":"丙酸[2,3,4,5,6-五(乙酰氧基)(2-¹³C)环己基]酯",
+  "review-polyester-6":"丙酸[2,3,4-三(乙酰氧基)(2-¹³C)环丁基]酯",
+  "C13-acetate-side":"丙酸[2-(乙酰氧基)(2-¹³C)乙基]酯",
+  "C13-propanoate-side":"丙酸[2-(乙酰氧基)(1-¹³C)乙基]酯",
+  "symmetric-control":"丙酸[2-(乙酰氧基)乙基]酯",
+  "spiro-13C-acetate-side":"丙酸[6′-(乙酰氧基)-3-氧亚基(8′-¹³C)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-基]酯",
+  "spiro-13C-propanoate-side":"丙酸[6′-(乙酰氧基)-3-氧亚基(1′-¹³C)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-基]酯",
+  "spiro-F-acetate-side":"丙酸[6′-(乙酰氧基)-8′-氟-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-基]酯",
+  "spiro-F-propanoate-side":"丙酸[6′-(乙酰氧基)-1′-氟-3-氧亚基-3H-螺[2-苯并呋喃-1,9′-呫吨]-3′-基]酯"
+ }
+}

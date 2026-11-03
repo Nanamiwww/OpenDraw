@@ -1,0 +1,1104 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Extra positive coverage of frozen allowed combinations, authored independently. Draft Chinese expectations cannot pass acceptance.",
+  "sources": {
+    "IUPAC13-M6-P42": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P4.html",
+      "clauses": [
+        "P-42.3",
+        "P-42.4"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Noncarbon acid parent seniority; acidic group count then central atom oxidation state; rule-derived names not whole-name examples/PIN."
+    },
+    "IUPAC13-M6-P67": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clauses": [
+        "P-67.1.2.3.5",
+        "P-67.1.2.4",
+        "P-67.1.2.5.1",
+        "P-67.1.2.6.1",
+        "P-67.3.1"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Explicit C6H5PBrCl phenylphosphonous bromide chloride and EtP(O)(NMe2)Cl example; multiple amido infixes, retained acid while OH remains; mixed oxidation state parent preference; no extrapolation from contradictory isohypophosphate formula/name."
+    },
+    "CCS17-M6": {
+      "edition": "中国化学会 有机化合物命名原则2017",
+      "printedPages": [
+        147,
+        148,
+        149,
+        228,
+        229,
+        230,
+        235,
+        236
+      ],
+      "pdfPages": [
+        173,
+        174,
+        175,
+        254,
+        255,
+        256,
+        261,
+        262
+      ],
+      "read": true,
+      "scope": "Read full pages. General P prefix/functional replacement and ester assembly; mixed halides from explicit 丙二酰溴氯 plus P acid-halide general application. Repeated amido Chinese awaits independent second review; draft is not acceptance power."
+    },
+    "IUPAC-CCS-PH1-independent-20261031": {
+      "goldFile": "independent-PH1-general-oracles.json",
+      "goldSHA256": "53a35e11481db688e32f1b082085deb83b43aa22d6861271403493ad2d8b74c9",
+      "sourceRefs": [
+        "P15.1/P15.1.2-functional-parent-compounds-PDF85-86",
+        "P42.3/42.4-PDF358-359",
+        "P67.1.2.4.2-PDF698",
+        "P67.1.4.1.1.2/1.1.5-PDF705-707",
+        "P67.1.4.1.3-PDF708",
+        "P67.3.1-PDF722",
+        "CCS2017-4.3-table4-2-print147-148",
+        "CCS2017-6.5.4.2-print229-230"
+      ],
+      "manualInformationLedger": {
+        "formula": "C3H10O5P2",
+        "netCharge": 0,
+        "suffixParentAtomIndex": 2,
+        "remotePrefixPAtomIndex": 5,
+        "P": [
+          {
+            "label": "P1",
+            "atomIndex": 2,
+            "charge": 0,
+            "hydrogens": 1,
+            "isotope": 0,
+            "stereo": "unspecified",
+            "specifiedCIP": null,
+            "bondOrderSum": 4,
+            "counts": {
+              "oxo": 1,
+              "OH": 0,
+              "Ominus": 0,
+              "OR": 1,
+              "P-O-P bridge": 1,
+              "direct P-C": 0
+            },
+            "groups": [
+              {
+                "atomIndex": 1,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "OR",
+                "other": [
+                  {
+                    "index": 0,
+                    "z": 6,
+                    "order": 1
+                  }
+                ]
+              },
+              {
+                "atomIndex": 3,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 2,
+                "role": "oxo",
+                "other": []
+              },
+              {
+                "atomIndex": 4,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "P-O-P bridge",
+                "other": [
+                  {
+                    "index": 5,
+                    "z": 15,
+                    "order": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "P2",
+            "atomIndex": 5,
+            "charge": 0,
+            "hydrogens": 0,
+            "isotope": 0,
+            "stereo": "unspecified",
+            "specifiedCIP": null,
+            "bondOrderSum": 3,
+            "counts": {
+              "oxo": 0,
+              "OH": 0,
+              "Ominus": 0,
+              "OR": 2,
+              "P-O-P bridge": 1,
+              "direct P-C": 0
+            },
+            "groups": [
+              {
+                "atomIndex": 4,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "P-O-P bridge",
+                "other": [
+                  {
+                    "index": 2,
+                    "z": 15,
+                    "order": 1
+                  }
+                ]
+              },
+              {
+                "atomIndex": 6,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "OR",
+                "other": [
+                  {
+                    "index": 7,
+                    "z": 6,
+                    "order": 1
+                  }
+                ]
+              },
+              {
+                "atomIndex": 8,
+                "atomicNumber": 8,
+                "charge": 0,
+                "hydrogens": 0,
+                "isotope": 0,
+                "order": 1,
+                "role": "OR",
+                "other": [
+                  {
+                    "index": 9,
+                    "z": 6,
+                    "order": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitlySpecifiedCIPConsumed": [],
+        "explicitNuclidesConsumed": []
+      },
+      "reviewers": [
+        "independent I author",
+        "root independent exact-graph review"
+      ],
+      "scope": "Actual PH1 suffix centre; methyl ester of its only acid OH. General rule composition, neither literal example nor PIN claim."
+    },
+    "IUPAC-CCS-mixed3-independent-postexposure-20261031": {
+      "independentGoldFile": "mixed3-independent-general-gold-final.json",
+      "sha256": "39cf05f1e042b79592b6b5019e143044f2c0149b78eb80732f87b3dbf649937f",
+      "sources": [
+        {
+          "id": "BB-P67.1.2.4.2",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-67.1.2.4.2",
+          "pdfPages1": [
+            698
+          ],
+          "point": "通常的 functional-replacement 酸母体选择限制必须保留，不能由 PH0 全 O 自动选 phosphonic/phosphonous 母体。"
+        },
+        {
+          "id": "BB-P67.2",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-67.2 introduction; P-67.2.1; P-67.2.2",
+          "pdfPages1": [
+            713,
+            714,
+            715,
+            716,
+            717
+          ],
+          "point": "已有基本多核含氧酸优先保留；本三例混合一个 P=O 的 III/V 图不是两端同型 diphosphoric/diphosphorous 母体，也不是其列明的 O→OO/S/Se/Te/NH 置换。"
+        },
+        {
+          "id": "BB-P67.3.1",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-67.3.1",
+          "pdfPages1": [
+            722,
+            723
+          ],
+          "point": "不能由基本含氧酸形成的其他多核酸及衍生物可用类别名或功能酸母体取代命名；自由酸优先，酸酐类别名优于无酸 OH 的酯路线。"
+        },
+        {
+          "id": "BB-P67.3.1-P-O-B-example",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+          "clause": "P-67.3.1 final example on PDF722",
+          "pdfPages1": [
+            722
+          ],
+          "point": "实际 P–O–B 图中 P–H=0；用 phosphonate 母体及 oxy 侧基，直接反驳“此节只能留有 P–H”的一刀限制，不等于许可任意 PH0 缩母体。"
+        },
+        {
+          "id": "BB-P41-P42",
+          "url": "https://iupac.qmul.ac.uk/BlueBook/P4.html",
+          "clause": "P-41; P-42.3; P-42.4",
+          "pdfPages1": [
+            358,
+            359
+          ],
+          "point": "先比较实际自由酸/酸酐/酯类别，再在适用母体中排序；不能用 V 成键数越过 III 侧唯一的自由酸 OH。"
+        },
+        {
+          "id": "CCS-4.3",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "4.3, 表4-2",
+          "printedPages": [
+            147,
+            148
+          ],
+          "pdfPages1": [
+            173,
+            174
+          ],
+          "point": "表4-2允许功能母体按取代操作：PH(O)(OH)2=膦酸，PH(OH)2=亚膦酸；二甲氧基亚膦基及膦酰基/取代基的对应结构有明确词汇。"
+        },
+        {
+          "id": "CCS-substitution",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "2.2.1 取代操作法; 3.11; 6.3.4.1",
+          "printedPages": [
+            29,
+            126,
+            127,
+            191
+          ],
+          "pdfPages1": [
+            55,
+            152,
+            153,
+            217
+          ],
+          "point": "以完整侧基替换母体氢；用氧基表示明确 P–O–P 的连接，不能把桥 O 算入两端或遗漏。"
+        },
+        {
+          "id": "CCS-6.5.4",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "6.5.4 部分酯化的多元酸",
+          "printedPages": [
+            230
+          ],
+          "pdfPages1": [
+            256
+          ],
+          "point": "部分酯按酸名后氢/阳离子/烷基/酯排列；剩余酸氢明示，与仍有 P–H 是不同信息。"
+        },
+        {
+          "id": "CCS-6.5.3-boundary",
+          "title": "有机化合物命名原则（2017）",
+          "clause": "6.5.3.1",
+          "printedPages": [
+            227
+          ],
+          "pdfPages1": [
+            253
+          ],
+          "point": "单核常规磷酸与膦酸的功能母体区别保留；不把本次复杂混合多核的一般名推广为单核全 O 酸可任意缩母体。"
+        }
+      ],
+      "scopeProof": [
+        "P67.1.2.4.2 still governs normal functional-replacement parent choice; no standalone PH0 shortcut is inferred.",
+        "Each selected graph has two P centers linked by one O, exactly one terminal P=O, and all P–H zero. Listed fundamental diphosphoric and diphosphorous parents do not describe this mixed graph.",
+        "P67.2.2 does not authorize turning one terminal P=O into no atom/lone pair by an arbitrary O→H or deoxo operation. Its listed replacements preserve the prescribed oxoacid framework.",
+        "P67.3.1 explicitly allows a class name or substitution on an appropriate functional acid parent when no fundamental-oxoacid/functional-replacement route describes the graph.",
+        "The actual PH0 P–O–B example on PDF722 shows why P–H retention cannot be a universal prerequisite within P67.3.1. It is an operation/scope control, not proof of an arbitrary preferred whole name.",
+        "For case1/case2 preserve the actual free acid and its O-H location first; for case3 no acid O-H remains and the selected substitutive ester route is a general name only, with anhydride class naming preferred.",
+        "For Chinese, CCS4.3 supplies formal functional parents and precise P-prefix vocabulary; substitution and partial-ester rules produce the names without translating an unestablished root. The mixed-oxoacid scope distinction is documented from IUPAC rather than falsely attributed verbatim to CCS.",
+        "No actual P-H is introduced: the formal functional-parent P-H is entirely consumed by the O-linked complete prefix. Remaining hydrogen in the name denotes only actual acid O-H."
+      ],
+      "exposure": {
+        "notBlind": true,
+        "candidateOutputFilesRead": false,
+        "oldM6ExpectedRead": false,
+        "productCodeReadForThisReview": false,
+        "engineExecuted": false,
+        "OPSINExecuted": false,
+        "ownThreeEnglishNamesPrecommittedToRootBeforeQualitativeAgreement": true,
+        "rootDisclosedQualitativeCandidateAgreementAfterOwnEnglishPrecommit": true
+      },
+      "scope": "Finite mixedIII/V one-bridge three general constructions only; not arbitrary all-O PH0, not known homogeneous polyacids, not PIN."
+    }
+  },
+  "rows": [
+    {
+      "id": "M6-F05-mixed-III-V-acid-on-V",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(O)OP(OC)OC",
+      "ruleFamily": "scope-required-mixed-III-V-acid-on-V",
+      "skeletonGroup": "mixed-III-V-acid-on-V",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules and independent substitution atom balance before current engine probe",
+        "selection": "Additional frozen-scope combinations; no formal-budget or role changes."
+      },
+      "en": {
+        "name": "methyl hydrogen [(dimethoxyphosphanyl)oxy]phosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-M6-P42",
+          "IUPAC13-M6-P67",
+          "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Bridge oxy substituents replace nonacid P-H. Count actual parent OH/O-minus/OR separately from bridge, preserve each PH and oxidation state. Named N sites are actual distinct amide atoms.",
+        "postExposureIndependentReviewRef": "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+      },
+      "zh": {
+        "name": "[(二甲氧基亚膦基)氧基]膦酸氢甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-M6",
+          "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按实际PH/酸位点和已读膦酰、氢膦酰、亚膦基及偏酯规则组合，非原文整名。",
+        "postExposureIndependentReviewRef": "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl hydrogen [(dimethoxyphosphanyl)oxy]phosphate",
+            "violation": "hydrogen",
+            "reason": "Changes acid O slots, actual P-H, oxidation state or actual amide-N ownership."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[(二甲氧基亚膦基)氧基]磷酸氢甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氧位点、P-H、氧化态或酰胺N归属。"
+          }
+        ]
+      },
+      "postExposureIndependentReview": {
+        "goldFile": "mixed3-independent-general-gold-final.json",
+        "goldSHA256": "39cf05f1e042b79592b6b5019e143044f2c0149b78eb80732f87b3dbf649937f",
+        "exposure": {
+          "notBlind": true,
+          "candidateOutputFilesRead": false,
+          "oldM6ExpectedRead": false,
+          "productCodeReadForThisReview": false,
+          "engineExecuted": false,
+          "OPSINExecuted": false,
+          "ownThreeEnglishNamesPrecommittedToRootBeforeQualitativeAgreement": true,
+          "rootDisclosedQualitativeCandidateAgreementAfterOwnEnglishPrecommit": true
+        },
+        "formalParentOperation": {
+          "formula": "PH(O)(OH)2",
+          "zh": "膦酸",
+          "en": "phosphonic acid",
+          "formalPHBefore": 1,
+          "formalPHSubstituted": 1,
+          "finalPH": 0,
+          "formalAcidOHBefore": 2,
+          "acidOHMethylEsterified": 1,
+          "remainingAcidOH": 1,
+          "wholePrefix": "[(dimethoxyphosphanyl)oxy]",
+          "hydrogenArithmetic": "3 - 1(P-H) + 6(prefix) - 1(OH-H) + 3(Me) = 10",
+          "parentSelection": "自由酸 OH 位于 V 侧；选 V 功能酸母体，III 两甲氧基单元整体作 oxy 前缀。"
+        },
+        "sourceCitationCorrection": {
+          "originalFile": "mixed3-independent-general-gold.json",
+          "originalSha256": "aebc5dce4bef76540d5a5ead6231c91c9f6f8054e2d910097c59064d76f04556",
+          "previous": {
+            "clause": "2.1 取代命名法; 3.11; 6.3.4.1",
+            "printedPages": [
+              25,
+              126,
+              127,
+              191
+            ],
+            "pdfPages1": [
+              51,
+              152,
+              153,
+              217
+            ]
+          },
+          "correctedSourceId": "CCS-substitution",
+          "reason": "保存后逐项复读发现通用取代操作的章号/页码写错；原书实际为2.2.1，印刷29/PDF55。名字、角色、图和账本均未改。",
+          "normativeNamesAndLedgersUnchanged": true
+        },
+        "earlierIUnadjudicatedRecordRetained": "independent-review-closure.json SHA824d16672fe08e543a50a19d398ba55f340de443ac05d28b913d2d1ad3666b5c",
+        "namesRolesAndPopulationUnchanged": true,
+        "allPH0ProhibitionWithdrawnAsOverbroad": true
+      }
+    },
+    {
+      "id": "M6-F05-mixed-III-V-acid-on-III",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(OC)OP(O)OC",
+      "ruleFamily": "scope-required-mixed-III-V-acid-on-III",
+      "skeletonGroup": "mixed-III-V-acid-on-III",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules and independent substitution atom balance before current engine probe",
+        "selection": "Additional frozen-scope combinations; no formal-budget or role changes."
+      },
+      "en": {
+        "name": "methyl hydrogen [(dimethoxyphosphoryl)oxy]phosphonite",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-M6-P42",
+          "IUPAC13-M6-P67",
+          "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Bridge oxy substituents replace nonacid P-H. Count actual parent OH/O-minus/OR separately from bridge, preserve each PH and oxidation state. Named N sites are actual distinct amide atoms.",
+        "postExposureIndependentReviewRef": "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+      },
+      "zh": {
+        "name": "[(二甲氧基膦酰基)氧基]亚膦酸氢甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-M6",
+          "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按实际PH/酸位点和已读膦酰、氢膦酰、亚膦基及偏酯规则组合，非原文整名。",
+        "postExposureIndependentReviewRef": "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl hydrogen [(dimethoxyphosphoryl)oxy]phosphonate",
+            "violation": "hydrogen",
+            "reason": "Changes acid O slots, actual P-H, oxidation state or actual amide-N ownership."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[(二甲氧基膦酰基)氧基]膦酸氢甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氧位点、P-H、氧化态或酰胺N归属。"
+          }
+        ]
+      },
+      "postExposureIndependentReview": {
+        "goldFile": "mixed3-independent-general-gold-final.json",
+        "goldSHA256": "39cf05f1e042b79592b6b5019e143044f2c0149b78eb80732f87b3dbf649937f",
+        "exposure": {
+          "notBlind": true,
+          "candidateOutputFilesRead": false,
+          "oldM6ExpectedRead": false,
+          "productCodeReadForThisReview": false,
+          "engineExecuted": false,
+          "OPSINExecuted": false,
+          "ownThreeEnglishNamesPrecommittedToRootBeforeQualitativeAgreement": true,
+          "rootDisclosedQualitativeCandidateAgreementAfterOwnEnglishPrecommit": true
+        },
+        "formalParentOperation": {
+          "formula": "PH(OH)2",
+          "zh": "亚膦酸",
+          "en": "phosphonous acid",
+          "formalPHBefore": 1,
+          "formalPHSubstituted": 1,
+          "finalPH": 0,
+          "formalAcidOHBefore": 2,
+          "acidOHMethylEsterified": 1,
+          "remainingAcidOH": 1,
+          "wholePrefix": "[(dimethoxyphosphoryl)oxy]",
+          "hydrogenArithmetic": "3 - 1(P-H) + 6(prefix) - 1(OH-H) + 3(Me) = 10",
+          "parentSelection": "唯一自由酸 OH 位于 III 侧。实际酸类别先于 V 侧全酯，所以不因 V 的成键数较大就反选为主酸并丢掉 III 酸氢。"
+        },
+        "sourceCitationCorrection": {
+          "originalFile": "mixed3-independent-general-gold.json",
+          "originalSha256": "aebc5dce4bef76540d5a5ead6231c91c9f6f8054e2d910097c59064d76f04556",
+          "previous": {
+            "clause": "2.1 取代命名法; 3.11; 6.3.4.1",
+            "printedPages": [
+              25,
+              126,
+              127,
+              191
+            ],
+            "pdfPages1": [
+              51,
+              152,
+              153,
+              217
+            ]
+          },
+          "correctedSourceId": "CCS-substitution",
+          "reason": "保存后逐项复读发现通用取代操作的章号/页码写错；原书实际为2.2.1，印刷29/PDF55。名字、角色、图和账本均未改。",
+          "normativeNamesAndLedgersUnchanged": true
+        },
+        "earlierIUnadjudicatedRecordRetained": "independent-review-closure.json SHA824d16672fe08e543a50a19d398ba55f340de443ac05d28b913d2d1ad3666b5c",
+        "namesRolesAndPopulationUnchanged": true,
+        "allPH0ProhibitionWithdrawnAsOverbroad": true
+      }
+    },
+    {
+      "id": "M6-F05-mixed-III-V-full-ester",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "COP(=O)(OC)OP(OC)OC",
+      "ruleFamily": "scope-required-mixed-III-V-full-ester",
+      "skeletonGroup": "mixed-III-V-full-ester",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules and independent substitution atom balance before current engine probe",
+        "selection": "Additional frozen-scope combinations; no formal-budget or role changes."
+      },
+      "en": {
+        "name": "dimethyl [(dimethoxyphosphanyl)oxy]phosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-M6-P42",
+          "IUPAC13-M6-P67",
+          "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Bridge oxy substituents replace nonacid P-H. Count actual parent OH/O-minus/OR separately from bridge, preserve each PH and oxidation state. Named N sites are actual distinct amide atoms.",
+        "postExposureIndependentReviewRef": "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+      },
+      "zh": {
+        "name": "[(二甲氧基亚膦基)氧基]膦酸二甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-M6",
+          "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "按实际PH/酸位点和已读膦酰、氢膦酰、亚膦基及偏酯规则组合，非原文整名。",
+        "postExposureIndependentReviewRef": "IUPAC-CCS-mixed3-independent-postexposure-20261031"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "dimethyl [(dimethoxyphosphanyl)oxy]phosphate",
+            "violation": "hydrogen",
+            "reason": "Changes acid O slots, actual P-H, oxidation state or actual amide-N ownership."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[(二甲氧基亚膦基)氧基]磷酸二甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氧位点、P-H、氧化态或酰胺N归属。"
+          }
+        ]
+      },
+      "postExposureIndependentReview": {
+        "goldFile": "mixed3-independent-general-gold-final.json",
+        "goldSHA256": "39cf05f1e042b79592b6b5019e143044f2c0149b78eb80732f87b3dbf649937f",
+        "exposure": {
+          "notBlind": true,
+          "candidateOutputFilesRead": false,
+          "oldM6ExpectedRead": false,
+          "productCodeReadForThisReview": false,
+          "engineExecuted": false,
+          "OPSINExecuted": false,
+          "ownThreeEnglishNamesPrecommittedToRootBeforeQualitativeAgreement": true,
+          "rootDisclosedQualitativeCandidateAgreementAfterOwnEnglishPrecommit": true
+        },
+        "formalParentOperation": {
+          "formula": "PH(O)(OH)2",
+          "zh": "膦酸",
+          "en": "phosphonic acid",
+          "formalPHBefore": 1,
+          "formalPHSubstituted": 1,
+          "finalPH": 0,
+          "formalAcidOHBefore": 2,
+          "acidOHMethylEsterified": 2,
+          "remainingAcidOH": 0,
+          "wholePrefix": "[(dimethoxyphosphanyl)oxy]",
+          "hydrogenArithmetic": "3 - 1(P-H) + 6(prefix) - 2(OH-H) + 6(two Me) = 12",
+          "parentSelection": "无自由酸 OH；在允许的一般取代路线选 V 的 phosphonic 功能母体作两甲酯。P67.3.1 的酸酐类别名称优先，故这里尤其不宣称 PIN。"
+        },
+        "sourceCitationCorrection": {
+          "originalFile": "mixed3-independent-general-gold.json",
+          "originalSha256": "aebc5dce4bef76540d5a5ead6231c91c9f6f8054e2d910097c59064d76f04556",
+          "previous": {
+            "clause": "2.1 取代命名法; 3.11; 6.3.4.1",
+            "printedPages": [
+              25,
+              126,
+              127,
+              191
+            ],
+            "pdfPages1": [
+              51,
+              152,
+              153,
+              217
+            ]
+          },
+          "correctedSourceId": "CCS-substitution",
+          "reason": "保存后逐项复读发现通用取代操作的章号/页码写错；原书实际为2.2.1，印刷29/PDF55。名字、角色、图和账本均未改。",
+          "normativeNamesAndLedgersUnchanged": true
+        },
+        "earlierIUnadjudicatedRecordRetained": "independent-review-closure.json SHA824d16672fe08e543a50a19d398ba55f340de443ac05d28b913d2d1ad3666b5c",
+        "namesRolesAndPopulationUnchanged": true,
+        "allPH0ProhibitionWithdrawnAsOverbroad": true
+      }
+    },
+    {
+      "id": "M6-F05-mixed-III-V-retained-PH",
+      "package": "F05",
+      "population": "coverage",
+      "smiles": "CO[PH](=O)OP(OC)OC",
+      "ruleFamily": "scope-required-mixed-III-V-retained-PH",
+      "skeletonGroup": "mixed-III-V-retained-PH",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules and independent substitution atom balance before current engine probe",
+        "selection": "Additional frozen-scope combinations; no formal-budget or role changes."
+      },
+      "en": {
+        "name": "methyl [(dimethoxyphosphanyl)oxy]phosphinate",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC-CCS-PH1-independent-20261031"
+        ],
+        "claimPIN": false,
+        "proofMode": "independent-general-construction-before-PH1-route-patch",
+        "derivation": "Use the actual PH1 P(V) centre as a phosphinic functional parent: one P-H replaced by the complete original oxy-P fragment, sole acid OH esterified, and the other P-H retained. Remote P(III/V) oxo state is named separately."
+      },
+      "zh": {
+        "name": "[(二甲氧基亚膦基)氧基]次膦酸甲酯",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC-CCS-PH1-independent-20261031"
+        ],
+        "claimPIN": false,
+        "proofMode": "independent-general-construction-before-PH1-route-patch",
+        "derivation": "Use the actual PH1 P(V) centre as a phosphinic functional parent: one P-H replaced by the complete original oxy-P fragment, sole acid OH esterified, and the other P-H retained. Remote P(III/V) oxo state is named separately."
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl [(dimethoxyphosphoryl)oxy]phosphinate",
+            "violation": "connectivity",
+            "reason": "Changes the remote P=O presence; one oxygen differs."
+          },
+          {
+            "name": "ethyl [(dimethoxyphosphanyl)oxy]phosphinate",
+            "violation": "connectivity",
+            "reason": "Adds one ester carbon."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[(二甲氧基膦酰基)氧基]次膦酸甲酯",
+            "violation": "connectivity",
+            "reason": "Changes remote P=O presence."
+          },
+          {
+            "name": "[(二甲氧基亚膦基)氧基]次膦酸乙酯",
+            "violation": "connectivity",
+            "reason": "Ethyl ester instead of methyl."
+          }
+        ]
+      },
+      "previousCanonical": {
+        "en": "dimethyl [(methoxyphosphonoyl)oxy]phosphonite",
+        "zh": "[(甲氧基氢膦酰基)氧基]亚膦酸二甲酯",
+        "reason": "Explicit hydro/phosphoryl keeps the actual one-free-valence PH parent; Chinese old 氢膦酰基 ambiguously reused a two-valence root. Freeze revision from CCS148 before new product probe, not parser fitting."
+      },
+      "previousOracleBeforeIndependentPH1Closure": {
+        "en": {
+          "name": "dimethyl {[hydro(methoxy)phosphoryl]oxy}phosphonite",
+          "acceptedAlternatives": [],
+          "sourceRefs": [
+            "IUPAC13-M6-P42",
+            "IUPAC13-M6-P67",
+            "CCS17-M6"
+          ],
+          "reviewState": "verified",
+          "claimPIN": false,
+          "proofMode": "rule-derived",
+          "derivation": "Bridge oxy substituents replace nonacid P-H. Count actual parent OH/O-minus/OR separately from bridge, preserve each PH and oxidation state. Named N sites are actual distinct amide atoms."
+        },
+        "zh": {
+          "name": "{[氢(甲氧基)膦酰基]氧基}亚膦酸二甲酯",
+          "acceptedAlternatives": [],
+          "sourceRefs": [
+            "CCS17-M6"
+          ],
+          "reviewState": "verified",
+          "claimPIN": false,
+          "proofMode": "rule-derived",
+          "derivation": "按实际PH/酸位点和已读膦酰、氢膦酰、亚膦基及偏酯规则组合，非原文整名。 2026-10-31按印148一自由价前缀独立复核，采用氢(甲氧基)膦酰基，不混用二自由价氢膦酰叉基。"
+        },
+        "negativeAnswers": {
+          "en": [
+            {
+              "name": "dimethyl [(dimethoxyphosphoryl)oxy]phosphonite",
+              "violation": "hydrogen",
+              "reason": "Changes acid O slots, actual P-H, oxidation state or actual amide-N ownership."
+            }
+          ],
+          "zh": [
+            {
+              "name": "[(二甲氧基膦酰基)氧基]亚膦酸二甲酯",
+              "violation": "hydrogen",
+              "reason": "改变实际酸氧位点、P-H、氧化态或酰胺N归属。"
+            }
+          ]
+        },
+        "sourceConflict": null,
+        "classification": "Earlier general construction is not independently adjudicated as chemically wrong; original official PH1 literal/source conflict remains unaccepted as an alias."
+      },
+      "independentPH1Closure": {
+        "goldId": "M6-F05-mixed-III-V-retained-PH",
+        "goldSHA256": "53a35e11481db688e32f1b082085deb83b43aa22d6861271403493ad2d8b74c9",
+        "previousAuthorFileSHA256": "87585c2c4683251981e808f1f84f87cb06d9548c1aa02fc1cd5ebf53a7d37b60",
+        "roleAndPopulationUnchanged": true,
+        "oldOfficialLiteralNotAcceptedAlias": true,
+        "oldGeneralRouteNotUsedAsChemicalNegative": true
+      }
+    },
+    {
+      "id": "M6-F06-mixed-halides",
+      "package": "F06",
+      "population": "coverage",
+      "smiles": "CP(=O)(Cl)Br",
+      "ruleFamily": "scope-required-mixed-halides",
+      "skeletonGroup": "mixed-halides",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules and independent substitution atom balance before current engine probe",
+        "selection": "Additional frozen-scope combinations; no formal-budget or role changes."
+      },
+      "en": {
+        "name": "methylphosphonic bromide chloride",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-M6-P42",
+          "IUPAC13-M6-P67"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Bridge oxy substituents replace nonacid P-H. Count actual parent OH/O-minus/OR separately from bridge, preserve each PH and oxidation state. Named N sites are actual distinct amide atoms."
+      },
+      "zh": {
+        "name": "甲基膦酰溴氯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-M6"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理于2026-10-31独立重新核读CCS印149表4-3和同页P酸OH→NH2实例、印235–236混酰卤及单核P通则：保OH用酸、OR用酯、两N按N/N′实际归属、全混酰卤按相应酸→酰卤。一般系统名的规则组合，非书中逐字整名，非PIN声明。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independent of this oracle author",
+          "clauses": [
+            "CCS2017 4.4/table4-3",
+            "CCS2017 6.5.6",
+            "IUPAC2013 P67.1.2.5.1"
+          ],
+          "scope": "Chemical N-site/OH/OR/halide ownership and repeated-amido Chinese construction reviewed before acceptance; no output-copy oracle."
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methylphosphonic dichloride",
+            "violation": "hydrogen",
+            "reason": "Changes acid O slots, actual P-H, oxidation state or actual amide-N ownership."
+          }
+        ],
+        "zh": [
+          {
+            "name": "甲基膦酰二氯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氧位点、P-H、氧化态或酰胺N归属。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M6-F06-acid-two-amide-full-NMe2",
+      "package": "F06",
+      "population": "coverage",
+      "smiles": "CN(C)P(=O)(O)N(C)C",
+      "ruleFamily": "scope-required-acid-two-amide-full-NMe2",
+      "skeletonGroup": "acid-two-amide-full-NMe2",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules and independent substitution atom balance before current engine probe",
+        "selection": "Additional frozen-scope combinations; no formal-budget or role changes."
+      },
+      "en": {
+        "name": "N,N,N′,N′-tetramethylphosphorodiamidic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-M6-P42",
+          "IUPAC13-M6-P67"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Bridge oxy substituents replace nonacid P-H. Count actual parent OH/O-minus/OR separately from bridge, preserve each PH and oxidation state. Named N sites are actual distinct amide atoms."
+      },
+      "zh": {
+        "name": "N,N,N′,N′-四甲基二氨基替磷酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-M6"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理于2026-10-31独立重新核读CCS印149表4-3和同页P酸OH→NH2实例、印235–236混酰卤及单核P通则：保OH用酸、OR用酯、两N按N/N′实际归属、全混酰卤按相应酸→酰卤。一般系统名的规则组合，非书中逐字整名，非PIN声明。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independent of this oracle author",
+          "clauses": [
+            "CCS2017 4.4/table4-3",
+            "CCS2017 6.5.6",
+            "IUPAC2013 P67.1.2.5.1"
+          ],
+          "scope": "Chemical N-site/OH/OR/halide ownership and repeated-amido Chinese construction reviewed before acceptance; no output-copy oracle."
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "N,N,N′,N′-tetramethylphosphonic diamide",
+            "violation": "hydrogen",
+            "reason": "Changes acid O slots, actual P-H, oxidation state or actual amide-N ownership."
+          }
+        ],
+        "zh": [
+          {
+            "name": "N,N,N′,N′-四甲基膦酰二胺",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氧位点、P-H、氧化态或酰胺N归属。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M6-F06-acid-two-amide-one-NMe2",
+      "package": "F06",
+      "population": "coverage",
+      "smiles": "CN(C)P(=O)(O)N",
+      "ruleFamily": "scope-required-acid-two-amide-one-NMe2",
+      "skeletonGroup": "acid-two-amide-one-NMe2",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules and independent substitution atom balance before current engine probe",
+        "selection": "Additional frozen-scope combinations; no formal-budget or role changes."
+      },
+      "en": {
+        "name": "N,N-dimethylphosphorodiamidic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-M6-P42",
+          "IUPAC13-M6-P67"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Bridge oxy substituents replace nonacid P-H. Count actual parent OH/O-minus/OR separately from bridge, preserve each PH and oxidation state. Named N sites are actual distinct amide atoms."
+      },
+      "zh": {
+        "name": "N,N-二甲基二氨基替磷酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-M6"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理于2026-10-31独立重新核读CCS印149表4-3和同页P酸OH→NH2实例、印235–236混酰卤及单核P通则：保OH用酸、OR用酯、两N按N/N′实际归属、全混酰卤按相应酸→酰卤。一般系统名的规则组合，非书中逐字整名，非PIN声明。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independent of this oracle author",
+          "clauses": [
+            "CCS2017 4.4/table4-3",
+            "CCS2017 6.5.6",
+            "IUPAC2013 P67.1.2.5.1"
+          ],
+          "scope": "Chemical N-site/OH/OR/halide ownership and repeated-amido Chinese construction reviewed before acceptance; no output-copy oracle."
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "N,N′-dimethylphosphorodiamidic acid",
+            "violation": "hydrogen",
+            "reason": "Changes acid O slots, actual P-H, oxidation state or actual amide-N ownership."
+          }
+        ],
+        "zh": [
+          {
+            "name": "N,N′-二甲基二氨基替磷酸",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氧位点、P-H、氧化态或酰胺N归属。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M6-F06-ester-two-amide",
+      "package": "F06",
+      "population": "coverage",
+      "smiles": "COP(=O)(NC)NC",
+      "ruleFamily": "scope-required-ester-two-amide",
+      "skeletonGroup": "ester-two-amide",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules and independent substitution atom balance before current engine probe",
+        "selection": "Additional frozen-scope combinations; no formal-budget or role changes."
+      },
+      "en": {
+        "name": "methyl N,N′-dimethylphosphorodiamidate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-M6-P42",
+          "IUPAC13-M6-P67"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Bridge oxy substituents replace nonacid P-H. Count actual parent OH/O-minus/OR separately from bridge, preserve each PH and oxidation state. Named N sites are actual distinct amide atoms."
+      },
+      "zh": {
+        "name": "N,N′-二甲基二氨基替磷酸甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-M6"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理于2026-10-31独立重新核读CCS印149表4-3和同页P酸OH→NH2实例、印235–236混酰卤及单核P通则：保OH用酸、OR用酯、两N按N/N′实际归属、全混酰卤按相应酸→酰卤。一般系统名的规则组合，非书中逐字整名，非PIN声明。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independent of this oracle author",
+          "clauses": [
+            "CCS2017 4.4/table4-3",
+            "CCS2017 6.5.6",
+            "IUPAC2013 P67.1.2.5.1"
+          ],
+          "scope": "Chemical N-site/OH/OR/halide ownership and repeated-amido Chinese construction reviewed before acceptance; no output-copy oracle."
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl N,N-dimethylphosphorodiamidate",
+            "violation": "hydrogen",
+            "reason": "Changes acid O slots, actual P-H, oxidation state or actual amide-N ownership."
+          }
+        ],
+        "zh": [
+          {
+            "name": "N,N-二甲基二氨基替磷酸甲酯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氧位点、P-H、氧化态或酰胺N归属。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M6-F06-full-amide-halide",
+      "package": "F06",
+      "population": "coverage",
+      "smiles": "CCP(=O)(Cl)N(C)C",
+      "ruleFamily": "scope-required-full-amide-halide",
+      "skeletonGroup": "full-amide-halide",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read primary rules and independent substitution atom balance before current engine probe",
+        "selection": "Additional frozen-scope combinations; no formal-budget or role changes."
+      },
+      "en": {
+        "name": "P-ethyl-N,N-dimethylphosphonamidic chloride",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "IUPAC13-M6-P42",
+          "IUPAC13-M6-P67"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Bridge oxy substituents replace nonacid P-H. Count actual parent OH/O-minus/OR separately from bridge, preserve each PH and oxidation state. Named N sites are actual distinct amide atoms."
+      },
+      "zh": {
+        "name": "P-乙基-N,N-二甲基氨基替膦酰氯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "CCS17-M6"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "根代理于2026-10-31独立重新核读CCS印149表4-3和同页P酸OH→NH2实例、印235–236混酰卤及单核P通则：保OH用酸、OR用酯、两N按N/N′实际归属、全混酰卤按相应酸→酰卤。一般系统名的规则组合，非书中逐字整名，非PIN声明。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independent of this oracle author",
+          "clauses": [
+            "CCS2017 4.4/table4-3",
+            "CCS2017 6.5.6",
+            "IUPAC2013 P67.1.2.5.1"
+          ],
+          "scope": "Chemical N-site/OH/OR/halide ownership and repeated-amido Chinese construction reviewed before acceptance; no output-copy oracle."
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "P-ethyl-N,N-dimethylphosphonic chloride",
+            "violation": "hydrogen",
+            "reason": "Changes acid O slots, actual P-H, oxidation state or actual amide-N ownership."
+          }
+        ],
+        "zh": [
+          {
+            "name": "P-乙基-N,N-二甲基膦酰氯",
+            "violation": "hydrogen",
+            "reason": "改变实际酸氧位点、P-H、氧化态或酰胺N归属。"
+          }
+        ]
+      }
+    }
+  ]
+}

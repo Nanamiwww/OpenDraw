@@ -1,0 +1,1569 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Independent preserved correct controls only; rejects will be authored from frozen excluded scope, never inferred from current refusal.",
+  "sources": {
+    "PB-premajor-independent-regression": {
+      "origin": "tools/test_naming.mjs in preserved clean OpenDraw 1.0.27",
+      "scope": "Existing expected names committed before major128; these controls preserve them, not copied from current output."
+    },
+    "IUPAC13-P67-68-control": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clauses": [
+        "P-67.1",
+        "P-68.1",
+        "P-68.3.2"
+      ],
+      "read": true,
+      "edition": "IUPAC 2013 current official online text",
+      "scope": "Retained P/B acid/hydride and substitutive constructions, combined with old independent control expectations."
+    },
+    "CCS17-control-general": {
+      "edition": "中国化学会 有机化合物命名原则2017",
+      "printedPages": [
+        147,
+        148,
+        149,
+        228,
+        229,
+        230,
+        248,
+        249,
+        268
+      ],
+      "read": true,
+      "scope": "Read general parent/prefix/salt/ion and Si rules; p248 explicitly omits B-specific inorganic naming, so B controls preserve already committed expectations rather than claim dedicated CCS B acid clauses."
+    }
+  },
+  "rows": [
+    {
+      "id": "PB-C-F05-phenyl-phosphinic",
+      "package": "F05",
+      "smiles": "O[PH](=O)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "phenyl-phosphinic",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "phenylphosphinic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "苯基次膦酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "phenylphosphonic acid",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基膦酸",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F05-diphenyl-phosphinite",
+      "package": "F05",
+      "smiles": "COP(c1ccccc1)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "diphenyl-phosphinite",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "methyl diphenylphosphinite",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "二苯基次亚膦酸甲酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "methyl diphenylphosphinate",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二苯基次膦酸甲酯",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F05-phenyl-phosphonite",
+      "package": "F05",
+      "smiles": "CCOP(OCC)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "phenyl-phosphonite",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "diethyl phenylphosphonite",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "苯基亚膦酸二乙酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "diethyl phenylphosphonate",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基膦酸二乙酯",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F05-diphenyl-phosphinous",
+      "package": "F05",
+      "smiles": "OP(c1ccccc1)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "diphenyl-phosphinous",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "diphenylphosphinous acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "二苯基次亚膦酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "diphenylphosphinic acid",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二苯基次膦酸",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F05-chloroethyl-phosphate",
+      "package": "F05",
+      "smiles": "ClCCOP(=O)(OCCCl)OCCCl",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "chloroethyl-phosphate",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "tris(2-chloroethyl) phosphate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "磷酸三(2-氯乙基)酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "triethyl phosphate",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "磷酸三乙酯",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F05-mixed-organyl-phosphate",
+      "package": "F05",
+      "smiles": "CCCCC(CC)COP(=O)(Oc1ccccc1)Oc1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "mixed-organyl-phosphate",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "2-ethylhexyl diphenyl phosphate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "磷酸(2-乙基己基)二苯基酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "2-ethylhexyl phenyl phosphate",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "磷酸(2-乙基己基)苯基酯",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F05-aminoaryl-phosphonic",
+      "package": "F05",
+      "smiles": "Nc1ccc(cc1)P(=O)(O)O",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "aminoaryl-phosphonic",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "(4-aminophenyl)phosphonic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "(4-氨基苯基)膦酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(3-aminophenyl)phosphonic acid",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(3-氨基苯基)膦酸",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F05-senior-carboxyl-phosphono",
+      "package": "F05",
+      "smiles": "OC(=O)CCP(=O)(O)O",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "senior-carboxyl-phosphono",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "3-phosphonopropanoic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "3-膦酸基丙酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "2-phosphonopropanoic acid",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "2-膦酸基丙酸",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F05-senior-ester-phosphoryl",
+      "package": "F05",
+      "smiles": "CCOC(=O)CP(=O)(OCC)OCC",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "senior-ester-phosphoryl",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "ethyl (diethoxyphosphoryl)acetate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "(二乙氧基膦酰基)乙酸乙酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "ethyl (dimethoxyphosphoryl)acetate",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(二甲氧基膦酰基)乙酸乙酯",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F05-nitrobenzyl-phosphonate",
+      "package": "F05",
+      "smiles": "CCOP(=O)(Cc1ccc(cc1)[N+](=O)[O-])OCC",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F05-control",
+      "skeletonGroup": "nitrobenzyl-phosphonate",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "diethyl [(4-nitrophenyl)methyl]phosphonate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "[(4-硝基苯基)甲基]膦酸二乙酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "diethyl [(3-nitrophenyl)methyl]phosphonate",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[(3-硝基苯基)甲基]膦酸二乙酯",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F06-diphenyl-phosphane",
+      "package": "F06",
+      "smiles": "c1ccc(cc1)Pc1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F06-control",
+      "skeletonGroup": "diphenyl-phosphane",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "diphenylphosphane",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "二苯基磷烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "triphenylphosphane",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三苯基磷烷",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F06-heteroaryl-phosphane",
+      "package": "F06",
+      "smiles": "c1coc(c1)P(c1ccco1)c1ccco1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F06-control",
+      "skeletonGroup": "heteroaryl-phosphane",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "tri(furan-2-yl)phosphane",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "三(呋喃-2-基)磷烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "tri(furan-3-yl)phosphane",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三(呋喃-3-基)磷烷",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F06-senior-aniline-phosphanyl",
+      "package": "F06",
+      "smiles": "Nc1ccccc1P",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F06-control",
+      "skeletonGroup": "senior-aniline-phosphanyl",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "2-phosphanylaniline",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "2-亚膦基苯胺",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "3-phosphanylaniline",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "3-亚膦基苯胺",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F06-heterocycle-phosphanyl",
+      "package": "F06",
+      "smiles": "c1ccc(cc1)P(c1ccccc1)c1ccccn1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F06-control",
+      "skeletonGroup": "heterocycle-phosphanyl",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "2-(diphenylphosphanyl)pyridine",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "2-(二苯基亚膦基)吡啶",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "3-(diphenylphosphanyl)pyridine",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "3-(二苯基亚膦基)吡啶",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F06-triaryl-phosphanone",
+      "package": "F06",
+      "smiles": "O=P(c1ccccc1)(c1ccccc1)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F06-control",
+      "skeletonGroup": "triaryl-phosphanone",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "triphenyl-λ⁵-phosphanone",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "三苯基-λ⁵-磷烷酮",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "triphenylphosphane",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三苯基磷烷",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F06-trialkyl-phosphanethione",
+      "package": "F06",
+      "smiles": "CCCCP(=S)(CCCC)CCCC",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F06-control",
+      "skeletonGroup": "trialkyl-phosphanethione",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "tributyl-λ⁵-phosphanethione",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "三丁基-λ⁵-磷烷硫酮",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "tributyl-λ⁵-phosphanone",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三丁基-λ⁵-磷烷酮",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F06-specified-phosphanone",
+      "package": "F06",
+      "smiles": "COc1ccccc1[P@](C)(=O)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F06-control",
+      "skeletonGroup": "specified-phosphanone",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "(R)-(2-methoxyphenyl)(methyl)(phenyl)-λ⁵-phosphanone",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "(R)-(2-甲氧基苯基)(甲基)(苯基)-λ⁵-磷烷酮",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "(S)-(2-methoxyphenyl)(methyl)(phenyl)-λ⁵-phosphanone",
+            "violation": "stereo",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "(S)-(2-甲氧基苯基)(甲基)(苯基)-λ⁵-磷烷酮",
+            "violation": "stereo",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F06-phosphanium-salt",
+      "package": "F06",
+      "smiles": "[Br-].c1ccc(cc1)[P+](c1ccccc1)(c1ccccc1)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F06-control",
+      "skeletonGroup": "phosphanium-salt",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "tetraphenylphosphanium bromide",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "溴化四苯基磷正离子",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "tetraphenylphosphanium chloride",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "氯化四苯基磷正离子",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F07-butyl-boronic",
+      "package": "F07",
+      "smiles": "CCCCB(O)O",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F07-control",
+      "skeletonGroup": "butyl-boronic",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "butylboronic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "丁基硼酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "propylboronic acid",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "丙基硼酸",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F07-aminoaryl-boronic",
+      "package": "F07",
+      "smiles": "CN(C)c1ccc(cc1)B(O)O",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F07-control",
+      "skeletonGroup": "aminoaryl-boronic",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "[4-(dimethylamino)phenyl]boronic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "[4-(二甲氨基)苯基]硼酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "[3-(dimethylamino)phenyl]boronic acid",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "[3-(二甲氨基)苯基]硼酸",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F07-phenyl-boronate-ester",
+      "package": "F07",
+      "smiles": "CCOB(OCC)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F07-control",
+      "skeletonGroup": "phenyl-boronate-ester",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "diethyl phenylboronate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "苯基硼酸二乙酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "dimethyl phenylboronate",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基硼酸二甲酯",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F07-borate-ester",
+      "package": "F07",
+      "smiles": "CCCCOB(OCCCC)OCCCC",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F07-control",
+      "skeletonGroup": "borate-ester",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "tributyl borate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "硼酸三丁酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "dibutyl borate",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "硼酸二丁酯",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F07-trialkyl-borane",
+      "package": "F07",
+      "smiles": "CCB(CC)CC",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F07-control",
+      "skeletonGroup": "trialkyl-borane",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "triethylborane",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "三乙基硼烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "diethylborane",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二乙基硼烷",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F07-diaryl-borinic",
+      "package": "F07",
+      "smiles": "OB(c1ccccc1)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F07-control",
+      "skeletonGroup": "diaryl-borinic",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "diphenylborinic acid",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "二苯基次硼酸",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "phenylboronic acid",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基硼酸",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F07-aminoethyl-borinate",
+      "package": "F07",
+      "smiles": "NCCOB(c1ccccc1)c1ccccc1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F07-control",
+      "skeletonGroup": "aminoethyl-borinate",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "2-aminoethyl diphenylborinate",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "二苯基次硼酸2-氨基乙酯",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "2-aminoethyl phenylboronate",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "苯基硼酸2-氨基乙酯",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F08-tetramethyl-silane",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)C",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F08-control",
+      "skeletonGroup": "tetramethyl-silane",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "tetramethylsilane",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "四甲基硅烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethylsilane",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三甲基硅烷",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F08-trimethyl-silanol",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)O",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F08-control",
+      "skeletonGroup": "trimethyl-silanol",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "trimethylsilanol",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "三甲基硅醇",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "trimethylsilanethiol",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "三甲基硅硫醇",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F08-disilane",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)[Si](C)(C)C",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F08-control",
+      "skeletonGroup": "disilane",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "hexamethyldisilane",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "六甲基乙硅烷",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "hexamethyldisiloxane",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "六甲基二硅氧烷",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F08-diphenyl-silanediol",
+      "package": "F08",
+      "smiles": "O[Si](c1ccccc1)(c1ccccc1)O",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F08-control",
+      "skeletonGroup": "diphenyl-silanediol",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "diphenylsilanediol",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "二苯基硅二醇",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "diphenylsilanol",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "二苯基硅醇",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PB-C-F08-Si-N-senior-heterocycle",
+      "package": "F08",
+      "smiles": "C[Si](C)(C)N1C=CN=C1",
+      "role": "control",
+      "ruleFamily": "preserved-independent-F08-control",
+      "skeletonGroup": "Si-N-senior-heterocycle",
+      "provenance": {
+        "kind": "independent-existing-regression",
+        "origin": "clean 1.0.27 test_naming.mjs",
+        "selection": "selected before current probe, independently specified different adjacent wrong answer"
+      },
+      "en": {
+        "name": "1-(trimethylsilyl)-1H-imidazole",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "IUPAC13-P67-68-control"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "zh": {
+        "name": "1-(三甲基硅基)-1H-咪唑",
+        "acceptedAlternatives": [],
+        "sourceRefs": [
+          "PB-premajor-independent-regression",
+          "CCS17-control-general"
+        ],
+        "reviewState": "verified",
+        "claimPIN": false,
+        "proofMode": "preserved-independent-rule-control"
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "2-(trimethylsilyl)-1H-imidazole",
+            "violation": "connectivity",
+            "reason": "Changed atom, group count, attachment position or assigned stereochemistry."
+          }
+        ],
+        "zh": [
+          {
+            "name": "2-(三甲基硅基)-1H-咪唑",
+            "violation": "connectivity",
+            "reason": "改变原子、基团数量、连接位置或已指定构型。"
+          }
+        ]
+      }
+    }
+  ]
+}

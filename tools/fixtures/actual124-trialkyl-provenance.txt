@@ -1,0 +1,2 @@
+actual124-trialkyl.chemdoc is copied byte-for-byte from the supplied 1.0.25 audit evidence at evidence/ui/actual124-trialkyl.chemdoc. Its generated-name metadata records OpenDraw 1.0.24, naming rule revision 4. The audit described its creation with the unmodified 1.0.24 frontend, not a native 1.0.24 EXE run. This repair task independently loaded and tested the supplied file; it did not recreate or independently attest its historical creation.
+SHA-256: 6f091ebbe29dc8d40fdf6d6693e877822cf58e79a1132ff15e3bba7cd4775b1e

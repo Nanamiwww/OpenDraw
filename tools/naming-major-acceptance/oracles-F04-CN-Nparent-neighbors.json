@@ -1,0 +1,756 @@
+{
+  "schemaVersion": 1,
+  "package": "F04",
+  "scope": "9 independently authored preimplementation neighbors, post-exposure development/coverage, never fresh blind. The two formerly pending formal targets are retained separately in f04-oracles.json.",
+  "sources": [
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-67.1.2.6.1",
+    "https://iupac.qmul.ac.uk/BlueBook/P6a.html#P-66.1.2"
+  ],
+  "chineseSources": "CCS2017 print251 6.6.2.1 + print242 acylazane examples; print10/28–29/44/126–127/166–167/18–20. Independent general N-parent selection and explicit lambda6-sulfanyl fragment. No book text/page images copied.",
+  "independentSourceCommitments": [
+    {
+      "path": "review-and-independent-gold.json",
+      "sha256": "a5b2620d4d68f62295ef6718ad36342e3a294e9b31bddafbc6a05cdc2bcc61d8",
+      "bookPagesNotCopied": true
+    },
+    {
+      "path": "f04-neighbor-independent-gold.json",
+      "sha256": "365b2a99ea89dfba4799fb0ef9b5c0746361aa8c87efabe6f2e1e89631f23948",
+      "bookPagesNotCopied": true
+    },
+    {
+      "path": "f04-quantity-independent-gold.json",
+      "sha256": "dd28de3b3866d18fd85e899b6b27b9e9e06049e33fe487d2211ed6c71956339a",
+      "bookPagesNotCopied": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "F04-CN-adj-NH2-Me",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "NS(=O)(=O)NC",
+      "en": "N-methylsulfuric diamide",
+      "zh": "(氨基二氧亚基-λ⁶-硫烷基)甲基氮烷",
+      "zh_alt": [],
+      "bad": [
+        "N,N-dimethylsulfuric diamide",
+        "N-methylsulfurous diamide"
+      ],
+      "badZh": [
+        {
+          "name": "甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Adds a second methyl instead of retaining NH2."
+        },
+        {
+          "name": "(氨基氧亚基-λ⁴-硫烷基)甲基氮烷",
+          "violation": "connectivity",
+          "reason": "One S=O instead of two."
+        }
+      ],
+      "manualInformationLedger": {
+        "formula": "C1H6N2O2S",
+        "totalCharge": 0,
+        "S_bondOrderSum": 6,
+        "S_H": 0,
+        "S_O_doubleBonds": 2,
+        "S_N_singleBonds": 2,
+        "O_H": 0,
+        "parentN_carbonSubstituents": [
+          "methyl"
+        ],
+        "parentN_H": 1,
+        "remoteN_carbonSubstituents": [],
+        "remoteN_H": 2,
+        "N_N_bonds": 0,
+        "carbonStereoSpecified": false,
+        "isotopesSpecified": false
+      },
+      "chineseGold": {
+        "name": "(氨基二氧亚基-λ⁶-硫烷基)甲基氮烷",
+        "acceptedAlternatives": [],
+        "claimPIN": false,
+        "reviewState": "verified-general-CCS-rule-composition",
+        "sourceRefs": [
+          "CCS17-PDF36",
+          "CCS17-PDF44",
+          "CCS17-PDF45",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF193",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277",
+          "CCS17-PDF46"
+        ],
+        "parentSelection": "Choose the N bearing methyl as the review parent; remaining NH2 is the amino substituent on the S fragment.",
+        "prefixOrder": [
+          "amino... (a) before parent methyl (m)."
+        ]
+      },
+      "proof": "Chinese name independently frozen by another author before product probe, then independently re-read CCS full pages. English name separately derived from the pre-existing IUPAC sulfuric diamide route before probe, not translated from the Chinese N-parent expression. Parent N substitution counts and prefix order preserve the manual graph ledger.",
+      "provenance": {
+        "kind": "post-exposure-independent-rule-composition",
+        "origin": "f04-neighbor-independent-gold.json",
+        "independentSourceSHA256": "365b2a99ea89dfba4799fb0ef9b5c0746361aa8c87efabe6f2e1e89631f23948",
+        "notFreshBlind": true,
+        "usedForTuningAfterCommitment": true
+      }
+    },
+    {
+      "id": "F04-CN-adj-NH2-Me2",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CN(C)S(=O)(=O)N",
+      "en": "N,N-dimethylsulfuric diamide",
+      "zh": "(氨基二氧亚基-λ⁶-硫烷基)二甲基氮烷",
+      "zh_alt": [],
+      "bad": [
+        "N,N′-dimethylsulfuric diamide",
+        "N,N,N′-trimethylsulfuric diamide"
+      ],
+      "badZh": [
+        {
+          "name": "甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "One methyl on each N, constitutional isomer with the same formula."
+        },
+        {
+          "name": "二甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Adds a third methyl to the remote N."
+        }
+      ],
+      "manualInformationLedger": {
+        "formula": "C2H8N2O2S",
+        "totalCharge": 0,
+        "S_bondOrderSum": 6,
+        "S_H": 0,
+        "S_O_doubleBonds": 2,
+        "S_N_singleBonds": 2,
+        "O_H": 0,
+        "parentN_carbonSubstituents": [
+          "methyl",
+          "methyl"
+        ],
+        "parentN_H": 0,
+        "remoteN_carbonSubstituents": [],
+        "remoteN_H": 2,
+        "N_N_bonds": 0,
+        "carbonStereoSpecified": false,
+        "isotopesSpecified": false
+      },
+      "chineseGold": {
+        "name": "(氨基二氧亚基-λ⁶-硫烷基)二甲基氮烷",
+        "acceptedAlternatives": [],
+        "claimPIN": false,
+        "reviewState": "verified-general-CCS-rule-composition",
+        "sourceRefs": [
+          "CCS17-PDF36",
+          "CCS17-PDF44",
+          "CCS17-PDF45",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF193",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277",
+          "CCS17-PDF46"
+        ],
+        "parentSelection": "Choose the doubly methyl-substituted N; remote NH2 remains completely unsubstituted.",
+        "prefixOrder": [
+          "amino... (a) precedes methyl (m); ignore the outer simple di multiplier."
+        ]
+      },
+      "proof": "Chinese name independently frozen by another author before product probe, then independently re-read CCS full pages. English name separately derived from the pre-existing IUPAC sulfuric diamide route before probe, not translated from the Chinese N-parent expression. Parent N substitution counts and prefix order preserve the manual graph ledger.",
+      "provenance": {
+        "kind": "post-exposure-independent-rule-composition",
+        "origin": "f04-neighbor-independent-gold.json",
+        "independentSourceSHA256": "365b2a99ea89dfba4799fb0ef9b5c0746361aa8c87efabe6f2e1e89631f23948",
+        "notFreshBlind": true,
+        "usedForTuningAfterCommitment": true
+      }
+    },
+    {
+      "id": "F04-CN-adj-Me4",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CN(C)S(=O)(=O)N(C)C",
+      "en": "N,N,N′,N′-tetramethylsulfuric diamide",
+      "zh": "[(二甲基氨基)二氧亚基-λ⁶-硫烷基]二甲基氮烷",
+      "zh_alt": [],
+      "bad": [
+        "N,N,N′-trimethylsulfuric diamide",
+        "N,N′-diethylsulfuric diamide"
+      ],
+      "badZh": [
+        {
+          "name": "二甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Only three methyl groups; remote N has an H."
+        },
+        {
+          "name": "乙基[(乙基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Two ethyl groups and two N-H bonds instead of four methyl groups; same formula, different graph."
+        }
+      ],
+      "manualInformationLedger": {
+        "formula": "C4H12N2O2S",
+        "totalCharge": 0,
+        "S_bondOrderSum": 6,
+        "S_H": 0,
+        "S_O_doubleBonds": 2,
+        "S_N_singleBonds": 2,
+        "O_H": 0,
+        "parentN_carbonSubstituents": [
+          "methyl",
+          "methyl"
+        ],
+        "parentN_H": 0,
+        "remoteN_carbonSubstituents": [
+          "methyl",
+          "methyl"
+        ],
+        "remoteN_H": 0,
+        "N_N_bonds": 0,
+        "carbonStereoSpecified": false,
+        "isotopesSpecified": false
+      },
+      "chineseGold": {
+        "name": "[(二甲基氨基)二氧亚基-λ⁶-硫烷基]二甲基氮烷",
+        "acceptedAlternatives": [],
+        "claimPIN": false,
+        "reviewState": "verified-general-CCS-rule-composition",
+        "sourceRefs": [
+          "CCS17-PDF36",
+          "CCS17-PDF44",
+          "CCS17-PDF45",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF193",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277",
+          "CCS17-PDF46"
+        ],
+        "parentSelection": "The two doubly methyl-substituted N ends are equivalent; either may be the azane parent.",
+        "prefixOrder": [
+          "The entire complex prefix begins dimethylamino... (d); the internal di is part of that substituted prefix and is not discarded at the outer comparison.",
+          "Outer dimethyl is two simple methyl groups (m). Complex d precedes m, hence the S fragment must appear before 二甲基."
+        ]
+      },
+      "proof": "Chinese name independently frozen by another author before product probe, then independently re-read CCS full pages. English name separately derived from the pre-existing IUPAC sulfuric diamide route before probe, not translated from the Chinese N-parent expression. Parent N substitution counts and prefix order preserve the manual graph ledger.",
+      "provenance": {
+        "kind": "post-exposure-independent-rule-composition",
+        "origin": "f04-neighbor-independent-gold.json",
+        "independentSourceSHA256": "365b2a99ea89dfba4799fb0ef9b5c0746361aa8c87efabe6f2e1e89631f23948",
+        "notFreshBlind": true,
+        "usedForTuningAfterCommitment": true
+      }
+    },
+    {
+      "id": "F04-CN-adj-Et-Et",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CCNS(=O)(=O)NCC",
+      "en": "N,N′-diethylsulfuric diamide",
+      "zh": "乙基[(乙基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+      "zh_alt": [],
+      "bad": [
+        "N,N,N′,N′-tetramethylsulfuric diamide",
+        "N′-ethyl-N,N-dimethylsulfuric diamide"
+      ],
+      "badZh": [
+        {
+          "name": "[(二甲基氨基)二氧亚基-λ⁶-硫烷基]二甲基氮烷",
+          "violation": "connectivity",
+          "reason": "Four methyl groups and no N-H, constitutional isomer with the same formula."
+        },
+        {
+          "name": "[(乙基氨基)二氧亚基-λ⁶-硫烷基]二甲基氮烷",
+          "violation": "connectivity",
+          "reason": "Two methyl groups on one N and ethyl on the other, rather than ethyl on each N; same formula."
+        }
+      ],
+      "manualInformationLedger": {
+        "formula": "C4H12N2O2S",
+        "totalCharge": 0,
+        "S_bondOrderSum": 6,
+        "S_H": 0,
+        "S_O_doubleBonds": 2,
+        "S_N_singleBonds": 2,
+        "O_H": 0,
+        "parentN_carbonSubstituents": [
+          "ethyl"
+        ],
+        "parentN_H": 1,
+        "remoteN_carbonSubstituents": [
+          "ethyl"
+        ],
+        "remoteN_H": 1,
+        "N_N_bonds": 0,
+        "carbonStereoSpecified": false,
+        "isotopesSpecified": false
+      },
+      "chineseGold": {
+        "name": "乙基[(乙基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+        "acceptedAlternatives": [],
+        "claimPIN": false,
+        "reviewState": "verified-general-CCS-rule-composition",
+        "sourceRefs": [
+          "CCS17-PDF36",
+          "CCS17-PDF44",
+          "CCS17-PDF45",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF193",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277",
+          "CCS17-PDF46"
+        ],
+        "parentSelection": "Equivalent monoethyl N ends; either is the parent.",
+        "prefixOrder": [
+          "Simple ethyl is the shorter prefix preceding ethylamino...; at the S fragment ethylamino (e) precedes oxo (o)."
+        ]
+      },
+      "proof": "Chinese name independently frozen by another author before product probe, then independently re-read CCS full pages. English name separately derived from the pre-existing IUPAC sulfuric diamide route before probe, not translated from the Chinese N-parent expression. Parent N substitution counts and prefix order preserve the manual graph ledger.",
+      "provenance": {
+        "kind": "post-exposure-independent-rule-composition",
+        "origin": "f04-neighbor-independent-gold.json",
+        "independentSourceSHA256": "365b2a99ea89dfba4799fb0ef9b5c0746361aa8c87efabe6f2e1e89631f23948",
+        "notFreshBlind": true,
+        "usedForTuningAfterCommitment": true
+      }
+    },
+    {
+      "id": "F04-CN-adj-Me2-Et",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CN(C)S(=O)(=O)NCC",
+      "en": "N′-ethyl-N,N-dimethylsulfuric diamide",
+      "zh": "[(乙基氨基)二氧亚基-λ⁶-硫烷基]二甲基氮烷",
+      "zh_alt": [],
+      "bad": [
+        "N-ethyl-N,N′-dimethylsulfuric diamide",
+        "N,N,N′-trimethylsulfuric diamide"
+      ],
+      "badZh": [
+        {
+          "name": "乙基(甲基)[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Places ethyl on the doubly substituted N and methyl on the mono-substituted N; different graph despite same formula."
+        },
+        {
+          "name": "二甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Remote methyl in place of ethyl; one fewer carbon."
+        }
+      ],
+      "manualInformationLedger": {
+        "formula": "C4H12N2O2S",
+        "totalCharge": 0,
+        "S_bondOrderSum": 6,
+        "S_H": 0,
+        "S_O_doubleBonds": 2,
+        "S_N_singleBonds": 2,
+        "O_H": 0,
+        "parentN_carbonSubstituents": [
+          "methyl",
+          "methyl"
+        ],
+        "parentN_H": 0,
+        "remoteN_carbonSubstituents": [
+          "ethyl"
+        ],
+        "remoteN_H": 1,
+        "N_N_bonds": 0,
+        "carbonStereoSpecified": false,
+        "isotopesSpecified": false
+      },
+      "chineseGold": {
+        "name": "[(乙基氨基)二氧亚基-λ⁶-硫烷基]二甲基氮烷",
+        "acceptedAlternatives": [],
+        "claimPIN": false,
+        "reviewState": "verified-general-CCS-rule-composition",
+        "sourceRefs": [
+          "CCS17-PDF36",
+          "CCS17-PDF44",
+          "CCS17-PDF45",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF193",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277",
+          "CCS17-PDF46"
+        ],
+        "parentSelection": "Choose the N bearing two carbon substituents as the review parent; remote N bears ethyl and H.",
+        "prefixOrder": [
+          "The complete ethylamino... S prefix starts e and precedes parent methyl (m), so do not hardcode dimethyl first."
+        ]
+      },
+      "proof": "Chinese name independently frozen by another author before product probe, then independently re-read CCS full pages. English name separately derived from the pre-existing IUPAC sulfuric diamide route before probe, not translated from the Chinese N-parent expression. Parent N substitution counts and prefix order preserve the manual graph ledger.",
+      "provenance": {
+        "kind": "post-exposure-independent-rule-composition",
+        "origin": "f04-neighbor-independent-gold.json",
+        "independentSourceSHA256": "365b2a99ea89dfba4799fb0ef9b5c0746361aa8c87efabe6f2e1e89631f23948",
+        "notFreshBlind": true,
+        "usedForTuningAfterCommitment": true
+      }
+    },
+    {
+      "id": "F04-CN-adj-Me-Et",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CNS(=O)(=O)NCC",
+      "en": "N-ethyl-N′-methylsulfuric diamide",
+      "zh": "[(乙基氨基)二氧亚基-λ⁶-硫烷基]甲基氮烷",
+      "zh_alt": [
+        "乙基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷"
+      ],
+      "bad": [
+        "N,N,N′-trimethylsulfuric diamide",
+        "N,N′-dimethylsulfuric diamide"
+      ],
+      "badZh": [
+        {
+          "name": "二甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Three methyl groups with N-H count 0/1 instead of ethyl+methyl with N-H count 1/1; same formula, different graph."
+        },
+        {
+          "name": "甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Methyl in place of ethyl; only two carbons."
+        }
+      ],
+      "manualInformationLedger": {
+        "formula": "C3H10N2O2S",
+        "totalCharge": 0,
+        "S_bondOrderSum": 6,
+        "S_H": 0,
+        "S_O_doubleBonds": 2,
+        "S_N_singleBonds": 2,
+        "O_H": 0,
+        "parentN_carbonSubstituents": [
+          "methyl"
+        ],
+        "parentN_H": 1,
+        "remoteN_carbonSubstituents": [
+          "ethyl"
+        ],
+        "remoteN_H": 1,
+        "N_N_bonds": 0,
+        "carbonStereoSpecified": false,
+        "isotopesSpecified": false
+      },
+      "chineseGold": {
+        "name": "[(乙基氨基)二氧亚基-λ⁶-硫烷基]甲基氮烷",
+        "acceptedAlternatives": [
+          "乙基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷"
+        ],
+        "claimPIN": false,
+        "reviewState": "verified-general-CCS-rule-composition",
+        "sourceRefs": [
+          "CCS17-PDF36",
+          "CCS17-PDF44",
+          "CCS17-PDF45",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF193",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277",
+          "CCS17-PDF46"
+        ],
+        "parentSelection": "Both N atoms have one carbon substituent. CCS N-parent general nomenclature does not establish a unique PIN here. Independently select N-methyl as the primary gold and also certify the separately reconstructed N-ethyl-parent exact alternative.",
+        "prefixOrder": [
+          "For N-methyl parent, ethylamino... (e) precedes methyl (m). For N-ethyl parent, ethyl (e) precedes methylamino... (m)."
+        ]
+      },
+      "proof": "Chinese name independently frozen by another author before product probe, then independently re-read CCS full pages. English name separately derived from the pre-existing IUPAC sulfuric diamide route before probe, not translated from the Chinese N-parent expression. Parent N substitution counts and prefix order preserve the manual graph ledger.",
+      "provenance": {
+        "kind": "post-exposure-independent-rule-composition",
+        "origin": "f04-neighbor-independent-gold.json",
+        "independentSourceSHA256": "365b2a99ea89dfba4799fb0ef9b5c0746361aa8c87efabe6f2e1e89631f23948",
+        "notFreshBlind": true,
+        "usedForTuningAfterCommitment": true
+      }
+    },
+    {
+      "id": "F04-CN-adj-NH2-Et2",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "NS(=O)(=O)N(CC)CC",
+      "en": "N,N-diethylsulfuric diamide",
+      "zh": "(氨基二氧亚基-λ⁶-硫烷基)二乙基氮烷",
+      "zh_alt": [],
+      "bad": [
+        "N,N′-diethylsulfuric diamide",
+        "N,N,N′,N′-tetramethylsulfuric diamide"
+      ],
+      "badZh": [
+        {
+          "name": "乙基[(乙基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Ethyl on each N instead of both ethyls on one N; same formula."
+        },
+        {
+          "name": "[(二甲基氨基)二氧亚基-λ⁶-硫烷基]二甲基氮烷",
+          "violation": "connectivity",
+          "reason": "Four methyl groups, not two ethyls; same formula."
+        }
+      ],
+      "manualInformationLedger": {
+        "formula": "C4H12N2O2S",
+        "totalCharge": 0,
+        "S_bondOrderSum": 6,
+        "S_H": 0,
+        "S_O_doubleBonds": 2,
+        "S_N_singleBonds": 2,
+        "O_H": 0,
+        "parentN_carbonSubstituents": [
+          "ethyl",
+          "ethyl"
+        ],
+        "parentN_H": 0,
+        "remoteN_carbonSubstituents": [],
+        "remoteN_H": 2,
+        "N_N_bonds": 0,
+        "carbonStereoSpecified": false,
+        "isotopesSpecified": false
+      },
+      "chineseGold": {
+        "name": "(氨基二氧亚基-λ⁶-硫烷基)二乙基氮烷",
+        "acceptedAlternatives": [],
+        "claimPIN": false,
+        "reviewState": "verified-general-CCS-rule-composition",
+        "sourceRefs": [
+          "CCS17-PDF36",
+          "CCS17-PDF44",
+          "CCS17-PDF45",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF193",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277",
+          "CCS17-PDF46"
+        ],
+        "parentSelection": "Choose the doubly ethyl-substituted N; remote N remains NH2.",
+        "prefixOrder": [
+          "amino... (a) precedes simple ethyl (e); ignore outer di when alphabetizing the two simple ethyl groups."
+        ]
+      },
+      "proof": "Chinese name independently frozen by another author before product probe, then independently re-read CCS full pages. English name separately derived from the pre-existing IUPAC sulfuric diamide route before probe, not translated from the Chinese N-parent expression. Parent N substitution counts and prefix order preserve the manual graph ledger.",
+      "provenance": {
+        "kind": "post-exposure-independent-rule-composition",
+        "origin": "f04-neighbor-independent-gold.json",
+        "independentSourceSHA256": "365b2a99ea89dfba4799fb0ef9b5c0746361aa8c87efabe6f2e1e89631f23948",
+        "notFreshBlind": true,
+        "usedForTuningAfterCommitment": true
+      }
+    },
+    {
+      "id": "F04-CN-adj-MeEt-Me",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CCN(C)S(=O)(=O)NC",
+      "en": "N-ethyl-N,N′-dimethylsulfuric diamide",
+      "zh": "乙基(甲基)[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+      "zh_alt": [],
+      "bad": [
+        "N′-ethyl-N,N-dimethylsulfuric diamide",
+        "N,N′-diethylsulfuric diamide"
+      ],
+      "badZh": [
+        {
+          "name": "[(乙基氨基)二氧亚基-λ⁶-硫烷基]二甲基氮烷",
+          "violation": "connectivity",
+          "reason": "Moves ethyl to the other N and moves methyl to the parent N, an actual constitutional isomer."
+        },
+        {
+          "name": "乙基[(乙基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+          "violation": "connectivity",
+          "reason": "Two ethyl groups and two N-H, unlike the required ethyl+two methyl groups and one N-H; same formula."
+        }
+      ],
+      "manualInformationLedger": {
+        "formula": "C4H12N2O2S",
+        "totalCharge": 0,
+        "S_bondOrderSum": 6,
+        "S_H": 0,
+        "S_O_doubleBonds": 2,
+        "S_N_singleBonds": 2,
+        "O_H": 0,
+        "parentN_carbonSubstituents": [
+          "ethyl",
+          "methyl"
+        ],
+        "parentN_H": 0,
+        "remoteN_carbonSubstituents": [
+          "methyl"
+        ],
+        "remoteN_H": 1,
+        "N_N_bonds": 0,
+        "carbonStereoSpecified": false,
+        "isotopesSpecified": false
+      },
+      "chineseGold": {
+        "name": "乙基(甲基)[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷",
+        "acceptedAlternatives": [],
+        "claimPIN": false,
+        "reviewState": "verified-general-CCS-rule-composition",
+        "sourceRefs": [
+          "CCS17-PDF36",
+          "CCS17-PDF44",
+          "CCS17-PDF45",
+          "CCS17-PDF54",
+          "CCS17-PDF55",
+          "CCS17-PDF70",
+          "CCS17-PDF152",
+          "CCS17-PDF153",
+          "CCS17-PDF192",
+          "CCS17-PDF193",
+          "CCS17-PDF206",
+          "CCS17-PDF268",
+          "CCS17-PDF277",
+          "CCS17-PDF46"
+        ],
+        "parentSelection": "Choose the doubly carbon-substituted N, bearing ethyl and methyl; remote N bears methyl and H.",
+        "prefixOrder": [
+          "Outer ethyl (e), methyl (m), then methylamino... complex (methylamino extends methyl). Parenthetical methyl separates the middle prefix; square brackets contain the internally parenthesized amino prefix."
+        ]
+      },
+      "proof": "Chinese name independently frozen by another author before product probe, then independently re-read CCS full pages. English name separately derived from the pre-existing IUPAC sulfuric diamide route before probe, not translated from the Chinese N-parent expression. Parent N substitution counts and prefix order preserve the manual graph ledger.",
+      "provenance": {
+        "kind": "post-exposure-independent-rule-composition",
+        "origin": "f04-neighbor-independent-gold.json",
+        "independentSourceSHA256": "365b2a99ea89dfba4799fb0ef9b5c0746361aa8c87efabe6f2e1e89631f23948",
+        "notFreshBlind": true,
+        "usedForTuningAfterCommitment": true
+      }
+    },
+    {
+      "id": "F04-CN-quantity-Me2-dodecyl2",
+      "package": "F04",
+      "population": "coverage",
+      "split": "dev",
+      "smiles": "CN(C)S(=O)(=O)N(CCCCCCCCCCCC)CCCCCCCCCCCC",
+      "en": "N,N-didodecyl-N′,N′-dimethylsulfuric diamide",
+      "zh": "{[二(十二基)氨基]二氧亚基-λ⁶-硫烷基}二甲基氮烷",
+      "zh_alt": [
+        "[(二甲基氨基)二氧亚基-λ⁶-硫烷基]二(十二基)氮烷"
+      ],
+      "bad": [
+        "N-docosyl-N′,N′-dimethylsulfuric diamide",
+        "N,N-didodecyl-N′-methylsulfuric diamide"
+      ],
+      "badZh": [
+        {
+          "name": "[(二十二基氨基)二氧亚基-λ⁶-硫烷基]二甲基氮烷",
+          "violation": "multiplicity",
+          "reason": "Single docosyl on remote N, not two dodecyls. It introduces remote N-H; the corresponding neutral structure has C24H52N2O2S, not C26H56N2O2S.",
+          "sourceViolation": "connectivity-and-hydrogen"
+        },
+        {
+          "name": "[(二甲基氨基)二氧亚基-λ⁶-硫烷基]二十二基氮烷",
+          "violation": "multiplicity",
+          "reason": "Alternative-parent version of the same error: one C22 chain on parent N instead of two C12 chains; parent N-H appears, C24H52N2O2S.",
+          "sourceViolation": "connectivity-and-hydrogen"
+        }
+      ],
+      "manualInformationLedger": {
+        "formula": "C26H56N2O2S",
+        "C": 26,
+        "H": 56,
+        "N": 2,
+        "O": 2,
+        "S": 1,
+        "totalCharge": 0,
+        "methylGroups": 2,
+        "methylCarbon": 2,
+        "methylHydrogen": 6,
+        "dodecylGroups": 2,
+        "eachDodecylFormula": "C12H25",
+        "dodecylCarbon": 24,
+        "dodecylHydrogen": 50,
+        "N_H": [
+          0,
+          0
+        ],
+        "S_H": 0,
+        "O_H": 0,
+        "eachN_BondOrderSum": 3,
+        "S_BondOrderSum": 6,
+        "S_O_doubleBonds": 2,
+        "S_N_singleBonds": 2,
+        "isotopesSpecified": false,
+        "stereoSpecified": false
+      },
+      "chineseGold": {
+        "name": "{[二(十二基)氨基]二氧亚基-λ⁶-硫烷基}二甲基氮烷",
+        "acceptedAlternatives": [
+          "[(二甲基氨基)二氧亚基-λ⁶-硫烷基]二(十二基)氮烷"
+        ],
+        "reviewState": "verified-general-CCS-rule-composition",
+        "proofMode": "independent-pre-execution-rule-derivation",
+        "claimPIN": false,
+        "parentSelection": "Both N have two carbon substituents. Independently choose the dimethyl N as main gold, and separately reconstruct the didodecyl N parent as an exact acceptable general-name alternative. No uniqueness or PIN claim.",
+        "derivation": [
+          "The two remote dodecyl chains are separate C12H25 groups. 二(十二基) means two dodecyl groups; 二十二基 denotes a single C22 group and is not an allowed spelling variant.",
+          "Primary: NH3 parent replaces all three H by two methyls and the S fragment. Remote N bears two dodecyl groups and S, so neither N has H. S has two O double bonds and two N single bonds, with no H or OH.",
+          "CCS5.5.2(2): primary complex prefix di(dodecyl)amino... starts d and precedes the outer simple methyl (m). Alternative complex dimethylamino... (di...) precedes simple dodecyl (do...); outer di for two simple dodecyl groups is not used in alphabetizing.",
+          "Primary nesting: round parentheses protect the numeral-starting 十二基; square brackets group that substituted amino unit; braces group the full S-containing substituent. Alternative already has the simple dimethylamino inner parentheses, then S-fragment square brackets, and an independent 二(十二基) parent multiplier.",
+          "CCS6.6.2.1 supplies the Chinese amide N-parent permission; this does not create English azane alternatives under IUPAC2013."
+        ]
+      },
+      "proof": "Quantity-scope gold independently frozen before product probe. Two C12H25 groups are not one C22H45 group. English independently keeps the original sulfuric diamide route, with dodecyl before methyl and two actual N,N-prime substitution sites. No English azane alias.",
+      "provenance": {
+        "kind": "post-exposure-independent-rule-composition",
+        "origin": "f04-quantity-independent-gold.json",
+        "independentSourceSHA256": "dd28de3b3866d18fd85e899b6b27b9e9e06049e33fe487d2211ed6c71956339a",
+        "notFreshBlind": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createRuntime} from './runtime.mjs';
+const rt=await createRuntime(),mol=fs.readFileSync(new URL('../office-check/样本/增强立体-AND.mol',import.meta.url),'utf8');
+let checks=0;const check=f=>{f();checks++;};
+const grouped=rt.inputDocument({format:'mol',text:mol});
+check(()=>assert(grouped.importEvidence.notes.includes('stereo-groups')));
+check(()=>assert(grouped.importEvidence.checks.some(c=>c.items.some(x=>x.kind==='stereo-groups'))));
+check(()=>assert(!grouped.input&&grouped.reason.includes('AND / OR')));
+const absolute=rt.inputDocument({format:'mol',text:mol.replace('MDLV30/STERAC1','MDLV30/STEABS')});
+check(()=>assert(!absolute.importEvidence.notes.includes('stereo-groups')));
+check(()=>assert(absolute.input&&!absolute.reason));
+check(()=>assert.throws(()=>rt.inputDocument({format:'mol',text:''}),/actual inline MOL/));
+check(()=>assert.throws(()=>rt.inputDocument({format:'mock',text:mol}),/actual inline MOL/));
+console.log(JSON.stringify({checks,failures:0,scope:'Actual V3000 MOL→Doc→import-checks→namingInputGroup; enhanced group guard and absolute-control variant; no native Windows/Office'}));

@@ -1,0 +1,314 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 24,
+  "atoms": [
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -1.1334981818181802,
+      "y": 15.054545454545453,
+      "id": 8
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -26.07525818181818,
+      "y": 15.054545454545453,
+      "id": 7
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -13.604858181818182,
+      "y": -6.545454545454546,
+      "id": 5
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -1.1334981818181802,
+      "y": -28.145454545454545,
+      "id": 2
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 23.80826181818182,
+      "y": 15.054545454545453,
+      "id": 11
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 11.336901818181818,
+      "y": -6.545454545454546,
+      "id": 4
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 11.336901818181818,
+      "y": -35.345454545454544,
+      "id": 1
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -13.604858181818182,
+      "y": 7.854545454545454,
+      "id": 6
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 11.336901818181818,
+      "y": 7.854545454545454,
+      "id": 10
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -1.1334981818181802,
+      "y": 29.454545454545453,
+      "id": 9
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -1.1334981818181802,
+      "y": -13.745454545454546,
+      "id": 3
+    }
+  ],
+  "bonds": [
+    {
+      "id": 12,
+      "a": 2,
+      "b": 1,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 13,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 16,
+      "a": 6,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 18,
+      "a": 8,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 21,
+      "a": 11,
+      "b": 10,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 14,
+      "a": 4,
+      "b": 3,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 15,
+      "a": 3,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 19,
+      "a": 8,
+      "b": 9,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 20,
+      "a": 10,
+      "b": 8,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 17,
+      "a": 7,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 100,
+      "text": "1-methylhydrazine-1,2-dicarbohydrazide",
+      "id": 22,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          8,
+          7,
+          5,
+          2,
+          11,
+          4,
+          1,
+          6,
+          10,
+          9,
+          3
+        ],
+        "src": {
+          "key": "f6cd2596b96dca3a",
+          "topo": "d9e196b6f698aafe",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CN(NC(=O)NN)C(=O)NN",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 9,
+        "eng": "OpenDraw 1.0.30"
+      }
+    },
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 120,
+      "text": "1-甲酰基-2-(肼基羰基)-1-甲基肼",
+      "id": 23,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          8,
+          7,
+          5,
+          2,
+          11,
+          4,
+          1,
+          6,
+          10,
+          9,
+          3
+        ],
+        "src": {
+          "key": "f6cd2596b96dca3a",
+          "topo": "d9e196b6f698aafe",
+          "geo": "488bdcb81aee8d83",
+          "smi": "CN(NC(=O)NN)C(=O)NN",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 9,
+        "eng": "OpenDraw 1.0.30"
+      }
+    }
+  ],
+  "arrows": [],
+  "records": [],
+  "checks": []
+}

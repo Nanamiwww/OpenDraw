@@ -1,0 +1,188 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 12,
+  "atoms": [
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 19.95362749231686,
+      "y": 0,
+      "id": 1
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 7.482130304338705,
+      "y": -7.200079201742448,
+      "id": 2
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -4.988406873079215,
+      "y": 0,
+      "id": 3
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -4.988406873079215,
+      "y": 14.400158403484896,
+      "id": 4
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -17.458944050497134,
+      "y": -7.200079201742448,
+      "id": 5
+    }
+  ],
+  "bonds": [
+    {
+      "id": 6,
+      "a": 1,
+      "b": 2,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 7,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 8,
+      "a": 3,
+      "b": 4,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 9,
+      "a": 3,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 100,
+      "text": "hydrazinecarboxylic acid",
+      "id": 10,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "src": {
+          "key": "69a0496151e80f17",
+          "topo": "a4cdde4bb93fad93",
+          "geo": "488bdcb81aee8d83",
+          "smi": "NNC(=O)O",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 8,
+        "eng": "OpenDraw 1.0.29"
+      }
+    },
+    {
+      "size": null,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 130,
+      "text": "肼甲酸",
+      "id": 11,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "src": {
+          "key": "69a0496151e80f17",
+          "topo": "a4cdde4bb93fad93",
+          "geo": "488bdcb81aee8d83",
+          "smi": "NNC(=O)O",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 8,
+        "eng": "OpenDraw 1.0.29"
+      }
+    }
+  ],
+  "arrows": [],
+  "records": [],
+  "checks": []
+}

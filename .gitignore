@@ -1,0 +1,21 @@
+# Local dependencies, build/test outputs and private working material
+/node_modules/
+/.build/
+/.test-output/
+/.local/
+/private-evidence/
+/ChatGPT/
+/temp/
+/outputs/
+/.env
+/.env.*
+!/.env.example
+*.log
+*.pfx
+*.p12
+*.key
+*.pem
+__pycache__/
+.DS_Store
+Thumbs.db
+# Required fixtures, frontend/dist, WASM, syso and bundled installer are tracked.

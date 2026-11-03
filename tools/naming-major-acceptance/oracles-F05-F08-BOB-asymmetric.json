@@ -1,0 +1,356 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Additional B-O-B asymmetric frozen-scope combinations, independent expected names before implementation; no model/coverage relabelling.",
+  "sources": {
+    "IUPAC13-BOB-asym-general": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clauses": [
+        "P-15.3.2.4.2",
+        "P-15.3.2.4.3"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Different substituents outside a common multiplicative assembly, lowest unprimed unit assigned by first alphanumerical prefix; general nomenclature, not PIN."
+    },
+    "IUPAC13-BOB-borinic": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clauses": [
+        "P-68.1.4.1",
+        "P-68.1.4.2"
+      ],
+      "read": true,
+      "accessed": "2026-10-31",
+      "scope": "Borinic nonacid H prefix substitution, explicit hydroxy(methyl)boranyl and (dimethylboranyl)oxy prefixes. Distinct functional parents selected using P-42.3."
+    },
+    "CCS17-BOB-asym-general": {
+      "edition": "中国化学会 有机化合物命名原则2017",
+      "printedPages": [
+        40,
+        41,
+        147,
+        148,
+        228,
+        229,
+        248
+      ],
+      "pdfPages": [
+        66,
+        67,
+        173,
+        174,
+        254,
+        255,
+        274
+      ],
+      "read": true,
+      "scope": "2.2.8.3 explicitly adds corresponding prefix names and locants to a multiplicative assembly; borrowed corresponding inorganic B parent, not a claim that CCS2017 includes a B-specific acid chapter."
+    }
+  },
+  "rows": [
+    {
+      "id": "M8-F07-BOB-methyl-phenyl",
+      "package": "F07",
+      "population": "coverage",
+      "smiles": "CB(O)OB(O)c1ccccc1",
+      "ruleFamily": "nonidentical-B-O-B-unit-combination",
+      "skeletonGroup": "methyl-phenyl",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read P15.3/P42/P68 and CCS2.2.8.3 before engine probe",
+        "selection": "Frozen-scope actual asymmetric combination, not a new formal-budget slot."
+      },
+      "en": {
+        "name": "B-methyl-B′-phenyl-B,B′-oxybis(borinic acid)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-BOB-asym-general",
+          "IUPAC13-BOB-borinic"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual retained B-OH groups define the common borinic units; nonacid H replacement records each carbon/alkoxy ligand and the one shared oxy bridge. Different numbers of acid OH require substitutive boranyloxy parent selection."
+      },
+      "zh": {
+        "name": "B-甲基-B′-苯基-B,B′-氧叉基二(次硼酸)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-BOB-asym-general"
+        ],
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "根代理于2026-10-31独立核图并重读CCS印41 2.2.8.3、IUPAC P68.1.4.1：同组合体外置各单元前缀，或不同酸母体按更高实际OH母体选择，并保留B/B′归属和原酸氢。借对应硼酸无机母体的通用中文组合，不是CCS硼专章、不是PIN、不是原文整名。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independently read primary rules and exact graphs before accepting current test result",
+          "clauses": [
+            "CCS2017 2.2.8.3 p41",
+            "IUPAC2013 P68.1.4.1",
+            "IUPAC2013 P15.3.2.4"
+          ]
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "B,B′-oxybis(methylborinic acid)",
+            "violation": "connectivity",
+            "reason": "Changes actual organyl/alkoxy attachment, B-H count or number of retained acidic OH groups."
+          }
+        ],
+        "zh": [
+          {
+            "name": "B,B′-氧叉基二(甲基次硼酸)",
+            "violation": "connectivity",
+            "reason": "改变实际烃基/烷氧基连接、B-H或保留酸OH个数。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M8-F07-BOB-methyl-hydrogen",
+      "package": "F07",
+      "population": "coverage",
+      "smiles": "CB(O)O[BH]O",
+      "ruleFamily": "nonidentical-B-O-B-unit-combination",
+      "skeletonGroup": "methyl-hydrogen",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read P15.3/P42/P68 and CCS2.2.8.3 before engine probe",
+        "selection": "Frozen-scope actual asymmetric combination, not a new formal-budget slot."
+      },
+      "en": {
+        "name": "B-methyl-B,B′-oxybis(borinic acid)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-BOB-asym-general",
+          "IUPAC13-BOB-borinic"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual retained B-OH groups define the common borinic units; nonacid H replacement records each carbon/alkoxy ligand and the one shared oxy bridge. Different numbers of acid OH require substitutive boranyloxy parent selection."
+      },
+      "zh": {
+        "name": "B-甲基-B,B′-氧叉基二(次硼酸)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-BOB-asym-general"
+        ],
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "根代理于2026-10-31独立核图并重读CCS印41 2.2.8.3、IUPAC P68.1.4.1：同组合体外置各单元前缀，或不同酸母体按更高实际OH母体选择，并保留B/B′归属和原酸氢。借对应硼酸无机母体的通用中文组合，不是CCS硼专章、不是PIN、不是原文整名。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independently read primary rules and exact graphs before accepting current test result",
+          "clauses": [
+            "CCS2017 2.2.8.3 p41",
+            "IUPAC2013 P68.1.4.1",
+            "IUPAC2013 P15.3.2.4"
+          ]
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "B,B′-dimethyl-B,B′-oxybis(borinic acid)",
+            "violation": "connectivity",
+            "reason": "Changes actual organyl/alkoxy attachment, B-H count or number of retained acidic OH groups."
+          }
+        ],
+        "zh": [
+          {
+            "name": "B,B′-二甲基-B,B′-氧叉基二(次硼酸)",
+            "violation": "connectivity",
+            "reason": "改变实际烃基/烷氧基连接、B-H或保留酸OH个数。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M8-F07-BOB-methoxy-ethoxy",
+      "package": "F07",
+      "population": "coverage",
+      "smiles": "COB(O)OB(O)OCC",
+      "ruleFamily": "nonidentical-B-O-B-unit-combination",
+      "skeletonGroup": "methoxy-ethoxy",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read P15.3/P42/P68 and CCS2.2.8.3 before engine probe",
+        "selection": "Frozen-scope actual asymmetric combination, not a new formal-budget slot."
+      },
+      "en": {
+        "name": "B-ethoxy-B′-methoxy-B,B′-oxybis(borinic acid)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-BOB-asym-general",
+          "IUPAC13-BOB-borinic"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual retained B-OH groups define the common borinic units; nonacid H replacement records each carbon/alkoxy ligand and the one shared oxy bridge. Different numbers of acid OH require substitutive boranyloxy parent selection."
+      },
+      "zh": {
+        "name": "B-乙氧基-B′-甲氧基-B,B′-氧叉基二(次硼酸)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-BOB-asym-general"
+        ],
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "根代理于2026-10-31独立核图并重读CCS印41 2.2.8.3、IUPAC P68.1.4.1：同组合体外置各单元前缀，或不同酸母体按更高实际OH母体选择，并保留B/B′归属和原酸氢。借对应硼酸无机母体的通用中文组合，不是CCS硼专章、不是PIN、不是原文整名。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independently read primary rules and exact graphs before accepting current test result",
+          "clauses": [
+            "CCS2017 2.2.8.3 p41",
+            "IUPAC2013 P68.1.4.1",
+            "IUPAC2013 P15.3.2.4"
+          ]
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "B-ethoxy-B′-methyl-B,B′-oxybis(borinic acid)",
+            "violation": "connectivity",
+            "reason": "Changes actual organyl/alkoxy attachment, B-H count or number of retained acidic OH groups."
+          }
+        ],
+        "zh": [
+          {
+            "name": "B-乙氧基-B′-甲基-B,B′-氧叉基二(次硼酸)",
+            "violation": "connectivity",
+            "reason": "改变实际烃基/烷氧基连接、B-H或保留酸OH个数。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M8-F07-BOB-different-acid-parents",
+      "package": "F07",
+      "population": "coverage",
+      "smiles": "CB(O)OB(O)O",
+      "ruleFamily": "nonidentical-B-O-B-unit-combination",
+      "skeletonGroup": "different-acid-parents",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read P15.3/P42/P68 and CCS2.2.8.3 before engine probe",
+        "selection": "Frozen-scope actual asymmetric combination, not a new formal-budget slot."
+      },
+      "en": {
+        "name": "{[hydroxy(methyl)boranyl]oxy}boronic acid",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-BOB-asym-general",
+          "IUPAC13-BOB-borinic"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual retained B-OH groups define the common borinic units; nonacid H replacement records each carbon/alkoxy ligand and the one shared oxy bridge. Different numbers of acid OH require substitutive boranyloxy parent selection."
+      },
+      "zh": {
+        "name": "{[羟基(甲基)硼烷基]氧基}硼酸",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-BOB-asym-general"
+        ],
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "根代理于2026-10-31独立核图并重读CCS印41 2.2.8.3、IUPAC P68.1.4.1：同组合体外置各单元前缀，或不同酸母体按更高实际OH母体选择，并保留B/B′归属和原酸氢。借对应硼酸无机母体的通用中文组合，不是CCS硼专章、不是PIN、不是原文整名。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independently read primary rules and exact graphs before accepting current test result",
+          "clauses": [
+            "CCS2017 2.2.8.3 p41",
+            "IUPAC2013 P68.1.4.1",
+            "IUPAC2013 P15.3.2.4"
+          ]
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "{[hydroxy(methyl)boranyl]oxy}borinic acid",
+            "violation": "connectivity",
+            "reason": "Changes actual organyl/alkoxy attachment, B-H count or number of retained acidic OH groups."
+          }
+        ],
+        "zh": [
+          {
+            "name": "{[羟基(甲基)硼烷基]氧基}次硼酸",
+            "violation": "connectivity",
+            "reason": "改变实际烃基/烷氧基连接、B-H或保留酸OH个数。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M8-F07-BOB-methoxy-methyl",
+      "package": "F07",
+      "population": "coverage",
+      "smiles": "COB(O)OB(C)O",
+      "ruleFamily": "nonidentical-B-O-B-unit-combination",
+      "skeletonGroup": "methoxy-methyl",
+      "provenance": {
+        "kind": "rule-derived",
+        "origin": "Read P15.3/P42/P68 and CCS2.2.8.3 before engine probe",
+        "selection": "Frozen-scope actual asymmetric combination, not a new formal-budget slot."
+      },
+      "en": {
+        "name": "B-methoxy-B′-methyl-B,B′-oxybis(borinic acid)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "IUPAC13-BOB-asym-general",
+          "IUPAC13-BOB-borinic"
+        ],
+        "claimPIN": false,
+        "proofMode": "rule-derived",
+        "derivation": "Actual retained B-OH groups define the common borinic units; nonacid H replacement records each carbon/alkoxy ligand and the one shared oxy bridge. Different numbers of acid OH require substitutive boranyloxy parent selection."
+      },
+      "zh": {
+        "name": "B-甲氧基-B′-甲基-B,B′-氧叉基二(次硼酸)",
+        "acceptedAlternatives": [],
+        "reviewState": "verified",
+        "sourceRefs": [
+          "CCS17-BOB-asym-general"
+        ],
+        "claimPIN": false,
+        "proofMode": "generic-rule-derived",
+        "derivation": "根代理于2026-10-31独立核图并重读CCS印41 2.2.8.3、IUPAC P68.1.4.1：同组合体外置各单元前缀，或不同酸母体按更高实际OH母体选择，并保留B/B′归属和原酸氢。借对应硼酸无机母体的通用中文组合，不是CCS硼专章、不是PIN、不是原文整名。",
+        "independentReview": {
+          "date": "2026-10-31",
+          "reviewer": "root agent independently read primary rules and exact graphs before accepting current test result",
+          "clauses": [
+            "CCS2017 2.2.8.3 p41",
+            "IUPAC2013 P68.1.4.1",
+            "IUPAC2013 P15.3.2.4"
+          ]
+        }
+      },
+      "negativeAnswers": {
+        "en": [
+          {
+            "name": "B-methoxy-B′-methoxy-B,B′-oxybis(borinic acid)",
+            "violation": "connectivity",
+            "reason": "Changes actual organyl/alkoxy attachment, B-H count or number of retained acidic OH groups."
+          }
+        ],
+        "zh": [
+          {
+            "name": "B,B′-二甲氧基-B,B′-氧叉基二(次硼酸)",
+            "violation": "connectivity",
+            "reason": "改变实际烃基/烷氧基连接、B-H或保留酸OH个数。"
+          }
+        ]
+      }
+    }
+  ]
+}

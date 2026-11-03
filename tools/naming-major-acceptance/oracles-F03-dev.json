@@ -1,0 +1,1105 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "F03 development completion: independent names frozen before running these new product combinations; general systematic derivations, not a blanket PIN or whole-class claim. No holdout data used.",
+  "sources": {
+    "IUPAC13-P66.3": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-66.3.1-4",
+      "read": true,
+      "scope": "Hydrazide suffix, N/N′ substitution, senior-group prefixes and chalcogen replacement"
+    },
+    "IUPAC13-P68.3.1.2": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-68.3.1.2.1-6",
+      "read": true,
+      "scope": "Hydrazine derivatives and systematic numbering; carbonic dihydrazide has a different special numbering"
+    },
+    "IUPAC13-P65.6.3.1.1": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6.html",
+      "clause": "P-65.6.3.1.1",
+      "read": true,
+      "scope": "Acyclic N-containing pseudoesters named on a ketone with oxy prefix"
+    },
+    "CCS17-F03": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "6.2.4;6.4.6.4;6.5.8.4",
+      "printedPages": [
+        183,
+        184,
+        209,
+        210,
+        244,
+        245
+      ],
+      "pdfPages": [
+        209,
+        210,
+        235,
+        236,
+        270,
+        271
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true
+    },
+    "IUPAC13-P82-F03": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.2.4;P-82.3;P-82.6",
+      "read": true
+    },
+    "CCS17-9.2.2-F03": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        441,
+        442
+      ],
+      "pdfPages": [
+        467,
+        468
+      ],
+      "clause": "9.2.2",
+      "read": true
+    }
+  },
+  "rows": [
+    {
+      "id": "F03-dev-proximal-NOH",
+      "package": "F03",
+      "smiles": "CC(=O)N(O)N",
+      "ruleFamily": "proximal-NOH",
+      "role": "target",
+      "en": {
+        "name": "N-hydroxyacetohydrazide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N-羟基乙酰肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N-methoxyacetohydrazide",
+          "N′-hydroxyacetohydrazide"
+        ],
+        "zh": [
+          "N-甲氧基乙酰肼",
+          "N′-羟基乙酰肼"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-dimethyl-NOH",
+      "package": "F03",
+      "smiles": "CC(=O)N(C)N(C)O",
+      "ruleFamily": "dimethyl-NOH",
+      "role": "target",
+      "en": {
+        "name": "N′-hydroxy-N,N′-dimethylacetohydrazide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N′-羟基-N,N′-二甲基乙酰肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N′-methoxy-N,N′-dimethylacetohydrazide",
+          "N-hydroxy-N,N′-dimethylacetohydrazide"
+        ],
+        "zh": [
+          "N′-甲氧基-N,N′-二甲基乙酰肼",
+          "N-羟基-N,N′-二甲基乙酰肼"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-aromatic-NOH",
+      "package": "F03",
+      "smiles": "ONNC(=O)c1ccccc1",
+      "ruleFamily": "aromatic-NOH",
+      "role": "target",
+      "en": {
+        "name": "N′-hydroxybenzohydrazide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N′-羟基苯甲酰肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N′-methoxybenzohydrazide"
+        ],
+        "zh": [
+          "N′-甲氧基苯甲酰肼"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-heteroring-NOH",
+      "package": "F03",
+      "smiles": "ONNC(=O)c1ccncc1",
+      "ruleFamily": "heteroring-NOH",
+      "role": "target",
+      "en": {
+        "name": "N′-hydroxypyridine-4-carbohydrazide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N′-羟基吡啶-4-甲酰肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N′-methoxypyridine-4-carbohydrazide"
+        ],
+        "zh": [
+          "N′-甲氧基吡啶-4-甲酰肼"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-acid-priority-NOH",
+      "package": "F03",
+      "smiles": "ONNC(=O)CCC(=O)O",
+      "ruleFamily": "acid-priority-NOH",
+      "role": "target",
+      "en": {
+        "name": "4-(2-hydroxyhydrazin-1-yl)-4-oxobutanoic acid",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "4-(2-羟基肼基)-4-氧亚基丁酸",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "4-(2-methoxyhydrazin-1-yl)-4-oxobutanoic acid"
+        ],
+        "zh": [
+          "4-(2-甲氧基肼基)-4-氧亚基丁酸"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-amide-priority-NOH",
+      "package": "F03",
+      "smiles": "ONNC(=O)CC(N)=O",
+      "ruleFamily": "amide-priority-NOH",
+      "role": "target",
+      "en": {
+        "name": "3-(2-hydroxyhydrazin-1-yl)-3-oxopropanamide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "3-(2-羟基肼基)-3-氧亚基丙酰胺",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "3-(2-methoxyhydrazin-1-yl)-3-oxopropanamide"
+        ],
+        "zh": [
+          "3-(2-甲氧基肼基)-3-氧亚基丙酰胺"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-same-N-hydroxy-methyl",
+      "package": "F03",
+      "smiles": "CN(O)N",
+      "ruleFamily": "same-N-hydroxy-methyl",
+      "role": "target",
+      "en": {
+        "name": "1-hydroxy-1-methylhydrazine",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-羟基-1-甲基肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1-methoxy-1-methylhydrazine",
+          "1-hydroxy-2-methylhydrazine"
+        ],
+        "zh": [
+          "1-甲氧基-1-甲基肼",
+          "1-羟基-2-甲基肼"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-dihydroxy-NN",
+      "package": "F03",
+      "smiles": "CN(O)NO",
+      "ruleFamily": "dihydroxy-NN",
+      "role": "target",
+      "en": {
+        "name": "1,2-dihydroxy-1-methylhydrazine",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1,2-二羟基-1-甲基肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1,2-dimethoxy-1-methylhydrazine"
+        ],
+        "zh": [
+          "1,2-二甲氧基-1-甲基肼"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-methoxy-NN",
+      "package": "F03",
+      "smiles": "CONNC",
+      "ruleFamily": "methoxy-NN",
+      "role": "target",
+      "en": {
+        "name": "1-methoxy-2-methylhydrazine",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-甲氧基-2-甲基肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1-methoxy-2-methylhydrazine chloride"
+        ],
+        "zh": [
+          "1-甲氧基-2-甲基肼盐"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-alcohol-priority-NN",
+      "package": "F03",
+      "smiles": "ONNCCO",
+      "ruleFamily": "alcohol-priority-NN",
+      "role": "target",
+      "en": {
+        "name": "2-(2-hydroxyhydrazin-1-yl)ethan-1-ol",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "2-(2-羟基肼基)乙-1-醇",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "2-(2-methoxyhydrazin-1-yl)ethan-1-ol"
+        ],
+        "zh": [
+          "2-(2-甲氧基肼基)乙-1-醇"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-O-acyl-distal-methyl",
+      "package": "F03",
+      "smiles": "CC(=O)ONNC",
+      "ruleFamily": "O-acyl-distal-methyl",
+      "role": "target",
+      "en": {
+        "name": "1-[(2-methylhydrazin-1-yl)oxy]ethan-1-one",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-[(2-甲基肼基)氧基]乙-1-酮",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1-[(2-methylhydrazin-1-yl)oxy]ethan-1-one chloride",
+          "1-[(1-methylhydrazin-1-yl)oxy]ethan-1-one"
+        ],
+        "zh": [
+          "1-[(2-甲基肼基)氧基]乙-1-酮盐",
+          "1-[(1-甲基肼基)氧基]乙-1-酮"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-O-acyl-proximal-methyl",
+      "package": "F03",
+      "smiles": "CC(=O)ON(C)N",
+      "ruleFamily": "O-acyl-proximal-methyl",
+      "role": "target",
+      "en": {
+        "name": "1-[(1-methylhydrazin-1-yl)oxy]ethan-1-one",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-[(1-甲基肼基)氧基]乙-1-酮",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1-[(1-methylhydrazin-1-yl)oxy]ethan-1-one chloride",
+          "1-[(2-methylhydrazin-1-yl)oxy]ethan-1-one"
+        ],
+        "zh": [
+          "1-[(1-甲基肼基)氧基]乙-1-酮盐",
+          "1-[(2-甲基肼基)氧基]乙-1-酮"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-O-acyl-C13",
+      "package": "F03",
+      "smiles": "[13CH3]C(=O)ONN",
+      "ruleFamily": "O-acyl-C13",
+      "role": "target",
+      "en": {
+        "name": "1-(hydrazinyloxy)(2-¹³C)ethan-1-one",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-(肼氧基)(2-¹³C)乙-1-酮",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1-(hydrazinyloxy)(2-¹³C)ethan-1-one chloride",
+          "1-(hydrazinyloxy)(1-¹³C)ethan-1-one"
+        ],
+        "zh": [
+          "1-(肼氧基)(2-¹³C)乙-1-酮盐",
+          "1-(肼氧基)(1-¹³C)乙-1-酮"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-N15-hydroxy-NN",
+      "package": "F03",
+      "smiles": "C[15NH]NO",
+      "ruleFamily": "N15-hydroxy-NN",
+      "role": "target",
+      "en": {
+        "name": "1-hydroxy-2-methyl(2-¹⁵N)hydrazine",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-羟基-2-甲基(2-¹⁵N)肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1-methoxy-2-methyl(2-¹⁵N)hydrazine",
+          "1-hydroxy-2-methyl(1-¹⁵N)hydrazine"
+        ],
+        "zh": [
+          "1-甲氧基-2-甲基(2-¹⁵N)肼",
+          "1-羟基-2-甲基(1-¹⁵N)肼"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-O18-hydroxyhydrazide",
+      "package": "F03",
+      "smiles": "CC(=O)NN[18OH]",
+      "ruleFamily": "O18-hydroxyhydrazide",
+      "role": "target",
+      "en": {
+        "name": "N′-(¹⁸O)hydroxyacetohydrazide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N′-(¹⁸O)羟基乙酰肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N′-(¹⁸O)methoxyacetohydrazide",
+          "N′-hydroxyacetohydrazide"
+        ],
+        "zh": [
+          "N′-(¹⁸O)甲氧基乙酰肼",
+          "N′-羟基乙酰肼"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-EZ-hydroxyhydrazide",
+      "package": "F03",
+      "smiles": "C/C=C/C(=O)NNO",
+      "ruleFamily": "EZ-hydroxyhydrazide",
+      "role": "target",
+      "en": {
+        "name": "(2E)-N′-hydroxybut-2-enehydrazide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "(E)-N′-羟基丁-2-烯酰肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "(2E)-N′-methoxybut-2-enehydrazide",
+          "(2Z)-N′-hydroxybut-2-enehydrazide"
+        ],
+        "zh": [
+          "(E)-N′-甲氧基丁-2-烯酰肼",
+          "(Z)-N′-羟基丁-2-烯酰肼"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-methylhydrazine",
+      "package": "F03",
+      "smiles": "CNN",
+      "ruleFamily": "methylhydrazine",
+      "role": "control",
+      "en": {
+        "name": "methylhydrazine",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "甲基肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "methylhydrazine chloride"
+        ],
+        "zh": [
+          "甲基肼盐"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-phenylhydrazine",
+      "package": "F03",
+      "smiles": "NNc1ccccc1",
+      "ruleFamily": "phenylhydrazine",
+      "role": "control",
+      "en": {
+        "name": "phenylhydrazine",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "苯基肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "phenylhydrazine chloride"
+        ],
+        "zh": [
+          "苯基肼盐"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-acetohydrazide",
+      "package": "F03",
+      "smiles": "CC(=O)NN",
+      "ruleFamily": "acetohydrazide",
+      "role": "control",
+      "en": {
+        "name": "acetohydrazide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "乙酰肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "acetohydrazide chloride"
+        ],
+        "zh": [
+          "乙酰肼盐"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-cyclohexanecarbohydrazide",
+      "package": "F03",
+      "smiles": "NNC(=O)C1CCCCC1",
+      "ruleFamily": "cyclohexanecarbohydrazide",
+      "role": "control",
+      "en": {
+        "name": "cyclohexanecarbohydrazide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "环己烷甲酰肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "cyclohexanecarbohydrazide chloride"
+        ],
+        "zh": [
+          "环己烷甲酰肼盐"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-diacylhydrazine",
+      "package": "F03",
+      "smiles": "O=C(NNC(=O)c1ccccc1)c1ccccc1",
+      "ruleFamily": "diacylhydrazine",
+      "role": "control",
+      "en": {
+        "name": "N′-benzoylbenzohydrazide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1,2-二苯甲酰基肼",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N′-benzoylbenzohydrazide chloride"
+        ],
+        "zh": [
+          "1,2-二苯甲酰基肼盐"
+        ]
+      }
+    },
+    {
+      "id": "F03-dev-Boc-hydrazine",
+      "package": "F03",
+      "smiles": "CC(C)(C)OC(=O)NN",
+      "ruleFamily": "Boc-hydrazine",
+      "role": "control",
+      "en": {
+        "name": "tert-butyl hydrazinecarboxylate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "肼甲酸叔丁酯",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03",
+          "IUPAC13-P82-F03",
+          "CCS17-9.2.2-F03"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "tert-butyl hydrazinecarboxylate chloride"
+        ],
+        "zh": [
+          "肼甲酸叔丁酯盐"
+        ]
+      }
+    },
+    {
+      "id": "F03-reject-five-N",
+      "package": "F03",
+      "smiles": "CNNNNN",
+      "ruleFamily": "five-N",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "more than four atoms in one uninterrupted acyclic nitrogen chain"
+    },
+    {
+      "id": "F03-reject-branched-N",
+      "package": "F03",
+      "smiles": "CN(NN)NN",
+      "ruleFamily": "branched-N",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "branched N-chain outside the linear-chain model"
+    },
+    {
+      "id": "F03-reject-N-peroxide",
+      "package": "F03",
+      "smiles": "CC(=O)NNOO",
+      "ruleFamily": "N-peroxide",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "N-bound peroxide is not N-hydroxy/O-carbon acyl hydrazine"
+    },
+    {
+      "id": "F03-reject-thio-NN-link",
+      "package": "F03",
+      "smiles": "CSNN",
+      "ruleFamily": "thio-NN-link",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "unimplemented S-N-N parent, not O/N functional replacement"
+    },
+    {
+      "id": "F03-reject-charged-distal-N",
+      "package": "F03",
+      "smiles": "CC(=O)N[NH-]",
+      "ruleFamily": "charged-distal-N",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "distal N charge is a different ion family"
+    },
+    {
+      "id": "F03-reject-three-carbonyl-network",
+      "package": "F03",
+      "smiles": "CC(=O)NNC(=O)NNC(C)=O",
+      "ruleFamily": "three-carbonyl-network",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "more than two related carbonyl centers in this F03 batch"
+    },
+    {
+      "id": "F03-reject-nitrogen-radical",
+      "package": "F03",
+      "smiles": "C[N]NO",
+      "ruleFamily": "nitrogen-radical",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "radical is not a closed-shell N-hydroxyhydrazine"
+    },
+    {
+      "id": "F03-dev-thiosemicarbazide-language-split",
+      "package": "F03",
+      "smiles": "NNC(=S)N",
+      "ruleFamily": "sulfur-semi-carbazide",
+      "roles": {
+        "en": "control",
+        "zh": "target"
+      },
+      "en": {
+        "name": "hydrazinecarbothioamide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03"
+        ],
+        "acceptedAlternatives": [
+          "thiosemicarbazide"
+        ]
+      },
+      "zh": {
+        "name": "肼硫代甲酰胺",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P66.3",
+          "IUPAC13-P68.3.1.2",
+          "CCS17-F03"
+        ],
+        "acceptedAlternatives": [
+          "硫代氨基脲",
+          "氨基硫脲"
+        ],
+        "derivation": "CCS printed209 describes semicarbazide chalcogen analogues, including the functional replacement names; systematic hydrazinecarboxamide becomes hydrazinecarbothioamide without changing N attachment. Three listed alternatives keep all three N and terminal S, and are exact author commitments, not a fuzzy equivalence rule."
+      },
+      "negativeAnswers": {
+        "en": [
+          "hydrazinecarboxamide"
+        ],
+        "zh": [
+          "肼甲酰胺",
+          "肼硫代甲酰肼"
+        ]
+      }
+    }
+  ]
+}

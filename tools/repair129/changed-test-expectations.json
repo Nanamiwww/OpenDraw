@@ -1,0 +1,20 @@
+{
+  "scope": "Two intentionally tightened non-chemical test contracts. No naming gold was changed to match current output. Original scripts remain in the immutable 1.0.28 source ZIP and baseline copy; first new-version failures remain in work/repair129/fixed-regressions.",
+  "changes": [
+    {
+      "file": "tools/test_molfile_v3000.mjs",
+      "test": "SDF skipped record file positions",
+      "old": "two valid molecules; only unsupported record 3 reported skipped; nonempty data-only record 2 omitted",
+      "new": "same two valid molecules; records 2 and 3 each reported with their original position and reason",
+      "basis": "IMPORT-28-01 requires explicit per-record handling instead of silently dropping malformed/nonstructural content. No atom or bond count expectation was weakened."
+    },
+    {
+      "file": "tools/naming-acceptance/classifier-test.mjs",
+      "test": "T39 axial descriptor not carried by drawing",
+      "old": "variant",
+      "new": "unconfirmed",
+      "basis": "TEST-28-03 removes automatic stripping of axial descriptors. Known model limitations are not same-name equivalence or product stereo loss. No engine chemistry expectation was added."
+    }
+  ],
+  "unmodifiedUnresolved": "The two labelled-bicarbonate refusal expectations remain unchanged pending an independent normative review; their failures are not reported as passes."
+}

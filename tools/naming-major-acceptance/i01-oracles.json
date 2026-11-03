@@ -1,0 +1,1642 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "I01 independent names frozen before implementation. Composed general systematic names from actual read sources, not every-example/PIN claims. Both hydrazinium drawings retain their different proton positions. No unverified salt concatenation.",
+  "sources": {
+    "IUPAC13-P73": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-73.1.1; P-73.1.2.1; P-73.2.2.3",
+      "read": true
+    },
+    "IUPAC13-P72": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.2.2.2.3-4",
+      "read": true
+    },
+    "CCS17-ions": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "6.7.2-3; 6.1.3.3",
+      "printedPages": [
+        176,
+        263,
+        264,
+        265,
+        267,
+        268
+      ],
+      "pdfPages": [
+        202,
+        289,
+        290,
+        291,
+        293,
+        294
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true
+    },
+    "CCS17-thio": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "5.4; 6.5.4.1",
+      "printedPages": [
+        148,
+        223,
+        228,
+        229
+      ],
+      "pdfPages": [
+        174,
+        249,
+        254,
+        255
+      ],
+      "read": true
+    },
+    "IUPAC13-P82": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.2.4; P-82.3; P-82.6",
+      "read": true
+    },
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-77.1.1; P-77.2.1",
+      "read": true
+    },
+    "CCS17-isotopes": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "9.2.2",
+      "printedPages": [
+        441,
+        442
+      ],
+      "pdfPages": [
+        467,
+        468
+      ],
+      "read": true
+    },
+    "IUPAC13-P14.3.4.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clause": "P-14.3.4.4; P-16.5.1",
+      "read": true,
+      "scope": "Exact supplementary alternatives only when no positional isomer can result. No fuzzy locant or bracket stripping."
+    },
+    "CCS17-glycolic": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        216
+      ],
+      "pdfPages": [
+        242
+      ],
+      "read": true,
+      "scope": "Printed glycolic acid entry explicitly includes 羟基乙酸; the acyl/anion uses that unambiguous substituted acid portion."
+    },
+    "IUPAC13-P14.3.5": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clause": "P-14.3.5; P-14.4",
+      "read": true,
+      "scope": "Lowest complete locant set precedes prefix-order tie break; N,N,N′ is lower than N,N′,N′."
+    }
+  },
+  "rows": [
+    {
+      "id": "I01-dimethyloxidanium",
+      "package": "I01",
+      "smiles": "C[OH+]C",
+      "ruleFamily": "dimethyloxidanium",
+      "en": {
+        "name": "dimethyloxidanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "dimethyloxonium"
+        ]
+      },
+      "zh": {
+        "name": "二甲基氧正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "dimethyloxidanine"
+        ],
+        "zh": [
+          "二甲基氧"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-trimethyloxidanium",
+      "package": "I01",
+      "smiles": "C[O+](C)C",
+      "ruleFamily": "trimethyloxidanium",
+      "en": {
+        "name": "trimethyloxidanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "trimethyloxonium"
+        ]
+      },
+      "zh": {
+        "name": "三甲基氧正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "trimethyloxidanine"
+        ],
+        "zh": [
+          "三甲基氧"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-ethyloxidanium",
+      "package": "I01",
+      "smiles": "CC[OH2+]",
+      "ruleFamily": "ethyloxidanium",
+      "en": {
+        "name": "ethyloxidanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "ethyloxonium"
+        ]
+      },
+      "zh": {
+        "name": "乙基氧正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethyloxidanine"
+        ],
+        "zh": [
+          "乙基氧"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-trimethylsulfanium",
+      "package": "I01",
+      "smiles": "C[S+](C)C",
+      "ruleFamily": "trimethylsulfanium",
+      "en": {
+        "name": "trimethylsulfanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "trimethylsulfonium"
+        ]
+      },
+      "zh": {
+        "name": "三甲基硫正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "trimethylsulfanine"
+        ],
+        "zh": [
+          "三甲基硫"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-dimethylsulfanium",
+      "package": "I01",
+      "smiles": "C[SH+]C",
+      "ruleFamily": "dimethylsulfanium",
+      "en": {
+        "name": "dimethylsulfanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "dimethylsulfonium"
+        ]
+      },
+      "zh": {
+        "name": "二甲基硫正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "dimethylsulfanine"
+        ],
+        "zh": [
+          "二甲基硫"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-ethylsulfanium",
+      "package": "I01",
+      "smiles": "CC[SH2+]",
+      "ruleFamily": "ethylsulfanium",
+      "en": {
+        "name": "ethylsulfanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "ethylsulfonium"
+        ]
+      },
+      "zh": {
+        "name": "乙基硫正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethylsulfanine"
+        ],
+        "zh": [
+          "乙基硫"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-1-methylhydrazinium",
+      "package": "I01",
+      "smiles": "C[NH2+]N",
+      "ruleFamily": "1-methylhydrazinium",
+      "en": {
+        "name": "1-methylhydrazin-1-ium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-甲基肼-1-正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1-methylhydrazin-1-ine",
+          "2-methylhydrazin-1-ium"
+        ],
+        "zh": [
+          "1-甲基肼-1-"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-2-methylhydrazinium",
+      "package": "I01",
+      "smiles": "CN[NH3+]",
+      "ruleFamily": "2-methylhydrazinium",
+      "en": {
+        "name": "2-methylhydrazin-1-ium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "2-甲基肼-1-正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "2-methylhydrazin-1-ine",
+          "1-methylhydrazin-1-ium"
+        ],
+        "zh": [
+          "2-甲基肼-1-"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-pentamethylhydrazinium",
+      "package": "I01",
+      "smiles": "C[N+](C)(C)N(C)C",
+      "ruleFamily": "pentamethylhydrazinium",
+      "en": {
+        "name": "1,1,1,2,2-pentamethylhydrazin-1-ium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "pentamethylhydrazinium"
+        ]
+      },
+      "zh": {
+        "name": "1,1,1,2,2-五甲基肼-1-正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1,1,1,2,2-pentamethylhydrazin-1-ine"
+        ],
+        "zh": [
+          "1,1,1,2,2-五甲基肼-1-"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-ethanimidamidium",
+      "package": "I01",
+      "smiles": "CC(=[NH2+])N",
+      "ruleFamily": "ethanimidamidium",
+      "en": {
+        "name": "ethanimidamidium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "乙脒正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanimidamidine"
+        ],
+        "zh": [
+          "乙脒"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-NN-dimethylethanimidamidium",
+      "package": "I01",
+      "smiles": "CC(=[NH2+])N(C)C",
+      "ruleFamily": "NN-dimethylethanimidamidium",
+      "en": {
+        "name": "N,N-dimethylethanimidamidium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N,N-二甲基乙脒正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N,N-dimethylethanimidamidine"
+        ],
+        "zh": [
+          "N,N-二甲基乙脒"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-guanidinium",
+      "package": "I01",
+      "smiles": "NC(N)=[NH2+]",
+      "ruleFamily": "guanidinium",
+      "en": {
+        "name": "guanidinium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "胍正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "guanidinine"
+        ],
+        "zh": [
+          "胍"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-N-methylguanidinium",
+      "package": "I01",
+      "smiles": "CNC(N)=[NH2+]",
+      "ruleFamily": "N-methylguanidinium",
+      "en": {
+        "name": "N-methylguanidinium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N-甲基胍正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N-methylguanidinine"
+        ],
+        "zh": [
+          "N-甲基胍"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-NN-dimethylguanidinium",
+      "package": "I01",
+      "smiles": "CN(C)C(N)=[NH2+]",
+      "ruleFamily": "NN-dimethylguanidinium",
+      "en": {
+        "name": "N,N-dimethylguanidinium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N,N-二甲基胍正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N,N-dimethylguanidinine"
+        ],
+        "zh": [
+          "N,N-二甲基胍"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-acetylazanide",
+      "package": "I01",
+      "smiles": "CC(=O)[NH-]",
+      "ruleFamily": "acetylazanide",
+      "en": {
+        "name": "acetylazanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "acetylamide"
+        ]
+      },
+      "zh": {
+        "name": "乙酰基胺负离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "acetylazanine"
+        ],
+        "zh": [
+          "乙酰基胺"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-acetyl-methyl-azanide",
+      "package": "I01",
+      "smiles": "CC(=O)[N-]C",
+      "ruleFamily": "acetyl-methyl-azanide",
+      "en": {
+        "name": "acetyl(methyl)azanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "乙酰基(甲基)胺负离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "acetyl(methyl)azanine"
+        ],
+        "zh": [
+          "乙酰基(甲基)胺"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-methanesulfonylazanide",
+      "package": "I01",
+      "smiles": "CS(=O)(=O)[NH-]",
+      "ruleFamily": "methanesulfonylazanide",
+      "en": {
+        "name": "(methanesulfonyl)azanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "methanesulfonylazanide"
+        ]
+      },
+      "zh": {
+        "name": "甲基磺酰基胺负离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-ions"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "甲磺酰基胺负离子"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "(methanesulfonyl)azanine"
+        ],
+        "zh": [
+          "甲基磺酰基胺"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-ethanethioate",
+      "package": "I01",
+      "smiles": "CC(=O)[S-]",
+      "ruleFamily": "ethanethioate",
+      "en": {
+        "name": "ethanethioate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-thio"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "乙硫代酸根离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-thio"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanethioic acid"
+        ],
+        "zh": [
+          "乙硫代酸"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-ethanedithioate",
+      "package": "I01",
+      "smiles": "CC(=S)[S-]",
+      "ruleFamily": "ethanedithioate",
+      "en": {
+        "name": "ethanedithioate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-thio"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "乙二硫代酸根离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P72",
+          "CCS17-thio"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "ethanedithioic acid"
+        ],
+        "zh": [
+          "乙二硫代酸"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-benzenediazonium",
+      "package": "I01",
+      "smiles": "c1ccccc1[N+]#N",
+      "ruleFamily": "benzenediazonium",
+      "en": {
+        "name": "benzenediazonium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "苯重氮正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "CCS17-ions"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "benzenediazonine"
+        ],
+        "zh": [
+          "苯重氮"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-O18-center",
+      "package": "I01",
+      "smiles": "C[18OH+]C",
+      "ruleFamily": "O18-center",
+      "split": "dev",
+      "en": {
+        "name": "dimethyl(¹⁸O)oxidanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "二甲基(¹⁸O)氧正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "dimethyl(¹⁸O)oxidanine",
+          "dimethyloxidanium"
+        ],
+        "zh": [
+          "二甲基(¹⁸O)氧",
+          "二甲基氧正离子"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-D-center",
+      "package": "I01",
+      "smiles": "C[O+]([2H])C",
+      "ruleFamily": "D-center",
+      "split": "dev",
+      "en": {
+        "name": "dimethyl(²H)oxidanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "二甲基(²H)氧正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "dimethyl(²H)oxidanine",
+          "dimethyloxidanium"
+        ],
+        "zh": [
+          "二甲基(²H)氧",
+          "二甲基氧正离子"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-O-phenyl",
+      "package": "I01",
+      "smiles": "C[OH+]c1ccccc1",
+      "ruleFamily": "O-phenyl",
+      "split": "dev",
+      "en": {
+        "name": "methyl(phenyl)oxidanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "甲基(苯基)氧正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "methyl(phenyl)oxidanine"
+        ],
+        "zh": [
+          "甲基(苯基)氧"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-O-acyl",
+      "package": "I01",
+      "smiles": "CC(=O)[O+](C)C",
+      "ruleFamily": "O-acyl",
+      "split": "dev",
+      "en": {
+        "name": "acetyldi(methyl)oxidanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "乙酰基(二甲基)氧正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "acetyldi(methyl)oxidanine"
+        ],
+        "zh": [
+          "乙酰基(二甲基)氧"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-O-allyl",
+      "package": "I01",
+      "smiles": "C=CC[OH2+]",
+      "ruleFamily": "O-allyl",
+      "split": "dev",
+      "en": {
+        "name": "(prop-2-en-1-yl)oxidanium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "(丙-2-烯-1-基)氧正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "(prop-2-en-1-yl)oxidanine"
+        ],
+        "zh": [
+          "(丙-2-烯-1-基)氧"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-hydrazinium-acyl",
+      "package": "I01",
+      "smiles": "CC(=O)N[NH3+]",
+      "ruleFamily": "hydrazinium-acyl",
+      "split": "dev",
+      "en": {
+        "name": "2-acetylhydrazin-1-ium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "2-乙酰基肼-1-正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "2-acetylhydrazin-1-ine"
+        ],
+        "zh": [
+          "2-乙酰基肼-1-"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-hydrazinium-N15",
+      "package": "I01",
+      "smiles": "C[15NH2+]N",
+      "ruleFamily": "hydrazinium-N15",
+      "split": "dev",
+      "en": {
+        "name": "1-methyl(1-¹⁵N)hydrazin-1-ium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-甲基(1-¹⁵N)肼-1-正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "1-methyl(1-¹⁵N)hydrazin-1-ine",
+          "1-methyl(2-¹⁵N)hydrazin-1-ium"
+        ],
+        "zh": [
+          "1-甲基(1-¹⁵N)肼-1-",
+          "1-甲基(2-¹⁵N)肼-1-正离子"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-propionamidinium",
+      "package": "I01",
+      "smiles": "CCC(=[NH2+])N",
+      "ruleFamily": "propionamidinium",
+      "split": "dev",
+      "en": {
+        "name": "propanimidamidium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "丙脒正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "propanimidamidine"
+        ],
+        "zh": [
+          "丙脒"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-guanidinium-NNprime",
+      "package": "I01",
+      "smiles": "CNC(=[NH2+])NC",
+      "ruleFamily": "guanidinium-NNprime",
+      "split": "dev",
+      "en": {
+        "name": "N,N′-dimethylguanidinium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N,N′-二甲基胍正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N,N′-dimethylguanidinine"
+        ],
+        "zh": [
+          "N,N′-二甲基胍"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-guanidinium-hexamethyl",
+      "package": "I01",
+      "smiles": "CN(C)C(=[N+](C)C)N(C)C",
+      "ruleFamily": "guanidinium-hexamethyl",
+      "split": "dev",
+      "en": {
+        "name": "N,N,N′,N′,N″,N″-hexamethylguanidinium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N,N,N′,N′,N″,N″-六甲基胍正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "N,N,N′,N′,N″,N″-hexamethylguanidinine"
+        ],
+        "zh": [
+          "N,N,N′,N′,N″,N″-六甲基胍"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-hydroxysub-azanide",
+      "package": "I01",
+      "smiles": "OCC(=O)[NH-]",
+      "ruleFamily": "hydroxysub-azanide",
+      "split": "dev",
+      "en": {
+        "name": "(2-hydroxyacetyl)azanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77",
+          "IUPAC13-P14.3.4.4",
+          "CCS17-glycolic"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "(hydroxyacetyl)azanide"
+        ],
+        "supplementaryReview": "Initial exact oracle retained. Supplement added only after independent read of omission rule and CCS glycolic entry: C1 already has C=O and S/N, so placing OH there would exceed carbon valence. No omitted required attachment or stereolocant."
+      },
+      "zh": {
+        "name": "(2-羟基乙酰基)胺负离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes",
+          "IUPAC13-P14.3.4.4",
+          "CCS17-glycolic"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "羟基乙酰基胺负离子"
+        ],
+        "supplementaryReview": "Initial exact oracle retained. Supplement added only after independent read of omission rule and CCS glycolic entry: C1 already has C=O and S/N, so placing OH there would exceed carbon valence. No omitted required attachment or stereolocant."
+      },
+      "negativeAnswers": {
+        "en": [
+          "(2-hydroxyacetyl)azanine"
+        ],
+        "zh": [
+          "(2-羟基乙酰基)胺"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-aromatic-azanide",
+      "package": "I01",
+      "smiles": "O=C(c1ccccc1)[NH-]",
+      "ruleFamily": "aromatic-azanide",
+      "split": "dev",
+      "en": {
+        "name": "benzoylazanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "苯甲酰基胺负离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "benzoylazanine"
+        ],
+        "zh": [
+          "苯甲酰基胺"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-propyl-thioate",
+      "package": "I01",
+      "smiles": "CCC(=O)[S-]",
+      "ruleFamily": "propyl-thioate",
+      "split": "dev",
+      "en": {
+        "name": "propanethioate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "丙硫代酸根离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "propanethioic acid"
+        ],
+        "zh": [
+          "丙硫代酸"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-aromatic-thioate",
+      "package": "I01",
+      "smiles": "O=C([S-])c1ccccc1",
+      "ruleFamily": "aromatic-thioate",
+      "split": "dev",
+      "en": {
+        "name": "benzenecarbothioate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "苯硫代甲酸根离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "benzenecarbothioic acid"
+        ],
+        "zh": [
+          "苯硫代甲酸"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-hydroxy-thioate",
+      "package": "I01",
+      "smiles": "OCC(=O)[S-]",
+      "ruleFamily": "hydroxy-thioate",
+      "split": "dev",
+      "en": {
+        "name": "2-hydroxyethanethioate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77",
+          "IUPAC13-P14.3.4.4",
+          "CCS17-glycolic"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "hydroxyethanethioate"
+        ],
+        "supplementaryReview": "Initial exact oracle retained. Supplement added only after independent read of omission rule and CCS glycolic entry: C1 already has C=O and S/N, so placing OH there would exceed carbon valence. No omitted required attachment or stereolocant."
+      },
+      "zh": {
+        "name": "2-羟基乙硫代酸根离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes",
+          "IUPAC13-P14.3.4.4",
+          "CCS17-glycolic"
+        ],
+        "claimPIN": false,
+        "acceptedAlternatives": [
+          "羟基乙硫代酸根离子"
+        ],
+        "supplementaryReview": "Initial exact oracle retained. Supplement added only after independent read of omission rule and CCS glycolic entry: C1 already has C=O and S/N, so placing OH there would exceed carbon valence. No omitted required attachment or stereolocant."
+      },
+      "negativeAnswers": {
+        "en": [
+          "2-hydroxyethanethioic acid"
+        ],
+        "zh": [
+          "2-羟基乙硫代酸"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-diazonium-para",
+      "package": "I01",
+      "smiles": "Cc1ccc([N+]#N)cc1",
+      "ruleFamily": "diazonium-para",
+      "split": "dev",
+      "en": {
+        "name": "4-methylbenzenediazonium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "4-甲基苯重氮正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "4-methylbenzenediazonine"
+        ],
+        "zh": [
+          "4-甲基苯重氮"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I01-diazonium-chloride",
+      "package": "I01",
+      "smiles": "c1ccccc1[N+]#N.[Cl-]",
+      "ruleFamily": "diazonium-chloride",
+      "split": "dev",
+      "en": {
+        "name": "benzenediazonium chloride",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "氯化苯重氮盐",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "benzenediazonine chlorine"
+        ],
+        "zh": [
+          "氯化苯重氮"
+        ]
+      },
+      "population": "formal"
+    },
+    {
+      "id": "I01-thioate-sodium",
+      "package": "I01",
+      "smiles": "CC(=O)[S-].[Na+]",
+      "ruleFamily": "thioate-sodium",
+      "split": "dev",
+      "en": {
+        "name": "sodium ethanethioate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P82",
+          "IUPAC13-P77"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "乙硫代酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "CCS17-ions",
+          "CCS17-thio",
+          "CCS17-isotopes"
+        ],
+        "claimPIN": false
+      },
+      "negativeAnswers": {
+        "en": [
+          "sodium ethanoate",
+          "potassium ethanethioate"
+        ],
+        "zh": [
+          "乙酸钠",
+          "乙硫代酸钾"
+        ]
+      },
+      "population": "formal",
+      "negativeAnswerErratum": {
+        "originalNegativeAnswers": {
+          "en": [
+            "sodine ethanethioic acid"
+          ],
+          "zh": []
+        },
+        "reason": "Original English bad answer contained a misspelling and Chinese had no chemical wrong-answer check. Independently replace with real alternative structures: O instead of S in the acid anion, or K instead of Na cation. Positive expectations and formal roles are unchanged.",
+        "independentSourceRefs": [
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-thio"
+        ]
+      }
+    },
+    {
+      "id": "I01-mixed-guanidinium-locants",
+      "package": "I01",
+      "population": "coverage",
+      "smiles": "CCNC(=[NH2+])N(C)C",
+      "ruleFamily": "mixed-N-prefix-lowest-total-set",
+      "en": {
+        "name": "N′-ethyl-N,N-dimethylguanidinium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P14.3.5",
+          "CCS17-ions"
+        ]
+      },
+      "zh": {
+        "name": "N′-乙基-N,N-二甲基胍正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "claimPIN": false,
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P14.3.5",
+          "CCS17-ions"
+        ]
+      },
+      "negativeAnswers": {
+        "en": [
+          "N-ethyl-N′,N′-dimethylguanidinium"
+        ],
+        "zh": [
+          "N-乙基-N′,N′-二甲基胍正离子"
+        ]
+      }
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "I01-OS-crosslink",
+      "smiles": "C1C[OH+]1",
+      "reason": "ring closure cannot be separated into independent mononuclear substituents"
+    },
+    {
+      "id": "I01-N-minus-nonamidic",
+      "smiles": "C[NH-]",
+      "reason": "alkyl-only amide anion outside this amidic extension"
+    },
+    {
+      "id": "I01-dication",
+      "smiles": "C[OH+]CC[OH+]C",
+      "reason": "two new ionic centers not a one-center package"
+    },
+    {
+      "id": "I01-diazonium-N-oxide",
+      "smiles": "O[N+]#N",
+      "reason": "diazonium carbon-parent attachment required"
+    }
+  ]
+}

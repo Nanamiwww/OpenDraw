@@ -1,0 +1,191 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 11,
+  "atoms": [
+    {
+      "el": "Na",
+      "charge": 1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 23.570674357853843,
+      "y": 0.45735999999999954,
+      "id": 1,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -23.055474357853843,
+      "y": -10.342877607841087,
+      "id": 2,
+      "rec": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -10.584800000000001,
+      "y": -3.142719202613696,
+      "id": 3,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -10.584800000000001,
+      "y": 11.257597607841088,
+      "id": 4,
+      "rec": 1
+    },
+    {
+      "el": "O",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 1.885874357853842,
+      "y": -10.342877607841087,
+      "id": 5,
+      "rec": 1
+    }
+  ],
+  "bonds": [
+    {
+      "id": 6,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 7,
+      "a": 3,
+      "b": 4,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 8,
+      "a": 3,
+      "b": 5,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "en",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "src": {
+          "key": "7e5257c9ace19dcd",
+          "topo": "067e3bb586b379f1",
+          "geo": "488bdcb81aee8d83",
+          "smi": "O=C([O-])O.[Na+]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 5,
+        "eng": "OpenDraw 1.0.26"
+      },
+      "x": 0,
+      "y": 24.87759760784109,
+      "text": "sodium hydrogen carbonate",
+      "id": 9
+    },
+    {
+      "size": null,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "gen": {
+        "lang": "zh",
+        "atoms": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "src": {
+          "key": "7e5257c9ace19dcd",
+          "topo": "067e3bb586b379f1",
+          "geo": "488bdcb81aee8d83",
+          "smi": "O=C([O-])O.[Na+]",
+          "rd": "id2/2023.09.2"
+        },
+        "ver": 5,
+        "eng": "OpenDraw 1.0.26"
+      },
+      "x": 0,
+      "y": 38.92759860784109,
+      "text": "碳酸氢钠",
+      "id": 10
+    }
+  ],
+  "arrows": [],
+  "records": [
+    {
+      "id": 1,
+      "name": "",
+      "props": []
+    }
+  ],
+  "checks": []
+}

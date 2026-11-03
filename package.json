@@ -1,0 +1,15 @@
+{
+  "name": "opendraw-development",
+  "version": "1.0.39",
+  "private": true,
+  "license": "MIT",
+  "description": "Development tests for the Windows OpenDraw editor",
+  "scripts": {
+    "test": "node tools/test_naming.mjs",
+    "test:mass": "node tools/test_masses.mjs",
+    "test:templates": "node tools/test_template_atoms.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

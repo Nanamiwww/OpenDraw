@@ -1,0 +1,11 @@
+{
+ "schemaVersion":1,
+ "provenance":"Independent rule-derived examples before F03 tuning, using IUPAC P-66.3/P-68.3.1.2 and P-65.6.3.1.1; CCS2017 printed pp.209-210,244-245 (PDF235-236,270-271) and chapter1 functional replacement. Required structures on pp209-210 visually checked.",
+ "cases":[
+  {"id":"F03-carbonic-dihydrazide","smiles":"NNC(=O)NN","en":"hydrazinecarbohydrazide","zh":"肼甲酰肼","bad":["hydrazinecarboxamide","hydrazinecarbothiohydrazide"],"badZh":["氨基脲","肼甲酰胺"],"family":"two-hydrazino-carbonyl"},
+  {"id":"F03-thio-dihydrazide","smiles":"NNC(=S)NN","en":"hydrazinecarbothiohydrazide","zh":"肼硫代甲酰肼","zh_alt":["硫代均二氨基脲"],"bad":["hydrazinecarbohydrazide","hydrazinecarbothioamide"],"badZh":["均二氨基脲","氨基硫脲"],"family":"two-hydrazino-thiocarbonyl"},
+  {"id":"F03-hydroxy-hydrazide","smiles":"CC(=O)NNO","en":"N′-hydroxyacetohydrazide","zh":"N′-羟基乙酰肼","bad":["N-hydroxyacetohydrazide","N′-hydroxyethanimidamide"],"badZh":["N-羟基乙酰肼","N′-羟基丙酰肼"],"family":"N-hydroxy-hydrazide"},
+  {"id":"F03-hydroxy-hydrazine","smiles":"CNNO","en":"1-hydroxy-2-methylhydrazine","zh":"1-羟基-2-甲基肼","bad":["1-hydroxy-1-methylhydrazine","1-hydroxy-2-ethylhydrazine"],"badZh":["1-羟基-1-甲基肼","羟胺"],"family":"N-hydroxy-hydrazine"},
+  {"id":"F03-O-acyl-hydrazine","smiles":"CC(=O)ONN","en":"1-(hydrazinyloxy)ethan-1-one","zh":"1-(肼氧基)乙-1-酮","bad":["acetohydrazide","1-(aminooxy)ethan-1-one"],"badZh":["乙酰肼","1-(氨基氧基)乙-1-酮"],"family":"O-acyl-hydrazine","proof":"P65.6.3.1.1 excludes acyclic N from traditional pseudoester parents; pseudoketone with the hydrazinyloxy prefix. CCS2017 uses the corresponding ketone and oxy prefix construction (no arbitrary relocation of the O atom)."}
+ ]
+}

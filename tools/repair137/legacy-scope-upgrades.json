@@ -1,0 +1,13 @@
+{
+ "basis":"CCS2017 5.3.3 printed159 and 6.5.4 printed229-231; IUPAC P73.3.1. Historical test tables remain unchanged; these are explicit newly enabled names, never accept-any-name overrides.",
+ "rows":[
+  {"smiles":"CCCCCCCCCCC1CC1","zh":"1-环丙基癸烷"},
+  {"smiles":"CCCCCCCCCCOc1ccccc1","zh":"1-苯氧基癸烷"},
+  {"smiles":"CCCCCCCCc1ccccc1","zh":"1-苯基辛烷"},
+  {"smiles":"CC(=O)OCOC=O","zh":"乙酸[(甲酰氧基)甲基]酯"},
+  {"smiles":"CC(=O)Oc1ccc(cc1)OC(=O)C(Cl)Cl","zh":"二氯乙酸[4-(乙酰氧基)苯基]酯"},
+  {"smiles":"CCC(=O)OCC(COC(C)=O)OC(C)=O","zh":"丙酸[2,3-二(乙酰氧基)丙基]酯"},
+  {"smiles":"CCCCCCCCCCCCCCCC(=O)OCC(OC(C)=O)COC(=O)CCCCCCC/C=C\\CCCCCCCC","zh":"(9Z)-十八碳-9-烯酸[2-(乙酰氧基)-3-(十六酰氧基)丙基]酯"},
+  {"smiles":"c1ccc2cccc[n+]2c1","en":"4a-azonianaphthalene","zh":"4a-氮正离子杂萘"}
+ ]
+}

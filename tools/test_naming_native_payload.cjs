@@ -1,0 +1,90 @@
+// Real frontend -> Go in-memory IStorage -> real frontend reload contract.
+// Headless local browser only. No Office, clipboard, registry or native GUI.
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),crypto=require('crypto');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const mode=process.argv[2],out=process.argv[3]&&path.resolve(process.argv[3]),returned=process.argv[4]&&path.resolve(process.argv[4]);
+if(!['capture','reload'].includes(mode)||!out)throw Error('Usage: node test_naming_native_payload.cjs capture|reload <new-output-directory> [go-roundtrip.json]');
+if(fs.existsSync(out))throw Error('Existing output protected: '+out);
+fs.mkdirSync(out,{recursive:true});
+const root=path.resolve(__dirname,'../frontend/dist'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const extraOraclePath=path.resolve(__dirname,'../testdata/ole/naming-major-extra-independent-gold.json'),extraOracleBytes=fs.readFileSync(extraOraclePath),extraOracle=JSON.parse(extraOracleBytes);
+assert.equal(extraOracle.schema,1);
+assert.deepEqual(extraOracle.rows.map(c=>c.id),['P3-central-monoester','diphosphate-explicit31P','mixed-two-P-retained-PH1']);
+const cases=[
+ ...['O','N'].flatMap(bridge=>['S','R'].map(st=>({id:`138-${bridge}-${st}`,smiles:`C12C=CC(C3=CC=CC=C13)[C${st==='S'?'@':'@@'}H](F)${bridge}2`,en:`(9${st})-9-fluoro-1,4-dihydro-1,4-(${bridge==='O'?'epoxy':'azano'}methano)naphthalene`,zh:`(9${st})-9-氟-1,4-二氢-1,4-(${bridge==='O'?'氧':'亚氨'}甲叉基)萘`}))),
+ {id:'137-BN-core',smiles:'C1=C2C=CC=[N+]2[B-](F)(F)n2cccc12',en:'4,4-difluoro-4H-3a-azonia-4a-aza-4-boranuida-s-indacene',zh:'4,4-二氟-4H-3a-氮正离子杂-4a-氮杂-4-硼烷负离子杂-s-二环戊熳并苯'},
+ {id:'137-thiohydrazide',smiles:'O=C(N)NNC(=S)NN',en:'2-hydrazinecarbothioylhydrazine-1-carboxamide',zh:'2-(肼基硫羰基)肼-1-甲酰胺'},
+ {id:'137-new-spiro-pair',smiles:'c1ccc2c(c1)Oc1ccccc1C21c2ccccc2-c2ccccc21',en:'spiro[fluorene-9,9′-xanthene]',zh:'螺[芴-9,9′-呫吨]'},
+ {id:'ester-O',smiles:'CC(=O)[18O]C',en:'¹⁸O-methyl ethan(¹⁸O₁)oate',zh:'乙(¹⁸O₁)酸-¹⁸O-甲酯'},
+ {id:'P-C-stereo',smiles:'C[C@H](O)[P@](=O)(C)c1ccccc1',en:'(S)-[(1R)-1-hydroxyethyl](methyl)(phenyl)-λ⁵-phosphanone',zh:'(S)-[(1R)-1-羟基乙基](甲基)(苯基)-λ⁵-磷烷酮'},
+ {id:'compound-N-locants',smiles:'CNC(NC)CC',en:'N¹,N′¹-dimethylpropane-1,1-diamine',zh:'N¹,N′¹-二甲基丙-1,1-二胺'},
+ {id:'inorganic-13CN',smiles:'[Na+].[13C-]#N',en:'sodium (¹³C)cyanide',zh:'(¹³C)氰化钠'},
+ // Gold read from the independent preimplementation F04 review, not the
+ // product result. Chinese CCS N-parent expression is not an English alias.
+ {id:'F04-CN-Nparent',smiles:'CN(C)S(=O)(=O)NC',en:'N,N,N′-trimethylsulfuric diamide',zh:'二甲基[(甲基氨基)二氧亚基-λ⁶-硫烷基]氮烷'},
+ // Independently frozen before the new product implementation/capture.
+ // Source hashes, exact H/isotope consumption and source clauses travel
+ // with the delivered harness; they are not inferred from generated names.
+ ...extraOracle.rows,
+ ...JSON.parse(fs.readFileSync(path.resolve(__dirname,'repair135/naming-reference-current.json'))).cases.filter(r=>['A-mono-hydroxy-Na','A-di-base-K','B-iso-lactam-base','C-acid-O18-hydroxy','C-phosphate-repeat'].includes(r.id)),
+ ...JSON.parse(fs.readFileSync(path.resolve(__dirname,'repair132/fixtures/fluorescein-matrix.json'))).filter(r=>['fluorescein','carbonyl18O'].includes(r.id))
+];
+// Include every local module used by naming, model, drawing and payload
+// preparation, including the newly split ion/PB/ring rules. A six-file
+// subset would let a changed imported naming module reuse stale evidence.
+const sourceHashes=()=>Object.fromEntries(fs.readdirSync(path.join(root,'js')).filter(f=>f.endsWith('.js')).sort().map(f=>[f,sha(fs.readFileSync(path.join(root,'js',f)))]));
+const result={scope:'B + Windows Go in-memory OLE, not a native EXE or Office acceptance. Inputs captured from actual App.generateNames and App.embedPayload. All nonlocal browser requests blocked.',mode,expectedProduct:{version:'1.0.39',rule:14},bridgeScope:'Session/EditSeq transport encoding is intercepted separately; no host activation or native clipboard.',independentExtraGold:{file:'testdata/ole/naming-major-extra-independent-gold.json',sha256:sha(extraOracleBytes),cases:extraOracle.rows},sourceHashes:sourceHashes(),rows:[],errors:[]};
+let browser,context,server,origin;
+(async()=>{
+ server=http.createServer((req,res)=>{const url=new URL(req.url,'http://local'),f=path.resolve(root,decodeURIComponent(url.pathname).replace(/^\/+/, '')||'index.html');if(!f.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.wasm')?'application/wasm':f.endsWith('.css')?'text/css':'text/html');res.end(b);});});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
+ browser=await chromium.launch({channel:'msedge',headless:true,chromiumSandbox:true,args:['--disable-gpu','--no-first-run']});
+ context=await browser.newContext({viewport:{width:1280,height:850}});
+ await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+ await context.addInitScript(()=>{window.go={main:{App:{EmbedState:async()=>({Active:false}),GetStartupFile:async()=>null,OfficeDiagState:async()=>({}),SetDirty:()=>{}}}};});
+ const page=await context.newPage();page.on('pageerror',e=>result.errors.push(e.message));await page.goto(origin);await page.waitForFunction(()=>window.__app?.ui?.toolButtons?.length);
+ if(mode==='capture'){
+  for(const c of cases){
+   const row=await page.evaluate(async c=>{
+    const {Doc}=await import('./js/model.js'),io=await import('./js/io.js'),rd=await import('./js/rdkit.js');await rd.loadRDKit('lib/');
+    const d=new Doc();io.addMolToDoc(d,io.smilesToMol(c.smiles),{});__app.replaceDoc(d);__app.editor.selectAll();
+    const enStatus=await __app.generateNames('en');__app.editor.selectAll();const zhStatus=await __app.generateNames('zh');
+    const generated=[...d.texts.values()].filter(t=>t.gen),payload=__app.embedPayload();
+    if(!payload)throw Error('actual embedPayload failed');
+    let binary='';for(const b of payload.emf)binary+=String.fromCharCode(b);
+    const {backend}=await import('./js/backend.js');const bridge=[];
+    window.go.main.App.EmbedSync=async p=>bridge.push({kind:'sync',request:p});window.go.main.App.EmbedUpdate=async p=>bridge.push({kind:'update',request:p});
+    await backend.embedSync(payload.json,payload.emf,'memory-capture-'+c.id,__app.editSeq);await backend.embedUpdate(payload.json,payload.emf,'memory-capture-'+c.id,__app.editSeq);
+    return {id:c.id,smiles:c.smiles,enStatus,zhStatus,names:generated.map(t=>({text:t.text,lang:t.gen.lang,source:t.gen.src,version:t.gen.ver,engine:t.gen.eng})),json:payload.json,emfBase64:btoa(binary),bridge};
+   },c);
+   assert.equal(row.enStatus,'done');assert.equal(row.zhStatus,'done');assert.equal(row.names.length,2);
+   assert(row.names.some(n=>n.text===c.en));assert(row.names.some(n=>n.text===c.zh));
+   assert(row.names.every(n=>n.source?.key&&n.source?.topo&&n.source?.geo&&n.source?.smi));
+   assert(row.names.every(n=>n.version===14&&n.engine==='OpenDraw 1.0.39'));
+   assert.equal(row.bridge.length,2);assert(row.bridge.every(b=>b.request.Session==='memory-capture-'+c.id&&Number.isSafeInteger(b.request.EditSeq)&&b.request.Doc===row.json&&b.request.EMF===row.emfBase64));
+   row.jsonSHA256=sha(row.json);row.emfSHA256=sha(Buffer.from(row.emfBase64,'base64'));result.rows.push(row);
+  }
+ }else{
+  if(!returned)throw Error('reload requires actual Go roundtrip JSON');
+  const native=JSON.parse(fs.readFileSync(returned,'utf8'));assert.equal(native.scope,'Windows Go in-memory IStorage roundtrip from captured actual frontend payload');
+  for(const r of native.rows){
+   const c=cases.find(c=>c.id===r.id);assert(c,'unknown Go roundtrip case');
+   assert.equal(sha(r.json),r.jsonSHA256,'native document bytes changed');
+   const reloaded=await page.evaluate(async row=>{
+    const {Doc}=await import('./js/model.js'),{nameStale}=await import('./js/identity.js'),{backend}=await import('./js/backend.js');
+    // Exercise actual embedded loading, with native operations intercepted.
+    backend.embedReady=()=>{};backend.embedClose=async()=>{};backend.embedDone=()=>{};
+    __app.startEmbedded({Active:true,Doc:row.json,Session:'memory-reload-131-'+row.id,HostApp:'PowerPoint',HostDoc:'isolated-memory-contract.pptx'});
+    const d=__app.doc,canonical=Doc.fromJSON(JSON.parse(row.json));
+    const names=[...d.texts.values()].filter(t=>t.gen).map(t=>({text:t.text,stale:nameStale(d,t),source:t.gen.src}));
+    return {id:row.id,names,sameSanitizedDocument:JSON.stringify(d.toJSON())===JSON.stringify(canonical.toJSON()),json:d.toJSON()};
+   },r);
+   assert(reloaded.sameSanitizedDocument);assert.equal(reloaded.names.length,2);assert(reloaded.names.some(n=>n.text===c.en));assert(reloaded.names.some(n=>n.text===c.zh));assert(reloaded.names.every(n=>!n.stale));
+   result.rows.push(reloaded);
+  }
+  assert.equal(result.rows.length,cases.length);
+ }
+ result.sourceHashesAfter=sourceHashes();result.sourceChanged=Object.keys(result.sourceHashes).filter(k=>result.sourceHashes[k]!==result.sourceHashesAfter[k]);assert.deepEqual(result.sourceChanged,[]);
+ assert.equal(result.errors.length,0);fs.writeFileSync(path.join(out,mode==='capture'?'frontend-payload.json':'frontend-reload-results.json'),JSON.stringify(result,null,2));
+ console.log(JSON.stringify({mode,structures:result.rows.length,pageErrors:result.errors.length,scope:result.scope}));
+})().catch(e=>{result.error=e.stack;fs.writeFileSync(path.join(out,'failure.json'),JSON.stringify(result,null,2));console.error(e.stack);process.exitCode=1;}).finally(async()=>{await context?.close();await browser?.close();await new Promise(r=>server?.close(r));});

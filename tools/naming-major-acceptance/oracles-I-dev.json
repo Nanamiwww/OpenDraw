@@ -1,0 +1,1986 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "I01/I02/I03 dev completion; exact targets and adjacent controls/rejects, model gates remain unfinished until E02 relation schema exists. Independently authored before probing these new rows. No holdout material read.",
+  "sources": {
+    "IUPAC13-P73": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-73.1.1; P-73.1.2.1; P-73.2.2.3",
+      "read": true
+    },
+    "IUPAC13-P72": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-72.2.2.2.3-4",
+      "read": true
+    },
+    "CCS17-ions": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "6.7.2-3; 6.1.3.3",
+      "printedPages": [
+        176,
+        263,
+        264,
+        265,
+        267,
+        268
+      ],
+      "pdfPages": [
+        202,
+        289,
+        290,
+        291,
+        293,
+        294
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true
+    },
+    "CCS17-thio": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "5.4; 6.5.4.1",
+      "printedPages": [
+        148,
+        223,
+        228,
+        229
+      ],
+      "pdfPages": [
+        174,
+        249,
+        254,
+        255
+      ],
+      "read": true
+    },
+    "IUPAC13-P82": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P8.html",
+      "clause": "P-82.2.2.1, P-82.2.4, P-82.3",
+      "read": true,
+      "scope": "different isotopic components remain distinct; descriptor belongs to affected word; nuclide order retained"
+    },
+    "IUPAC13-P77": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P7.html",
+      "clause": "P-77.1.1, P-77.2.1, P-77.3.1",
+      "read": true,
+      "scope": "binary ionic component naming"
+    },
+    "CCS17-isotopes": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "9.2.2",
+      "printedPages": [
+        441,
+        442
+      ],
+      "pdfPages": [
+        467,
+        468
+      ],
+      "read": true
+    },
+    "IUPAC13-P14.3.4.4": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clause": "P-14.3.4.4; P-16.5.1",
+      "read": true,
+      "scope": "Exact supplementary alternatives only when no positional isomer can result. No fuzzy locant or bracket stripping."
+    },
+    "CCS17-glycolic": {
+      "edition": "有机化合物命名原则2017",
+      "printedPages": [
+        216
+      ],
+      "pdfPages": [
+        242
+      ],
+      "read": true,
+      "scope": "Printed glycolic acid entry explicitly includes 羟基乙酸; the acyl/anion uses that unambiguous substituted acid portion."
+    },
+    "IUPAC13-P16": {
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P1.html",
+      "clause": "P-16.3.5, P-16.3.6, P-16.5.1.10",
+      "read": true,
+      "scope": "whole-component multiplication and enclosing marks, not merging a component's own numeric prefix"
+    },
+    "CCS17-salts": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "6.2.6; 6.5.4.1-2",
+      "printedPages": [
+        184,
+        185,
+        228,
+        229,
+        230
+      ],
+      "pdfPages": [
+        210,
+        211,
+        254,
+        255,
+        256
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true,
+      "visualCheckedPdfPages": [
+        211,
+        255
+      ],
+      "scope": "Chinese anion-first order; organic cation names; stoichiometry and English alphabetical cation order; partial-ester acid/cation/organyl order"
+    },
+    "CCS17-isotope": {
+      "edition": "有机化合物命名原则2017",
+      "clause": "9.2.2",
+      "printedPages": [
+        441,
+        442
+      ],
+      "pdfPages": [
+        467,
+        468
+      ],
+      "pdfSha256": "5c0d4798a42c231d1b65174d4485a5db1685256b86d16378b8d9788473830981",
+      "read": true,
+      "visualCheckedPdfPages": [
+        467
+      ],
+      "scope": "isotopic descriptor before affected part with count and needed position retained"
+    },
+    "I-dev-controls": {
+      "origin": "tools/test_naming.mjs existing fixed independent expected names; primary-source ion and salt derivations rechecked against IUPAC P72/P73/P77 and CCS2017 6.7,6.2.6,6.5.4",
+      "scope": "Existing controls retain verified names rather than using current engine output as an oracle. Clean 1.0.27 baseline determines the role."
+    }
+  },
+  "rows": [
+    {
+      "id": "I01-control-alkyl-aminium",
+      "package": "I01",
+      "smiles": "CC[N+](C)(C)C",
+      "ruleFamily": "I01-control-alkyl-aminium",
+      "en": {
+        "name": "N,N,N-trimethylethanaminium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "乙基(三甲基)铵",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "N,N,N-trimethylethanaminium chloride"
+        ],
+        "zh": [
+          "乙基(三甲基)铵钠"
+        ]
+      }
+    },
+    {
+      "id": "I01-control-N-methylpyridinium",
+      "package": "I01",
+      "smiles": "C[n+]1ccccc1",
+      "ruleFamily": "I01-control-N-methylpyridinium",
+      "en": {
+        "name": "1-methylpyridin-1-ium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-甲基吡啶-1-正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "1-methylpyridin-1-ium chloride"
+        ],
+        "zh": [
+          "1-甲基吡啶-1-正离子钠"
+        ]
+      }
+    },
+    {
+      "id": "I01-control-pyridinium",
+      "package": "I01",
+      "smiles": "c1cc[nH+]cc1",
+      "ruleFamily": "I01-control-pyridinium",
+      "en": {
+        "name": "pyridin-1-ium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "吡啶-1-正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "pyridin-1-ium chloride"
+        ],
+        "zh": [
+          "吡啶-1-正离子钠"
+        ]
+      }
+    },
+    {
+      "id": "I01-control-ring-amidinium",
+      "package": "I01",
+      "smiles": "CCn1cc[n+](C)c1",
+      "ruleFamily": "I01-control-ring-amidinium",
+      "en": {
+        "name": "1-ethyl-3-methyl-1H-imidazol-3-ium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1-乙基-3-甲基-1H-咪唑-3-正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "1-ethyl-3-methyl-1H-imidazol-3-ium chloride"
+        ],
+        "zh": [
+          "1-乙基-3-甲基-1H-咪唑-3-正离子钠"
+        ]
+      }
+    },
+    {
+      "id": "I01-control-piperidinium",
+      "package": "I01",
+      "smiles": "C1CC[N+](C)(C)CC1",
+      "ruleFamily": "I01-control-piperidinium",
+      "en": {
+        "name": "1,1-dimethylpiperidin-1-ium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "1,1-二甲基哌啶-1-正离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "1,1-dimethylpiperidin-1-ium chloride"
+        ],
+        "zh": [
+          "1,1-二甲基哌啶-1-正离子钠"
+        ]
+      }
+    },
+    {
+      "id": "I01-control-iminium",
+      "package": "I01",
+      "smiles": "CC=[NH+]C",
+      "ruleFamily": "I01-control-iminium",
+      "en": {
+        "name": "N-methylethaniminium",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "N-甲基乙烷亚铵",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "N-methylethaniminium chloride"
+        ],
+        "zh": [
+          "N-甲基乙烷亚铵钠"
+        ]
+      }
+    },
+    {
+      "id": "I01-control-propanolate",
+      "package": "I01",
+      "smiles": "CC(C)[O-]",
+      "ruleFamily": "I01-control-propanolate",
+      "en": {
+        "name": "propan-2-olate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "丙-2-醇根离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "propan-2-olate chloride"
+        ],
+        "zh": [
+          "丙-2-醇根离子钠"
+        ]
+      }
+    },
+    {
+      "id": "I01-control-benzenesulfonate",
+      "package": "I01",
+      "smiles": "[O-]S(=O)(=O)c1ccccc1",
+      "ruleFamily": "I01-control-benzenesulfonate",
+      "en": {
+        "name": "benzenesulfonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "苯磺酸根离子",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "benzenesulfonate chloride"
+        ],
+        "zh": [
+          "苯磺酸根离子钠"
+        ]
+      }
+    },
+    {
+      "id": "I01-reject-carbanion",
+      "package": "I01",
+      "smiles": "C[CH2-]",
+      "ruleFamily": "I01-reject-carbanion",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "general carbon anion outside amidic N− scope"
+    },
+    {
+      "id": "I01-reject-carbocation",
+      "package": "I01",
+      "smiles": "C[CH2+]",
+      "ruleFamily": "I01-reject-carbocation",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "general carbon cation outside specified heteroatom families"
+    },
+    {
+      "id": "I01-reject-radical",
+      "package": "I01",
+      "smiles": "[CH2]C",
+      "ruleFamily": "I01-reject-radical",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "radical ions/radicals not silently named as closed-shell structures"
+    },
+    {
+      "id": "I01-reject-coordination-metal",
+      "package": "I01",
+      "smiles": "C[Fe]C",
+      "ruleFamily": "I01-reject-coordination-metal",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "metal bonding outside organic substitutive model"
+    },
+    {
+      "id": "I01-reject-nonamidic-N",
+      "package": "I01",
+      "smiles": "C[NH-]",
+      "ruleFamily": "I01-reject-nonamidic-N",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "alkyl-only N− outside this package"
+    },
+    {
+      "id": "I01-reject-two-onium",
+      "package": "I01",
+      "smiles": "C[OH+]CC[OH+]C",
+      "ruleFamily": "I01-reject-two-onium",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "two O+ centers outside one-center grammar"
+    },
+    {
+      "id": "I01-reject-diazo-O-link",
+      "package": "I01",
+      "smiles": "O[N+]#N",
+      "ruleFamily": "I01-reject-diazo-O-link",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "no carbon parent attached to diazonium N"
+    },
+    {
+      "id": "I01-reject-long-N-chain",
+      "package": "I01",
+      "smiles": "C[NH2+]NN",
+      "ruleFamily": "I01-reject-long-N-chain",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "more than two linked N atoms outside simple hydrazinium"
+    },
+    {
+      "id": "I01-reject-two-amidinium",
+      "package": "I01",
+      "smiles": "NC(=[NH2+])C(=[NH2+])N",
+      "ruleFamily": "I01-reject-two-amidinium",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "two amidinium centers outside one-center grammar"
+    },
+    {
+      "id": "I03-Ca-N15-nitrate",
+      "package": "I03",
+      "smiles": "[Ca+2].[O-][15N+](=O)[O-].[O-][15N+](=O)[O-]",
+      "ruleFamily": "I03-Ca-N15-nitrate",
+      "en": {
+        "name": "calcium bis[(¹⁵N)nitrate]",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "二[(¹⁵N)硝酸]钙",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "calcium bis[(¹⁵N)nitrate] chloride"
+        ],
+        "zh": [
+          "二[(¹⁵N)硝酸]钙钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-K-C13-HCO3",
+      "package": "I03",
+      "smiles": "[K+].[O-][13C](=O)O",
+      "ruleFamily": "I03-K-C13-HCO3",
+      "en": {
+        "name": "potassium hydrogen (¹³C)carbonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "(¹³C)碳酸氢钾",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "potassium hydrogen (¹³C)carbonate chloride"
+        ],
+        "zh": [
+          "(¹³C)碳酸氢钾钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-Na2-S34-sulfate",
+      "package": "I03",
+      "smiles": "[Na+].[Na+].[O-][34S](=O)(=O)[O-]",
+      "ruleFamily": "I03-Na2-S34-sulfate",
+      "en": {
+        "name": "disodium (³⁴S)sulfate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "(³⁴S)硫酸二钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "disodium (³⁴S)sulfate chloride"
+        ],
+        "zh": [
+          "(³⁴S)硫酸二钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-control-NaCN",
+      "package": "I03",
+      "smiles": "[Na+].[C-]#N",
+      "ruleFamily": "I03-control-NaCN",
+      "en": {
+        "name": "sodium cyanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "氰化钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "sodium cyanide chloride"
+        ],
+        "zh": [
+          "氰化钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-control-NaNO3",
+      "package": "I03",
+      "smiles": "[Na+].[O-][N+](=O)[O-]",
+      "ruleFamily": "I03-control-NaNO3",
+      "en": {
+        "name": "sodium nitrate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "硝酸钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "sodium nitrate chloride"
+        ],
+        "zh": [
+          "硝酸钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-control-NaHCO3",
+      "package": "I03",
+      "smiles": "[Na+].[O-]C(=O)O",
+      "ruleFamily": "I03-control-NaHCO3",
+      "en": {
+        "name": "sodium hydrogen carbonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "碳酸氢钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "sodium hydrogen carbonate chloride"
+        ],
+        "zh": [
+          "碳酸氢钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-control-Na2CO3",
+      "package": "I03",
+      "smiles": "[Na+].[Na+].[O-]C(=O)[O-]",
+      "ruleFamily": "I03-control-Na2CO3",
+      "en": {
+        "name": "disodium carbonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "碳酸二钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "disodium carbonate chloride"
+        ],
+        "zh": [
+          "碳酸二钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-control-KSCN",
+      "package": "I03",
+      "smiles": "[K+].[S-]C#N",
+      "ruleFamily": "I03-control-KSCN",
+      "en": {
+        "name": "potassium thiocyanate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "硫氰酸钾",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "potassium thiocyanate chloride"
+        ],
+        "zh": [
+          "硫氰酸钾钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-control-NaOH",
+      "package": "I03",
+      "smiles": "[Na+].[OH-]",
+      "ruleFamily": "I03-control-NaOH",
+      "en": {
+        "name": "sodium hydroxide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "氢氧化钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "sodium hydroxide chloride"
+        ],
+        "zh": [
+          "氢氧化钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-control-K-acetate",
+      "package": "I03",
+      "smiles": "[K+].CC(=O)[O-]",
+      "ruleFamily": "I03-control-K-acetate",
+      "en": {
+        "name": "potassium acetate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "乙酸钾",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "potassium acetate chloride"
+        ],
+        "zh": [
+          "乙酸钾钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-control-ammonium-Br",
+      "package": "I03",
+      "smiles": "[NH4+].[Br-]",
+      "ruleFamily": "I03-control-ammonium-Br",
+      "en": {
+        "name": "ammonium bromide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "溴化铵",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "ammonium bromide chloride"
+        ],
+        "zh": [
+          "溴化铵钠"
+        ]
+      }
+    },
+    {
+      "id": "I03-reject-OO-nitrate",
+      "package": "I03",
+      "smiles": "[Na+].[O-]ON=O",
+      "ruleFamily": "I03-reject-OO-nitrate",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "O-O connectivity is not nitrate"
+    },
+    {
+      "id": "I03-reject-OO-carbonate",
+      "package": "I03",
+      "smiles": "[Na+].[Na+].[O-]O[C-]=O",
+      "ruleFamily": "I03-reject-OO-carbonate",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "O-O connectivity is not carbonate"
+    },
+    {
+      "id": "I03-reject-SCN-N-middle",
+      "package": "I03",
+      "smiles": "[Na+].[S-][N+]#[C-]",
+      "ruleFamily": "I03-reject-SCN-N-middle",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "middle N changes thiocyanate connectivity"
+    },
+    {
+      "id": "I03-reject-unbalanced-bicarbonate",
+      "package": "I03",
+      "smiles": "[Na+].[Na+].O=C([O-])O",
+      "ruleFamily": "I03-reject-unbalanced-bicarbonate",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "incorrect formal charge sum"
+    },
+    {
+      "id": "I03-reject-protonated-CN",
+      "package": "I03",
+      "smiles": "[Na+].[C-]#[NH+]",
+      "ruleFamily": "I03-reject-protonated-CN",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "protonation changes known cyanide graph and net charge"
+    },
+    {
+      "id": "I03-reject-nitrite",
+      "package": "I03",
+      "smiles": "[Na+].[O-]N=O",
+      "ruleFamily": "I03-reject-nitrite",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "nitrite graph not among accepted inorganic-ion templates"
+    },
+    {
+      "id": "I03-reject-selenocyanate",
+      "package": "I03",
+      "smiles": "[Na+].[Se-]C#N",
+      "ruleFamily": "I03-reject-selenocyanate",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "unimplemented element/ion template"
+    },
+    {
+      "id": "I03-reject-thiosulfate",
+      "package": "I03",
+      "smiles": "[Na+].[Na+].[O-]S(=O)(=O)[S-]",
+      "ruleFamily": "I03-reject-thiosulfate",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "not general inorganic naming; no accepted template"
+    },
+    {
+      "id": "I02-two-cations-two-labelled-CN",
+      "package": "I02",
+      "smiles": "[K+].[Na+].[13C-]#N.[C-]#[15N]",
+      "ruleFamily": "I02-two-cations-two-labelled-CN",
+      "en": {
+        "name": "potassium sodium (¹³C)cyanide (¹⁵N)cyanide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "(¹³C)氰化(¹⁵N)氰化钾钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "potassium sodium (¹³C)cyanide (¹⁵N)cyanide chloride"
+        ],
+        "zh": [
+          "(¹³C)氰化(¹⁵N)氰化钾钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-CaNa-C13-carbonate-Cl",
+      "package": "I02",
+      "smiles": "[Ca+2].[Na+].[O-][13C](=O)[O-].[Cl-]",
+      "ruleFamily": "I02-CaNa-C13-carbonate-Cl",
+      "en": {
+        "name": "calcium sodium (¹³C)carbonate chloride",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "(¹³C)碳酸氯化钙钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "calcium sodium (¹³C)carbonate chloride chloride"
+        ],
+        "zh": [
+          "(¹³C)碳酸氯化钙钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-Na22-tma-N15-nitrate-Cl",
+      "package": "I02",
+      "smiles": "[22Na+].C[N+](C)(C)C.[O-][15N+](=O)[O-].[Cl-]",
+      "ruleFamily": "I02-Na22-tma-N15-nitrate-Cl",
+      "en": {
+        "name": "(²²Na)sodium N,N,N-trimethylmethanaminium chloride (¹⁵N)nitrate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "氯化(¹⁵N)硝酸(²²Na)钠四甲基铵",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "(²²Na)sodium N,N,N-trimethylmethanaminium chloride (¹⁵N)nitrate chloride"
+        ],
+        "zh": [
+          "氯化(¹⁵N)硝酸(²²Na)钠四甲基铵钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-methylaminium2-S34-SCN",
+      "package": "I02",
+      "smiles": "C[NH3+].C[NH3+].[34S-]C#N.[34S-]C#N",
+      "ruleFamily": "I02-methylaminium2-S34-SCN",
+      "en": {
+        "name": "bis(methanaminium) bis[(³⁴S)thiocyanate]",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "二[(³⁴S)硫氰酸]二(甲铵)",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "bis(methanaminium) bis[(³⁴S)thiocyanate] chloride"
+        ],
+        "zh": [
+          "二[(³⁴S)硫氰酸]二(甲铵)钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-ethylaminium2-N15-nitrate",
+      "package": "I02",
+      "smiles": "CC[NH3+].CC[NH3+].[O-][15N+](=O)[O-].[O-][15N+](=O)[O-]",
+      "ruleFamily": "I02-ethylaminium2-N15-nitrate",
+      "en": {
+        "name": "bis(ethanaminium) bis[(¹⁵N)nitrate]",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "二[(¹⁵N)硝酸]二(乙铵)",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "bis(ethanaminium) bis[(¹⁵N)nitrate] chloride"
+        ],
+        "zh": [
+          "二[(¹⁵N)硝酸]二(乙铵)钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-TMA2-C13-carbonate",
+      "package": "I02",
+      "smiles": "C[N+](C)(C)C.C[N+](C)(C)C.[O-][13C](=O)[O-]",
+      "ruleFamily": "I02-TMA2-C13-carbonate",
+      "en": {
+        "name": "bis(N,N,N-trimethylmethanaminium) (¹³C)carbonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "(¹³C)碳酸二(四甲基铵)",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "bis(N,N,N-trimethylmethanaminium) (¹³C)carbonate chloride"
+        ],
+        "zh": [
+          "(¹³C)碳酸二(四甲基铵)钠"
+        ]
+      },
+      "population": "coverage"
+    },
+    {
+      "id": "I02-Na2-DC13-bicarbonate",
+      "package": "I02",
+      "smiles": "[Na+].[Na+].[2H]O[13C](=O)[O-].[2H]O[13C](=O)[O-]",
+      "ruleFamily": "I02-Na2-DC13-bicarbonate",
+      "en": {
+        "name": "disodium bis[(²H)hydrogen (¹³C)carbonate]",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "二[(¹³C)碳酸(²H)氢]二钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "disodium bis[(²H)hydrogen (¹³C)carbonate] chloride"
+        ],
+        "zh": [
+          "二[(¹³C)碳酸(²H)氢]二钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-Na22Na23-N14N15-nitrate",
+      "package": "I02",
+      "smiles": "[22Na+].[23Na+].[O-][14N+](=O)[O-].[O-][15N+](=O)[O-]",
+      "ruleFamily": "I02-Na22Na23-N14N15-nitrate",
+      "en": {
+        "name": "(²²Na)sodium (²³Na)sodium (¹⁴N)nitrate (¹⁵N)nitrate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "(¹⁴N)硝酸(¹⁵N)硝酸(²²Na)钠(²³Na)钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "(²²Na)sodium (²³Na)sodium (¹⁴N)nitrate (¹⁵N)nitrate chloride"
+        ],
+        "zh": [
+          "(¹⁴N)硝酸(¹⁵N)硝酸(²²Na)钠(²³Na)钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-calcium-O18-hydroxide-Cl",
+      "package": "I02",
+      "smiles": "[Ca+2].[18OH-].[Cl-]",
+      "ruleFamily": "I02-calcium-O18-hydroxide-Cl",
+      "en": {
+        "name": "calcium chloride (¹⁸O)hydroxide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "氯化(¹⁸O)氢氧化钙",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "calcium chloride (¹⁸O)hydroxide chloride"
+        ],
+        "zh": [
+          "氯化(¹⁸O)氢氧化钙钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-NaK-C13CN-S34SCN",
+      "package": "I02",
+      "smiles": "[Na+].[K+].[13C-]#N.[34S-]C#N",
+      "ruleFamily": "I02-NaK-C13CN-S34SCN",
+      "en": {
+        "name": "potassium sodium (¹³C)cyanide (³⁴S)thiocyanate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "(¹³C)氰化(³⁴S)硫氰酸钾钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "potassium sodium (¹³C)cyanide (³⁴S)thiocyanate chloride"
+        ],
+        "zh": [
+          "(¹³C)氰化(³⁴S)硫氰酸钾钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-Na22-Ca-C13-carbonate-Br",
+      "package": "I02",
+      "smiles": "[22Na+].[Ca+2].[O-][13C](=O)[O-].[Br-]",
+      "ruleFamily": "I02-Na22-Ca-C13-carbonate-Br",
+      "en": {
+        "name": "calcium (²²Na)sodium bromide (¹³C)carbonate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "溴化(¹³C)碳酸钙(²²Na)钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "calcium (²²Na)sodium bromide (¹³C)carbonate chloride"
+        ],
+        "zh": [
+          "溴化(¹³C)碳酸钙(²²Na)钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-methylaminium-O17O18-nitrate-Br",
+      "package": "I02",
+      "smiles": "C[NH3+].C[NH3+].[17O-][N+](=[18O])[O-].[Br-]",
+      "ruleFamily": "I02-methylaminium-O17O18-nitrate-Br",
+      "en": {
+        "name": "bis(methanaminium) bromide (¹⁷O,¹⁸O)nitrate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "溴化(¹⁷O,¹⁸O)硝酸二(甲铵)",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "target",
+      "negativeAnswers": {
+        "en": [
+          "bis(methanaminium) bromide (¹⁷O,¹⁸O)nitrate chloride"
+        ],
+        "zh": [
+          "溴化(¹⁷O,¹⁸O)硝酸二(甲铵)钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-repeated-partial-phosphate-pending",
+      "package": "I02",
+      "smiles": "[Ca+2].COP(=O)(OC)[O-].COP(=O)(OC)[O-]",
+      "ruleFamily": "I02-repeated-partial-phosphate-pending",
+      "en": {
+        "name": "calcium bis(dimethyl phosphate)",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": null,
+      "negativeAnswers": {
+        "en": [
+          "calcium bis(dimethyl phosphate) chloride"
+        ],
+        "zh": []
+      },
+      "roles": {
+        "en": "target",
+        "zh": "target"
+      },
+      "pendingReason": "Exact graph is expressible; Chinese repeated partial-ester composition not yet normatively confirmed. Remains target/unconfirmed, never reject/model gate."
+    },
+    {
+      "id": "I02-control-calcium-acetate",
+      "package": "I02",
+      "smiles": "[Ca+2].CC(=O)[O-].CC(=O)[O-]",
+      "ruleFamily": "I02-control-calcium-acetate",
+      "en": {
+        "name": "calcium diacetate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "二乙酸钙",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "calcium diacetate chloride"
+        ],
+        "zh": [
+          "二乙酸钙钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-control-disodium-succinate",
+      "package": "I02",
+      "smiles": "[Na+].[Na+].[O-]C(=O)CCC(=O)[O-]",
+      "ruleFamily": "I02-control-disodium-succinate",
+      "en": {
+        "name": "disodium butanedioate",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "丁二酸二钠",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "disodium butanedioate chloride"
+        ],
+        "zh": [
+          "丁二酸二钠钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-control-TMA-hydroxide",
+      "package": "I02",
+      "smiles": "C[N+](C)(C)C.[OH-]",
+      "ruleFamily": "I02-control-TMA-hydroxide",
+      "en": {
+        "name": "N,N,N-trimethylmethanaminium hydroxide",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "zh": {
+        "name": "氢氧化四甲基铵",
+        "reviewState": "verified",
+        "proofMode": "composed-rule-derivation",
+        "sourceRefs": [
+          "IUPAC13-P73",
+          "IUPAC13-P72",
+          "IUPAC13-P77",
+          "CCS17-ions",
+          "CCS17-salts"
+        ],
+        "claimPIN": false
+      },
+      "role": "control",
+      "negativeAnswers": {
+        "en": [
+          "N,N,N-trimethylmethanaminium hydroxide chloride"
+        ],
+        "zh": [
+          "氢氧化四甲基铵钠"
+        ]
+      }
+    },
+    {
+      "id": "I02-reject-unbalanced",
+      "package": "I02",
+      "smiles": "[Na+].[Na+].CC(=O)[O-]",
+      "ruleFamily": "I02-reject-unbalanced",
+      "role": "reject",
+      "en": null,
+      "zh": null,
+      "reason": "formal charge imbalance is never a hydrate/solvate relation"
+    },
+    {
+      "id": "I02-model-NaCl-water1",
+      "package": "I02",
+      "smiles": "[Na+].[Cl-].O",
+      "ruleFamily": "explicit-hydrate",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "hydrate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "hydrate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        }
+      },
+      "reason": "Concrete structure and intended explicit relation recorded. A plain graph does not itself encode a crystalline hydrate/solvate."
+    },
+    {
+      "id": "I02-model-NaNO3-water2",
+      "package": "I02",
+      "smiles": "[Na+].[O-][N+](=O)[O-].O.O",
+      "ruleFamily": "explicit-hydrate",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "hydrate",
+            "ratio": [
+              1,
+              2
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "hydrate",
+            "ratio": [
+              1,
+              2
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        }
+      },
+      "reason": "Concrete structure and intended explicit relation recorded. A plain graph does not itself encode a crystalline hydrate/solvate."
+    },
+    {
+      "id": "I02-model-MeNH3Cl-water",
+      "package": "I02",
+      "smiles": "C[NH3+].[Cl-].O",
+      "ruleFamily": "explicit-hydrate",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "hydrate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "hydrate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        }
+      },
+      "reason": "Concrete structure and intended explicit relation recorded. A plain graph does not itself encode a crystalline hydrate/solvate."
+    },
+    {
+      "id": "I02-model-K-acetate-ethanol",
+      "package": "I02",
+      "smiles": "[K+].CC(=O)[O-].CCO",
+      "ruleFamily": "explicit-solvate",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "solvate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "solvate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        }
+      },
+      "reason": "Concrete structure and intended explicit relation recorded. A plain graph does not itself encode a crystalline hydrate/solvate."
+    },
+    {
+      "id": "I02-model-TMACl-methanol",
+      "package": "I02",
+      "smiles": "C[N+](C)(C)C.[Cl-].CO",
+      "ruleFamily": "explicit-solvate",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "solvate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "solvate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        }
+      },
+      "reason": "Concrete structure and intended explicit relation recorded. A plain graph does not itself encode a crystalline hydrate/solvate."
+    },
+    {
+      "id": "I02-model-Ca-acetate-water",
+      "package": "I02",
+      "smiles": "[Ca+2].CC(=O)[O-].CC(=O)[O-].O",
+      "ruleFamily": "explicit-hydrate",
+      "role": "model-gate",
+      "en": null,
+      "zh": null,
+      "languagePlan": {
+        "en": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "hydrate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        },
+        "zh": {
+          "role": "model-gate",
+          "expectedStatus": "gated-name",
+          "gate": {
+            "requires": "explicit persisted salt-neutral relationship, exact component membership and stoichiometry; E02 contract",
+            "kind": "hydrate",
+            "ratio": [
+              1,
+              1
+            ],
+            "plainDisconnectedGraphMustRefuse": true
+          }
+        }
+      },
+      "reason": "Concrete structure and intended explicit relation recorded. A plain graph does not itself encode a crystalline hydrate/solvate."
+    }
+  ]
+}

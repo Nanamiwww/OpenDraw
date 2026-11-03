@@ -1,0 +1,173 @@
+{
+  "scope": "24 exposed audit graphs; independently specified input connectivity/isotope canonical, not names copied from repaired implementation",
+  "cases": [
+    {
+      "id": "ring-0-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2ccccc2c1",
+      "canonical": "CO[SiH]([13CH3])c1ccc2ccccc2c1",
+      "baselineWrongName": "methoxy(¹³C)methyl(naphthalen-2-yl)silane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-1-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2ncccc2c1",
+      "canonical": "CO[SiH]([13CH3])c1ccc2ncccc2c1",
+      "baselineWrongName": "6-[methoxy(¹³C)methylsilyl]quinoline",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-2-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2[nH]ccc2c1",
+      "canonical": "CO[SiH]([13CH3])c1ccc2[nH]ccc2c1",
+      "baselineWrongName": "5-[methoxy(¹³C)methylsilyl]-1H-indole",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-3-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2occc2c1",
+      "canonical": "CO[SiH]([13CH3])c1ccc2occc2c1",
+      "baselineWrongName": "(1-benzofuran-5-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-4-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2sccc2c1",
+      "canonical": "CO[SiH]([13CH3])c1ccc2sccc2c1",
+      "baselineWrongName": "(1-benzothiophen-5-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-5-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2nc[nH]c2c1",
+      "canonical": "CO[SiH]([13CH3])c1ccc2nc[nH]c2c1",
+      "baselineWrongName": "6-[methoxy(¹³C)methylsilyl]-1H-benzimidazole",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-6-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2cc3ccccc3cc2c1",
+      "canonical": "CO[SiH]([13CH3])c1ccc2cc3ccccc3cc2c1",
+      "baselineWrongName": "(anthracen-2-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-7-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2c(c1)ccc1ccccc12",
+      "canonical": "CO[SiH]([13CH3])c1ccc2c(ccc3ccccc32)c1",
+      "baselineWrongName": "methoxy(¹³C)methyl(phenanthren-2-yl)silane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-8-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2oc3ccccc3c2c1",
+      "canonical": "CO[SiH]([13CH3])c1ccc2oc3ccccc3c2c1",
+      "baselineWrongName": "(dibenzo[b,d]furan-2-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-9-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2c(c1)sc1ccccc12",
+      "canonical": "CO[SiH]([13CH3])c1ccc2c(c1)sc1ccccc12",
+      "baselineWrongName": "(dibenzo[b,d]thiophen-3-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-10-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2c(c1)cc1ccc3cccc4ccc2c1c34",
+      "canonical": "CO[SiH]([13CH3])c1ccc2c(c1)cc1ccc3cccc4ccc2c1c34",
+      "baselineWrongName": "(benzo[pqr]tetraphen-8-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-11-10",
+      "smiles": "[13CH3][SiH](OC)C1CCC2CCCCC2C1",
+      "canonical": "CO[SiH]([13CH3])C1CCC2CCCCC2C1",
+      "baselineWrongName": "(decahydronaphthalen-2-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-12-10",
+      "smiles": "[13CH3][SiH](OC)C1CC2CCC1C2",
+      "canonical": "CO[SiH]([13CH3])C1CC2CCC1C2",
+      "baselineWrongName": "(bicyclo[2.2.1]heptan-2-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-13-10",
+      "smiles": "[13CH3][SiH](OC)C1CC2CCC1CC2",
+      "canonical": "CO[SiH]([13CH3])C1CC2CCC1CC2",
+      "baselineWrongName": "(bicyclo[2.2.2]octan-2-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-14-10",
+      "smiles": "[13CH3][SiH](OC)C1CC2CCC1C2=O",
+      "canonical": "CO[SiH]([13CH3])C1CC2CCC1C2=O",
+      "baselineWrongName": "2-[methoxy(¹³C)methylsilyl]bicyclo[2.2.1]heptan-7-one",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-15-10",
+      "smiles": "[13CH3][SiH](OC)C1CC2C3CC1CC(C2)C3",
+      "canonical": "CO[SiH]([13CH3])C1CC2CC3CC2CC1C3",
+      "baselineWrongName": "methoxy(¹³C)methyl(octahydro-1H-2,5-methanoinden-6-yl)silane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-16-10",
+      "smiles": "[13CH3][SiH](OC)C1CC2(C1)CCCC2",
+      "canonical": "CO[SiH]([13CH3])C1CC2(CCCC2)C1",
+      "baselineWrongName": "methoxy(¹³C)methyl(spiro[3.4]octan-2-yl)silane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-17-10",
+      "smiles": "[13CH3][SiH](OC)C1CCC2(CC1)CCCCC2",
+      "canonical": "CO[SiH]([13CH3])C1CCC2(CCCCC2)CC1",
+      "baselineWrongName": "methoxy(¹³C)methyl(spiro[5.5]undecan-3-yl)silane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-18-10",
+      "smiles": "[13CH3][SiH](OC)C1CCC2(CC1)CCC1(CC2)CCCC1",
+      "canonical": "CO[SiH]([13CH3])C1CCC2(CC1)CCC1(CCCC1)CC2",
+      "baselineWrongName": "[dispiro[4.2.5⁸.2⁵]pentadecan-11-yl](methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-19-10",
+      "smiles": "[13CH3][SiH](OC)C1CCC2(CC1)c1ccccc1-c1ccccc12",
+      "canonical": "CO[SiH]([13CH3])C1CCC2(CC1)c1ccccc1-c1ccccc12",
+      "baselineWrongName": "methoxy(¹³C)methyl[spiro[cyclohexane-1,9′-fluoren]-4-yl]silane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-20-10",
+      "smiles": "[13CH3][SiH](OC)C1CC2(CC1)CC1(CC2)CCCCC1",
+      "canonical": "CO[SiH]([13CH3])C1CCC2(CCC3(CCCCC3)C2)C1",
+      "baselineWrongName": "[dispiro[4.1.5⁷.2⁵]tetradecan-2-yl](methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-21-10",
+      "smiles": "[13CH3][SiH](OC)c1ccc2c(c1)C1(CCCCC1)c1ccccc1-2",
+      "canonical": "CO[SiH]([13CH3])c1ccc2c(c1)C1(CCCCC1)c1ccccc1-2",
+      "baselineWrongName": "methoxy(¹³C)methyl[spiro[cyclohexane-1,9′-fluoren]-2′-yl]silane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-22-10",
+      "smiles": "[13CH3][SiH](OC)C1CC2OC3CCC(C1)C23",
+      "canonical": "CO[SiH]([13CH3])C1CC2CCC3OC(C1)C23",
+      "baselineWrongName": "methoxy(¹³C)methyl[2-oxatricyclo[4.3.1.0³,¹⁰]decan-8-yl]silane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    },
+    {
+      "id": "ring-23-10",
+      "smiles": "[13CH3][SiH](OC)c1cc2c(cc1)CCc1ccccc1-2",
+      "canonical": "CO[SiH]([13CH3])c1ccc2c(c1)-c1ccccc1CC2",
+      "baselineWrongName": "(9,10-dihydrophenanthren-3-yl)(methoxy)(¹³C)methylsilane",
+      "basis": "Actual isotope location and connectivity; complete substituent enclosure, IUPAC P-16.5.1.3.1 and P-82.2.1. Exposed audit regression, not new blind."
+    }
+  ]
+}

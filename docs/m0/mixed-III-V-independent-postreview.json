@@ -1,0 +1,957 @@
+{
+  "schemaVersion": 1,
+  "createdAsiaShanghai": "2026-10-31T14:25:38.832326+08:00",
+  "scope": "Only the first three PH0/all-O mixed III/V source graphs; one P–O–P bridge, one P=O, both q0, remaining branches methoxy/OH.",
+  "inputSource": {
+    "path": "remaining13-closure-review/mixed4-original-inputs.json",
+    "sha256": "37b974e4a76617c31a10be2b5b6eec7f80c69f9139debbc059f22fcc585ac9b6",
+    "selectedCaseCount": 3
+  },
+  "exposure": {
+    "notBlind": true,
+    "candidateOutputFilesRead": false,
+    "oldM6ExpectedRead": false,
+    "productCodeReadForThisReview": false,
+    "engineExecuted": false,
+    "OPSINExecuted": false,
+    "ownThreeEnglishNamesPrecommittedToRootBeforeQualitativeAgreement": true,
+    "rootDisclosedQualitativeCandidateAgreementAfterOwnEnglishPrecommit": true
+  },
+  "independentConclusion": {
+    "completeGeneralEn": 3,
+    "completeGeneralZh": 3,
+    "claimPIN": false,
+    "specificNormativeBlockerForThese3": null,
+    "doesNotOpenAllPH0AllOPhosphorus": true,
+    "doesNotRenameKnownHomogeneousPolyacidsByShorterParents": true
+  },
+  "scopeProof": [
+    "P67.1.2.4.2 still governs normal functional-replacement parent choice; no standalone PH0 shortcut is inferred.",
+    "Each selected graph has two P centers linked by one O, exactly one terminal P=O, and all P–H zero. Listed fundamental diphosphoric and diphosphorous parents do not describe this mixed graph.",
+    "P67.2.2 does not authorize turning one terminal P=O into no atom/lone pair by an arbitrary O→H or deoxo operation. Its listed replacements preserve the prescribed oxoacid framework.",
+    "P67.3.1 explicitly allows a class name or substitution on an appropriate functional acid parent when no fundamental-oxoacid/functional-replacement route describes the graph.",
+    "The actual PH0 P–O–B example on PDF722 shows why P–H retention cannot be a universal prerequisite within P67.3.1. It is an operation/scope control, not proof of an arbitrary preferred whole name.",
+    "For case1/case2 preserve the actual free acid and its O-H location first; for case3 no acid O-H remains and the selected substitutive ester route is a general name only, with anhydride class naming preferred.",
+    "For Chinese, CCS4.3 supplies formal functional parents and precise P-prefix vocabulary; substitution and partial-ester rules produce the names without translating an unestablished root. The mixed-oxoacid scope distinction is documented from IUPAC rather than falsely attributed verbatim to CCS.",
+    "No actual P-H is introduced: the formal functional-parent P-H is entirely consumed by the O-linked complete prefix. Remaining hydrogen in the name denotes only actual acid O-H."
+  ],
+  "sources": [
+    {
+      "id": "BB-P67.1.2.4.2",
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.1.2.4.2",
+      "pdfPages1": [
+        698
+      ],
+      "point": "通常的 functional-replacement 酸母体选择限制必须保留，不能由 PH0 全 O 自动选 phosphonic/phosphonous 母体。"
+    },
+    {
+      "id": "BB-P67.2",
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.2 introduction; P-67.2.1; P-67.2.2",
+      "pdfPages1": [
+        713,
+        714,
+        715,
+        716,
+        717
+      ],
+      "point": "已有基本多核含氧酸优先保留；本三例混合一个 P=O 的 III/V 图不是两端同型 diphosphoric/diphosphorous 母体，也不是其列明的 O→OO/S/Se/Te/NH 置换。"
+    },
+    {
+      "id": "BB-P67.3.1",
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.3.1",
+      "pdfPages1": [
+        722,
+        723
+      ],
+      "point": "不能由基本含氧酸形成的其他多核酸及衍生物可用类别名或功能酸母体取代命名；自由酸优先，酸酐类别名优于无酸 OH 的酯路线。"
+    },
+    {
+      "id": "BB-P67.3.1-P-O-B-example",
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P6a.html",
+      "clause": "P-67.3.1 final example on PDF722",
+      "pdfPages1": [
+        722
+      ],
+      "point": "实际 P–O–B 图中 P–H=0；用 phosphonate 母体及 oxy 侧基，直接反驳“此节只能留有 P–H”的一刀限制，不等于许可任意 PH0 缩母体。"
+    },
+    {
+      "id": "BB-P41-P42",
+      "url": "https://iupac.qmul.ac.uk/BlueBook/P4.html",
+      "clause": "P-41; P-42.3; P-42.4",
+      "pdfPages1": [
+        358,
+        359
+      ],
+      "point": "先比较实际自由酸/酸酐/酯类别，再在适用母体中排序；不能用 V 成键数越过 III 侧唯一的自由酸 OH。"
+    },
+    {
+      "id": "CCS-4.3",
+      "title": "有机化合物命名原则（2017）",
+      "clause": "4.3, 表4-2",
+      "printedPages": [
+        147,
+        148
+      ],
+      "pdfPages1": [
+        173,
+        174
+      ],
+      "point": "表4-2允许功能母体按取代操作：PH(O)(OH)2=膦酸，PH(OH)2=亚膦酸；二甲氧基亚膦基及膦酰基/取代基的对应结构有明确词汇。"
+    },
+    {
+      "id": "CCS-substitution",
+      "title": "有机化合物命名原则（2017）",
+      "clause": "2.2.1 取代操作法; 3.11; 6.3.4.1",
+      "printedPages": [
+        29,
+        126,
+        127,
+        191
+      ],
+      "pdfPages1": [
+        55,
+        152,
+        153,
+        217
+      ],
+      "point": "以完整侧基替换母体氢；用氧基表示明确 P–O–P 的连接，不能把桥 O 算入两端或遗漏。"
+    },
+    {
+      "id": "CCS-6.5.4",
+      "title": "有机化合物命名原则（2017）",
+      "clause": "6.5.4 部分酯化的多元酸",
+      "printedPages": [
+        230
+      ],
+      "pdfPages1": [
+        256
+      ],
+      "point": "部分酯按酸名后氢/阳离子/烷基/酯排列；剩余酸氢明示，与仍有 P–H 是不同信息。"
+    },
+    {
+      "id": "CCS-6.5.3-boundary",
+      "title": "有机化合物命名原则（2017）",
+      "clause": "6.5.3.1",
+      "printedPages": [
+        227
+      ],
+      "pdfPages1": [
+        253
+      ],
+      "point": "单核常规磷酸与膦酸的功能母体区别保留；不把本次复杂混合多核的一般名推广为单核全 O 酸可任意缩母体。"
+    }
+  ],
+  "cases": [
+    {
+      "id": "M6-F05-mixed-III-V-acid-on-V",
+      "input": {
+        "smiles": "COP(=O)(O)OP(OC)OC"
+      },
+      "population": "post-exposure-independent-development-review",
+      "normativeExpected": {
+        "en": {
+          "value": "methyl hydrogen [(dimethoxyphosphanyl)oxy]phosphonate",
+          "reviewState": "independently-rule-derived-general-name",
+          "claimPIN": false,
+          "proofMode": "explicit-parent-H-substitution-plus-functional-ester-operations",
+          "sourceIds": [
+            "BB-P67.1.2.4.2",
+            "BB-P67.2",
+            "BB-P67.3.1",
+            "BB-P67.3.1-P-O-B-example",
+            "BB-P41-P42"
+          ],
+          "acceptedExactAlternatives": [],
+          "notClaimedPrintedWholeName": true,
+          "normativeLanguageReason": "General substitutive route allowed by P67.3.1; no unique preferred-name claim."
+        },
+        "zh": {
+          "value": "[(二甲氧基亚膦基)氧基]膦酸氢甲酯",
+          "reviewState": "independently-rule-derived-general-name",
+          "claimPIN": false,
+          "proofMode": "explicit-parent-H-substitution-plus-functional-ester-operations",
+          "sourceIds": [
+            "BB-P67.1.2.4.2",
+            "BB-P67.2",
+            "BB-P67.3.1",
+            "BB-P67.3.1-P-O-B-example",
+            "BB-P41-P42",
+            "CCS-4.3",
+            "CCS-substitution",
+            "CCS-6.5.4",
+            "CCS-6.5.3-boundary"
+          ],
+          "acceptedExactAlternatives": [],
+          "notClaimedPrintedWholeName": true,
+          "normativeLanguageReason": "中文母体/前缀/取代及酯次序来自CCS；混合多核的特定适用边界另据IUPAC P67.3.1，不伪称CCS刊载了该例外原文。"
+        }
+      },
+      "atomIds": "Original SMILES encounter order, 1-based; implicit H explicitly recorded in this manual ledger.",
+      "graph": {
+        "atoms": [
+          {
+            "id": 1,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          },
+          {
+            "id": 2,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 3,
+            "element": "P",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 4,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 5,
+            "element": "O",
+            "hydrogens": 1,
+            "charge": 0
+          },
+          {
+            "id": 6,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 7,
+            "element": "P",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 8,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 9,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          },
+          {
+            "id": 10,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 11,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          }
+        ],
+        "bonds": [
+          {
+            "a": 1,
+            "b": 2,
+            "order": 1
+          },
+          {
+            "a": 2,
+            "b": 3,
+            "order": 1
+          },
+          {
+            "a": 3,
+            "b": 4,
+            "order": 2
+          },
+          {
+            "a": 3,
+            "b": 5,
+            "order": 1
+          },
+          {
+            "a": 3,
+            "b": 6,
+            "order": 1
+          },
+          {
+            "a": 6,
+            "b": 7,
+            "order": 1
+          },
+          {
+            "a": 7,
+            "b": 8,
+            "order": 1
+          },
+          {
+            "a": 8,
+            "b": 9,
+            "order": 1
+          },
+          {
+            "a": 7,
+            "b": 10,
+            "order": 1
+          },
+          {
+            "a": 10,
+            "b": 11,
+            "order": 1
+          }
+        ]
+      },
+      "expectedFormula": "C3H10O6P2",
+      "PWithBondOrderSum5": [
+        3
+      ],
+      "PWithBondOrderSum3": [
+        7
+      ],
+      "expectedAcidOHAtomIds": [
+        5
+      ],
+      "atomOwnership": {
+        "parentPAndOxo": [
+          3,
+          4
+        ],
+        "parentAcidOH": [
+          5
+        ],
+        "parentAcidSiteMethylEster": [
+          2,
+          1
+        ],
+        "prefixBridgeO": [
+          6
+        ],
+        "prefixP": [
+          7
+        ],
+        "prefixMethoxy1": [
+          8,
+          9
+        ],
+        "prefixMethoxy2": [
+          10,
+          11
+        ]
+      },
+      "formalParentOperation": {
+        "formula": "PH(O)(OH)2",
+        "zh": "膦酸",
+        "en": "phosphonic acid",
+        "formalPHBefore": 1,
+        "formalPHSubstituted": 1,
+        "finalPH": 0,
+        "formalAcidOHBefore": 2,
+        "acidOHMethylEsterified": 1,
+        "remainingAcidOH": 1,
+        "wholePrefix": "[(dimethoxyphosphanyl)oxy]",
+        "hydrogenArithmetic": "3 - 1(P-H) + 6(prefix) - 1(OH-H) + 3(Me) = 10",
+        "parentSelection": "自由酸 OH 位于 V 侧；选 V 功能酸母体，III 两甲氧基单元整体作 oxy 前缀。"
+      },
+      "noActualPHInInputOrOutputMeaning": true,
+      "meaningOfHydrogenInPartialEsterName": "The word hydrogen / 氢 denotes the remaining acid O-H, never an invented P-H.",
+      "negatives": {
+        "en": [
+          {
+            "answer": "methyl hydrogen [(dimethoxyphosphoryl)oxy]phosphonite",
+            "mustReject": true,
+            "reason": "同式异构体：自由酸 OH 被移到 III 侧，不能等价。"
+          },
+          {
+            "answer": "methyl hydrogen [(dimethoxyphosphoryl)oxy]phosphonate",
+            "mustReject": true,
+            "reason": "给 III 侧额外加 P=O；总 O 数从6变7。"
+          }
+        ],
+        "zh": [
+          {
+            "answer": "[(二甲氧基膦酰基)氧基]亚膦酸氢甲酯",
+            "mustReject": true,
+            "reason": "自由酸 OH 在 III 侧，而原图在 V 侧。"
+          },
+          {
+            "answer": "[(二甲氧基膦酰基)氧基]膦酸氢甲酯",
+            "mustReject": true,
+            "reason": "额外增加一个氧亚基，变为两端 V。"
+          }
+        ]
+      },
+      "ledgerSummary": {
+        "formula": "C3H10O6P2",
+        "nonHAtomCount": 11,
+        "bondCount": 10,
+        "netCharge": 0,
+        "PHAtomIds": [],
+        "OHAtomIds": [
+          5
+        ],
+        "allAtomsOwnedExactlyOnce": true,
+        "valenceLedgerExact": true
+      }
+    },
+    {
+      "id": "M6-F05-mixed-III-V-acid-on-III",
+      "input": {
+        "smiles": "COP(=O)(OC)OP(O)OC"
+      },
+      "population": "post-exposure-independent-development-review",
+      "normativeExpected": {
+        "en": {
+          "value": "methyl hydrogen [(dimethoxyphosphoryl)oxy]phosphonite",
+          "reviewState": "independently-rule-derived-general-name",
+          "claimPIN": false,
+          "proofMode": "explicit-parent-H-substitution-plus-functional-ester-operations",
+          "sourceIds": [
+            "BB-P67.1.2.4.2",
+            "BB-P67.2",
+            "BB-P67.3.1",
+            "BB-P67.3.1-P-O-B-example",
+            "BB-P41-P42"
+          ],
+          "acceptedExactAlternatives": [],
+          "notClaimedPrintedWholeName": true,
+          "normativeLanguageReason": "General substitutive route allowed by P67.3.1; no unique preferred-name claim."
+        },
+        "zh": {
+          "value": "[(二甲氧基膦酰基)氧基]亚膦酸氢甲酯",
+          "reviewState": "independently-rule-derived-general-name",
+          "claimPIN": false,
+          "proofMode": "explicit-parent-H-substitution-plus-functional-ester-operations",
+          "sourceIds": [
+            "BB-P67.1.2.4.2",
+            "BB-P67.2",
+            "BB-P67.3.1",
+            "BB-P67.3.1-P-O-B-example",
+            "BB-P41-P42",
+            "CCS-4.3",
+            "CCS-substitution",
+            "CCS-6.5.4",
+            "CCS-6.5.3-boundary"
+          ],
+          "acceptedExactAlternatives": [],
+          "notClaimedPrintedWholeName": true,
+          "normativeLanguageReason": "中文母体/前缀/取代及酯次序来自CCS；混合多核的特定适用边界另据IUPAC P67.3.1，不伪称CCS刊载了该例外原文。"
+        }
+      },
+      "atomIds": "Original SMILES encounter order, 1-based; implicit H explicitly recorded in this manual ledger.",
+      "graph": {
+        "atoms": [
+          {
+            "id": 1,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          },
+          {
+            "id": 2,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 3,
+            "element": "P",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 4,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 5,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 6,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          },
+          {
+            "id": 7,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 8,
+            "element": "P",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 9,
+            "element": "O",
+            "hydrogens": 1,
+            "charge": 0
+          },
+          {
+            "id": 10,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 11,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          }
+        ],
+        "bonds": [
+          {
+            "a": 1,
+            "b": 2,
+            "order": 1
+          },
+          {
+            "a": 2,
+            "b": 3,
+            "order": 1
+          },
+          {
+            "a": 3,
+            "b": 4,
+            "order": 2
+          },
+          {
+            "a": 3,
+            "b": 5,
+            "order": 1
+          },
+          {
+            "a": 5,
+            "b": 6,
+            "order": 1
+          },
+          {
+            "a": 3,
+            "b": 7,
+            "order": 1
+          },
+          {
+            "a": 7,
+            "b": 8,
+            "order": 1
+          },
+          {
+            "a": 8,
+            "b": 9,
+            "order": 1
+          },
+          {
+            "a": 8,
+            "b": 10,
+            "order": 1
+          },
+          {
+            "a": 10,
+            "b": 11,
+            "order": 1
+          }
+        ]
+      },
+      "expectedFormula": "C3H10O6P2",
+      "PWithBondOrderSum5": [
+        3
+      ],
+      "PWithBondOrderSum3": [
+        8
+      ],
+      "expectedAcidOHAtomIds": [
+        9
+      ],
+      "atomOwnership": {
+        "parentP": [
+          8
+        ],
+        "parentAcidOH": [
+          9
+        ],
+        "parentAcidSiteMethylEster": [
+          10,
+          11
+        ],
+        "prefixBridgeO": [
+          7
+        ],
+        "prefixPAndOxo": [
+          3,
+          4
+        ],
+        "prefixMethoxy1": [
+          1,
+          2
+        ],
+        "prefixMethoxy2": [
+          5,
+          6
+        ]
+      },
+      "formalParentOperation": {
+        "formula": "PH(OH)2",
+        "zh": "亚膦酸",
+        "en": "phosphonous acid",
+        "formalPHBefore": 1,
+        "formalPHSubstituted": 1,
+        "finalPH": 0,
+        "formalAcidOHBefore": 2,
+        "acidOHMethylEsterified": 1,
+        "remainingAcidOH": 1,
+        "wholePrefix": "[(dimethoxyphosphoryl)oxy]",
+        "hydrogenArithmetic": "3 - 1(P-H) + 6(prefix) - 1(OH-H) + 3(Me) = 10",
+        "parentSelection": "唯一自由酸 OH 位于 III 侧。实际酸类别先于 V 侧全酯，所以不因 V 的成键数较大就反选为主酸并丢掉 III 酸氢。"
+      },
+      "noActualPHInInputOrOutputMeaning": true,
+      "meaningOfHydrogenInPartialEsterName": "The word hydrogen / 氢 denotes the remaining acid O-H, never an invented P-H.",
+      "negatives": {
+        "en": [
+          {
+            "answer": "methyl hydrogen [(dimethoxyphosphanyl)oxy]phosphonate",
+            "mustReject": true,
+            "reason": "自由酸 OH 从 III 侧移到 V 侧；同分子式不等于同结构。"
+          },
+          {
+            "answer": "dimethyl [(dimethoxyphosphoryl)oxy]phosphonite",
+            "mustReject": true,
+            "reason": "将原图的酸 OH 也甲酯化，多 C1H2 且少酸氢。"
+          }
+        ],
+        "zh": [
+          {
+            "answer": "[(二甲氧基亚膦基)氧基]膦酸氢甲酯",
+            "mustReject": true,
+            "reason": "OH 归属错误，不能仅凭总 OH 数接受。"
+          },
+          {
+            "answer": "[(二甲氧基膦酰基)氧基]亚膦酸二甲酯",
+            "mustReject": true,
+            "reason": "多一个甲酯；原图仅三个甲基且有酸 OH。"
+          }
+        ]
+      },
+      "ledgerSummary": {
+        "formula": "C3H10O6P2",
+        "nonHAtomCount": 11,
+        "bondCount": 10,
+        "netCharge": 0,
+        "PHAtomIds": [],
+        "OHAtomIds": [
+          9
+        ],
+        "allAtomsOwnedExactlyOnce": true,
+        "valenceLedgerExact": true
+      }
+    },
+    {
+      "id": "M6-F05-mixed-III-V-full-ester",
+      "input": {
+        "smiles": "COP(=O)(OC)OP(OC)OC"
+      },
+      "population": "post-exposure-independent-development-review",
+      "normativeExpected": {
+        "en": {
+          "value": "dimethyl [(dimethoxyphosphanyl)oxy]phosphonate",
+          "reviewState": "independently-rule-derived-general-name",
+          "claimPIN": false,
+          "proofMode": "explicit-parent-H-substitution-plus-functional-ester-operations",
+          "sourceIds": [
+            "BB-P67.1.2.4.2",
+            "BB-P67.2",
+            "BB-P67.3.1",
+            "BB-P67.3.1-P-O-B-example",
+            "BB-P41-P42"
+          ],
+          "acceptedExactAlternatives": [],
+          "notClaimedPrintedWholeName": true,
+          "normativeLanguageReason": "General substitutive route allowed by P67.3.1; no unique preferred-name claim."
+        },
+        "zh": {
+          "value": "[(二甲氧基亚膦基)氧基]膦酸二甲酯",
+          "reviewState": "independently-rule-derived-general-name",
+          "claimPIN": false,
+          "proofMode": "explicit-parent-H-substitution-plus-functional-ester-operations",
+          "sourceIds": [
+            "BB-P67.1.2.4.2",
+            "BB-P67.2",
+            "BB-P67.3.1",
+            "BB-P67.3.1-P-O-B-example",
+            "BB-P41-P42",
+            "CCS-4.3",
+            "CCS-substitution",
+            "CCS-6.5.4",
+            "CCS-6.5.3-boundary"
+          ],
+          "acceptedExactAlternatives": [],
+          "notClaimedPrintedWholeName": true,
+          "normativeLanguageReason": "中文母体/前缀/取代及酯次序来自CCS；混合多核的特定适用边界另据IUPAC P67.3.1，不伪称CCS刊载了该例外原文。"
+        }
+      },
+      "atomIds": "Original SMILES encounter order, 1-based; implicit H explicitly recorded in this manual ledger.",
+      "graph": {
+        "atoms": [
+          {
+            "id": 1,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          },
+          {
+            "id": 2,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 3,
+            "element": "P",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 4,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 5,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 6,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          },
+          {
+            "id": 7,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 8,
+            "element": "P",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 9,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 10,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          },
+          {
+            "id": 11,
+            "element": "O",
+            "hydrogens": 0,
+            "charge": 0
+          },
+          {
+            "id": 12,
+            "element": "C",
+            "hydrogens": 3,
+            "charge": 0
+          }
+        ],
+        "bonds": [
+          {
+            "a": 1,
+            "b": 2,
+            "order": 1
+          },
+          {
+            "a": 2,
+            "b": 3,
+            "order": 1
+          },
+          {
+            "a": 3,
+            "b": 4,
+            "order": 2
+          },
+          {
+            "a": 3,
+            "b": 5,
+            "order": 1
+          },
+          {
+            "a": 5,
+            "b": 6,
+            "order": 1
+          },
+          {
+            "a": 3,
+            "b": 7,
+            "order": 1
+          },
+          {
+            "a": 7,
+            "b": 8,
+            "order": 1
+          },
+          {
+            "a": 8,
+            "b": 9,
+            "order": 1
+          },
+          {
+            "a": 9,
+            "b": 10,
+            "order": 1
+          },
+          {
+            "a": 8,
+            "b": 11,
+            "order": 1
+          },
+          {
+            "a": 11,
+            "b": 12,
+            "order": 1
+          }
+        ]
+      },
+      "expectedFormula": "C4H12O6P2",
+      "PWithBondOrderSum5": [
+        3
+      ],
+      "PWithBondOrderSum3": [
+        8
+      ],
+      "expectedAcidOHAtomIds": [],
+      "atomOwnership": {
+        "parentPAndOxo": [
+          3,
+          4
+        ],
+        "parentAcidSiteMethylEster1": [
+          1,
+          2
+        ],
+        "parentAcidSiteMethylEster2": [
+          5,
+          6
+        ],
+        "prefixBridgeO": [
+          7
+        ],
+        "prefixP": [
+          8
+        ],
+        "prefixMethoxy1": [
+          9,
+          10
+        ],
+        "prefixMethoxy2": [
+          11,
+          12
+        ]
+      },
+      "formalParentOperation": {
+        "formula": "PH(O)(OH)2",
+        "zh": "膦酸",
+        "en": "phosphonic acid",
+        "formalPHBefore": 1,
+        "formalPHSubstituted": 1,
+        "finalPH": 0,
+        "formalAcidOHBefore": 2,
+        "acidOHMethylEsterified": 2,
+        "remainingAcidOH": 0,
+        "wholePrefix": "[(dimethoxyphosphanyl)oxy]",
+        "hydrogenArithmetic": "3 - 1(P-H) + 6(prefix) - 2(OH-H) + 6(two Me) = 12",
+        "parentSelection": "无自由酸 OH；在允许的一般取代路线选 V 的 phosphonic 功能母体作两甲酯。P67.3.1 的酸酐类别名称优先，故这里尤其不宣称 PIN。"
+      },
+      "noActualPHInInputOrOutputMeaning": true,
+      "meaningOfHydrogenInPartialEsterName": "The word hydrogen / 氢 denotes the remaining acid O-H, never an invented P-H.",
+      "negatives": {
+        "en": [
+          {
+            "answer": "dimethyl [(dimethoxyphosphoryl)oxy]phosphonate",
+            "mustReject": true,
+            "reason": "III 侧被错误氧化为 V，多一个 O。"
+          },
+          {
+            "answer": "methyl hydrogen [(dimethoxyphosphanyl)oxy]phosphonate",
+            "mustReject": true,
+            "reason": "一个甲酯被改回酸 OH；碳/氢数和功能状态改变。"
+          }
+        ],
+        "zh": [
+          {
+            "answer": "[(二甲氧基膦酰基)氧基]膦酸二甲酯",
+            "mustReject": true,
+            "reason": "多一个氧亚基，原图只有一个 P=O。"
+          },
+          {
+            "answer": "[(二甲氧基亚膦基)氧基]膦酸氢甲酯",
+            "mustReject": true,
+            "reason": "全酯被改为酸性单酯，少一个碳。"
+          }
+        ]
+      },
+      "ledgerSummary": {
+        "formula": "C4H12O6P2",
+        "nonHAtomCount": 12,
+        "bondCount": 11,
+        "netCharge": 0,
+        "PHAtomIds": [],
+        "OHAtomIds": [],
+        "allAtomsOwnedExactlyOnce": true,
+        "valenceLedgerExact": true
+      }
+    }
+  ],
+  "privateSourceCheckManifest": "private-source-checks.json; book pages/text remain private and are not delivery evidence.",
+  "citationCorrection": {
+    "originalFile": "mixed3-independent-general-gold.json",
+    "originalSha256": "aebc5dce4bef76540d5a5ead6231c91c9f6f8054e2d910097c59064d76f04556",
+    "previous": {
+      "clause": "2.1 取代命名法; 3.11; 6.3.4.1",
+      "printedPages": [
+        25,
+        126,
+        127,
+        191
+      ],
+      "pdfPages1": [
+        51,
+        152,
+        153,
+        217
+      ]
+    },
+    "correctedSourceId": "CCS-substitution",
+    "reason": "保存后逐项复读发现通用取代操作的章号/页码写错；原书实际为2.2.1，印刷29/PDF55。名字、角色、图和账本均未改。",
+    "normativeNamesAndLedgersUnchanged": true
+  }
+}

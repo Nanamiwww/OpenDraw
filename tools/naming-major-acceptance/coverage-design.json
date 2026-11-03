@@ -1,0 +1,23 @@
+{
+ "schemaVersion":"1.0.0",
+ "status":"M0 independent coverage and new holdout construction contract; not a materialized 900-case set",
+ "selectionIndependence":"Strata defined by ordinary organic chemistry graph/functional/stereo dimensions, not current product refusal strings. Structure authoring may use public primary rule examples and legally independently constructed small graphs. No research files or external structure requests.",
+ "strata":[
+  {"id":"acyclic-framework","families":["branched alkane","nonconjugated diene","alkyne","halogenated chain"],"selection":"vary branch topology, unsaturation and substitution placement, not just chain homologues"},
+  {"id":"carbocyclic-framework","families":["3-7 member monocycle","cycloalkene","aromatic ring","ring assembly"],"selection":"different ring size, substitution symmetry and ring/chain parent competition"},
+  {"id":"heteromonocyclic-framework","families":["N/O/S heterocycle","mixed heteroatom cycle","partly hydrogenated cycle","P/B/Si cycle"],"selection":"heteroatom arrangement, H position and saturation selected before checking engine output"},
+  {"id":"polycyclic-framework","families":["ortho fused","peri fused","spiro","bridged","bridged fused"],"selection":"new skeleton graph or fusion pattern per holdout family, not substitution of a development molecule"},
+  {"id":"oxygen-carbonyl","families":["acid/ester","amide/carbamate","ketone/aldehyde","carbonic derivative"],"selection":"principal-group competition, ring/chain attachment and O/N location"},
+  {"id":"nitrogen-functional","families":["amine","imine/amidine","N-N chain","N-O connection"],"selection":"independent neutral skeletons and explicit H/charge placement"},
+  {"id":"sulfur-functional","families":["thiol/thioether","S-IV acid/amide","S-VI acid/ester","C=S derivative"],"selection":"S=O count, S versus O attachment and separated combinations"},
+  {"id":"P-B-Si-functional","families":["one-centre","two-centre","shared bridge","ionic derivative"],"selection":"bounded coordination and link identity, selected from rule families not known rejects"},
+  {"id":"ions-and-records","families":["anion","cation","zwitterion","simple salt","mixed salt","explicit adduct relation"],"selection":"charge/proton/component identity; absent relation is a negative/model control"},
+  {"id":"isotopic-information","families":["skeleton isotope","heteroatom isotope","suffix isotope","isotopic symmetry breaking"],"selection":"same total isotope count at distinguishable sites plus ordinary unlabelled controls"},
+  {"id":"stereochemical-information","families":["one C centre","multiple C centres","E/Z","heteroatom plus C","model-gated enhanced stereo"],"selection":"specified/unspecified paired graphs; no inferred descriptors, no unauthorized relaxation"},
+  {"id":"cross-rule-composition","families":["two-package","three-package","principal-group collision","compound locant collision"],"selection":"each allowed subclass gets a positive; unsupported cross-products remain explicit boundaries"}
+ ],
+ "holdoutPolicy":{"plannedFormalHoldoutCases":198,"plannedFormalDevelopmentCases":702,"notMaterializedCases":true,"legacyProbeRowsIneligible":250,"legacyFrozenSetsAlsoExcludedForNovelHoldout":true,"canonicalDedupBeforeNaming":true,"exactSkeletonDedupAndRuleFamilySplit":true,"engineRunBeforeFreeze":false,"usedForTuning":false,"workflow":["author independent positive and wrong-answer references", "validate only graph legality and overlap with old sets using local RDKit", "seal manifest/hash and keep engine outputs absent", "freeze implementation and judge revision", "run holdout once and record all statuses", "move any tuned-on failure to development and replace its holdout family"]},
+ "accounting":{"budgetSlotsAreNotCases":true,"reorderRunsAreNotCases":true,"homologuesAreNotNewSkeletons":true,"inScopeRefusalRemainsUnimplemented":true,"englishAndChineseDenominatorsSeparate":true,"unknownNormativeAnswerNotPassed":true},
+ "requiredPerCase":["primary package and cross-package tags","specific allowed subclass and rule family","new skeleton group","public-lawful provenance","concrete graph or document","per-language independent oracle or explicit authority gate","deliberate wrong answers","development/holdout exposure ledger"],
+ "implementationGate":"Formal release requires all package budgets materialized with independent references, permitted subclass and critical combinations represented, and readiness/status reported by language. This contract alone is not completion."
+}

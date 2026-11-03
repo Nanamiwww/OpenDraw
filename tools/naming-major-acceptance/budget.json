@@ -1,0 +1,1441 @@
+{
+  "schemaVersion": "1.0.0",
+  "plannedStructuralCases": 900,
+  "materializedFormalCases": 702,
+  "definition": "Each assigned primary-package structure case counts once; two languages and transforms are not extra cases. Budget slots are not cases. A target refused remains unfinished.",
+  "packages": [
+    {
+      "package": "F01",
+      "plannedStructuralCases": 55,
+      "materializedFormalCases": 43,
+      "dev": 43,
+      "holdout": 12,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 33,
+          "split": {
+            "dev": 26,
+            "holdout": 7
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 11,
+          "split": {
+            "dev": 8,
+            "holdout": 3
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 11,
+          "split": {
+            "dev": 9,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 33,
+            "dev": 26,
+            "holdout": 7
+          },
+          "control": {
+            "total": 11,
+            "dev": 8,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 11,
+            "dev": 9,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 33,
+            "dev": 26,
+            "holdout": 7
+          },
+          "control": {
+            "total": 11,
+            "dev": 8,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 11,
+            "dev": 9,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "每分子1–2个无环C=N中心；脒、亚氨酸酯、异脲、硫代亚氨酸酯及单支脒腙；N烷基/芳基取代，与醇、酸、酰胺和已有环母体组合。中性中心先完成，离子形式接I01。",
+      "excludedOrGated": "不把全部环内脒列为新增；甲臜网络、多个连续N=N、任意互变异构转换不进入本批。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "F02",
+      "plannedStructuralCases": 60,
+      "materializedFormalCases": 47,
+      "dev": 47,
+      "holdout": 13,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 36,
+          "split": {
+            "dev": 28,
+            "holdout": 8
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 10,
+          "split": {
+            "dev": 8,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "control",
+          "zh": "target",
+          "count": 2,
+          "split": {
+            "dev": 2,
+            "holdout": 0
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 12,
+          "split": {
+            "dev": 9,
+            "holdout": 3
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 36,
+            "dev": 28,
+            "holdout": 8
+          },
+          "control": {
+            "total": 12,
+            "dev": 10,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 12,
+            "dev": 9,
+            "holdout": 3
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 38,
+            "dev": 30,
+            "holdout": 8
+          },
+          "control": {
+            "total": 10,
+            "dev": 8,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 12,
+            "dev": 9,
+            "holdout": 3
+          }
+        }
+      },
+      "allowableScope": "区分C(=O)S、C(=S)O、C(=S)S；补明确硫代酸/盐、氨基甲酸、氯甲酸酯/氨基甲酰卤、氰胺/氰酸酯/硫氰酸酯。已有英文但中文拒绝的支路单独核定和计增量。",
+      "excludedOrGated": "保留普通脲/碳酸酯/氨基甲酸酯/异氰酸酯已有能力；烯酮、任意累积双键、无限硫链与无机CO2不借此开放。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "F03",
+      "plannedStructuralCases": 45,
+      "materializedFormalCases": 35,
+      "dev": 35,
+      "holdout": 10,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 27,
+          "split": {
+            "dev": 21,
+            "holdout": 6
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 8,
+          "split": {
+            "dev": 6,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "control",
+          "zh": "target",
+          "count": 1,
+          "split": {
+            "dev": 1,
+            "holdout": 0
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 9,
+          "split": {
+            "dev": 7,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 27,
+            "dev": 21,
+            "holdout": 6
+          },
+          "control": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 28,
+            "dev": 22,
+            "holdout": 6
+          },
+          "control": {
+            "total": 8,
+            "dev": 6,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "补碳酰二肼/硫代对应物、O-酰基肼、N-羟基肼与N-羟基酰肼；每分子最多两个相关中心，复用已支持肼/酰肼链。",
+      "excludedOrGated": "酰肼、半卡巴肼、二酰基肼、羟基脲及已支持前缀均作控制；长多氮链、新氮氧自由基/叶立德、未知环内N–N母体仍拒绝。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "F04",
+      "plannedStructuralCases": 55,
+      "materializedFormalCases": 43,
+      "dev": 43,
+      "holdout": 12,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 33,
+          "split": {
+            "dev": 26,
+            "holdout": 7
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 11,
+          "split": {
+            "dev": 8,
+            "holdout": 3
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 11,
+          "split": {
+            "dev": 9,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 33,
+            "dev": 26,
+            "holdout": 7
+          },
+          "control": {
+            "total": 11,
+            "dev": 8,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 11,
+            "dev": 9,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 33,
+            "dev": 26,
+            "holdout": 7
+          },
+          "control": {
+            "total": 11,
+            "dev": 8,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 11,
+            "dev": 9,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "环外S(II/IV/VI)单中心或两个分立同类中心；次磺酸/次磺酰胺、亚磺酸及其酯/酰胺、硫酸单/二酯、磺酰二胺和氨基磺酸酯。配套主类优先级与取代基。",
+      "excludedOrGated": "亚砜/砜/普通磺酰胺/磺酸酯已有，不重复计；环内高价S归R02；S=N、氧化多硫网和任意S–O–S酸酐排除。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "F05",
+      "plannedStructuralCases": 65,
+      "materializedFormalCases": 51,
+      "dev": 51,
+      "holdout": 14,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 39,
+          "split": {
+            "dev": 31,
+            "holdout": 8
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 13,
+          "split": {
+            "dev": 10,
+            "holdout": 3
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 13,
+          "split": {
+            "dev": 10,
+            "holdout": 3
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 39,
+            "dev": 31,
+            "holdout": 8
+          },
+          "control": {
+            "total": 13,
+            "dev": 10,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 13,
+            "dev": 10,
+            "holdout": 3
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 39,
+            "dev": 31,
+            "holdout": 8
+          },
+          "control": {
+            "total": 13,
+            "dev": 10,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 13,
+            "dev": 10,
+            "holdout": 3
+          }
+        }
+      },
+      "allowableScope": "环外P(III/V)，1–3个P中心；有机磷酸/膦酸/次膦酸的明确质子状态、中性/偏酯、两个同类主体；线性二/三磷氧桥及明确计量的盐。各P中心分别记录连接、氢和电荷。",
+      "excludedOrGated": "无机磷酸母体不按有机扩展普遍开放；任意聚磷酸/聚合物、P–O–B混合网不纳入；环内P归R02，N/S/X置换归F06。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "F06",
+      "plannedStructuralCases": 55,
+      "materializedFormalCases": 43,
+      "dev": 43,
+      "holdout": 12,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 33,
+          "split": {
+            "dev": 26,
+            "holdout": 7
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 11,
+          "split": {
+            "dev": 8,
+            "holdout": 3
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 11,
+          "split": {
+            "dev": 9,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 33,
+            "dev": 26,
+            "holdout": 7
+          },
+          "control": {
+            "total": 11,
+            "dev": 8,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 11,
+            "dev": 9,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 33,
+            "dev": 26,
+            "holdout": 7
+          },
+          "control": {
+            "total": 11,
+            "dev": 8,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 11,
+            "dev": 9,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "一个主要环外P中心的磷酰胺/酰卤、P=S和P–S酯、酰基磷酸；再限两个中性三价P之间一根普通P–P键。P=S/P–S/P=N逐类分开，不能共用一个简化名称。",
+      "excludedOrGated": "已有膦氧化物/硫化物保留；P=C叶立德、P=N、多种高配位P和配位结构不纳入这一包；指定P构型需X02闭环。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "F07",
+      "plannedStructuralCases": 45,
+      "materializedFormalCases": 35,
+      "dev": 35,
+      "holdout": 10,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 27,
+          "split": {
+            "dev": 21,
+            "holdout": 6
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 9,
+          "split": {
+            "dev": 7,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 9,
+          "split": {
+            "dev": 7,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 27,
+            "dev": 21,
+            "holdout": 6
+          },
+          "control": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 27,
+            "dev": 21,
+            "holdout": 6
+          },
+          "control": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "环外B三/四配位的羟基/烷氧基负离子、两个硼酸主体、一个B–O–B或普通共价B–B连接；与现有烃基、常规官能团及反离子组合。",
+      "excludedOrGated": "已有硼酸/频哪醇酯/三氟有机硼盐/四烷基硼盐保留；胺硼烷配位、簇硼、多中心网不纳入；带电B环需R01和离子组合另核。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "F08",
+      "plannedStructuralCases": 35,
+      "materializedFormalCases": 27,
+      "dev": 27,
+      "holdout": 8,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 21,
+          "split": {
+            "dev": 16,
+            "holdout": 5
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 7,
+          "split": {
+            "dev": 5,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 7,
+          "split": {
+            "dev": 6,
+            "holdout": 1
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 21,
+            "dev": 16,
+            "holdout": 5
+          },
+          "control": {
+            "total": 7,
+            "dev": 5,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 7,
+            "dev": 6,
+            "holdout": 1
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 21,
+            "dev": 16,
+            "holdout": 5
+          },
+          "control": {
+            "total": 7,
+            "dev": 5,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 7,
+            "dev": 6,
+            "holdout": 1
+          }
+        }
+      },
+      "allowableScope": "含有机碳的硅硫醇、硅硫醚、两个四价Si经S相连；1–2个O负离子的硅醇盐，并与已支持Si–O/Si–N/Si–Si支路组合。",
+      "excludedOrGated": "已有硅氧烷/硅氮烷/四烷氧硅烷不算新增；五/六配位硅、Si=X和任意硅聚合网排除。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "I01",
+      "plannedStructuralCases": 55,
+      "materializedFormalCases": 43,
+      "dev": 43,
+      "holdout": 12,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 33,
+          "split": {
+            "dev": 26,
+            "holdout": 7
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 11,
+          "split": {
+            "dev": 8,
+            "holdout": 3
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 11,
+          "split": {
+            "dev": 9,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 33,
+            "dev": 26,
+            "holdout": 7
+          },
+          "control": {
+            "total": 11,
+            "dev": 8,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 11,
+            "dev": 9,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 33,
+            "dev": 26,
+            "holdout": 7
+          },
+          "control": {
+            "total": 11,
+            "dev": 8,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 11,
+            "dev": 9,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "单脒/胍正离子、明确质子位置的简单肼正离子、酰胺/磺酰胺N负离子、硫代羧酸根、简单氧鎓/三配位锍及芳基重氮正离子；再接简单反离子。每一种都需专门价态/氢/共振与名称规则。",
+      "excludedOrGated": "不是开放任意正/负电荷；一般碳正/负离子、自由基离子、配位金属仍拒绝。不得把互变异构体当共振自动合并。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "I02",
+      "plannedStructuralCases": 45,
+      "materializedFormalCases": 35,
+      "dev": 35,
+      "holdout": 10,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 27,
+          "split": {
+            "dev": 21,
+            "holdout": 6
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 6,
+          "split": {
+            "dev": 5,
+            "holdout": 1
+          }
+        },
+        {
+          "en": "control",
+          "zh": "target",
+          "count": 3,
+          "split": {
+            "dev": 2,
+            "holdout": 1
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 1,
+          "split": {
+            "dev": 1,
+            "holdout": 0
+          }
+        },
+        {
+          "en": "model-gate",
+          "zh": "model-gate",
+          "count": 8,
+          "split": {
+            "dev": 6,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 27,
+            "dev": 21,
+            "holdout": 6
+          },
+          "control": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 1,
+            "dev": 1,
+            "holdout": 0
+          },
+          "model-gate": {
+            "total": 8,
+            "dev": 6,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 30,
+            "dev": 23,
+            "holdout": 7
+          },
+          "control": {
+            "total": 6,
+            "dev": 5,
+            "holdout": 1
+          },
+          "reject": {
+            "total": 1,
+            "dev": 1,
+            "holdout": 0
+          },
+          "model-gate": {
+            "total": 8,
+            "dev": 6,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "盐先限最多2种阳离子/2种阴离子且不超过现有12组分上限，补重复有机阳离子和混合负离子中文表达。水合/溶剂加合仅在文件/用户明确指定关系与计量后进入，先一个盐加一种中性组分。",
+      "excludedOrGated": "单凭“盐+水/溶剂”的多组分图不能推断晶体关系；未指定关系的混合物仍拒绝整体盐名。电荷不平衡始终拒绝。加合关系存储未完成时，该子项不能宣称已实现。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "I03",
+      "plannedStructuralCases": 50,
+      "materializedFormalCases": 39,
+      "dev": 39,
+      "holdout": 11,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 30,
+          "split": {
+            "dev": 23,
+            "holdout": 7
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 10,
+          "split": {
+            "dev": 8,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 10,
+          "split": {
+            "dev": 8,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 30,
+            "dev": 23,
+            "holdout": 7
+          },
+          "control": {
+            "total": 10,
+            "dev": 8,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 10,
+            "dev": 8,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 30,
+            "dev": 23,
+            "holdout": 7
+          },
+          "control": {
+            "total": 10,
+            "dev": 8,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 10,
+            "dev": 8,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "只对现有已核定离子图及简单反离子加入明确核素：氰、碳酸/碳酸氢、硝酸、硫氰酸、氢氧及Na等反离子。核素参与组分身份、共振原子映射、分组和倍数，不能名称去标记后合并。",
+      "excludedOrGated": "不扩成完整无机命名；未核定离子图（如当前拒绝的亚硝酸根）作为相邻边界。O–O硝酸反例、异连接/不同H/电荷不能套常见离子名。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "R01",
+      "plannedStructuralCases": 40,
+      "materializedFormalCases": 31,
+      "dev": 31,
+      "holdout": 9,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 24,
+          "split": {
+            "dev": 19,
+            "holdout": 5
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 8,
+          "split": {
+            "dev": 6,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 8,
+          "split": {
+            "dev": 6,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 24,
+            "dev": 19,
+            "holdout": 5
+          },
+          "control": {
+            "total": 8,
+            "dev": 6,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 8,
+            "dev": 6,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 24,
+            "dev": 19,
+            "holdout": 5
+          },
+          "control": {
+            "total": 8,
+            "dev": 6,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 8,
+            "dev": 6,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "先3–7元中性单环，一个P/B/Si并允许有限O/N/S同环；主链单/双键和普通取代基。一个苯并融合仅在已有稠合接口能给唯一编号映射的有限子范围内加入。",
+      "excludedOrGated": "已有饱和PBSi杂环不算新增；带电环、多PBSi中心、任意芳香/λ价态及桥连融合不自动放行。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "R02",
+      "plannedStructuralCases": 45,
+      "materializedFormalCases": 35,
+      "dev": 35,
+      "holdout": 10,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 27,
+          "split": {
+            "dev": 21,
+            "holdout": 6
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 9,
+          "split": {
+            "dev": 7,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 9,
+          "split": {
+            "dev": 7,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 27,
+            "dev": 21,
+            "holdout": 6
+          },
+          "control": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 27,
+            "dev": 21,
+            "holdout": 6
+          },
+          "control": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "3–7元单环中一个S=O/S(=O)2或P=O，贯通非标准价态表示、氢化状态、后缀/前缀和编号；再加普通C取代/醇/酸组合。",
+      "excludedOrGated": "指定S/P中心立体必须先证明CIP与位次映射均保留，否则拒绝该子范围；环内P=S、S=N、任意多高价环中心暂排除。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "R03",
+      "plannedStructuralCases": 60,
+      "materializedFormalCases": 47,
+      "dev": 47,
+      "holdout": 13,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 36,
+          "split": {
+            "dev": 28,
+            "holdout": 8
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 12,
+          "split": {
+            "dev": 9,
+            "holdout": 3
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 12,
+          "split": {
+            "dev": 10,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 36,
+            "dev": 28,
+            "holdout": 8
+          },
+          "control": {
+            "total": 12,
+            "dev": 9,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 12,
+            "dev": 10,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 36,
+            "dev": 28,
+            "holdout": 8
+          },
+          "control": {
+            "total": 12,
+            "dev": 9,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 12,
+            "dev": 10,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "一个碳螺点、两个组分，其中至多一个为已有可命名稠/桥多环块，另一个3–7元环；先全碳，再接已支持中性N/O/S环块、酮/内酰胺等已有官能团，组合指定碳构型/核素。",
+      "excludedOrGated": "不把spiroComponents辅助函数存在等同已接通；多个稠合螺块、多螺点含复杂块、杂原子螺中心、带电新环母体排除。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "R04",
+      "plannedStructuralCases": 50,
+      "materializedFormalCases": 39,
+      "dev": 39,
+      "holdout": 11,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 30,
+          "split": {
+            "dev": 23,
+            "holdout": 7
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 10,
+          "split": {
+            "dev": 8,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 10,
+          "split": {
+            "dev": 8,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 30,
+            "dev": 23,
+            "holdout": 7
+          },
+          "control": {
+            "total": 10,
+            "dev": 8,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 10,
+            "dev": 8,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 30,
+            "dev": 23,
+            "holdout": 7
+          },
+          "control": {
+            "total": 10,
+            "dev": 8,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 10,
+            "dev": 8,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "已有苯并/稠合全碳母体加一根1–3原子碳桥；有明确桥端、编号及原子覆盖，再组合OH、酮、烷基、核素和已指定碳构型。",
+      "excludedOrGated": "不是完整P-25.4；三蝶烯/多桥、复合杂原子桥、复杂吗啡烷等继续作为拒绝边界，不能凭同分子式常见名命中。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "R05",
+      "plannedStructuralCases": 35,
+      "materializedFormalCases": 27,
+      "dev": 27,
+      "holdout": 8,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 21,
+          "split": {
+            "dev": 16,
+            "holdout": 5
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 7,
+          "split": {
+            "dev": 5,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 7,
+          "split": {
+            "dev": 6,
+            "holdout": 1
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 21,
+            "dev": 16,
+            "holdout": 5
+          },
+          "control": {
+            "total": 7,
+            "dev": 5,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 7,
+            "dev": 6,
+            "holdout": 1
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 21,
+            "dev": 16,
+            "holdout": 5
+          },
+          "control": {
+            "total": 7,
+            "dev": 5,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 7,
+            "dev": 6,
+            "holdout": 1
+          }
+        }
+      },
+      "allowableScope": "先2–3组同规模中性N/O稠环母体的规则化优先级，避免添加大量母体对特判；两个同类有指示氢/部分氢化环组分加单个OH/NH2/COOH后缀，保存撇号与组分内位次。",
+      "excludedOrGated": "普通含N–H杂环已有支持，不算新增；“指示氢决定稠环编号”的源码分支尚无有效拒绝种子，仅列调查前置。多后缀/带电新环集合不默认全开。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "X01",
+      "plannedStructuralCases": 60,
+      "materializedFormalCases": 47,
+      "dev": 47,
+      "holdout": 13,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 36,
+          "split": {
+            "dev": 28,
+            "holdout": 8
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 12,
+          "split": {
+            "dev": 9,
+            "holdout": 3
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 12,
+          "split": {
+            "dev": 10,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 36,
+            "dev": 28,
+            "holdout": 8
+          },
+          "control": {
+            "total": 12,
+            "dev": 9,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 12,
+            "dev": 10,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 36,
+            "dev": 28,
+            "holdout": 8
+          },
+          "control": {
+            "total": 12,
+            "dev": 9,
+            "holdout": 3
+          },
+          "reject": {
+            "total": 12,
+            "dev": 10,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "补羧基/酯的单键O与羰基O、N-氧化物氧核素、同类主基团不同标记的母体/编号选择，连通环/链/盐及已指定R/S/E/Z。每个核素需能追溯至具体输入原子。",
+      "excludedOrGated": "已有两O同标记或部分羧基13C成功样本作控制；P-83选择性/非选择性标记模型未具备，本批不把取代型名称冒充标记型。",
+      "countsAreConstructionBudgetOnly": true
+    },
+    {
+      "package": "X02",
+      "plannedStructuralCases": 45,
+      "materializedFormalCases": 35,
+      "dev": 35,
+      "holdout": 10,
+      "jointLanguageRoles": [
+        {
+          "en": "target",
+          "zh": "target",
+          "count": 27,
+          "split": {
+            "dev": 21,
+            "holdout": 6
+          }
+        },
+        {
+          "en": "control",
+          "zh": "control",
+          "count": 9,
+          "split": {
+            "dev": 7,
+            "holdout": 2
+          }
+        },
+        {
+          "en": "reject",
+          "zh": "reject",
+          "count": 1,
+          "split": {
+            "dev": 1,
+            "holdout": 0
+          }
+        },
+        {
+          "en": "model-gate",
+          "zh": "model-gate",
+          "count": 8,
+          "split": {
+            "dev": 6,
+            "holdout": 2
+          }
+        }
+      ],
+      "perLanguage": {
+        "en": {
+          "target": {
+            "total": 27,
+            "dev": 21,
+            "holdout": 6
+          },
+          "control": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 1,
+            "dev": 1,
+            "holdout": 0
+          },
+          "model-gate": {
+            "total": 8,
+            "dev": 6,
+            "holdout": 2
+          }
+        },
+        "zh": {
+          "target": {
+            "total": 27,
+            "dev": 21,
+            "holdout": 6
+          },
+          "control": {
+            "total": 9,
+            "dev": 7,
+            "holdout": 2
+          },
+          "reject": {
+            "total": 1,
+            "dev": 1,
+            "holdout": 0
+          },
+          "model-gate": {
+            "total": 8,
+            "dev": 6,
+            "holdout": 2
+          }
+        }
+      },
+      "allowableScope": "同位点多个氨基/酰胺氮取代的N上标/撇号；P中心与碳R/S或E/Z共存时的位次与完整映射，名称各片段统一收集已指定信息。",
+      "excludedOrGated": "多个普通碳R/S或普通R/S+E/Z已有，不重复计；轴手性、rel/rac、AND/OR先要求模型/文件保存闭环，未具备则保留拒绝，不承诺只改字符串就支持。",
+      "countsAreConstructionBudgetOnly": true
+    }
+  ],
+  "totals": {
+    "dev": 702,
+    "holdout": 198,
+    "en": {
+      "target": 540,
+      "control": 180,
+      "reject": 164,
+      "model-gate": 16
+    },
+    "zh": {
+      "target": 546,
+      "control": 174,
+      "reject": 164,
+      "model-gate": 16
+    }
+  },
+  "normativelyCompleteBilingualCases": 685,
+  "materializedCoverageCases": 122
+}

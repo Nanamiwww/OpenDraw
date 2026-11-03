@@ -1,0 +1,49 @@
+{
+  "scope": "B: local headless real App and saved fixture. Native backend/clipboard/Office intercepted; external network blocked.",
+  "makeFixture": true,
+  "sourceRoot": "private-evidence/dist",
+  "tests": [],
+  "errors": [],
+  "fixture": {
+    "path": "private-evidence/actual127-zh-salt-separator.chemdoc",
+    "sha256": "991b16faa6aa314de3aca77a3355277dd338c36c0526f85b3f86de22dc46ff45",
+    "generated": [
+      {
+        "text": "1-ethyl-3-methyl-1H-imidazol-3-ium tetrafluoroborate",
+        "version": 6,
+        "engine": "OpenDraw 1.0.27"
+      },
+      {
+        "text": "sodium acetate",
+        "version": 6,
+        "engine": "OpenDraw 1.0.27"
+      },
+      {
+        "text": "potassium sodium dichloride",
+        "version": 6,
+        "engine": "OpenDraw 1.0.27"
+      },
+      {
+        "text": "四氟硼酸 1-乙基-3-甲基-1H-咪唑-3-正离子",
+        "version": 6,
+        "engine": "OpenDraw 1.0.27"
+      },
+      {
+        "text": "乙酸钠",
+        "version": 6,
+        "engine": "OpenDraw 1.0.27"
+      },
+      {
+        "text": "二氯化钾钠",
+        "version": 6,
+        "engine": "OpenDraw 1.0.27"
+      }
+    ],
+    "baselineNamingSHA256": "77bb14f9e2b861fdfa7e55e6db95af1afcc5d982730639897f9f0c9338dde900",
+    "baselineMainSHA256": "805ffb0ba4c36e5932a2c20877a6b1651297a9034f0388dd500e4604d900e33d"
+  },
+  "summary": {
+    "pass": 0,
+    "fail": 0
+  }
+}
