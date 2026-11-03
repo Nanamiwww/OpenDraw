@@ -60,6 +60,22 @@
 
 `third_party/wails/v2` 包含本项目所需补丁，应与仓库一起构建。普通 Go 构建不需要 npm。
 
+### 仓库结构
+
+| 位置 | 内容 |
+| --- | --- |
+| 根目录的 Go 文件、`internal/` | Windows 后端、文件与 Office 功能及其测试 |
+| `frontend/dist/` | 实际界面、绘图、命名代码及 RDKit 资源，构建必需 |
+| `third_party/`、`go.mod`、`go.sum` | 含补丁的依赖与版本锁定 |
+| `tools/`、`testdata/` | 回归测试、输入样本与基准数据 |
+| `build/`、`ole_samples/`、`rsrc_windows_amd64.syso` | 图标、Office 示例与编译所需资源 |
+| `docs/`、`examples/` | 文档、宣传图和公开示例 |
+
+[文档导航](docs/README.md) · [测试目录](tools/README.md) · [历史材料](docs/HISTORY.md)
+
+旧版构建说明和重复的验收快照通过历史索引查阅；有效测试及其原始期望继续保留。源码整理不改变程序版本和 Release 下载包。
+
+
 ## License
 
 OpenDraw 自有代码采用 [MIT](LICENSE)，署名 **OpenDraw contributors**。RDKit、Wails、Go 依赖与其他随附资源遵循各自许可证，见 [第三方许可](THIRD_PARTY_LICENSES.txt)。

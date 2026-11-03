@@ -52,13 +52,13 @@
 
 9/9检查包括甲酚/甲醇、不应省去的描述符、磷烷/硅烷数词反例和正确控制；同条件旧源码3项不满足。旧47项分类器自测首次46/47记录保留，T39的轴模型边界由`variant`修为`unconfirmed`后47/47；这是收紧验收合同，没有修改引擎化学gold或增加增强立体支持。
 
-“坏答案0漏”统一称为**分类器反例字符串自测**。它与真实原子/键顺序重排、结构扰动和引擎正确性不是同一种证据。最终命名824条/822唯一规范图的原5项中文未实现和模型门槛仍使`complete=false`，详见`repair129-final-naming-results.md/json`，不因本工具专项138/138就改写为全绿。
+“坏答案0漏”统一称为**分类器反例字符串自测**。它与真实原子/键顺序重排、结构扰动和引擎正确性不是同一种证据。最终命名824条/822唯一规范图的原5项中文未实现和模型门槛仍使`complete=false`，详见[repair129-final-naming-results.md](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/repair129-final-naming-results.md) / [JSON](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/repair129-final-naming-results.json)，不因本工具专项138/138就改写为全绿。
 
 ## DEP-28-01：实际更新Go工具链
 
 旧EXE元信息为Go1.24.7。官方[GO-2026-4340](https://pkg.go.dev/vuln/GO-2026-4340)列出的受影响范围包括该版本；审计确认PubChem HTTPS调用到相关TLS握手路径，未构造攻击或观察到泄露，不称远程代码执行。
 
-2026-10-31按[官方发布页](https://go.dev/dl/)和[支持政策](https://go.dev/doc/devel/release#policy)取得当前受支持的Go1.27.3 Windows/amd64便携工具链。官方ZIP为79,010,309字节，SHA-256 `f26081f438319757f8a1b46d7d0b2c5ec7583d4038e485e0aa725cfde7885fff`；实际`go.exe` SHA-256 `83b7ba66215e696414fa49462d0db2da4f4cf15c7bebd42f0b189fa04866999d`，版本输出`go version go1.27.3 windows/amd64`。只置于任务工作区，未更改系统PATH或运行安装器。`go.mod`约定及候选EXE构建元信息均已更新，详情见`BUILD-1.0.29.md`。
+2026-10-31按[官方发布页](https://go.dev/dl/)和[支持政策](https://go.dev/doc/devel/release#policy)取得当前受支持的Go1.27.3 Windows/amd64便携工具链。官方ZIP为79,010,309字节，SHA-256 `f26081f438319757f8a1b46d7d0b2c5ec7583d4038e485e0aa725cfde7885fff`；实际`go.exe` SHA-256 `83b7ba66215e696414fa49462d0db2da4f4cf15c7bebd42f0b189fa04866999d`，版本输出`go version go1.27.3 windows/amd64`。只置于任务工作区，未更改系统PATH或运行安装器。`go.mod`约定及候选EXE构建元信息均已更新，详情见[BUILD-1.0.29.md](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/BUILD-1.0.29.md)。
 
 冻结3下普通和`desktop`构建各有64个顶层/114个含子测试、2个包通过，均0失败/0跳过；`go vet`通过。不能将两个构建重复计算为228个独立场景。首次受本机网络许可限制的HTTPS测试服务器失败日志保留，同断言在许可允许的后台环境重跑通过。未声称完成所有依赖漏洞扫描，也未把构建成功当作实际EXE/Office验证。
 

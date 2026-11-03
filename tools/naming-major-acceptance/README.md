@@ -56,7 +56,7 @@ node tools/naming-major-acceptance/test-sulfenamide-guards.mjs <另一新证据J
 
 前两项沿用作者运行器，需要上面说明的干净1.0.27基线；第三项只用本源码。硫氮用氮烷母体的规范依据与开发答案旧误保留在`f04-oracles.json`的`postExposurePrincipalAmineErratum/previousOracle`，不能将原S母体答案当成未发生。正例包括N上取代、环基相邻连接、¹³C、¹⁵N、N–²H和实际碳手性；¹³C在N侧和S侧不能互换。原始非法信息变体要求每次正常拒绝且不给名称；同时存在多个价态错误时，首个诊断文本可能随存储顺序变化，此观察单列，不用异常/超时当拒绝成功。S中心核素及N/S中心未能表达的CIP仍明确拒绝。O–S醚的一般母体路径本次未改，不声称PIN。
 
-历史冻结2的正式900索引保留在`docs/m0/formal900-population-freeze2-final.json`，组合矩阵见同目录`final-population-and-combinations-freeze2-final.md`。`evaluated-populations/dev702-freeze2-final.json`是该次702正式开发快照；`evaluated-populations/holdout198-original-sealed2.json`保留原封存198的字节和历史字段，`exposure-after-first.json`说明它们当前都已暴露，不能重新冒称盲测。该次额外109个coverage和13个exploratory余项不进入900。
+历史冻结2的正式900索引保留在[docs/m0/formal900-population-freeze2-final.json](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/m0/formal900-population-freeze2-final.json)，组合矩阵见同目录[final-population-and-combinations-freeze2-final.md](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/m0/final-population-and-combinations-freeze2-final.md)。`evaluated-populations/dev702-freeze2-final.json`是该次702正式开发快照；`evaluated-populations/holdout198-original-sealed2.json`保留原封存198的字节和历史字段，`exposure-after-first.json`说明它们当前都已暴露，不能重新冒称盲测。该次额外109个coverage和13个exploratory余项不进入900。
 
 数据索引/矩阵组装工具不导入产品引擎，不核定新名称，也不修改原封存或首轮分数：
 
@@ -66,7 +66,7 @@ node tools/naming-major-acceptance/build-population-manifest.mjs <产品freezeJS
 
 复建索引还需交付审计证据中的freeze、首轮报告、工作包计划和对应运行记录；这些不是引擎测试的隐含网络依赖。标签决定新快照/文档文件名，已有同名文件受保护。工具实际逐一核对全部产品文件、原198SHA、900同构去重及18包role/split预算；metadata未完成会原样列出，不把900实体索引当900正确结果。自动开发数据发现仅显式纳入两份`postblind-sulfenamide-*oracles.json`覆盖文件，仍排除holdout/heldout/sealed并不递归读取评估快照目录。
 
-`docs/m0/exposed-replay-freeze2.md/json`另列原198/120的已暴露后验复验。它保留原严格字面对照、不据当前输出修改原oracle；首次成绩、后验成绩和独立规范裁定分别保存，不能混成新的盲测成功数。
+[docs/m0/exposed-replay-freeze2.md](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/m0/exposed-replay-freeze2.md) / [JSON](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/m0/exposed-replay-freeze2.json)另列原198/120的已暴露后验复验。它保留原严格字面对照、不据当前输出修改原oracle；首次成绩、后验成绩和独立规范裁定分别保存，不能混成新的盲测成功数。
 
 freeze2后的两条中文全酰胺N-parent闭合另见`docs/m0/f04-chinese-nparent-closure.md`；本次只新增中文一般路线，英文保持原sulfuric diamide，不能把中文反译成新的English azane别名。先冻独立gold、错误答案和分子式/H账本，再改代码；旧null/draft在原作者文件保留。专项为：
 
@@ -76,7 +76,7 @@ node tools/naming-major-acceptance/test-f04-cn-nparent.mjs <新证据JSON路径>
 
 11个具体输入及金例均随源码提供；默认502检查，若加`--english-before=<修改前run-f04证据JSON>`则增加11条已实测英文未变比较，共513项。9个必要邻例是coverage，不占900、不算新盲；包括同分子式不同N取代连接和二(十二基)/二十二基数量错误。S/N/O中心未映射核素/CIP仍拒绝，不能将此当核素能力已完成。
 
-历史冻结3的完整开发结果见`docs/m0/final-m0-freeze3-summary.md/json`，正式900索引和组合矩阵分别为`formal900-population-freeze3-final-2.json`、`combination-matrix-freeze3-final-2.json`；对应开发快照为`evaluated-populations/dev702-freeze3-final-2.json`。702正式开发英文558正名/中文553正名；仍有5个中文未实现目标和12个模型门槛，`complete=false`。当时另有118个coverage（旧109+独立9邻例）和13个已知允许组合余项，均不计正式900或新盲成功。源码默认`run-dev.mjs`直接使用交付的`cases-dev.json`，无需外部旧版源码；只有重新探测基线或作者专项的显式before比较才需要相应外部资料。
+历史冻结3的完整开发结果见[docs/m0/final-m0-freeze3-summary.md](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/m0/final-m0-freeze3-summary.md) / [JSON](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/m0/final-m0-freeze3-summary.json)，正式900索引和组合矩阵分别为[formal900-population-freeze3-final-2.json](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/m0/formal900-population-freeze3-final-2.json)、[combination-matrix-freeze3-final-2.json](https://github.com/Nanamiwww/OpenDraw/blob/237f06768d78450559a8586b26a71f7659c1e52f/docs/m0/combination-matrix-freeze3-final-2.json)；对应开发快照为`evaluated-populations/dev702-freeze3-final-2.json`。702正式开发英文558正名/中文553正名；仍有5个中文未实现目标和12个模型门槛，`complete=false`。当时另有118个coverage（旧109+独立9邻例）和13个已知允许组合余项，均不计正式900或新盲成功。源码默认`run-dev.mjs`直接使用交付的`cases-dev.json`，无需外部旧版源码；只有重新探测基线或作者专项的显式before比较才需要相应外部资料。
 
 冻结3之后原13项的已核语言继续实现，以上冻结3数字是历史快照，不能覆盖后续新冻结的实际结果。专项自包含命令为：
 
