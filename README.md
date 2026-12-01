@@ -4,12 +4,12 @@
 
 **面向 Windows 的化学结构编辑器。** 绘制具体结构，生成中英文名称，导出图片或放进 Word / PowerPoint 继续编辑。
 
-[下载 Windows 版](https://github.com/Nanamiwww/OpenDraw/releases/latest) · [查看 1.0.39](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.39) · [命名范围](docs/naming-scope.md) · [源码构建](docs/BUILD.md)
+[下载 Windows x64 版][windows-x64] · [最新发布说明](https://github.com/Nanamiwww/OpenDraw/releases/latest) · [命名范围](docs/naming-scope.md) · [源码构建](docs/BUILD.md)
 
 ## 从绘图到文档
 
-- **绘制与整理**：原子、键、环、模板，框选与套索，旋转翻转，多文档标签页。
-- **结构命名**：根据选中的具体结构生成英文或中文名称，在已实现的有机小分子范围内工作，不依赖数据库命中。
+- **绘制与整理**：原子、键、环、模板，框选与套索，多文档标签页。旋转或翻转多幅结构时，自动名称跟随对应结构并保持水平。
+- **结构命名**：选中结构即可离线生成中文或英文名称。除有机小分子外，已实现的规则还覆盖部分配离子、盐和显式声明的溶剂合物。
 - **化学信息**：分子式、质量、同位素、SMILES、InChI、HRMS 计算与元素分析。
 - **导入导出**：MOL、SDF、SMILES、原生 `.chemdoc`；导出 SVG、EMF、PNG、CDXML。
 - **Word / PowerPoint**：复制为可编辑对象，双击后继续修改；软件内附带诊断入口。
@@ -20,7 +20,7 @@
 
 ## 下载与使用
 
-1. 在 [Releases](https://github.com/Nanamiwww/OpenDraw/releases/latest) 下载 **OpenDraw-1.0.39-windows-x64.zip**。
+1. 下载 [OpenDraw-1.0.40-windows-x64.zip][windows-x64]。
 2. 解压后运行 `OpenDraw.exe`。系统需 Windows 10/11 x64 和 Microsoft Edge WebView2。
 3. 直接绘图，或打开结构文件。可用随包 `structure-and-naming.chemdoc` 体验结构与名称。
 
@@ -30,11 +30,11 @@
 
 CDXML 导出的无反应箭头、双电子弯箭和单电子鱼钩箭头已用 InDraw 8.2.3 回读。文件保留原始贝塞尔曲线，并为 InDraw 提供经过同一起点、中点和终点的椭圆弧。无反应叉号采用 CDXML 的 `arrow` 对象，仅识别旧式 `graphic` 对象的软件可能不显示它。
 
-普通使用请选择 Windows 下载包；GitHub 的“Source code”下载项是源码，需要自行构建。每次发布附带 `SHA256SUMS.txt` 供核对。
+校验下载文件时，可将其 SHA-256 与 [SHA256SUMS.txt][checksums] 中对应文件名的值比较。要自行构建本版，请选用发布页中的 [冻结源码包][source-zip]。
 
 ## 命名与化学范围
 
-命名覆盖已实现的有机小分子规则，支持范围、例外与依据见 [命名范围与实施说明](docs/naming-scope.md)。本项目仍在持续完善，正式使用前请核对结构、互变异构、立体信息和名称；不承诺完整的 IUPAC / PIN 覆盖或与商业命名引擎等价。
+支持的结构类别、输入要求和已知限制见 [命名范围与实施说明](docs/naming-scope.md)。程序给出已实现规则下的一般系统名称。正式使用前请核对结构、互变异构、立体信息和名称。
 
 性质与 HRMS 展示的是计算结果；软件不替代实验确认。
 
@@ -44,13 +44,9 @@ CDXML 导出的无反应箭头、双电子弯箭和单电子鱼钩箭头已用 I
 
 ## 当前版本
 
-当前源码为 **1.0.40**，化学命名规则修订 **15**。新增合成试剂、材料母体、中文复合取代基、显式溶剂合物及部分相对构型的命名。[本版覆盖范围和输入示例](docs/naming-140.md)
+**OpenDraw 1.0.40** 使用命名规则修订 **15**。新增覆盖包括碳二亚胺类试剂（如 EDC 游离碱）、螺二芴和 EDOT 等材料母体，以及部分中文复合取代基。水合物和其他溶剂合物需要在记录中明确声明溶剂及个数。支持的配离子和相对构型也有各自的输入条件。[本版覆盖范围和输入示例](docs/naming-140.md)
 
-- 多结构旋转、翻转后，自动名称保持水平并跟随对应结构排布，空间不足时增加间距，整步可撤销。
-- 更新应用图标，提供 16–1024 px PNG、SVG 原稿和多尺寸 ICO。
-- 自有代码以 MIT 公开；第三方组件保留原许可证。
-
-发布说明见 [v1.0.39](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.39)。
+本版也包含此前的 Windows 文档保存、结构导入导出和 Office 嵌入修复。[1.0.40 发布说明](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.40)
 
 ## 数据与网络
 
@@ -88,4 +84,8 @@ OpenDraw 自有代码采用 [MIT](LICENSE)，署名 **OpenDraw contributors**。
 
 ## English
 
-OpenDraw is a Windows chemical structure editor with bilingual structure naming, chemical information, multi-document editing, and editable Word / PowerPoint objects. Naming is limited to implemented rules; consult the documented scope and verify chemical results before formal use. Download the Windows package from [Releases](https://github.com/Nanamiwww/OpenDraw/releases/latest), or build from source under the MIT license (third-party licenses apply separately).
+OpenDraw is a Windows chemical structure editor with offline Chinese and English naming, chemical information, multi-document editing, and editable Word / PowerPoint objects. [Download OpenDraw 1.0.40 for Windows x64][windows-x64], extract the ZIP, and run `OpenDraw.exe`. See the [naming scope and examples](docs/naming-140.md) for supported structures and input requirements.
+
+[windows-x64]: https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.40/OpenDraw-1.0.40-windows-x64.zip
+[source-zip]: https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.40/OpenDraw-1.0.40-source.zip
+[checksums]: https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.40/SHA256SUMS.txt

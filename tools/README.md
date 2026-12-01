@@ -5,6 +5,7 @@
 | 路径 | 用途 |
 | --- | --- |
 | `test_naming*.mjs`、`test_ion_major_information.mjs` | 命名及输入信息保护回归 |
+| [累积双键](test-naming-cumulenes.mjs)、[溶剂合物与相对构型](test_solvate_relative.mjs)、[中文复合取代基](naming-major-acceptance/test-zh-compound-prefixes.mjs)、[同卤配离子](naming-major-acceptance/test-halometalates.mjs) | 1.0.40 命名专项回归 |
 | `test_masses.mjs`、`test_molfile_v3000.mjs` | 质量计算与结构格式 |
 | `test_template_atoms.mjs`、`test_aromatic_nh.mjs` | 模板操作与芳香 N–H 输入 |
 | `repair129`–`repair139` | 对应缺陷的专项回归、样本及独立期望；目录名表示来源，不表示失效 |
@@ -17,4 +18,4 @@
 
 `repair*` 中的测试以及首次评估快照均保留原内容，避免丢失既有缺陷的保护和答案来源。部分历史比较脚本需要外部旧版本或 OPSIN；先看其参数说明，不能把未运行的步骤算作通过。
 
-重复的旧版报告已移出当前工作树，入口见 [历史材料](../docs/HISTORY.md)。本次整理没有扩大命名范围，也没有把已有测试结果改称新的化学或 Office 验收。
+旧版报告和当时的验收结果见 [历史材料](../docs/HISTORY.md)。
