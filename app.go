@@ -40,8 +40,6 @@ type App struct {
 // page could not read or clobber arbitrary files.
 var readableExt = map[string]bool{".chemdoc": true, ".json": true, ".mol": true, ".mdl": true, ".sdf": true, ".sd": true, ".smi": true, ".smiles": true, ".txt": true}
 
-func pathKey(p string) string { return strings.ToLower(filepath.Clean(p)) }
-
 // readUserFile reads a structure or document file. chosen: the user chose
 // this very path (dialog, start-up argument), which lets it be saved back
 // silently; a read the page asks for grants nothing.
@@ -287,15 +285,25 @@ func (a *App) OpenFiles(title string, filters []FileFilter) ([]string, error) {
 
 func blockedDocumentSave(path string, paths []string) bool {
 	target := grantPath(path)
+	if target == "" || len(paths) == 0 {
+		return false
+	}
+	targetInfo, err := os.Stat(target)
 	for _, p := range paths {
 		other := grantPath(p)
-		if target != "" && other != "" && sameGrantedPath(target, other) {
+		if target == other {
 			return true
 		}
-		// A hard link or alternate spelling must not overwrite another open tab.
-		a, ea := os.Stat(target)
+		if other == "" {
+			continue
+		}
 		b, eb := os.Stat(other)
-		if ea == nil && eb == nil && os.SameFile(a, b) {
+		if err == nil && eb == nil && os.SameFile(targetInfo, b) {
+			return true // includes existing hard links
+		}
+		// A missing or inaccessible file has no usable file ID. Its directory
+		// entry can still be the previously opened document.
+		if (err != nil || eb != nil) && sameSaveEntry(target, other) {
 			return true
 		}
 	}
@@ -448,9 +456,12 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 		if p == "" {
 			return "", nil
 		}
-		path = p
-		if ext := filepath.Ext(req.DefaultName); ext != "" && !strings.EqualFold(filepath.Ext(path), ext) {
-			path += ext
+		var appended bool
+		path, appended, err = dialogSaveTarget(p, req.DefaultName)
+		if err != nil {
+			return "", err
+		}
+		if appended {
 			// the dialog's overwrite prompt only saw the name without the extension
 			if _, err := os.Stat(path); err == nil {
 				r, _ := runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
@@ -468,13 +479,38 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 	return a.commitSave(path, req)
 }
 
+// The native picker can return an existing 8.3 name whose apparent extension
+// is only three characters. Resolve it before deciding to append a suffix.
+func dialogSaveTarget(path, defaultName string) (string, bool, error) {
+	ext := filepath.Ext(defaultName)
+	if ext == "" || strings.EqualFold(filepath.Ext(path), ext) {
+		return path, false, nil
+	}
+	target, err := resolveSaveTarget(path)
+	if err != nil {
+		return "", false, err
+	}
+	if strings.EqualFold(filepath.Ext(target.path), ext) {
+		return target.path, false, nil
+	}
+	return path + ext, true, nil
+}
+
 // path is the final destination after the native dialog and extension handling.
 func (a *App) commitSave(path string, req SaveRequest) (string, error) {
+	target, err := resolveSaveTarget(path)
+	if err != nil {
+		return "", err
+	}
+	release, err := target.lock()
+	if err != nil {
+		return "", err
+	}
+	defer release()
+	path = target.path
 	if blockedDocumentSave(path, req.BlockedPaths) {
 		return "", errors.New("这个文件已在另一个标签页打开，请切换到该标签页保存，或选择其他文件名")
 	}
-	release := reserveSaveTurn(path)
-	defer release()
 	var data []byte
 	if req.Base64 {
 		d, err := base64.StdEncoding.DecodeString(req.Data)
@@ -486,17 +522,10 @@ func (a *App) commitSave(path string, req SaveRequest) (string, error) {
 		data = []byte(req.Data)
 	}
 	expected := ""
-	if strings.EqualFold(filepath.Ext(path), ".chemdoc") {
-		unlock, err := lockDocumentTarget(path)
-		if err != nil {
-			return "", err
-		}
-		defer unlock()
-		for _, seen := range req.ExpectedRevisions {
-			if seen.Revision != "" && blockedDocumentSave(path, []string{seen.Path}) {
-				expected = seen.Revision
-				break
-			}
+	for _, seen := range req.ExpectedRevisions {
+		if seen.Revision != "" && blockedDocumentSave(path, []string{seen.Path}) {
+			expected = seen.Revision
+			break
 		}
 	}
 	if err := writeSaveTransaction(path, data, expected); err != nil {

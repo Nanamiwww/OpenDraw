@@ -71,11 +71,14 @@ test('free-form English and Chinese identity tags stay with the complete parent 
     ['compoundName', 'ethanol'], ['Name (English)', 'ethanol'], ['SYNONYMS', 'EtOH'],
     ['chemical aliases', 'ethyl alcohol'], ['IUPAC Name', 'ethanol'], ['ChEBI ID', '16236'],
     ['PubChemCID', '702'], ['CAS Registry No.', '64-17-5'], ['Compound_ID', 'ETH'],
+    ['SMILES_CANONICAL', 'CCO'], ['SMILES_ISOMERIC', 'CCO'], ['Structure ID', 'ETH-01'],
+    ['Chemical Name 1', 'ethanol'], ['Alias_02', 'EtOH'], ['化合物名称２', '乙醇'],
     ['名称', '乙醇'], ['化合物中文名称', '乙醇'], ['英文别名', 'EtOH'], ['中文通用名', '酒精'],
     ['同义词', '酒精'], ['CAS登记号', '64-17-5'], ['化合物编号', 'ETH'], ['分子式', 'C2H6O'],
   ];
   const notes = [
     ['Project Name', 'Alcohols'], ['Sample ID', 'sample 7'], ['Batch', 'B-01'],
+    ['Project Name 1', 'study 1'], ['Sample ID 2', 'sample 8'], ['ID50', '7'],
     ['实验名称', '密度测定'], ['批次编号', 'B-01'], ['实验备注', '无色液体'],
   ];
   const props = [...identity, ...notes];
@@ -169,6 +172,23 @@ test('SMILES preserves stereoisomers or refuses the whole selection when RDKit c
   } finally { RDK.setRDKit(rdkit); }
 });
 
+test('a cut radical retains its unpaired electrons when exporting SMILES without RDKit', () => {
+  for (const [source, product] of [['C[CH]C', 'C[CH2]'], ['C[C]C', 'C[CH]']]) {
+    const doc = new Doc();
+    add(doc, source);
+    const center = [...doc.atoms.values()].find((a) => a.rad);
+    const selected = scope([center.id, doc.neighbors(center.id)[0].atom.id]);
+    const expected = runtime.canonical(product);
+    assert.equal(makeSmiles(doc, selected), expected);
+    let fallback;
+    try {
+      RDK.setRDKit(null);
+      fallback = makeSmiles(doc, selected);
+    } finally { RDK.setRDKit(rdkit); }
+    assert.equal(runtime.canonical(fallback), expected);
+  }
+});
+
 test('a relative record cannot become absolute in ordinary SMILES or disappear from a mixture', () => {
   const doc = new Doc();
   const plain = add(doc, 'CCO', 'ethanol');
@@ -185,13 +205,18 @@ test('a relative record cannot become absolute in ordinary SMILES or disappear f
 
 test('CDXML preserves the chemical arrow types and signed Bézier geometry', () => {
   const doc = new Doc();
-  for (const kind of ['arrow', 'noreact', 'dashed', 'equil', 'resonance', 'retro']) {
+  for (const kind of ['arrow', 'dashed', 'equil', 'resonance', 'retro']) {
     const arrow = doc.addArrow(-20, 30, 100, 30, { kind });
     const xml = makeCdxml(doc, scope([], [arrow.id]));
-    const expected = { noreact: 'NoGo', equil: 'Equilibrium', resonance: 'Resonance', retro: 'RetroSynthetic' };
+    const expected = { equil: 'Equilibrium', resonance: 'Resonance', retro: 'RetroSynthetic' };
     assert.match(xml, new RegExp('ArrowType="' + (expected[kind] || 'FullHead') + '"'));
     assert.equal(xml.includes('LineType="Dashed"'), kind === 'dashed');
   }
+  const noreact = doc.addArrow(100, 30, -20, 30, { kind: 'noreact' });
+  const noGoXml = makeCdxml(doc, scope([], [noreact.id]));
+  assert.match(noGoXml, /<arrow [^>]*NoGo="Cross"/);
+  assert.match(noGoXml, /Head3D="60.00 60.00 0" Tail3D="180.00 60.00 0"/);
+  assert.doesNotMatch(noGoXml, /<graphic|<curve/);
   for (const curv of [-1.5, 0, 0.7]) for (const kind of ['curved', 'fishhook']) {
     const arrow = doc.addArrow(-20, 30, 100, 30, { kind, curv });
     const xml = makeCdxml(doc, scope([], [arrow.id]));
@@ -208,5 +233,48 @@ test('CDXML preserves the chemical arrow types and signed Bézier geometry', () 
     const head = kind === 'curved' ? 'Full' : curv >= 0 ? 'HalfLeft' : 'HalfRight';
     assert.ok(xml.includes('ArrowheadHead="' + head + '"'));
     assert.ok(Math.min(...values) >= 0);
+  }
+});
+
+test('native CDXML arrow fallback follows the exact curve across orientations and bends', () => {
+  const doc = new Doc();
+  const readAttrs = (tag) => Object.fromEntries([...tag.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+  const point = (value) => value.split(' ').map(Number);
+  for (const [dx, dy] of [[120, 0], [-120, 0], [0, -120], [72, 96]]) {
+    const length = Math.hypot(dx, dy);
+    for (const curv of [-1.5, -0.35, 0, 0.00001, 0.35, 1.5]) {
+      const r = doc.addArrow(-25, 17, -25 + dx, 17 + dy, { kind: 'fishhook', curv });
+      const xml = makeCdxml(doc, scope([], [r.id]));
+      const [nativeTag] = xml.match(/<arrow [^>]+/g);
+      const arc = readAttrs(nativeTag);
+      const curve = readAttrs(xml.match(/<curve [^>]+/)[0]);
+      assert.equal(arc.SupersededBy, curve.id);
+      assert.equal(arc.ArrowheadHead, curv >= 0 ? 'HalfLeft' : 'HalfRight');
+      assert.equal(arc.ArrowheadTail, 'None');
+      const [tx, ty] = point(arc.Tail3D), [hx, hy] = point(arc.Head3D);
+      assert.ok(Math.abs(hx - tx - dx) < 0.01 && Math.abs(hy - ty - dy) < 0.01);
+      const sag = curv * length / 2;
+      if (Math.abs(sag) < 0.01) {
+        assert.equal(arc.AngularSize, undefined);
+        continue;
+      }
+      assert.equal(Number(arc.AngularSize), -Math.sign(curv) * 60);
+      const [cx, cy] = point(arc.Center3D);
+      const [ax, ay] = point(arc.MajorAxisEnd3D);
+      const [bx, by] = point(arc.MinorAxisEnd3D);
+      // Reconstruct the serialized ellipse in chord coordinates. Its maximum
+      // normal deviation from the parabola is less than 1.8% of the sagitta.
+      for (let k = 0; k <= 40; k++) {
+        const u = k / 20 - 1;
+        const sin = u / 2, cos = -Math.sign(curv) * Math.sqrt(1 - sin * sin);
+        const x = cx + (ax - cx) * sin + (bx - cx) * cos;
+        const y = cy + (ay - cy) * sin + (by - cy) * cos;
+        const along = ((x - tx) * dx + (y - ty) * dy) / length;
+        const normal = (-(x - tx) * dy + (y - ty) * dx) / length;
+        assert.ok(Math.abs(along - length * (u + 1) / 2) < 0.03);
+        const tolerance = k % 20 === 0 ? 0.03 : 0.03 + Math.abs(sag) * 0.018;
+        assert.ok(Math.abs(normal - sag * (1 - u * u)) < tolerance);
+      }
+    }
   }
 });

@@ -7,9 +7,21 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
+
+func lockDocumentTarget(path string) (func(), error) {
+	target, err := resolveSaveTarget(path)
+	if err != nil {
+		return nil, err
+	}
+	return target.lock()
+}
 
 func TestDocumentRevisions(t *testing.T) {
 	dir := t.TempDir()
@@ -111,6 +123,153 @@ func TestSaveAsChecksFinalDestination(t *testing.T) {
 			t.Fatal(target, err)
 		}
 	}
+	// Atomic replacement affects only this directory entry. A distinct hard
+	// link remains on the old inode and retains its bytes.
+	req.ExpectedRevisions = []DocumentReceipt{{original, doc.Revision}}
+	if _, err := app.commitSave(alias, req); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := os.ReadFile(original); err != nil || string(got) != "initial" {
+		t.Fatalf("replacing a hard link changed the other entry: %q, %v", got, err)
+	}
+}
+
+func extendedSavePath(path string) string {
+	if strings.HasPrefix(path, `\\`) {
+		return `\\?\UNC\` + path[2:]
+	}
+	return `\\?\` + path
+}
+
+func TestDeletedSaveAsAliases(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("LOCALAPPDATA", dir)
+	original := filepath.Join(dir, "Sample-文档.chemdoc")
+	if err := os.WriteFile(original, []byte("{}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	seen, err := readFileData(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := []string{extendedSavePath(original)}
+	caseAlias := filepath.Join(dir, "sAMPLE-文档.chemdoc")
+	if blockedDocumentSave(original, []string{caseAlias}) {
+		names = append(names, caseAlias)
+	}
+	linked := filepath.Join(t.TempDir(), "linked-directory")
+	if err := os.Symlink(dir, linked); err == nil {
+		names = append(names, filepath.Join(linked, filepath.Base(original)))
+	} else {
+		t.Log("directory symlink unavailable:", err)
+	}
+	if err := os.Remove(original); err != nil {
+		t.Fatal(err)
+	}
+	req := SaveRequest{Data: "changed", ExpectedRevisions: []DocumentReceipt{{original, seen.Revision}}}
+	for _, path := range names {
+		if _, err := (&App{}).commitSave(path, req); !errors.Is(err, errDocumentChanged) {
+			t.Fatalf("alias of deleted destination %q was accepted: %v", path, err)
+		}
+	}
+	if _, err := os.Stat(original); !os.IsNotExist(err) {
+		t.Fatal("deleted original was recreated", err)
+	}
+}
+
+func TestSaveRevisionThroughAlternateExtension(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("LOCALAPPDATA", dir)
+	original := filepath.Join(dir, "long document filename.chemdoc")
+	if err := os.WriteFile(original, []byte("{}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	seen, err := readFileData(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(original, []byte("external change"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "another-extension.chem")
+	if err := os.Link(original, link); err != nil {
+		t.Fatal(err)
+	}
+	names := []string{link}
+	for _, suffix := range []string{".", " "} {
+		if blockedDocumentSave(original, []string{original + suffix}) {
+			names = append(names, original+suffix)
+		}
+	}
+	p, err := windows.UTF16PtrFromString(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	short := make([]uint16, len(original)+1)
+	if n, err := windows.GetShortPathName(p, &short[0], uint32(len(short))); err == nil && n < uint32(len(short)) {
+		alias := windows.UTF16ToString(short[:n])
+		if !strings.EqualFold(filepath.Ext(alias), ".chemdoc") {
+			names = append(names, alias)
+		}
+	}
+	req := SaveRequest{Data: "changed", ExpectedRevisions: []DocumentReceipt{{original, seen.Revision}}}
+	for _, path := range names {
+		if path != link && !sameSaveEntry(original, path) {
+			t.Fatalf("alias %q got a different entry lock", filepath.Base(path))
+		}
+		if _, err := (&App{}).commitSave(path, req); !errors.Is(err, errDocumentChanged) {
+			t.Fatalf("stale revision accepted through %q: %v", filepath.Base(path), err)
+		}
+		t.Logf("protected %q", filepath.Base(path))
+	}
+	// A valid save to the existing 8.3 entry must keep its long document name.
+	if alias := names[len(names)-1]; strings.EqualFold(filepath.Ext(alias), ".CHE") {
+		current, err := readFileData(original)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.ExpectedRevisions[0].Revision = current.Revision
+		chosen, appended, err := dialogSaveTarget(alias, "draft.chemdoc")
+		if err != nil || appended || !strings.EqualFold(filepath.Base(chosen), filepath.Base(original)) {
+			t.Fatalf("dialog appended an extension to an existing short alias: %q, %v", chosen, err)
+		}
+		if _, err := (&App{}).commitSave(alias, req); err != nil {
+			t.Fatal("save to current 8.3 alias", err)
+		}
+		if got, err := os.ReadFile(original); err != nil || string(got) != req.Data {
+			t.Fatalf("8.3 save lost the long document name: %v", err)
+		}
+	}
+}
+
+func TestDistinctCaseSensitiveSaveEntries(t *testing.T) {
+	dir := t.TempDir()
+	p, err := windows.UTF16PtrFromString(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := windows.CreateFile(p, windows.FILE_WRITE_ATTRIBUTES, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE, nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	on := uint32(1)
+	err = windows.SetFileInformationByHandle(h, windows.FileCaseSensitiveInfo, (*byte)(unsafe.Pointer(&on)), uint32(unsafe.Sizeof(on)))
+	windows.CloseHandle(h)
+	if err != nil {
+		t.Skip("per-directory case sensitivity unavailable:", err)
+	}
+	a, b := filepath.Join(dir, "Tab.chemdoc"), filepath.Join(dir, "tab.chemdoc")
+	if sameSaveEntry(a, b) || blockedDocumentSave(a, []string{b}) {
+		t.Fatal("two different missing entries in a case-sensitive directory were conflated")
+	}
+	for _, path := range []string{a, b} {
+		if err := os.WriteFile(path, []byte(path), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if sameSaveEntry(a, b) || blockedDocumentSave(a, []string{b}) {
+		t.Fatal("two existing case-sensitive files were conflated")
+	}
 }
 
 // Two actual Windows processes open the same revision before either saves.
@@ -118,6 +277,9 @@ func TestDocumentRevisionProcesses(t *testing.T) {
 	if worker := os.Getenv("OPENDRAW_REVISION_WORKER"); worker != "" {
 		dir := os.Getenv("OPENDRAW_REVISION_DIR")
 		path := filepath.Join(dir, "shared.chemdoc")
+		if worker == "b" {
+			path = extendedSavePath(path)
+		}
 		a := &App{startupPath: path}
 		fd, err := a.GetStartupFile()
 		if err != nil {
@@ -127,6 +289,9 @@ func TestDocumentRevisionProcesses(t *testing.T) {
 			t.Fatal(err)
 		}
 		waitForRevisionTestFile(t, filepath.Join(dir, "start"))
+		if err := os.WriteFile(filepath.Join(dir, worker+".attempting"), nil, 0600); err != nil {
+			t.Fatal(err)
+		}
 		_, err = a.SaveDocument(SaveRequest{Path: path, ExpectedRevisions: []DocumentReceipt{{path, fd.Revision}}, Data: worker})
 		outcome := "saved"
 		if errors.Is(err, errDocumentChanged) {
@@ -157,9 +322,25 @@ func TestDocumentRevisionProcesses(t *testing.T) {
 		cmds = append(cmds, cmd)
 		waitForRevisionTestFile(t, filepath.Join(dir, id+".ready"))
 	}
-	if err := os.WriteFile(filepath.Join(dir, "start"), nil, 0600); err != nil {
-		t.Fatal(err)
-	}
+	func() {
+		unlock, err := lockDocumentTarget(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer unlock()
+		if err := os.WriteFile(filepath.Join(dir, "start"), nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+		for _, id := range []string{"a", "b"} {
+			waitForRevisionTestFile(t, filepath.Join(dir, id+".attempting"))
+		}
+		time.Sleep(200 * time.Millisecond)
+		for _, id := range []string{"a", "b"} {
+			if _, err := os.Stat(filepath.Join(dir, id+".result")); !os.IsNotExist(err) {
+				t.Fatalf("process %s bypassed the held target lock: %v", id, err)
+			}
+		}
+	}()
 	for _, cmd := range cmds {
 		if err := cmd.Wait(); err != nil {
 			t.Fatal(err, cmd.Stdout)

@@ -23,12 +23,30 @@ type saveTargetQueue struct {
 	users int
 }
 
-func reserveSaveTurn(path string) func() {
-	abs, err := filepath.Abs(path)
+type saveTarget struct {
+	path string // preserved long name of the directory entry to replace
+	key  string // shared by all supported spellings of that entry
+}
+
+// Order is always the process queue followed by at most one system mutex.
+// Compute the entry identity once so both reservations address the same name.
+func (target saveTarget) lock() (func(), error) {
+	release := reserveSaveTurn(target.key)
+	unlock, err := lockSaveKey(target.key)
 	if err != nil {
-		abs = path
+		release()
+		return nil, err
 	}
-	key := pathKey(abs)
+	return func() { unlock(); release() }, nil
+}
+
+func sameSaveEntry(a, b string) bool {
+	first, ea := resolveSaveTarget(a)
+	second, eb := resolveSaveTarget(b)
+	return ea == nil && eb == nil && first.key == second.key
+}
+
+func reserveSaveTurn(key string) func() {
 	saveTargets.Lock()
 	q := saveTargets.queues[key]
 	if q == nil {

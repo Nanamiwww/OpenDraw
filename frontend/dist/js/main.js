@@ -138,7 +138,17 @@ export class App {
           // SMILES and some MOL/SDF records require RDKit. Native documents
           // can open immediately, including when the engine fails to load.
           if (!/\.(chemdoc|json)$/i.test(f.Name)) await engineLoaded;
-          this.loadFileData(f);
+          // A dialog or a pending tab close may have started while the file
+          // or WASM was loading. Resume after it finishes, keeping later edits.
+          await new Promise(resolve => {
+            const open = () => {
+              if (this.resumeStartupOpen !== open || !this.tabs.available()) return;
+              this.resumeStartupOpen = null;
+              resolve(this.loadFileData(f));
+            };
+            this.resumeStartupOpen = open;
+            open();
+          });
         }
       }
     }

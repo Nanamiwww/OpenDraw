@@ -5,6 +5,7 @@
 import { ELEMENTS, isElement, MAX_ISO } from './elements.js';
 import { kekulize, valenceList } from './smiles.js';
 import { median } from './util.js';
+import { definiteWedge } from './model.js';
 
 export class MolfileError extends Error {}
 
@@ -690,10 +691,6 @@ function writtenValences(graph) {
     const val = sum[i] + a.h;
     return val === 0 ? -1 : val;
   });
-}
-
-function definiteWedge(b) {
-  return b.order === 1 && (b.stereo === 'wedge' || b.stereo === 'hashw');
 }
 
 function stereoScope(graph) {

@@ -11,6 +11,7 @@ export const FORMAT_VERSION = 1;
 // ('either': a double bond of unknown cis / trans, drawn crossed; the others
 // belong to single bonds)
 export const BOND_STEREO = ['', 'wedge', 'hashw', 'hash', 'wavy', 'bold', 'dash', 'either'];
+export function definiteWedge(b) { return b.order === 1 && (b.stereo === 'wedge' || b.stereo === 'hashw'); }
 const DBL = ['auto', 'center', 'left', 'right'];
 const ARROW_KINDS = ['arrow', 'equil', 'resonance', 'retro', 'curved', 'fishhook', 'noreact', 'dashed'];
 const SID_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -50,9 +51,11 @@ const ZH_NAME_TAG = /^(?:化合物|化学品|化学物质|化学|分子|物质|�
 const EXTRA_ID_TAGS = new Set([
   'ID', 'COMPOUNDID', 'COMPOUNDIDENTIFIER', 'COMPOUNDNUMBER', 'COMPOUNDNO',
   'MOLECULEID', 'SUBSTANCEID', 'CHEMICALID', 'PUBCHEMCID', 'PUBCHEMSID', 'PUBCHEMID',
+  'STRUCTUREID', 'STRUCTUREIDENTIFIER', 'SMILESCANONICAL', 'SMILESISOMERIC',
   'CASREGISTRYNO', 'REGISTRYNUMBER', 'CHEBI', 'CHEBIID', 'UNII', 'UNIIID',
   'KEGG', 'KEGGID', 'KEGGCOMPOUND', 'KEGGCOMPOUNDID', 'HMDB', 'HMDBID', 'ECNUMBER', 'EINECS',
   '编号', '标识符', '化合物ID', '化合物编号', '化合物标识符', '分子编号', '物质编号',
+  '结构编号', '结构标识符',
   'CAS号', 'CAS编号', 'CAS登记号', 'CAS注册号', '登记号', '注册号', 'PUBCHEM编号',
   '分子式', '化学式', '分子量', '相对分子质量', '精确质量',
 ]);
@@ -61,7 +64,10 @@ function fragmentIdentityField(key) {
   const normalized = normFieldName(String(key).normalize('NFKC'));
   if (IDENTITY_RE.test(normalized)) return true;
   const compact = normalized.replace(/_/g, '');
-  return EN_NAME_TAG.test(compact) || ZH_NAME_TAG.test(compact) || EXTRA_ID_TAGS.has(compact);
+  // Exporters often number alternate names. Only remove the number when
+  // matching name tags so an unrelated property such as ID50 survives.
+  const nameTag = compact.replace(/\d+$/, '');
+  return EN_NAME_TAG.test(nameTag) || ZH_NAME_TAG.test(nameTag) || EXTRA_ID_TAGS.has(compact);
 }
 
 // Partial records keep annotations but cannot identify the entire molecule.
@@ -236,6 +242,38 @@ export class Doc {
   newId() { return this.nextId++; }
   touch() { this._adj = null; this.version++; }
 
+  outgoingWedges(id) {
+    return this.bondIdsOf(id).map(bid => this.bonds.get(bid)).filter(b => b.a === id && definiteWedge(b));
+  }
+
+  relativeGroupIn(atom, keptAtoms) {
+    if (!atom.mdlRelative || !keptAtoms) return atom.mdlRelative;
+    const wedges = this.outgoingWedges(atom.id);
+    return !wedges.length || wedges.some(b => keptAtoms.has(b.b)) ? atom.mdlRelative : undefined;
+  }
+
+  // A COLLECTION can also describe a centre without a drawn wedge. Only
+  // remove membership when an edit removes its previously defining wedge.
+  relativeWedgeCenters(bonds) {
+    const centers = new Set();
+    for (const b of bonds) if (definiteWedge(b) && this.atoms.get(b.a)?.mdlRelative) centers.add(b.a);
+    return centers;
+  }
+
+  finishBondEdit(centers) {
+    this.touch();
+    for (const id of centers) {
+      const a = this.atoms.get(id);
+      if (a?.mdlRelative && !this.outgoingWedges(id).length) delete a.mdlRelative;
+    }
+  }
+
+  editBonds(bonds, fn) {
+    const centers = this.relativeWedgeCenters(bonds);
+    fn();
+    this.finishBondEdit(centers);
+  }
+
   // ---------- atoms & bonds ----------
   addAtom(x, y, props = {}) {
     const { id: _ignored, ...rest } = props;
@@ -260,14 +298,17 @@ export class Doc {
   }
 
   removeBond(id) {
-    if (this.bonds.delete(id)) this.touch();
+    const b = this.bonds.get(id);
+    if (b) this.editBonds([b], () => this.bonds.delete(id));
   }
 
   removeAtom(id) {
     if (!this.atoms.has(id)) return;
-    for (const bid of this.bondIdsOf(id)) this.bonds.delete(bid);
-    this.atoms.delete(id);
-    this.touch();
+    const bonds = this.bondIdsOf(id).map(bid => this.bonds.get(bid));
+    this.editBonds(bonds, () => {
+      for (const b of bonds) this.bonds.delete(b.id);
+      this.atoms.delete(id);
+    });
   }
 
   adjacency() {
@@ -327,6 +368,10 @@ export class Doc {
       if (!missing(a) && !missing(b) && a !== b) return { ok: false, reason: `原子${text}冲突，无法合并` };
       merged[key] = missing(b) ? a : b;
     }
+    const touchedBonds = [...new Set([...this.bondIdsOf(src), ...this.bondIdsOf(dst)])];
+    const centers = this.relativeWedgeCenters(touchedBonds.map(id => this.bonds.get(id)));
+    if (centers.has(src) && !d.mdlRelative) centers.add(dst);
+    if (s.mdlRelative && !centers.has(src)) centers.delete(dst);
     for (const bid of [...this.bondIdsOf(src)]) {
       const b = this.bonds.get(bid);
       const o = b.a === src ? b.b : b.a;
@@ -353,7 +398,7 @@ export class Doc {
     if (s.cshow || d.cshow) d.cshow = true;
     if (!d.sid && s.sid) d.sid = s.sid;
     this.atoms.delete(src);
-    this.touch();
+    this.finishBondEdit(centers);
     return { ok: true, changed: true };
   }
 
@@ -718,6 +763,7 @@ export class Doc {
     const bonds = [];
     for (const b of this.bonds.values()) if (atomIds.has(b.a) && atomIds.has(b.b)) bonds.push(deepClone(b));
     const atoms = [...atomIds].map((i) => deepClone(this.atoms.get(i))).filter(Boolean);
+    for (const a of atoms) if (a.mdlRelative && !this.relativeGroupIn(a, atomIds)) delete a.mdlRelative;
     const recIds = new Set(atoms.map((a) => a.rec).filter((r) => r != null));
     const whole = recIds.size && atomIds.size < this.atoms.size ? this.recordAtomSets() : null;
     const selected = whole && this.recordAtomSets(atomIds);

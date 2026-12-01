@@ -4,7 +4,7 @@
 import { analyze, atomKind, eitherPlainReason } from './chem.js';
 import { atomicNumber } from './elements.js';
 import { ABBR_COORDS } from './abbrcoords.js';
-import { arrowControl, doublePlacement, layoutText, textRuns, labelFacesLeft } from './render.js';
+import { arrowControl, arrowGeometry, itemsBBox, doublePlacement, layoutText, textRuns, labelFacesLeft } from './render.js';
 import { reverseLabel } from './abbrev.js';
 import { escapeXml, v } from './util.js';
 
@@ -12,6 +12,24 @@ const f2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
 
 const CJK_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]/;
 const CJK_SPLIT = /([\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]+)/;
+
+// InDraw reads native elliptical arrows but ignores CDXML Bézier curves.
+// A 60° ellipse segment matches both ends and the midpoint of the parabola.
+function arcAttributes(start, end, control, point3D) {
+  const mid = v.mid(start, end);
+  const sag = v.mul(v.sub(control, mid), 0.5);
+  if (v.len(sag) < 0.01) return ''; // below the exported coordinate resolution
+  const chord = v.sub(end, start);
+  const cos30 = Math.sqrt(3) / 2;
+  const radius = v.mul(sag, 1 / (1 - cos30));
+  const center = v.sub(mid, v.mul(radius, cos30));
+  const side = Math.sign(v.cross(chord, sag));
+  // The half-chord divided by sin(30°) is the chord length. Keep the
+  // winding of the two axes fixed when the user flips the bend or endpoints.
+  const along = v.add(center, chord);
+  const across = v.sub(center, v.mul(radius, side));
+  return ` AngularSize="${-side * 60}" Center3D="${point3D(center)}" MajorAxisEnd3D="${point3D(along)}" MinorAxisEnd3D="${point3D(across)}"`;
+}
 
 export function docToCdxml(doc, only = null) {
   let usesCjk = false;
@@ -63,12 +81,13 @@ export function docToCdxml(doc, only = null) {
       grow(a.x, a.y);
       const dirs = doc.neighbors(aid).map(({ atom }) => v.norm(v.sub(atom, a)));
       const left = dirs.length > 0 && labelFacesLeft(dirs, 'C');
-      if (a.mdlRelative && k.kind !== 'element') throw new Error('CDXML 无法为缩写或未定义原子保存立体分组，请使用 V3000 MOL 或 SDF');
+      const group = doc.relativeGroupIn(a, atomSet);
+      if (group && k.kind !== 'element') throw new Error('CDXML 无法为缩写或未定义原子保存立体分组，请使用 V3000 MOL 或 SDF');
       if (k.kind === 'element') {
         let attrs = `id="${n}" p="${X(a.x)} ${Y(a.y)}" Z="${n}"`;
-        if (a.mdlRelative) {
-          if (!stereoGroups.has(a.mdlRelative)) stereoGroups.set(a.mdlRelative, stereoGroups.size + 1);
-          attrs += ` ShowAtomEnhancedStereo="yes" EnhancedStereoType="${a.mdlRelative > 0 ? 'And' : 'Or'}" EnhancedStereoGroupNum="${stereoGroups.get(a.mdlRelative)}"`;
+        if (group) {
+          if (!stereoGroups.has(group)) stereoGroups.set(group, stereoGroups.size + 1);
+          attrs += ` ShowAtomEnhancedStereo="yes" EnhancedStereoType="${group > 0 ? 'And' : 'Or'}" EnhancedStereoGroupNum="${stereoGroups.get(group)}"`;
         }
         if (a.el !== 'C') attrs += ` Element="${atomicNumber(a.el)}"`;
         const h = an.info.get(aid)?.h || 0;
@@ -158,18 +177,33 @@ export function docToCdxml(doc, only = null) {
     const r = doc.arrows.get(rid);
     if (!r) continue;
     grow(r.x1, r.y1); grow(r.x2, r.y2);
-    if (r.kind === 'curved' || r.kind === 'fishhook') {
-      // CDXML uses incoming handle, anchor, outgoing handle triplets. Convert
-      // the editor's quadratic exactly to one editable cubic Bézier segment.
-      const start = { x: r.x1, y: r.y1 }, end = { x: r.x2, y: r.y2 }, c = arrowControl(r);
-      const pts = [start, start, v.lerp(start, c, 2 / 3), v.lerp(end, c, 2 / 3), end, end];
-      const coords = pts.map((p) => { grow(p.x, p.y); return X(p.x) + ' ' + Y(p.y); }).join(' ');
+    const curved = r.kind === 'curved' || r.kind === 'fishhook';
+    if (curved || r.kind === 'noreact') {
+      const geom = arrowGeometry(doc, r);
+      const box = itemsBBox(geom.items);
+      if (!box) continue;
+      grow(box.x1, box.y1); grow(box.x2, box.y2);
+      const bounds = `${X(box.x1)} ${Y(box.y1)} ${X(box.x2)} ${Y(box.y2)}`;
+      const point3D = (p) => `${X(p.x)} ${Y(p.y)} 0`;
+      const start = { x: r.x1, y: r.y1 }, end = { x: r.x2, y: r.y2 };
       const half = r.kind === 'fishhook';
       const head = !half ? 'Full' : (r.curv || 0) >= 0 ? 'HalfLeft' : 'HalfRight';
-      out.push(`<curve id="${nid()}" CurvePoints="${coords}" CurveType="${half ? 32 : 8}" ArrowheadHead="${head}" HeadSize="1000"/>`);
+      const common = `BoundingBox="${bounds}" Head3D="${point3D(end)}" Tail3D="${point3D(start)}" ArrowheadType="Solid" ArrowheadHead="${head}" ArrowheadTail="None" LineType="Solid" HeadSize="1000" ArrowheadCenterSize="750" ArrowheadWidth="250"`;
+      if (!curved) {
+        out.push(`<arrow id="${nid()}" ${common} NoGo="Cross"/>`);
+        continue;
+      }
+      // CDXML uses incoming handle, anchor, outgoing handle triplets. Convert
+      // the editor's quadratic exactly to one editable cubic Bézier segment.
+      const c = geom.ctrl;
+      const pts = [start, start, v.lerp(start, c, 2 / 3), v.lerp(end, c, 2 / 3), end, end];
+      const coords = pts.map((p) => { grow(p.x, p.y); return X(p.x) + ' ' + Y(p.y); }).join(' ');
+      const curveId = nid();
+      out.push(`<curve id="${curveId}" CurvePoints="${coords}" CurveType="${half ? 32 : 8}" ArrowheadHead="${head}" HeadSize="1000"/>`);
+      out.push(`<arrow id="${nid()}" ${common}${arcAttributes(start, end, c, point3D)} SupersededBy="${curveId}"/>`);
       continue;
     }
-    const type = { equil: 'Equilibrium', resonance: 'Resonance', retro: 'RetroSynthetic', noreact: 'NoGo' }[r.kind] || 'FullHead';
+    const type = { equil: 'Equilibrium', resonance: 'Resonance', retro: 'RetroSynthetic' }[r.kind] || 'FullHead';
     const line = r.kind === 'dashed' ? ' LineType="Dashed"' : '';
     out.push(`<graphic id="${nid()}" BoundingBox="${X(r.x2)} ${Y(r.y2)} ${X(r.x1)} ${Y(r.y1)}" GraphicType="Line" ArrowType="${type}"${line} HeadSize="1000"/>`);
   }

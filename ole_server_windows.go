@@ -150,12 +150,13 @@ type oleEmbed struct {
 	o    *comObject
 
 	// container side (COM thread only)
-	site   uintptr // IOleClientSite
-	stg    uintptr // IStorage between InitNew/Load and HandsOffStorage
-	oleAH  uintptr // IOleAdviseHolder
-	dataAH uintptr // IDataAdviseHolder
-	shown  bool
-	closed bool
+	site          uintptr // IOleClientSite
+	stg           uintptr // IStorage between InitNew/Load and HandsOffStorage
+	oleAH         uintptr // IOleAdviseHolder
+	dataAH        uintptr // IDataAdviseHolder
+	shown         bool
+	closed        bool
+	publishedEdit bool // a changed working copy reached the site or a host-supplied storage
 
 	mu                 sync.Mutex // the drawing; the working copy is also set from the window's goroutines
 	doc                []byte     // committed drawing (what the document has, or gets on the next save)
@@ -451,6 +452,9 @@ func (e *oleEmbed) writeBackSnapshot(snapshot *oleSnapshot) error {
 	if e.oleAH != 0 {
 		comInvoke(comMethod(e.oleAH, 7), e.oleAH) // SendOnSave
 	}
+	if changed {
+		e.publishedEdit = true
+	}
 	oleLog("written back")
 	return nil
 }
@@ -473,25 +477,28 @@ func (e *oleEmbed) shutdown(reason string) {
 	if e.closed {
 		return
 	}
+	// OnShowWindow and the advise callbacks can release the container's
+	// last reference. Keep our interfaces callable until disconnect and
+	// local cleanup have both finished.
+	unk := e.o.unknown()
+	comAddRef(unk)
+	defer comRelease(unk)
 	e.closed = true
 	e.markEnded()
-	if e.shown && e.site != 0 {
-		comInvoke(comMethod(e.site, 7), e.site, 0) // OnShowWindow(FALSE)
-	}
 	if e.dataAH != 0 {
 		comInvoke(comMethod(e.dataAH, 6), e.dataAH, e.o.faces[1], 0, advfDataOnStop) // last picture for ADVF_DATAONSTOP sinks
+	}
+	if e.shown && e.site != 0 {
+		comInvoke(comMethod(e.site, 7), e.site, 0) // OnShowWindow(FALSE)
 	}
 	if e.oleAH != 0 {
 		comInvoke(comMethod(e.oleAH, 8), e.oleAH) // SendOnClose
 	}
 	e.srv.revoke()
-	unk := e.o.unknown()
-	comAddRef(unk) // keep the object alive while its connections are cut
 	procCoDisconnectObject.Call(unk, 0)
 	e.releaseContainer()
 	oleLog("closed (%s)", reason)
 	e.host.closed(reason)
-	comRelease(unk)
 }
 
 func (e *oleEmbed) releaseContainer() {
@@ -859,6 +866,9 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 		e.mu.Lock()
 		e.saveOK, e.saveSame, e.saveCommit = true, uint32(same) != 0, at
 		e.mu.Unlock()
+		if changed {
+			e.publishedEdit = true // a direct host Save committed the working copy
+		}
 		oleLog("Save (%d bytes)", len(doc))
 		return sOK
 	})
@@ -1152,22 +1162,33 @@ func oleFinish(save bool) error {
 		return nil
 	}
 	e := s.current()
-	return s.t.call(func() error {
-		if e.closed {
-			return nil
-		}
-		e.mu.Lock()
-		e.closing = true
-		e.mu.Unlock()
-		if save && e.dirty() {
-			if err := e.writeBack(); err != nil {
-				e.mu.Lock()
-				e.closing = false
-				e.mu.Unlock()
-				return err
-			}
-		}
-		e.shutdown(closeByWindow)
+	return s.t.call(func() error { return e.finishFromWindow(save) })
+}
+
+func (e *oleEmbed) finishFromWindow(save bool) error {
+	if e.closed {
 		return nil
-	})
+	}
+	unk := e.o.unknown()
+	comAddRef(unk)
+	defer comRelease(unk)
+	e.mu.Lock()
+	e.closing = true
+	// SaveCompleted acknowledges the embedded storage. At the end of an
+	// edited session, ask the container to take the final drawing and
+	// presentation together before we send the stop/close notifications.
+	if save && e.publishedEdit && !e.edited {
+		e.unsaved = true
+	}
+	e.mu.Unlock()
+	if save && e.dirty() {
+		if err := e.writeBack(); err != nil {
+			e.mu.Lock()
+			e.closing = false
+			e.mu.Unlock()
+			return err
+		}
+	}
+	e.shutdown(closeByWindow)
+	return nil
 }

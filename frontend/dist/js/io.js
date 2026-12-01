@@ -279,7 +279,8 @@ export function buildGraph(doc, atomIds = null, opts = {}) {
       warnings.push(a.label || '?');
     }
     const node = atoms[map.get(id)];
-    if (a.mdlRelative) node.mdlRelative = a.mdlRelative;
+    const group = doc.relativeGroupIn(a, set);
+    if (group) node.mdlRelative = group;
     if (a.mdlChiral) node.mdlChiral = true;
   }
   for (const b of doc.bonds.values()) {
@@ -300,9 +301,7 @@ export function buildGraph(doc, atomIds = null, opts = {}) {
   for (const b of bonds) { sum[b.a] += b.order; sum[b.b] += b.order; }
   atoms.forEach((a, i) => {
     if (fixedH.has(i) || a.dummy) return;
-    const vl = valenceList(a.el, a.charge || 0) || [];
-    a.h = 0;
-    for (const val of vl) if (val >= sum[i]) { a.h = val - sum[i]; break; }
+    a.h = defaultHydrogens(a, sum[i]);
   });
   return { atoms, bonds, map, warnings };
 }
@@ -320,6 +319,13 @@ export function docToMolfile(doc, atomIds = null, opts = {}) {
   return { molblock: mb, graph: g };
 }
 
+function defaultHydrogens(atom, bondOrderSum) {
+  const radicalElectrons = atom.rad === 1 || atom.rad === 2 ? atom.rad : 0;
+  const occupied = bondOrderSum + radicalElectrons;
+  const valence = valenceList(atom.el, atom.charge || 0)?.find((v) => v >= occupied);
+  return valence == null ? 0 : valence - occupied;
+}
+
 // Atoms whose drawn H count differs from what a reader would infer (radicals
 // aside) get explicit H atoms so the chemistry round-trips exactly.
 function addExplicitHydrogens(g) {
@@ -330,10 +336,7 @@ function addExplicitHydrogens(g) {
   for (let i = 0; i < n; i++) {
     const a = out.atoms[i];
     if (a.dummy || a.h == null) continue;
-    const vl = valenceList(a.el, a.charge || 0);
-    let def = 0;
-    if (vl && vl.length) { for (const val of vl) if (val >= sum[i] + (a.rad === 1 ? 1 : a.rad === 2 ? 2 : 0)) { def = val - sum[i] - (a.rad === 1 ? 1 : a.rad === 2 ? 2 : 0); break; } }
-    if (a.h !== def && a.h > 0 && (a.h > def || !vl)) {
+    if (a.h > defaultHydrogens(a, sum[i])) {
       // add the missing hydrogens explicitly
       for (let k = 0; k < a.h; k++) {
         const ang = (k / a.h) * Math.PI * 2 + 0.3;
@@ -373,8 +376,7 @@ export function graphSmilesFallback(g, doc = null) {
     const atoms = g.atoms.map((a, i) => {
       if (!a.cut) return a;
       // MOL leaves a cut bond's open valence to the reader.
-      const valence = valenceList(a.el, a.charge || 0)?.find((v) => v >= orderSum[i]);
-      return { ...a, h: valence == null ? 0 : valence - orderSum[i] };
+      return { ...a, h: defaultHydrogens(a, orderSum[i]) };
     });
     return writeSmiles({ atoms, bonds: g.bonds });
   } catch (e) {

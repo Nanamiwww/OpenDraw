@@ -306,6 +306,7 @@ export class UI {
     clearTimeout(this.veilTimer);
     const v = document.getElementById('busyVeil');
     if (v) { v.hidden = true; v.classList.remove('shown'); }
+    if (this.app.resumeStartupOpen) setTimeout(this.app.resumeStartupOpen, 0);
   }
 
   // editing an object of Word / PowerPoint: a bar under the top bar says so;
@@ -2068,7 +2069,7 @@ export class UI {
     const mutate = (fn, quiet = false) => {
       this._panelEdit = true;
       if (quiet) this._quietProps = true;
-      try { app.history.begin(); fn(); doc.touch(); app.history.commit(); } finally { this._panelEdit = false; this._quietProps = false; }
+      try { app.history.begin(); doc.editBonds(bonds, fn); app.history.commit(); } finally { this._panelEdit = false; this._quietProps = false; }
       ed.requestRender();
       if (quiet) return;
       this.refreshProps();
@@ -3451,7 +3452,12 @@ export class UI {
       if (hit.type === 'arrow') ed.sel.arrows.add(hit.id);
       ed.selectionChanged();
     }
-    const mut = (fn) => { app.history.begin(); fn(); doc.touch(); app.history.commit(); ed.requestRender(); };
+    const mut = (fn) => {
+      app.history.begin();
+      doc.editBonds(hit?.type === 'bond' ? [doc.bonds.get(hit.id)] : [], fn);
+      app.history.commit();
+      ed.requestRender();
+    };
     if (hit?.type === 'atom') {
       const a = doc.atoms.get(hit.id);
       items.push({ label: '编辑标签…', key: 'Enter', run: () => ed.editAtomLabel(hit.id) });
@@ -3594,6 +3600,7 @@ export class UI {
     this.pauseToasts(false);
     // the keyboard goes back to where the dialog was opened from
     if (had && opener?.isConnected && opener !== document.body) setTimeout(() => { if (!this.modal) opener.focus?.({ preventScroll: true }); }, 0);
+    if (this.app.resumeStartupOpen) setTimeout(this.app.resumeStartupOpen, 0);
   }
 
   handleKey(e) {

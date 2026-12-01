@@ -9,7 +9,7 @@ Node.js 24；普通命名测试不需要安装额外 npm 包：
 ```text
 node tools/test_naming.mjs
 node tools/test_masses.mjs
-node --test tools/test_export_integrity.mjs
+node --test tools/test_export_integrity.mjs tools/test_relative_stereo_edits.mjs
 node tools/test_molfile_v3000.mjs
 node tools/test_template_atoms.mjs
 node tools/test_aromatic_nh.mjs
@@ -50,3 +50,8 @@ Go内存对象载荷测试校验当前前端模块哈希。修改前端后，必
 Go文件关联单元测试使用专用临时测试子键并清理，不应指向真实Classes键。真实Word/PPT诊断、系统关联切换和桌面操作不是以上后台测试的替代品；应使用独立测试文档，且不要把产生的用户路径、窗口信息或截图提交到公开仓库。
 
 Windows 的 TestDocumentRevisionProcesses 使用两个测试进程打开同一份临时文档，检查第二次保存会报告版本冲突。前端文件保留仓库原始字节，可在开启 core.autocrlf 的新检出目录中重复运行 TestNamingFrontendPayloadInMemory，核对实际 JS 与捕获记录。
+
+## 桌面互操作回读
+
+- 在真实 Word 或 PowerPoint 中粘贴一个合成可编辑对象，例如四个重原子的结构。另存文档，双击对象增添一个碳原子，点击“更新文档”并关闭嵌入编辑器。在宿主中保存并关闭文件，再重新打开。检查宿主显示的预览，然后再次双击，确认第五个原子和相连的化学键都在。用自动化验收时，分别覆盖编辑期间控制程序阻塞等待和持续读取 Word 状态的情形。编辑器退出后连续调用 Word 的 `Document.Save()` 与 `Document.Close(0)`，然后独立读取磁盘文件中的嵌入结构和 EMF 预览。
+- 在 OpenDraw 中绘制无反应箭头、双电子弯箭和单电子鱼钩箭头，加入方向相反及向另一侧弯曲的样例。导出 CDXML，在目标化学绘图软件中重新打开。逐一核对交叉标记、曲线方向，以及双边和单边箭头头部。记录读取程序的名称和版本。
