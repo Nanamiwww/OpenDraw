@@ -1,6 +1,6 @@
 {
   "name": "opendraw-development",
-  "version": "1.0.39",
+  "version": "1.0.40",
   "private": true,
   "license": "MIT",
   "description": "Development tests for the Windows OpenDraw editor",

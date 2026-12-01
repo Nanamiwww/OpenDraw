@@ -13,6 +13,11 @@ node --test tools/test_export_integrity.mjs tools/test_relative_stereo_edits.mjs
 node tools/test_molfile_v3000.mjs
 node tools/test_template_atoms.mjs
 node tools/test_aromatic_nh.mjs
+node tools/test_naming_materials.mjs
+node tools/test-naming-cumulenes.mjs
+node tools/naming-major-acceptance/test-zh-compound-prefixes.mjs
+node tools/naming-major-acceptance/test-halometalates.mjs
+node tools/test_solvate_relative.mjs
 node tools/repair129/test-reference-metadata.mjs
 ```
 

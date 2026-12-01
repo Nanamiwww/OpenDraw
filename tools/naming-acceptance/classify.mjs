@@ -139,8 +139,21 @@ export function makeSame(RD) {
     return get(smi, (m2) => m2.get_smiles());
   });
   const canon = (s) => get(s, (m) => m.get_smiles());
+  // Plain isomeric SMILES loses OR/AND. OPSIN extended SMILES also
+  // includes display locants in $_AV:...$; only keep the stereo groups.
+  const groups = s => {
+    const [base, cx] = s.split('|');
+    const labels = cx?.replace(/\$[^$]*\$/g, '').match(/(?:^|,)((?:[o&]\d+|a):\d+(?:,\d+)*)/g);
+    return labels?.some(t => /[o&]\d+:/.test(t)) ? base.trim() + ' |' + labels.map(t => t.replace(/^,/, '')).join(',') + '|' : null;
+  };
   const inchi = (s) => get(s, (m) => m.get_inchi());
   return function sameStructure(a, b) {
+    const ga = groups(a), gb = groups(b);
+    if (ga || gb) {
+      if (!ga || !gb) return false;
+      const x = get(ga, m => m.get_cxsmiles()), y = get(gb, m => m.get_cxsmiles());
+      return !!x && x === y;
+    }
     const x = canon(a), y = canon(b);
     if (x == null || y == null) return false;
     if (x === y) return true;

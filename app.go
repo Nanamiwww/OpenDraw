@@ -21,7 +21,7 @@ import (
 )
 
 // AppVersion is shown in the About dialog and embedded in the exe resources.
-const AppVersion = "1.0.39"
+const AppVersion = "1.0.40"
 
 type App struct {
 	ctx          context.Context

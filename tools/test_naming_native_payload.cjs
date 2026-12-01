@@ -11,6 +11,11 @@ const extraOraclePath=path.resolve(__dirname,'../testdata/ole/naming-major-extra
 assert.equal(extraOracle.schema,1);
 assert.deepEqual(extraOracle.rows.map(c=>c.id),['P3-central-monoester','diphosphate-explicit31P','mixed-two-P-retained-PH1']);
 const cases=[
+ {id:'140-EDC',smiles:'CCN=C=NCCCN(C)C',en:'N-[3-(dimethylamino)propyl]-N′-ethylmethanediimine',zh:'N-[3-(二甲氨基)丙基]-N′-乙基碳二亚胺'},
+ {id:'140-sulfonylurea',smiles:'CCNC(=O)NS(=O)(=O)c1ccccc1',en:'N-(ethylcarbamoyl)benzenesulfonamide',zh:'N-(N-乙基氨基羰基)苯磺酰胺'},
+ {id:'140-EDOT',smiles:'C1COc2cscc2O1',en:'2,3-dihydrothieno[3,4-b][1,4]dioxine',zh:'2,3-二氢噻吩并[3,4-b][1,4]二氧杂环己熳'},
+ {id:'140-dihydrate',smiles:'CC(=O)[O-].[Na+].O.O',solvate:'water 2',en:'sodium acetate dihydrate',zh:'乙酸钠二水合物'},
+ {id:'140-relative-OR',smiles:'F[C@H](Cl)[C@@H](Br)I |o1:1,3|',relative:true,en:'rel-(1R,2S)-1-bromo-2-chloro-2-fluoro-1-iodoethane',zh:'rel-(1R,2S)-1-溴-2-氯-2-氟-1-碘乙烷'},
  ...['O','N'].flatMap(bridge=>['S','R'].map(st=>({id:`138-${bridge}-${st}`,smiles:`C12C=CC(C3=CC=CC=C13)[C${st==='S'?'@':'@@'}H](F)${bridge}2`,en:`(9${st})-9-fluoro-1,4-dihydro-1,4-(${bridge==='O'?'epoxy':'azano'}methano)naphthalene`,zh:`(9${st})-9-氟-1,4-二氢-1,4-(${bridge==='O'?'氧':'亚氨'}甲叉基)萘`}))),
  {id:'137-BN-core',smiles:'C1=C2C=CC=[N+]2[B-](F)(F)n2cccc12',en:'4,4-difluoro-4H-3a-azonia-4a-aza-4-boranuida-s-indacene',zh:'4,4-二氟-4H-3a-氮正离子杂-4a-氮杂-4-硼烷负离子杂-s-二环戊熳并苯'},
  {id:'137-thiohydrazide',smiles:'O=C(N)NNC(=S)NN',en:'2-hydrazinecarbothioylhydrazine-1-carboxamide',zh:'2-(肼基硫羰基)肼-1-甲酰胺'},
@@ -33,7 +38,7 @@ const cases=[
 // preparation, including the newly split ion/PB/ring rules. A six-file
 // subset would let a changed imported naming module reuse stale evidence.
 const sourceHashes=()=>Object.fromEntries(fs.readdirSync(path.join(root,'js')).filter(f=>f.endsWith('.js')).sort().map(f=>[f,sha(fs.readFileSync(path.join(root,'js',f)))]));
-const result={scope:'B + Windows Go in-memory OLE, not a native EXE or Office acceptance. Inputs captured from actual App.generateNames and App.embedPayload. All nonlocal browser requests blocked.',mode,expectedProduct:{version:'1.0.39',rule:14},bridgeScope:'Session/EditSeq transport encoding is intercepted separately; no host activation or native clipboard.',independentExtraGold:{file:'testdata/ole/naming-major-extra-independent-gold.json',sha256:sha(extraOracleBytes),cases:extraOracle.rows},sourceHashes:sourceHashes(),rows:[],errors:[]};
+const result={scope:'B + Windows Go in-memory OLE, not a native EXE or Office acceptance. Inputs captured from actual App.generateNames and App.embedPayload. All nonlocal browser requests blocked.',mode,expectedProduct:{version:'1.0.40',rule:15},bridgeScope:'Session/EditSeq transport encoding is intercepted separately; no host activation or native clipboard.',independentExtraGold:{file:'testdata/ole/naming-major-extra-independent-gold.json',sha256:sha(extraOracleBytes),cases:extraOracle.rows},sourceHashes:sourceHashes(),rows:[],errors:[]};
 let browser,context,server,origin;
 (async()=>{
  server=http.createServer((req,res)=>{const url=new URL(req.url,'http://local'),f=path.resolve(root,decodeURIComponent(url.pathname).replace(/^\/+/, '')||'index.html');if(!f.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.wasm')?'application/wasm':f.endsWith('.css')?'text/css':'text/html');res.end(b);});});
@@ -47,7 +52,8 @@ let browser,context,server,origin;
   for(const c of cases){
    const row=await page.evaluate(async c=>{
     const {Doc}=await import('./js/model.js'),io=await import('./js/io.js'),rd=await import('./js/rdkit.js');await rd.loadRDKit('lib/');
-    const d=new Doc();io.addMolToDoc(d,io.smilesToMol(c.smiles),{});__app.replaceDoc(d);__app.editor.selectAll();
+    const d=new Doc(),mol=io.smilesToMol(c.smiles);if(c.solvate)mol.props=[['OPENDRAW_SOLVATE',c.solvate]];
+    io.addMolToDoc(d,mol,{});__app.replaceDoc(d);__app.editor.selectAll();
     const enStatus=await __app.generateNames('en');__app.editor.selectAll();const zhStatus=await __app.generateNames('zh');
     const generated=[...d.texts.values()].filter(t=>t.gen),payload=__app.embedPayload();
     if(!payload)throw Error('actual embedPayload failed');
@@ -59,8 +65,9 @@ let browser,context,server,origin;
    },c);
    assert.equal(row.enStatus,'done');assert.equal(row.zhStatus,'done');assert.equal(row.names.length,2);
    assert(row.names.some(n=>n.text===c.en));assert(row.names.some(n=>n.text===c.zh));
-   assert(row.names.every(n=>n.source?.key&&n.source?.topo&&n.source?.geo&&n.source?.smi));
-   assert(row.names.every(n=>n.version===14&&n.engine==='OpenDraw 1.0.39'));
+   assert(row.names.every(n=>n.source?.key&&n.source?.topo&&n.source?.geo&&(c.relative ? !n.source.smi : n.source.smi)));
+   if(c.solvate)assert(row.names.every(n=>n.source.solvate===c.solvate));
+   assert(row.names.every(n=>n.version===15&&n.engine==='OpenDraw 1.0.40'));
    assert.equal(row.bridge.length,2);assert(row.bridge.every(b=>b.request.Session==='memory-capture-'+c.id&&Number.isSafeInteger(b.request.EditSeq)&&b.request.Doc===row.json&&b.request.EMF===row.emfBase64));
    row.jsonSHA256=sha(row.json);row.emfSHA256=sha(Buffer.from(row.emfBase64,'base64'));result.rows.push(row);
   }

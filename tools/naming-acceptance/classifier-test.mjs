@@ -83,6 +83,12 @@ const cases = [
 ];
 
 const same = makeSame(RD);
+const or = 'F[C@H](Cl)[C@@H](Br)I |o1:1,3|';
+if (!same(or, 'F[C@@H](Cl)[C@H](Br)I |o1:1,3|') ||
+    same(or, or.replace('o1', '&1')) || same(or, or.split(' ')[0]) ||
+    same(or, or.replace('o1:1,3', 'o1:1,o2:3'))) {
+  throw Error('Enhanced stereo comparison lost group type, membership or joint inversion');
+}
 let fail = 0;
 for (const [what, e, lang, answer, units, parse, judgement, allowed] of cases) {
   const opsin = parse === undefined ? {} : { [answer]: parse };

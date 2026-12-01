@@ -54,9 +54,12 @@ export function compositeSpiro(sys,ctx,resolve){
    ['2-benzofuran|thioxanthene',{'2-benzofuran':1,thioxanthene:9}],
    ['isoindole|xanthene',{isoindole:1,xanthene:9}],
    ['indole|xanthene',{indole:3,xanthene:9}],
-   ['fluorene|xanthene',{fluorene:9,xanthene:9}],
   ]);
-  const plan=pairs.get(parents.join('|'));
+  // A neutral fluorene, xanthene or thioxanthene can share its 9-carbon
+  // with any of these three parents. The two component orientations are
+  // equivalent until a substituent, suffix or isotope selects one below.
+  const atNine = parents.every(p => ['fluorene','xanthene','thioxanthene'].includes(p));
+  const plan = atNine ? Object.fromEntries(parents.map(p => [p,9])) : pairs.get(parents.join('|'));
   if(!plan||Cs.some(c=>c.rs.kind!=='fused'))return {refuse:'该双稠环螺合组件组合暂不支持'};
   // The numbered spiro connection belongs to the approved pair. Do not
   // infer an arbitrary connection merely because the two parents exist.
@@ -73,7 +76,14 @@ export function compositeSpiro(sys,ctx,resolve){
  const [A,B]=Cs,NA=ownNumberings(A,sp,ctx),NB=ownNumberings(B,sp,ctx);
  if(!NA.length||!NB.length)return null;
  const sa=NA[0].key.get(sp),sb=NB[0].key.get(sp),numberings=[];
- for(const a of NA)for(const b of NB){const key=new Map(a.key);for(const [i,l]of b.key)if(i!==sp)key.set(i,LOC(Math.floor(l),Math.round((l%1)*100),1));numberings.push({key,order:[...key.keys()].sort((x,y)=>key.get(x)-key.get(y))});}
+ const same = A.en === B.en;
+ for(const [first,second] of same ? [[NA,NB],[NB,NA]] : [[NA,NB]]) {
+  for(const a of first)for(const b of second){
+   const key=new Map(a.key);
+   for(const [i,l] of b.key)if(i!==sp)key.set(i,LOC(Math.floor(l),Math.round((l%1)*100),1));
+   numberings.push({key,order:[...key.keys()].sort((x,y)=>key.get(x)-key.get(y))});
+  }
+ }
  const prime=locStr(LOC(Math.floor(sb),Math.round((sb%1)*100),1));
  const bracket=n=>/^\d/.test(n)?'['+n+']':n;
  // P-16.5.2.2 and the 2019 P-26.2.2.1 correction: component structural
@@ -81,7 +91,9 @@ export function compositeSpiro(sys,ctx,resolve){
  // CCS2017 3.7.2.2 brackets structural locants of the second Chinese
  // component too, while retaining its first component's original form.
  const componentLocants=(n,second=false)=>/^\d+(?:,\d+)*-/.test(n)?n.replace(/^(\d+(?:,\d+)*)-/,'[$1]'):second?bracket(n):n;
- const base={en:`spiro[${componentLocants(A.en)}-${locStr(sa)},${prime}-${componentLocants(B.en,true)}]`,zh:`螺[${A.zh}-${locStr(sa)},${prime}-${componentLocants(B.zh,true)}]`};
+ const base = same
+  ? {en:`${locStr(sa)},${prime}-spirobi[${componentLocants(A.en)}]`, zh:`${locStr(sa)},${prime}-螺二[${A.zh}]`}
+  : {en:`spiro[${componentLocants(A.en)}-${locStr(sa)},${prime}-${componentLocants(B.en,true)}]`, zh:`螺[${A.zh}-${locStr(sa)},${prime}-${componentLocants(B.zh,true)}]`};
  const mancudeAtoms=new Set(Cs.filter(c=>c.mancude).flatMap(c=>c.rs.atoms).filter(a=>a!==sp));
  const saturatedAtoms=new Set(Cs.filter(c=>!c.mancude).flatMap(c=>c.rs.atoms));
  // Preserve the graph-to-component plan through suffix, isotope and

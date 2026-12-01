@@ -11,7 +11,7 @@ for(const c of oracle.rows){
  for(const lang of ['en','zh']){
   const result=prep.input?rt.nameStructure(prep.input,lang):{ok:false,reason:prep.reason};
   const expected={...c[lang],acceptedAlternatives:c[lang].acceptedAlternatives||c[lang].allowedAlternatives||[]};
-  const entry={languagePlan:{[lang]:{role:'target',expectedStatus:'name',baselineStatus:'refused',normativeExpected:expected}}};
+  const entry={id:c.id,input:{smiles:c.smiles},languagePlan:{[lang]:{role:'target',expectedStatus:'name',baselineStatus:'refused',normativeExpected:expected}}};
   const judgement=assessLanguage(entry,lang,result);
   if(!observe)check(judgement.status==='correct',c.id+' '+lang+' '+JSON.stringify(result));
   const negative=(c.negativeAnswers[lang]||[]).map(name=>({name,judgement:assessLanguage(entry,lang,{ok:true,name})}));

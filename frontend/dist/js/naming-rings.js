@@ -204,11 +204,14 @@ export function monoHetero(k, hv, el) {
   // 1,3-二氧杂环戊烷 (prefixes in the same order, 杂 once per element)
   const zhPre = HSEN.filter((e) => cnt.has(e)).map((e) => ringMultiplicity(cnt.get(e)).zh + REPL[e][1].replace('杂', '')).join('') + '杂环' + ZH_STEM[k];
   const zhLoc = hv.all.length > 1 ? J(hv.ord) + '-' : '';
-  // CCS2017 3.3.3.1, table3-5 (second scheme): the finite P/B/Si
-  // extension uses 环X熳, derived from element prefixes and ring size.
-  // Existing retained names keep their own spelling.
-  const majorHW = k >= 3 && k <= 7 && hets.filter((e) => ['P', 'B', 'Si'].includes(e)).length === 1;
-  const m = R?.m ? { en: R.m[0], zh: R.m[1], zv: !!R.m[3] } : { en: hwM, zh: majorHW ? zhLoc + zhPre + '熳' : null, zv: !majorHW };
+  // CCS 2017 §3.3.3.1, table 3-5 (pp. 51–53): retained names take
+  // precedence. Other 3–10-membered O/S/N rings use the second scheme,
+  // e.g. 1,4-二氧杂环己熳. Keep the finite scope for P/B/Si centres.
+  const ordinaryHW = hets.every(e => ['O', 'S', 'N'].includes(e));
+  const majorHW = ordinaryHW || (k <= 7 && hets.filter(e => ['P', 'B', 'Si'].includes(e)).length === 1);
+  const m = { en: R?.m?.[0] ?? hwM,
+    zh: R?.m?.[1] ?? (majorHW ? zhLoc + zhPre + '熳' : null),
+    zv: R?.m?.[1] ? !!R.m[3] : !majorHW };
   const s = R?.s ? { en: R.s[0], zh: R.s[1], zs: R.s[2] || null, zv: !!R.s[3] }
     : R?.m && !/^\d/.test(R.m[0]) && !['1,3,5-triazine', '1,2,4-triazine', '1,2,3-triazine', '1,2,4,5-tetrazine'].includes(R.m[0]) ? null // (retained mancude names: hydro prefixes, hexahydropyrimidine)
     : { en: hwS, zh: zhLoc + zhPre + '烷', zs: zhLoc + zhPre, zv: true };
@@ -448,6 +451,27 @@ export function describeRing(sys, ctx) {
   const ordR = (i, j) => { for (const x of at[i].nb) if (x.to === j) return x.o; return 0; };
   const k = atoms.length;
   const hetero = atoms.some((a) => el(a) !== 'C');
+  // Skeletal replacement at the methylene bridge of these numbered parents.
+  // Both benzene rings must be intact; Si at another ring position, Si=X,
+  // oxidised sulfur and any charged ring still go through the normal guards.
+  if (sys.nRings === 3 && (k === 13 || k === 14)) {
+    const silicons = atoms.filter(a => el(a) === 'Si');
+    if (silicons.length === 1 && atoms.every(a => {
+      if (at[a].charge) return false;
+      if (el(a) === 'Si') return rnb.get(a).length === 2 && at[a].nb.every(b => b.o === 1);
+      if (el(a) === 'C') return rnb.get(a).some(b => ordR(a, b) === 2) && rnb.get(a).every(b => ordR(a, b) <= 2);
+      return ['O', 'S'].includes(el(a)) && at[a].nb.length === 2 && at[a].nb.every(b => b.o === 1);
+    })) {
+      const si = silicons[0], carbonParent = a => a === si ? 'C' : el(a);
+      for (const T of FUSED.filter(t => ['fluorene', 'xanthene', 'thioxanthene'].includes(t.en))) {
+        const maps = matchTemplate(T, atoms, rnb, carbonParent).filter(m => m.get(si) === 9);
+        if (!maps.length) continue;
+        const numberings = maps.map(key => ({key, order: [...key.keys()].sort((a,b) => key.get(a) - key.get(b))}));
+        return { ...sys, rnb, k, hetero, kind: 'fused', style: 'mancude', T, numberings,
+          base: { en: '9-sila' + T.en, zh: '9-硅杂' + T.zh, zhWeak: true } };
+      }
+    }
+  }
   for (const a of atoms) {
     if (!['C', 'N', 'O', 'S', 'P', 'Si', 'B'].includes(el(a))) refuse(`环中含本阶段不支持的元素：${el(a)}`);
     if (['P', 'Si', 'B'].includes(el(a)) && atoms.some((b) => rnb.get(b).some((c) => ordR(b, c) > 1))) {

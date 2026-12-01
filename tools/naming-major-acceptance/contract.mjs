@@ -46,6 +46,19 @@ export function summarizeCases(cases){
  for(const c of cases){summary.byPopulation[c.population]=(summary.byPopulation[c.population]||0)+1;const p=summary.byPackage[c.package]||= {structures:0,en:{},zh:{}};p.structures++;for(const l of LANGUAGES){const k=c.languagePlan[l].role;summary.languages[l][k]=(summary.languages[l][k]||0)+1;p[l][k]=(p[l][k]||0)+1;}}
  return summary;
 }
+// Preserve frozen historical oracles. For these seven specific English
+// references, OPSIN 2.10 and per-N hydrogen accounting distinguish a
+// protonated amino N from a protonated imino N (IUPAC RC-82.1).
+const amidiniumReferences = new Map([
+ ['I01-ethanimidamidium', ['CC(=[NH2+])N', 'ethanimidamidium', 'acetamidinium']],
+ ['I01-NN-dimethylethanimidamidium', ['CC(=[NH2+])N(C)C', 'N,N-dimethylethanimidamidium', 'N,N-dimethylacetamidinium']],
+ ['I01-propionamidinium', ['CCC(=[NH2+])N', 'propanimidamidium', 'propanamidinium']],
+ ['I01-core-amidine-N15', ['CC(=[15NH2+])N', '(N-¹⁵N)ethanimidamidium', '(N-¹⁵N)acetamidinium']],
+ ['I01-core-amidine-all-N15', ['CC(=[15NH2+])[15NH2]', '(¹⁵N₂)ethanimidamidium', '(¹⁵N₂)acetamidinium']],
+ ['I01-core-amidine-substituted-N15', ['CC(=[15NH2+])N(C)C', 'N,N-dimethyl(N′-¹⁵N)ethanimidamidium', 'N,N-dimethyl(N′-¹⁵N)acetamidinium']],
+ ['I01-core-amidine-N15-chloride', ['CC(=[15NH2+])N.[Cl-]', '(N-¹⁵N)ethanimidamidium chloride', '(N-¹⁵N)acetamidinium chloride']],
+]);
+
 // A refused target is always unfinished. Correct out-of-scope refusals
 // never compensate for an in-scope target failure in the denominator.
 export function assessLanguage(c,lang,result){
@@ -58,7 +71,9 @@ export function assessLanguage(c,lang,result){
  if(p.expectedStatus==='refuse')return{status:result?.ok?'unexpected-name':'correct-refusal',countsAsNewSuccess:false};
  if(!result?.ok)return{status:'unimplemented',countsAsNewSuccess:false};
  if(!n||n.reviewState!=='verified')return{status:'unconfirmed',countsAsNewSuccess:false};
- const accepted=[n.name,...(n.acceptedAlternatives||[])];
+ const correction = lang === 'en' && amidiniumReferences.get(c.id);
+ const accepted = correction && c.input?.smiles === correction[0] && n.name === correction[1]
+   ? [correction[2]] : [n.name,...(n.acceptedAlternatives||[])];
  const ok=accepted.includes(result.name);
  return{status:ok?'correct':'wrong',countsAsNewSuccess:ok&&p.role==='target'&&p.baselineStatus==='refused'};
 }

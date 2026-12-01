@@ -6,6 +6,7 @@ import { ELEMENTS, isElement, MAX_ISO } from './elements.js';
 import { kekulize, valenceList } from './smiles.js';
 import { median } from './util.js';
 import { definiteWedge } from './model.js';
+import { halometalateElements, isHalometalateCentre } from './naming-halometalates.js';
 
 export class MolfileError extends Error {}
 
@@ -78,6 +79,20 @@ function bondTypeError(t, n) {
 }
 const okBondType = (t) => t === 1 || t === 2 || t === 3 || t === 4;
 
+// A metal atom's explicit parity cannot be reconstructed from the flat
+// ordinary-bond representation of a homohalide ion.
+function checkMetalParity(marked, atoms, bonds) {
+  if (!marked.size) return;
+  const neighbours = new Map([...marked].map(i => [i, [atoms[i]]]));
+  for (const { a, b } of bonds) {
+    neighbours.get(a)?.push(atoms[b]);
+    neighbours.get(b)?.push(atoms[a]);
+  }
+  for (const group of neighbours.values()) {
+    if (halometalateElements(group)) throw unsupportedMol('卤合金属配离子的原子立体标注');
+  }
+}
+
 // A valence written in the file (V2000 vvv, V3000 VAL=) fixes the hydrogen
 // count when it differs from the usual one (e.g. RDKit writes it for [PH]
 // or a metal with no hydrogens): kept as a specified hydrogen count.
@@ -137,7 +152,7 @@ export function parseMolfile(text, opts = {}) {
   const chiralFlag = intField(counts.slice(12, 15), '计数行手性标志', 0, 1);
   const L0 = ci + 1; // first atom line
   if (!lines.slice(L0 + na + nb).some(l => /^M {2}END\s*$/.test(l))) throw invalidMol('MOL 文件缺少记录或结束标记');
-  const atoms = [], symbolIsotopes = [], rSymbols = new Set();
+  const atoms = [], symbolIsotopes = [], rSymbols = new Set(), metalParity = new Set();
   let has3d = false;
   for (let i = 0; i < na; i++) {
     const l = lines[L0 + i] || '';
@@ -155,7 +170,7 @@ export function parseMolfile(text, opts = {}) {
     if (!validCoordinates || !sym || /^\d/.test(sym) || /^M\s/.test(l)) throw invalidMol(`第 ${i + 1} 个原子行缺失或无效`);
     const f = (j, name, min, max) => intField(fields[j], `第 ${i + 1} 个原子 ${name}`, min, max);
     const dd = f(0, 'mass difference', -3, 4), ccc = f(1, 'charge code', 0, 7), vvv = f(5, 'VAL', 0, 15);
-    f(2, 'parity', 0, 3); // CTfile atom parity is ignored on read; wedges carry stereo.
+    if (f(2, 'parity', 0, 3) && isHalometalateCentre(sym)) metalParity.add(i);
     queryField(f(3, 'HCOUNT', 0, 5), 'HCOUNT');
     queryField(f(4, 'STBOX', 0, 1), 'STBOX');
     queryField(f(6, 'H0', 0, 1), 'H0');
@@ -303,6 +318,7 @@ export function parseMolfile(text, opts = {}) {
       for (const a of atoms) a.mdlChiral = true;
     }
   }
+  checkMetalParity(metalParity, atoms, bonds);
   // what the drawing cannot keep: depth, and S-groups other than abbreviations
   // (polymer brackets, data groups, multiples…)
   if (has3d) mol.notes = [...(mol.notes || []), '3d'];
@@ -375,7 +391,7 @@ export function parseMolfileV3000(text) {
     if (!more) { recs.push(cur.trim()); cur = null; }
   }
   if (!ended || cur != null) throw invalidMol('V3000 记录未完整结束');
-  const atoms = [], bonds = [];
+  const atoms = [], bonds = [], metalParity = new Set();
   const index = new Map(); // V3000 atom index → our index
   const bondIndices = new Map(), bondPairs = new Set(), blocks = [];
   let declared = null, atomBlocks = 0, bondBlocks = 0;
@@ -432,7 +448,7 @@ export function parseMolfileV3000(text) {
       for (const key of Object.keys(kv)) if (!['CHG', 'RAD', 'MASS', 'VAL', 'CFG', 'RGROUPS', 'HCOUNT', 'SUBST', 'UNSAT', 'RBCNT', 'STBOX', 'INVRET', 'EXACHG'].includes(key)) throw unsupportedMol(`V3000 原子属性 ${key}`);
       for (const [key, min, max] of [['HCOUNT',-1,Number.MAX_SAFE_INTEGER], ['SUBST',-2,Number.MAX_SAFE_INTEGER], ['UNSAT',0,1], ['RBCNT',-2,Number.MAX_SAFE_INTEGER], ['STBOX',0,1]]) queryField(propInt(key,min,max), key);
       if (propInt('INVRET',0,2) || propInt('EXACHG',0,1)) throw unsupportedMol('反应原子标记');
-      propInt('CFG', 0, 3); // CTfile parity is redundant with coordinate/wedge stereo.
+      if (propInt('CFG', 0, 3) && isHalometalateCentre(sym)) metalParity.add(atoms.length);
       if (Math.abs(z || 0) > 1e-3) has3d = true;
       const a = { el: 'C', x, y: -y, charge: chargeValue(propInt('CHG', -15, 15), `原子 ${idx} CHG`), iso: 0, rad: radicalValue(propInt('RAD', 0, 3), `原子 ${idx} RAD`), label: null };
       const mass = propInt('MASS', 1, MAX_ISO), val = propInt('VAL', -1, 14);
@@ -535,6 +551,7 @@ export function parseMolfileV3000(text) {
     mol.stereoGroups = stereoGroups.map((g) => ({ kind: g.kind, n: g.n, size: g.atoms.length }));
   }
   if (declared.chiral && !stereoGroups.length && !bonds.some(definiteWedge)) for (const a of atoms) a.mdlChiral = true;
+  checkMetalParity(metalParity, atoms, bonds);
   checkIsotopes(atoms);
   if (aromatic) kekulizeMol(mol);
   applyValences(mol);

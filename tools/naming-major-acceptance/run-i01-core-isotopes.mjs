@@ -9,7 +9,7 @@ for(const c of oracle.rows){
  const prep=rt.input(c.smiles);check(!!prep.input,c.id+' actual application input');
  const before=JSON.stringify(prep.input);
  for(const lang of ['en','zh']){
-  const entry={languagePlan:{[lang]:{role:'target',expectedStatus:'name',baselineStatus:'refused',normativeExpected:c[lang]}}};
+  const entry={id:c.id,input:{smiles:c.smiles},languagePlan:{[lang]:{role:'target',expectedStatus:'name',baselineStatus:'refused',normativeExpected:c[lang]}}};
   const result=prep.input?rt.nameStructure(prep.input,lang):{ok:false,reason:prep.reason},judgement=assessLanguage(entry,lang,result);
   if(!observe)check(judgement.status==='correct',c.id+' '+lang+' '+JSON.stringify(result));
   check(JSON.stringify(prep.input)===before,c.id+' '+lang+' input unchanged');

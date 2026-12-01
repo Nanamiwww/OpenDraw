@@ -42,9 +42,6 @@ func TestNamingFrontendPayloadInMemory(t *testing.T) {
 	if err = json.Unmarshal(b, &captured); err != nil {
 		t.Fatal(err)
 	}
-	if len(captured.Rows) != 21 {
-		t.Fatal("missing real frontend payload provenance")
-	}
 	// Require the complete current module set, rather than a fixed count that
 	// becomes stale when a feature is split into additional local modules.
 	modules, err := os.ReadDir(filepath.Join("frontend", "dist", "js"))
@@ -66,6 +63,12 @@ func TestNamingFrontendPayloadInMemory(t *testing.T) {
 	wantCases := map[string]bool{"fluorescein": false, "carbonyl18O": false, "ester-O": false, "P-C-stereo": false, "compound-N-locants": false, "inorganic-13CN": false, "F04-CN-Nparent": false, "P3-central-monoester": false, "diphosphate-explicit31P": false, "mixed-two-P-retained-PH1": false}
 	for _, id := range []string{"A-mono-hydroxy-Na", "B-iso-lactam-base", "C-phosphate-repeat", "C-acid-O18-hydroxy", "137-BN-core", "137-thiohydrazide", "137-new-spiro-pair", "138-O-S", "138-O-R", "138-N-S", "138-N-R"} {
 		wantCases[id] = false
+	}
+	for _, id := range []string{"140-EDC", "140-sulfonylurea", "140-EDOT", "140-dihydrate", "140-relative-OR"} {
+		wantCases[id] = false
+	}
+	if len(captured.Rows) != len(wantCases) {
+		t.Fatal("missing real frontend payload provenance")
 	}
 	for _, r := range captured.Rows {
 		seen, known := wantCases[r.ID]

@@ -3,6 +3,7 @@
 import { Doc, History, docBounds, FORMAT, MAX_RECORDS, MAX_KEY, MAX_VALUE, MAX_FIELDS, CHECK_KINDS, mergeRecordData } from './model.js';
 import { Editor, BOND_TOOLS } from './editor.js';
 import { UI } from './ui.js';
+import { isSolvateField } from './solvate.js';
 import { backend } from './backend.js';
 import * as RDK from './rdkit.js';
 import { presetById, makeStyle, matchPreset, PRESETS } from './styles.js';
@@ -17,7 +18,7 @@ import { atomsBox, textBox, arrowBox, unionOf, packBlocks, findFreeSpot } from '
 import { v, debounce, median, deepClone, inBox, fmt } from './util.js';
 import { recoveryStore, newSessionId, recoveryTime } from './recovery.js';
 import { Namer, namingGroups, namingTargets } from './namer.js';
-import { nameStale, nameRuleCheckPending } from './identity.js';
+import { nameStale, nameRuleCheckPending, nameSolvateDeclaration } from './identity.js';
 import { cleanDocument } from './cleanup.js';
 import { DocumentTabs } from './tabs.js';
 
@@ -1700,6 +1701,7 @@ export class App {
     this.recordEdit(() => {
       for (const r of multi) {
         const rec = doc.records.get(r);
+        rec.props = rec.props.filter(([key]) => !isSolvateField(key));
         pieces.get(r).slice(1).forEach((f) => {
           const nr = doc.addRecord(rec.name, rec.props);
           // each piece keeps the whole's identity – out of date for it now
@@ -2108,6 +2110,8 @@ export class App {
   placeName(doc, frag, name, lang, placed = [], ver = null, eng = null, source = null) {
     const binding = source || makeSrc(doc, frag, { via: 'name', withSmiles: false });
     const src = { key: binding.key, topo: binding.topo, geo: binding.geo };
+    const solvate = source ? source.solvate : nameSolvateDeclaration(doc, frag);
+    if (solvate) src.solvate = solvate;
     if (binding.smi) { src.smi = binding.smi; src.rd = binding.rd; }
     const gen = { lang, atoms: [...frag], src };
     if (Number.isSafeInteger(ver) && ver > 0) gen.ver = ver;
@@ -2118,7 +2122,7 @@ export class App {
     if (same.length) {
       const [keep, ...extra] = same;
       for (const t of extra) doc.texts.delete(t.id);
-      if (!extra.length && keep.text === name && keep.gen.src?.key === gen.src.key && keep.gen.src?.topo === gen.src.topo && keep.gen.src?.geo === gen.src.geo && keep.gen.atoms.length === frag.length && keep.gen.ver === gen.ver && keep.gen.eng === gen.eng) return null;
+      if (!extra.length && keep.text === name && keep.gen.src?.key === gen.src.key && keep.gen.src?.topo === gen.src.topo && keep.gen.src?.geo === gen.src.geo && keep.gen.src?.solvate === gen.src.solvate && keep.gen.atoms.length === frag.length && keep.gen.ver === gen.ver && keep.gen.eng === gen.eng) return null;
       keep.text = name;
       keep.gen = gen;
       return keep.id;

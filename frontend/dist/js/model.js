@@ -4,6 +4,7 @@
 import { defaultStyle, makeStyle } from './styles.js';
 import { median, bboxOfPoints, deepClone } from './util.js';
 import { isElement, MAX_ISO } from './elements.js';
+import { isSolvateField, parseSolvate } from './solvate.js';
 
 export const FORMAT = 'StructureStudio'; // document format id, unchanged by the rename to OpenDraw
 export const FORMAT_VERSION = 1;
@@ -61,6 +62,7 @@ const EXTRA_ID_TAGS = new Set([
 ]);
 
 function fragmentIdentityField(key) {
+  if (isSolvateField(key)) return true;
   const normalized = normFieldName(String(key).normalize('NFKC'));
   if (IDENTITY_RE.test(normalized)) return true;
   const compact = normalized.replace(/_/g, '');
@@ -122,6 +124,7 @@ export function cleanGen(g) {
   const s = g.src;
   if (!atoms.length || !s || typeof s !== 'object' || typeof s.key !== 'string' || !/^[0-9a-f]{16}$/.test(s.key)) return undefined;
   const src = { key: s.key };
+  if (parseSolvate(s.solvate)) src.solvate = s.solvate;
   for (const k of ['topo', 'geo']) if (typeof s[k] === 'string' && /^[0-9a-f]{16}$/.test(s[k])) src[k] = s[k];
   if (typeof s.smi === 'string' && s.smi.length <= 4000) {
     src.smi = s.smi.replace(CTRL_RE, '');

@@ -1,6 +1,7 @@
 // User interface: menus, palette, inspector, style switcher, dialogs.
 
 import { icon } from './icons.js';
+import { SOLVATE_FIELD } from './solvate.js';
 import { allStyles, presetById, makeStyle, matchPreset, saveCustomStyle, deleteCustomStyle, STYLE_KEYS, PRESETS } from './styles.js';
 import { Doc, recordName, fieldKey, fieldValue, recordConflicts, mergeRecordData, sourceKey, MAX_FIELDS } from './model.js';
 import { buildScene } from './render.js';
@@ -68,6 +69,7 @@ function h(tag, attrs = {}, ...kids) {
 // Field names often used in SD files, offered while a field name is typed
 // (any other name can still be typed).
 const FIELD_NAMES = [['Compound_ID', '化合物编号'], ['CAS', 'CAS 号'], ['Batch', '批号'], ['Source', '来源'], ['Yield', '产率'], ['Purity', '纯度'], ['MP', '熔点'], ['Appearance', '外观'], ['Rf', 'Rf 值'], ['Reference', '文献'], ['Notes', '备注']];
+FIELD_NAMES.push([SOLVATE_FIELD, '结晶溶剂及个数，例如 water 2']);
 function fieldNameList() {
   const id = 'sdf-field-names';
   if (!document.getElementById(id)) document.body.append(h('datalist', { id }, ...FIELD_NAMES.map(([v, l]) => h('option', { value: v, label: l }))));

@@ -44,6 +44,10 @@ const expectedUpgrade = (row,lang,result) => {
   return expected.status==='name' ? result.ok&&result.name===expected.name
     : !result.ok&&new RegExp(expected.reasonRegex).test(result.reason||'');
 };
+// P-64.2.2.4 / CCS 2017 section 6.4.3: the old refusal is now a named ketene.
+legacyUpgrades.set('C=C=O', { id: '140-ketene', expected: {
+  en: { status: 'name', name: 'ethenone' }, zh: { status: 'name', name: '乙烯酮' },
+} });
 
 let total = 0, bad = 0;
 const check = (ok, label, extra = '') => { total++; if (!ok) { bad++; console.log(`✘ ${label}${extra ? '：' + extra : ''}`); } else console.log(`✓ ${label}`); };

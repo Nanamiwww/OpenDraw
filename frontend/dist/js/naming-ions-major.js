@@ -156,7 +156,15 @@ export function nameOrganicIonMajor(G, lang, api) {
     if(ns.some(n=>!map.has(n))||!map.has(c))reject('环内脒、胍正离子暂不使用环外构名');
     const H=subsetGraph(G,keep,map);for(let k=0;k<ns.length;k++){const n=map.get(ns[k]);H.at[n].charge=0;H.at[n].h=k===0?1:2;H.at[n].hiso={};H.at[n].iso=0;const order=k===0?2:1;H.at[n].nb.find(x=>x.to===map.get(c)).o=order;H.at[map.get(c)].nb.find(x=>x.to===n).o=order;}
     const base=neutral(H,lang,{P,keep:g=>P==='guanidine'?g===map.get(c)||g.c===map.get(c):g.c===map.get(c)||g===map.get(c)}).name;
-    const parent=lang==='en'?P==='guanidine'?base.replace(/guanidine$/,'guanidinium'):base.replace(/amide$/,'amidium'):base+'正离子';
+    let parent = base + '正离子';
+    if (lang === 'en') {
+      if (P === 'guanidine') parent = base.replace(/guanidine$/, 'guanidinium');
+      else if (api.legacyAmidinium) parent = base.replace(/amide$/, 'amidium');
+      // RC-82.1: the general amidinium/carboxamidinium suffixes designate
+      // protonated amidines. The -imidamidium spelling is read as an
+      // amino-N-protonated amide with a different hydrogen distribution.
+      else parent = base === 'ethanimidamide' ? 'acetamidinium' : base.replace(/imidamide$/, 'amidinium');
+    }
     if(lang==='en'&&parent===base)reject('该脒、胍母体暂不能生成离子名');
     const isotopeRank=order=>{
       const labelledN=ns.filter(i=>at[i].iso),locs=xs=>xs.map(i=>order.indexOf(i)).sort((a,b)=>a-b);

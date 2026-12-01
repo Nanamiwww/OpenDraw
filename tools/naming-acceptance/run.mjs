@@ -38,7 +38,7 @@ const outFile = pos[1] || null;
 const readJson = (f, d) => { const p = path.isAbsolute(f) ? f : path.join(here, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d; };
 const set = readJson(opt('set', 'set-v1.json'), []);
 const J = readJson(opt('judgements', 'judgements.json'), { entries: [], errata: [] });
-const opsin = { ...readJson('opsin-expected.json', {}), ...readJson('opsin-engine.json', {}) };
+const opsin = { ...readJson('opsin-expected.json', {}), ...readJson('opsin-engine.json', {}), ...readJson('opsin-relative-cx.json', {}) };
 const sameStructure = makeSame(RD);
 const classify = makeClassifier({ judgements: J, opsin, sameStructure });
 

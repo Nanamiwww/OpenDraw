@@ -8,6 +8,8 @@ import { writeMolfile } from './molfile.js';
 import { analyze } from './chem.js';
 import * as RDK from './rdkit.js';
 import { NAMING_MAX_ATOMS } from './naming.js';
+import { halometalateElements } from './naming-halometalates.js';
+import { isSolvateField, recordSolvate } from './solvate.js';
 
 const CHECK_LABEL = { 'nh-guess': 'N–H 位置为推断', 'rdkit-kekule': '芳香键由 RDKit 定域', '3d': '三维坐标转为平面', sgroups: '丢失了 S 基团', 'stereo-groups': '丢失了 AND / OR 立体分组' };
 
@@ -72,16 +74,23 @@ export function namingSnapshot(doc, group) {
     if (!b || !ids.has(b.a) || !ids.has(b.b)) return { reason: '名称对应的结构已改变，请重新生成' };
     bonds.push({ ...b });
   }
+  const relativeIds = new Set(atoms.map(a => a.mdlRelative).filter(Boolean));
+  if (relativeIds.size && [...doc.atoms.values()].some(a => relativeIds.has(a.mdlRelative) && !ids.has(a.id))) {
+    return { reason: 'AND / OR 立体分组跨越了本次命名的结构' };
+  }
   return { snapshot: {
     style: { ...doc.style }, styles, atoms, bonds,
-    records: [...recs].filter(id=>doc.records.has(id)).map(id=>({id,name:'',props:[]})),
+    records: [...recs].filter(id=>doc.records.has(id)).map(id=>({id,name:'',props:doc.records.get(id).props.filter(([key]) => isSolvateField(key))})),
     checks: [...checks].map(id=>doc.checks.get(id)).filter(Boolean).map(c=>({id:c.id,done:!!c.done,items:c.items.map(it=>({kind:it.kind,retained:it.retained}))})),
   }, group: { rec: group.rec ?? null, frags } };
 }
 
 // the engine input of a group: one structure, or the components of a record
 export function namingInputGroup(doc, group) {
-  if (group.frags.length === 1) return namingInput(doc, group.frags[0]);
+  const rec = group.rec ?? doc.fragmentRecord(group.frags[0]);
+  const solvate = recordSolvate(doc.records.get(rec));
+  if (solvate === 'invalid') return { reason: '溶剂合物字段须唯一，并填写溶剂及整数个数，例如 water 2' };
+  if (group.frags.length === 1) return solvate ? { reason: '溶剂合物须包含分别画出的主体和溶剂组分' } : namingInput(doc, group.frags[0]);
   if (group.frags.length > 12) return { reason: '记录中的结构过多（超过 12 个），不作为一个化合物命名' };
   const components = [];
   for (const f of group.frags) {
@@ -89,7 +98,7 @@ export function namingInputGroup(doc, group) {
     if (!r.input) return r;
     components.push(r.input);
   }
-  return { input: { components } };
+  return { input: { components, ...(solvate ? { solvate } : {}) } };
 }
 
 // The engine's input for one structure (atom ids of one fragment), or the
@@ -97,7 +106,14 @@ export function namingInputGroup(doc, group) {
 // not (valence errors, records of several structures, import checks).
 // opts.record: a component of a record (named with the others).
 export function namingInput(doc, frag, opts = {}) {
-  if (frag.some(id => doc.atoms.get(id)?.mdlRelative)) return { reason: '结构含相对或不确定构型（AND / OR），不能给出确定的绝对构型名称' };
+  const grouped = frag.filter(id => doc.atoms.get(id)?.mdlRelative);
+  const groupId = grouped.length ? doc.atoms.get(grouped[0]).mdlRelative : 0;
+  const groupReason = '该 AND / OR 立体分组暂不能给出完整的相对构型名称';
+  // rel- describes the entire molecule. A mixture, a partial or split
+  // group, or a second group cannot be described with this prefix.
+  if (grouped.length && (groupId > 0 || opts.record || grouped.length < 2 ||
+      grouped.some(id => doc.atoms.get(id).mdlRelative !== groupId) ||
+      [...doc.atoms.values()].some(a => a.mdlRelative === groupId && !grouped.includes(a.id)))) return { reason: groupReason };
   const an = analyze(doc);
   if (frag.some((id) => an.info.get(id)?.err)) return { reason: '有价态错误的原子，请先修正' };
   if (!opts.record) {
@@ -115,6 +131,12 @@ export function namingInput(doc, frag, opts = {}) {
   }
   if (!RDK.rdkitReady()) return { reason: 'RDKit 还在加载，请稍后再试', retry: true };
   const g = buildGraph(doc, frag);
+  if (halometalateElements(g.atoms) && (g.atoms.some(a => a.mdlChiral) || g.bonds.some(b => b.stereo) ||
+      [...chks].some(id => doc.checks.get(id)?.items.some(it => it.kind === '3d'))))
+    return { reason: '卤合金属配离子带有立体标注或三维投影，尚不能核对其几何构型' };
+  // Ask RDKit for the descriptors of the drawn representative, retaining
+  // the group separately. The drawing and its export graph stay intact.
+  if (groupId) for (const a of g.atoms) delete a.mdlRelative;
   if (g.atoms.some((a) => a.dummy)) return { reason: '含 R 基、未知标签或无法展开的缩写' };
   // (the engine's own size limit, before RDKit's CIP labelling: that is the
   // costly part on large structures with many stereocentres)
@@ -147,6 +169,19 @@ export function namingInput(doc, frag, opts = {}) {
   // (an allene with two different groups at each end is axially chiral:
   // RDKit counts no unit for it; drawn plainly, its configuration is open)
   const units = units0 + alleneAxes(g);
+  if (groupId) {
+    const members = new Set(grouped);
+    if (units !== members.size || st.bonds.length || st.atoms.length !== members.size ||
+        g.bonds.some(b => b.stereo === 'wavy' || b.stereo === 'either') ||
+        st.atoms.some(([i, d]) => !members.has(g.atoms[i]?.docId) || !/^\(?[RS]\)?$/.test(d))) return { reason: groupReason };
+    // A meso drawing and its mirror coincide and cannot identify a pair
+    // of enantiomers. Verify the distinction on actual molecular graphs.
+    const mirror = { ...g, bonds: g.bonds.map(b => b.stereo === 'wedge' ? { ...b, stereo: 'hashw' } :
+      b.stereo === 'hashw' ? { ...b, stereo: 'wedge' } : b) };
+    const first = RDK.canonicalSmiles(mb);
+    const second = RDK.canonicalSmiles(writeMolfile(mirror, { bondLength: doc.style.bondLength }));
+    if (!first || !second || first === second) return { reason: groupReason };
+  }
   return {
     input: {
       atoms: g.atoms.map((a) => ({ el: a.el, h: a.h || 0, charge: a.charge || 0, iso: a.iso || 0, rad: a.rad || 0, origin: { docId: a.docId ?? null } })),
@@ -154,6 +189,7 @@ export function namingInput(doc, frag, opts = {}) {
       cip: { atoms: st.atoms, bonds: st.bonds },
       unknownStereo: g.bonds.some((b) => b.stereo === 'wavy' || b.stereo === 'either'),
       stereoUnits: units,
+      ...(groupId ? { relativeConfiguration: true } : {}),
     },
   };
 }

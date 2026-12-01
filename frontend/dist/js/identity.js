@@ -24,8 +24,9 @@ import { isIdentityField } from './model.js';
 export { isIdentityField, normFieldName } from './model.js';
 import { identifiers } from './io.js';
 import * as RDK from './rdkit.js';
+import { recordSolvate } from './solvate.js';
 import { stereoUnitCount, namingInputGroup } from './namer.js';
-import { nameStructure, legacySaltNameIssue, legacySaltOrderIssue, legacy128FormattingIssue, legacy129NitrogenIssue, legacy130NitrogenIssue, legacy131SulfurIssue, legacy135MixedEsterIssue } from './naming.js';
+import { nameStructure, legacySaltNameIssue, legacySaltOrderIssue, legacy128FormattingIssue, legacy129NitrogenIssue, legacy130NitrogenIssue, legacy131SulfurIssue, legacy135MixedEsterIssue, legacy140AmidiniumIssue } from './naming.js';
 
 // the identity scheme; a stored SMILES made by another RDKit or scheme is
 // not compared, but made anew while the structure is still as tracked
@@ -398,9 +399,18 @@ function fillNameSmiles(doc, t) {
 // to the structure as a record's identity is: unchanged by moving, turning
 // or restyling; out of date once it is another molecule (RDKit decides, as
 // for records), or once its atoms are gone.
+export function nameSolvateDeclaration(doc, ids) {
+  const rec = doc.atoms.get(ids[0])?.rec ?? doc.fragmentRecord(ids);
+  const declaration = recordSolvate(doc.records.get(rec));
+  if (!declaration) return null;
+  const members = new Set(doc.recordAtoms(rec));
+  return members.size === ids.length && ids.every(id => members.has(id)) ? declaration : null;
+}
 export function nameSrc(doc, atomIds) {
   const s = makeSrc(doc, atomIds, { via: 'name' });
   const out = { key: s.key, topo: s.topo, geo: s.geo };
+  const solvate = nameSolvateDeclaration(doc, atomIds);
+  if (solvate) out.solvate = solvate;
   if (s.smi) { out.smi = s.smi; out.rd = s.rd; }
   return out;
 }
@@ -584,12 +594,17 @@ function nameInputForAtoms(doc, ids) {
   return namingInputGroup(doc, { frags });
 }
 
+function oldAmidiniumCandidate(t) {
+  return t?.gen?.lang === 'en' && Number.isInteger(t.gen.ver) && t.gen.ver > 0 && t.gen.ver < 15 &&
+    /^OpenDraw 1\.0\.\d+$/.test(t.gen.eng || '') && /imidamid/i.test(t.text || '');
+}
+
 // A candidate needs the structure-aware migration check once RDKit loads;
 // this does not itself say the name is stale. Outputs wait rather than
 // treating an unavailable check as proof that the name is still valid.
 export function nameRuleCheckPending(t, doc = null) {
   const grouping = !!t?.gen && t.gen.lang === 'zh' && (t.gen.ver || 0) < 5 && OLD_ZH_NUMERAL_JOIN.test(t.text || '');
-  return (grouping || legacySaltCandidate(t, doc) || legacySaltOrderCandidate(t, doc) ||
+  return (grouping || oldAmidiniumCandidate(t) || legacySaltCandidate(t, doc) || legacySaltOrderCandidate(t, doc) ||
     legacy137Candidate(t,doc) || legacy135Candidate(t,doc) || legacy131Candidate(t, doc) || legacy130Candidate(t, doc) || legacy129Candidate(t, doc) || legacy128Candidate(t, doc) && !/undefined|NaN|\[object Object\]/.test(t.text || '')) && !RDK.rdkitReady();
 }
 
@@ -647,6 +662,7 @@ export function nameStale(doc, t) {
   else {
     const v = look(doc, ids);
     const src = t.gen.src;
+    if ((src.solvate ?? null) !== nameSolvateDeclaration(doc, ids)) r = 'changed';
     if (!asTracked(v, src)) {
       const smi = src.smi && src.rd === rdTag() ? v.smiles() : null;
       if (smi ? smi !== src.smi : v.key !== src.key || (!!src.geo && v.geo !== src.geo)) r = 'changed';
@@ -660,6 +676,10 @@ export function nameStale(doc, t) {
     if (!r && legacy131Name(doc, t, ids)) r = 'rules';
     if (!r && legacy135Name(doc,t,ids)) r = 'rules';
     if (!r && legacy137Name(doc,t,ids)) r = 'rules';
+    if (!r && oldAmidiniumCandidate(t) && RDK.rdkitReady()) {
+      const prepared = nameInputForAtoms(doc, ids);
+      if (prepared.input && legacy140AmidiniumIssue(prepared.input, t.gen.lang, t.text)) r = 'rules';
+    }
   }
   c.map.set(k, r);
   return r;

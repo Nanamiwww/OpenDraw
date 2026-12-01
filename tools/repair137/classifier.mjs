@@ -15,7 +15,9 @@ export function boundaryReason(id){
  if([12,21,22,23,24,25].includes(n))return /^含本阶段不认识的无机组分$/;
  if([14,15].includes(n))return /^该复合螺环的硫氧化态暂不支持$/;
  if([16,36,37].includes(n))return /^含烯酮、烯亚胺等累积双键结构（C=C=O、C=C=N），本阶段暂不支持$/;
- if(n===18)return /^导入时丢失了相对 \/ 混合立体分组（AND \/ OR），不能给出确定的名称$/;
+ // This fixture contains an intact AND group: it is retained through the
+ // V3000 permutation, and the naming boundary concerns its meaning.
+ if(n===18)return /^该 AND \/ OR 立体分组暂不能给出完整的相对构型名称$/;
  if(n===19)return /^该碳正离子母体本批只支持呫吨9位$/;
  if(n===34)return /^含本阶段不支持的带电原子（如碳正离子、碳负离子、氧鎓、磷鎓）$/;
  if(n===35)return /^含本阶段不支持的磷（如磷叶立德 P=C、P=N、五配位磷或带电磷氧化物）$/;
