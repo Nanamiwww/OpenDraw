@@ -1197,7 +1197,7 @@ function nameMultiparent(S, el, parents, inter) {
   const P = parents[0].def, I = inter.def;
   const m = ringMultiplicity(n, 6);
   const en = P.enP == null ? null : `${I.enPre}[${txt}]${P.brk ? `${m.bis}(${P.enP})` : m.en + P.enP}`;
-  const zh = P.zhP == null || I.zhPre == null ? null : `${I.zhPre}[${txt}]${P.brk ? `双(${P.zhP})` : m.zh + P.zhP}`;
+  const zh = P.zhP == null || I.zhPre == null ? null : `${I.zhPre}[${txt}]${P.brk ? `${n === 2 ? '双' : m.zh}(${P.zhP})` : m.zh + P.zhP}`;
   return { en, zh };
 }
 

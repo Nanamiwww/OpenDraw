@@ -5,7 +5,6 @@ package main
 import (
 	"bytes"
 	"encoding/base64"
-	"encoding/json"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -104,8 +103,12 @@ func TestRepair129ConcurrentSave(t *testing.T) {
 				q := saveTargets.queues[target.key]
 				return q != nil && q.users == 2
 			})
-			if got, _ := os.ReadFile(firstTemp); string(got) != `{"marker":"FIRST"}` {
-				t.Fatal("second save replaced first transaction's temporary data")
+			got, readErr := os.ReadFile(firstTemp)
+			if readErr != nil {
+				t.Fatalf("could not inspect first transaction's temporary file: %v", readErr)
+			}
+			if string(got) != `{"marker":"FIRST"}` {
+				t.Fatalf("unexpected first transaction's temporary data: %q", got)
 			}
 			if files, _ := filepath.Glob(filepath.Join(dir, ".opendraw-save-*.sstmp")); len(files) != 1 {
 				t.Fatal("second target transaction ran before first completed")
@@ -206,7 +209,11 @@ func TestRepair129EnvelopeContract(t *testing.T) {
 	}{
 		{"small-control", "a", 32, true, false},
 		{"6MiB-ascii", "a", 6 << 20, true, false},
-		{"6MiB-escaping", "<", 6 << 20, false, false},
+		{"6MiB-literal-angles", "<", 6 << 20, true, false},
+		// The encoded drawing stream, including its envelope, must fit:
+		// retain pre-escaped JSON spelling and check both sides of that limit.
+		{"escaped-just-under-envelope", `\u003c`, exactN / 6, true, false},
+		{"escaped-over-envelope", `\u003c`, exactN/6 + 1, false, false},
 		{"raw-32MiB", "a", oleMaxDoc - len(prefix) - len(suffix), false, false},
 		{"exact-envelope", "a", exactN, true, true},
 		{"one-over-envelope", "a", exactN + 1, false, false},
@@ -244,12 +251,7 @@ func TestRepair129EnvelopeContract(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			var want, got any
-			json.Unmarshal(doc, &want)
-			json.Unmarshal(back, &got)
-			w, _ := json.Marshal(want)
-			g, _ := json.Marshal(got)
-			if !bytes.Equal(w, g) || len(picture) == 0 {
+			if !bytes.Equal(doc, back) || !bytes.Equal(p, picture) {
 				t.Fatal("accepted object did not round-trip")
 			}
 		})
@@ -663,6 +665,13 @@ var repair129RejectStorageVTable = vtable(18, func(v []uintptr) {
 func TestRepair129DirectSaveFailureKeepsWorking(t *testing.T) {
 	repair129STA(t)
 	e, _, stg, _ := repair129Object(t)
+	var notifications []string
+	holder, err := newComObject(&notifications, []*uintptr{recordDataNotices}, [][]windows.GUID{{iidIUnknown}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	comRelease(e.dataAH)
+	e.dataAH = holder.unknown() // released with the container
 	p := repair129Payload(e, 1)
 	if _, err := e.acceptWorking([]byte(`{"marker":"PENDING"}`), testEMF("pending", 1000, 500), &p); err != nil {
 		t.Fatal(err)
@@ -676,6 +685,9 @@ func TestRepair129DirectSaveFailureKeepsWorking(t *testing.T) {
 	defer comRelease(bad.unknown())
 	if hr := repair129Save(e, bad.unknown(), true); !failed(hr) {
 		t.Fatal("rejecting storage returned Save success")
+	}
+	if len(notifications) != 2 || notifications[0] != `{"marker":"PENDING"}` || notifications[1] != `{"marker":"INITIAL"}` {
+		t.Fatalf("container previews after save failure: %v", notifications)
 	}
 	repair129Completed(e, 0)
 	if repair129Dirty(e) != sOK || string(e.doc) != `{"marker":"INITIAL"}` || string(e.wdoc) != `{"marker":"PENDING"}` {
@@ -694,6 +706,17 @@ func TestRepair129DirectSaveFailureKeepsWorking(t *testing.T) {
 		t.Fatal("successful retry did not persist/clean working state")
 	}
 }
+
+var recordDataNotices = vtable(7, func(v []uintptr) {
+	v[6] = syscall.NewCallback(func(this, data, reserved, flags uintptr) uintptr {
+		notices := objOf(this).impl.(*[]string)
+		e := embedOf(data)
+		e.mu.Lock()
+		*notices = append(*notices, string(e.doc))
+		e.mu.Unlock()
+		return sOK
+	})
+})
 
 var repair129FailSiteVTable = vtable(9, func(v []uintptr) {
 	v[3] = syscall.NewCallback(func(uintptr) uintptr { return eFAIL })

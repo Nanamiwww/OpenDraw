@@ -5,6 +5,7 @@ package clip
 import (
 	"bytes"
 	"encoding/binary"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -14,6 +15,15 @@ import (
 // pixels) with transparent pixels composited onto white. dpi is written into
 // the header so applications can place the bitmap at its physical size.
 func PNGToDIB(data []byte, dpi float64) ([]byte, int, int, error) {
+	cfg, err := png.DecodeConfig(bytes.NewReader(data))
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	// Bound both the decoder's pixel buffer and the clipboard copy before
+	// allocating either. The exporter already caps either side at 12000.
+	if cfg.Width > 12000 || cfg.Height > 12000 || int64(cfg.Width)*int64(cfg.Height) > 32<<20 {
+		return nil, 0, 0, fmt.Errorf("剪贴板图片过大（%d × %d），请降低导出分辨率", cfg.Width, cfg.Height)
+	}
 	img, err := png.Decode(bytes.NewReader(data))
 	if err != nil {
 		return nil, 0, 0, err

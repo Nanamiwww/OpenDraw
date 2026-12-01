@@ -24,7 +24,7 @@ const RD = await require(path.join(lib, 'RDKit_minimal.js'))({ locateFile: () =>
 (await mod('rdkit.js')).setRDKit(RD);
 const { Doc } = await mod('model.js');
 const { addMolToDoc, parseChemText, smilesToMol, applyLabel, docToMolfile, identifiers } = await mod('io.js');
-const { writeMolfile } = await mod('molfile.js');
+const { writeMolfile, parseMolfile } = await mod('molfile.js');
 const { makeMol, makeSdf, makeCdxml, openStereoGroupChecks } = await mod('exporter.js');
 const { structureKey } = await mod('identity.js');
 
@@ -123,6 +123,17 @@ for (const [na, nb, fmt] of [[999, 998, 'V2000'], [1000, 999, 'V3000'], [500, 10
   const diff = m ? same(g, m) : '读取失败：' + err;
   check(!diff, `${na} 原子 / ${nb} 键 读回一致`, diff);
   check(m && m.name === `测试 ${na}/${nb}`, `${na} 原子 / ${nb} 键 记录名读回`);
+}
+
+// Physical V3000 lines stay within 80 UTF-8 bytes, including Unicode labels.
+{
+  const graph = {atoms:[{el:'*', dummy:true, alias:'标签😀'.repeat(24), x:0, y:0}], bonds:[]};
+  const mb = writeMolfile(graph, {version:'V3000'});
+  if (mb.split('\n').some(line => line.startsWith('M  V30 ') && Buffer.byteLength(line) > 80) ||
+      parseMolfile(mb).atoms[0].label !== graph.atoms[0].alias) throw Error('long V3000 label round trip');
+  graph.atoms[0].alias = 'M  label';
+  const auto = writeMolfile(graph);
+  if (!auto.includes('V3000') || parseMolfile(auto).atoms[0].label !== 'M  label') throw Error('reserved V2000 alias');
 }
 
 // free-text labels: V2000 writes them as aliases, V3000 as the atom type
@@ -278,14 +289,16 @@ $$$$
     const m = parseChemText(mb).mols[0];
     check(!(m.notes || []).includes('stereo-groups'), 'V3000 绝对立体分组（STEABS）不产生提示');
   }
-  // a coordination bond is refused with its name, not read as a single bond
+  // A directional coordination bond survives, while an unsupported query
+  // record is still diagnosed without losing the other SDF records.
   {
     let msg = '';
-    try { parseChemText(v3('N->[Cu]')); } catch (e) { msg = e.message; }
-    check(/配位键/.test(msg), 'V3000 配位键（键型 9）明确拒绝，不当作单键', msg || '被读入了');
-    const sdf = v3('N->[Cu]').replace(/\n$/, '') + '\n$$$$\n' + v3('CCO').replace(/^[^\n]*/, 'ethanol').replace(/\n$/, '') + '\n$$$$\n';
+    const coordination = v3('N->[Cu]'), mol = parseChemText(coordination).mols[0], bond = mol.bonds[0];
+    check(bond.order === 9 && mol.atoms[bond.a].el === 'N' && mol.atoms[bond.b].el === 'Cu', 'V3000 配位键保留供体与受体');
+    const query = coordination.replace(/(M  V30 1 )9( 1 2)/, '$18$2');
+    const sdf = query.replace(/\n$/, '') + '\n$$$$\n' + v3('CCO').replace(/^[^\n]*/, 'ethanol').replace(/\n$/, '') + '\n$$$$\n';
     let r = null; try { r = parseChemText(sdf); } catch (e) { msg = e.message; }
-    check(r && r.mols.length === 1 && r.mols[0].name === 'ethanol' && r.skipped.length === 1 && /配位键/.test(r.skipped[0].reason), 'SDF 中不能读入的记录单独跳过并说明原因，其余照常读入', r ? JSON.stringify(r.skipped) : msg);
+    check(r && r.mols.length === 1 && r.mols[0].name === 'ethanol' && r.skipped.length === 1 && /查询键/.test(r.skipped[0].reason), 'SDF 中不能读入的记录单独跳过并说明原因，其余照常读入', r ? JSON.stringify(r.skipped) : msg);
   }
   // query bond types in V2000 too
   {
@@ -389,7 +402,8 @@ M  END
   // a skipped record is named by its place in the file (records without a
   // structure count too)
   {
-    const sdf = v2('CCO').replace(/\n$/, '') + '\n$$$$\n\n> <NOTE>\nonly data\n\n$$$$\n' + v3('N->[Cu]').replace(/\n$/, '') + '\n$$$$\n' + v2('CCN').replace(/\n$/, '') + '\n$$$$\n';
+    const query = v3('N->[Cu]').replace(/(M  V30 1 )9( 1 2)/, '$18$2');
+    const sdf = v2('CCO').replace(/\n$/, '') + '\n$$$$\n\n> <NOTE>\nonly data\n\n$$$$\n' + query.replace(/\n$/, '') + '\n$$$$\n' + v2('CCN').replace(/\n$/, '') + '\n$$$$\n';
     const r = parseChemText(sdf);
     // IMPORT-28-01 now reports the nonempty data-only record as having no
     // readable structure, rather than silently dropping it. Both original

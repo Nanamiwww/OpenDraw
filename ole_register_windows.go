@@ -258,6 +258,11 @@ func oleRegisterCurrentUser() error {
 }
 
 func oleRegisterWithScope(currentUserOnly bool) error {
+	release, err := lockSaveKey("OpenDraw.OLE.Registration")
+	if err != nil {
+		return err
+	}
+	defer release()
 	exe, err := thisExe()
 	if err != nil {
 		return err
@@ -279,6 +284,11 @@ func oleRegisterWithScope(currentUserOnly bool) error {
 // one stays (it may be an OpenDraw an administrator set up for everyone); the
 // page offers to remove it.
 func oleUnregister() error {
+	release, err := lockSaveKey("OpenDraw.OLE.Registration")
+	if err != nil {
+		return err
+	}
+	defer release()
 	always, _ := adminState()
 	return changeHives(hivesToChange(always && luaEnabled() && machineNamesThis(), removeRegistration))
 }
@@ -540,14 +550,12 @@ const (
 
 // oleRemoveMachine removes the registration for all users: this program runs
 // once more with administrator rights (Windows asks), as
-// "--ole-machine-unregister <report>", and is waited for.
+// "--ole-machine-unregister". The elevated process returns an exit code.
 func oleRemoveMachine() error {
 	exe, err := thisExe()
 	if err != nil {
 		return err
 	}
-	report := filepath.Join(os.TempDir(), fmt.Sprintf("OpenDraw-machine-%d-%d.json", os.Getpid(), time.Now().UnixNano()))
-	defer os.Remove(report)
 	type started struct {
 		proc windows.Handle
 		err  error
@@ -562,7 +570,7 @@ func oleRemoveMachine() error {
 		}
 		verb, _ := windows.UTF16PtrFromString("runas")
 		file, _ := windows.UTF16PtrFromString(exe)
-		args, _ := windows.UTF16PtrFromString(`--ole-machine-unregister "` + report + `"`)
+		args, _ := windows.UTF16PtrFromString("--ole-machine-unregister")
 		sei := shellExecuteInfo{mask: seeMaskNoCloseProcess | seeMaskNoAsync, hwnd: uintptr(windows.GetForegroundWindow()),
 			verb: verb, file: file, parameters: args, show: windows.SW_HIDE}
 		sei.size = uint32(unsafe.Sizeof(sei))
@@ -584,16 +592,24 @@ func oleRemoveMachine() error {
 		return fmt.Errorf("无法以管理员身份运行：%v", st.err)
 	}
 	if st.proc != 0 {
-		windows.WaitForSingleObject(st.proc, 60000)
-		windows.CloseHandle(st.proc)
+		defer windows.CloseHandle(st.proc)
+		status, err := windows.WaitForSingleObject(st.proc, 60000)
+		if err != nil {
+			return err
+		}
+		if status != windows.WAIT_OBJECT_0 {
+			return errors.New("等待管理员程序完成超时，请稍后重新检查关联")
+		}
+		var code uint32
+		if err := windows.GetExitCodeProcess(st.proc, &code); err != nil {
+			return err
+		}
+		if code != 0 {
+			return fmt.Errorf("移除全电脑关联失败（退出码 %d）", code)
+		}
 	} else {
 		// no process to wait for: watch the registry instead
 		for end := time.Now().Add(20 * time.Second); time.Now().Before(end) && !machineGone(oleStatus()); time.Sleep(250 * time.Millisecond) {
-		}
-	}
-	if b, err := os.ReadFile(report); err == nil {
-		if _, ok, err := parseElevateReport(b); ok && err != nil {
-			return err
 		}
 	}
 	if machineGone(oleStatus()) {

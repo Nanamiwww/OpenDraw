@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"sync"
 	"syscall"
 	"unsafe"
@@ -38,13 +39,12 @@ type embedHost interface {
 }
 
 type oleServer struct {
-	t       *staThread
-	host    embedHost
-	cookie  uint32
-	factory *comObject
-	mu      sync.Mutex
-	embed   *oleEmbed
-	used    bool
+	t      *staThread
+	host   embedHost
+	cookie uint32
+	mu     sync.Mutex
+	embed  *oleEmbed
+	used   bool
 }
 
 var oleSrv *oleServer
@@ -63,7 +63,7 @@ func startOLEServer(host embedHost) error {
 		if err != nil {
 			return err
 		}
-		s.factory = f
+		defer comRelease(f.unknown()) // registration holds its own reference on success
 		hr, _, _ := procCoRegisterClassObject.Call(uintptr(unsafe.Pointer(&clsidOpenDraw)), f.unknown(), clsctxLocalServer, regclsSingleUse, uintptr(unsafe.Pointer(&s.cookie)))
 		if failed(hr) {
 			return hrErr("CoRegisterClassObject", hr)
@@ -112,30 +112,30 @@ var vtClassFactory = vtable(5, func(v []uintptr) {
 		}
 		s.mu.Lock()
 		used := s.used
-		s.used = true
 		s.mu.Unlock()
 		if used {
 			return eUNEXPECTED // one object per program (REGCLS_SINGLEUSE)
 		}
+		faces := [][]windows.GUID{{iidIUnknown, iidIOleObject}, {iidIDataObject}, {iidIPersistStorage, iidIPersist}}
+		want := readGUID(riid)
+		face := slices.IndexFunc(faces, func(iids []windows.GUID) bool { return slices.Contains(iids, want) })
+		if face < 0 {
+			return eNOINTERFACE
+		}
 		e := &oleEmbed{srv: s, host: s.host, cx: oleDefaultExtent, cy: oleDefaultExtent}
 		o, err := newComObject(e,
 			[]*uintptr{vtOleObject, vtDataObject, vtPersistStorage},
-			[][]windows.GUID{{iidIUnknown, iidIOleObject}, {iidIDataObject}, {iidIPersistStorage, iidIPersist}},
-			e.final)
+			faces, e.final)
 		if err != nil {
 			return eOUTOFMEMORY
 		}
 		e.o = o
+		// The requested face owns the initial COM reference. Publish only a
+		// fully allocated object that the caller can use.
 		s.mu.Lock()
-		s.embed = e
+		s.used, s.embed = true, e
 		s.mu.Unlock()
-		want := readGUID(riid)
-		ptr, hr := comQuery(o.unknown(), &want)
-		comRelease(o.unknown()) // the caller holds the reference QueryInterface added
-		if failed(hr) {
-			return hr
-		}
-		writePtr(ppv, ptr)
+		writePtr(ppv, o.faces[face])
 		oleLog("object created")
 		return sOK
 	})
@@ -860,6 +860,9 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 			oleLog("Save: %v", err)
 			if changed {
 				e.rollback(prev)
+				if e.dataAH != 0 {
+					comInvoke(comMethod(e.dataAH, 6), e.dataAH, e.o.faces[1], 0, 0)
+				}
 			}
 			return eFAIL
 		}

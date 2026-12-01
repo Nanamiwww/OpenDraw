@@ -1,12 +1,14 @@
 // ChemDraw CDXML export (structures, captions, arrows) with the document's
 // style written as ChemDraw document settings.
 
-import { analyze, atomKind, eitherPlainReason } from './chem.js';
+import { analyze, atomKind, eitherPlainReason, unlocatedAnchorReason } from './chem.js';
 import { atomicNumber } from './elements.js';
 import { ABBR_COORDS } from './abbrcoords.js';
-import { arrowControl, arrowGeometry, itemsBBox, doublePlacement, layoutText, textRuns, labelFacesLeft } from './render.js';
+import { arrowControl, arrowGeometry, fishhookHeadRight, itemsBBox, doublePlacement, layoutText, textRuns, labelFacesLeft } from './render.js';
 import { reverseLabel } from './abbrev.js';
 import { escapeXml, v } from './util.js';
+import { touchesPtGeometry, geometryExportReason } from './pt-geometry.js';
+import { declaredScopes, declarationExportReason } from './record-declarations.js';
 
 const f2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
 
@@ -32,6 +34,8 @@ function arcAttributes(start, end, control, point3D) {
 }
 
 export function docToCdxml(doc, only = null) {
+  if (touchesPtGeometry(doc, only?.atoms)) throw new Error(geometryExportReason);
+  if (declaredScopes(doc,only?.atoms).length) throw new Error(declarationExportReason);
   let usesCjk = false;
   const st = doc.style;
   const an = analyze(doc);
@@ -76,6 +80,7 @@ export function docToCdxml(doc, only = null) {
     for (const aid of frag) {
       const a = doc.atoms.get(aid);
       const k = atomKind(a);
+      if (an.info.get(aid).unlocated) throw new Error(unlocatedAnchorReason);
       const n = nid();
       nodeId.set(aid, n);
       grow(a.x, a.y);
@@ -98,7 +103,7 @@ export function docToCdxml(doc, only = null) {
         attrs += ' NeedsClean="yes"';
         const shown = a.el !== 'C' || a.cshow || a.iso || doc.degree(aid) === 0;
         if (shown) {
-          let txt = a.el === 'H' && a.iso === 2 ? 'D' : a.el;
+          let txt = a.el === 'H' && a.iso === 2 ? 'D' : a.el === 'H' && a.iso === 3 ? 'T' : a.el;
           if (h) txt = left && a.el !== 'C' ? `H${h > 1 ? h : ''}${txt}` : `${txt}H${h > 1 ? h : ''}`;
           parts.push(`<n ${attrs}>${labelXml(a, txt, left && h > 0)}</n>`);
         } else parts.push(`<n ${attrs}/>`);
@@ -111,9 +116,13 @@ export function docToCdxml(doc, only = null) {
         const inner = [];
         const innerIds = coords.atoms.map(() => nid());
         coords.atoms.forEach(([el, charge, iso, x, y], i) => {
+          const anchor = i === 0 && an.info.get(aid).anchor;
+          if (anchor) { charge = anchor.charge; iso = anchor.iso; }
           const rel = v.rot({ x: x - 1, y }, ang);
           let at = `id="${innerIds[i]}" p="${X(a.x + rel.x * bl)} ${Y(a.y + rel.y * bl)}"`;
           if (el !== 'C') at += ` Element="${atomicNumber(el)}"`;
+          if (anchor) at += ` NumHydrogens="${an.info.get(aid).h}"`;
+          if (anchor?.rad) at += ` Radical="${anchor.rad === 1 ? 'Doublet' : 'Triplet'}"`;
           if (charge) at += ` Charge="${charge}"`;
           if (iso) at += ` Isotope="${iso}"`;
           inner.push(`<n ${at}/>`);
@@ -134,7 +143,8 @@ export function docToCdxml(doc, only = null) {
     for (const b of doc.bondsWithin(fs)) {
       if (!atomSet.has(b.a) || !atomSet.has(b.b)) continue;
       let at = `id="${nid()}" B="${nodeId.get(b.a)}" E="${nodeId.get(b.b)}"`;
-      if (b.order > 1) at += ` Order="${b.order}"`;
+      if (b.order === 9) at += ' Order="dative"';
+      else if (b.order > 1) at += ` Order="${b.order}"`;
       // (a double bond's Wavy is ChemDraw's crossed, cis / trans unknown one;
       // one in a small ring can only be cis: written as drawn, plain)
       const either = b.stereo === 'either' && b.order === 2 && eitherPlainReason(doc, b, an) !== 'small';
@@ -187,7 +197,7 @@ export function docToCdxml(doc, only = null) {
       const point3D = (p) => `${X(p.x)} ${Y(p.y)} 0`;
       const start = { x: r.x1, y: r.y1 }, end = { x: r.x2, y: r.y2 };
       const half = r.kind === 'fishhook';
-      const head = !half ? 'Full' : (r.curv || 0) >= 0 ? 'HalfLeft' : 'HalfRight';
+      const head = !half ? 'Full' : fishhookHeadRight(r) ? 'HalfRight' : 'HalfLeft';
       const common = `BoundingBox="${bounds}" Head3D="${point3D(end)}" Tail3D="${point3D(start)}" ArrowheadType="Solid" ArrowheadHead="${head}" ArrowheadTail="None" LineType="Solid" HeadSize="1000" ArrowheadCenterSize="750" ArrowheadWidth="250"`;
       if (!curved) {
         out.push(`<arrow id="${nid()}" ${common} NoGo="Cross"/>`);

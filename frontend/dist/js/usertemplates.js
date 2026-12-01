@@ -30,7 +30,7 @@ function clean(t) {
   const bonds = [];
   for (const b of t.bonds.slice(0, 4000)) {
     if (!Number.isInteger(b?.a) || !Number.isInteger(b?.b) || b.a === b.b || !atoms[b.a] || !atoms[b.b]) continue;
-    const o = { a: b.a, b: b.b, order: [1, 2, 3].includes(b.order) ? b.order : 1 };
+    const o = { a: b.a, b: b.b, order: [1, 2, 3, 9].includes(b.order) ? b.order : 1 };
     if (BOND_STEREO.includes(b.stereo) && b.stereo) o.stereo = b.stereo;
     if (['center', 'left', 'right'].includes(b.dbl)) o.dbl = b.dbl;
     bonds.push(o);

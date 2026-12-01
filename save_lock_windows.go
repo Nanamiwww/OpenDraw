@@ -137,10 +137,13 @@ func lockSaveKey(key string) (func(), error) {
 	}
 	// Windows mutex ownership is tied to a native thread.
 	runtime.LockOSThread()
-	status, err := windows.WaitForSingleObject(h, windows.INFINITE)
+	status, err := windows.WaitForSingleObject(h, 30000)
 	if err != nil || (status != windows.WAIT_OBJECT_0 && status != windows.WAIT_ABANDONED) {
 		runtime.UnlockOSThread()
 		windows.CloseHandle(h)
+		if status == uint32(windows.WAIT_TIMEOUT) {
+			return nil, fmt.Errorf("等待其他 OpenDraw 窗口完成操作超时，请稍后再试")
+		}
 		return nil, fmt.Errorf("无法锁定文档 (%d): %v", status, err)
 	}
 	return func() {

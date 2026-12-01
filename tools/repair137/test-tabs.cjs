@@ -28,12 +28,13 @@ await record('pending-import-away-and-back-refuses',async()=>{
  const r=await p.evaluate(async()=>{add('A');const first=a.tabs.active;be.openFile=()=>new Promise(r=>window.finishOpen=r);const task=a.importFile();await new Promise(r=>setTimeout(r,0));await a.newDoc();add('B');const second=a.tabs.active;a.tabs.activate(first);const d=new D();d.addAtom(0,0,{el:'O'});finishOpen({Name:'synthetic.chemdoc',Text:JSON.stringify(d.toJSON())});await task;return{atoms:first.doc.atoms.size,text:[...first.doc.texts.values()][0].text,other:[...second.doc.texts.values()][0].text,toasts:document.getElementById('toasts').textContent}});
  assert.equal(r.atoms,0);assert.equal(r.text,'A');assert.equal(r.other,'B');assert.match(r.toasts,/未导入/);return r;
 });
-await record('closed-background-save-owner-does-not-touch-survivor',async()=>{
- await p.evaluate(async()=>{add('A snapshot');window.first=a.tabs.active;Object.defineProperty(be,'desktop',{get:()=>true});be.saveFile=req=>{window.payload=req;return new Promise(r=>window.finishSave=r)};window.saving=a.saveAs();await new Promise(r=>setTimeout(r,0));await a.newDoc();add('B retained');window.second=a.tabs.active;window.closing=a.tabs.close(first)});
- await p.getByRole('button',{name:'不保存',exact:true}).click();await p.evaluate(()=>closing);
- const r=await p.evaluate(async()=>{finishSave('C:/synthetic/closed-A.chemdoc');await saving;return{ownsA:a.tabs.owns(first),currentB:a.tabs.active===second,activeText:[...a.doc.texts.values()][0].text,path:a.filePath,dirty:a.dirty,tabs:a.tabs.items.length,saved:JSON.parse(payload.data).texts[0].text,staleOwnerPath:first.filePath}});
- assert(!r.ownsA&&r.currentB&&r.dirty);assert.equal(r.tabs,1);assert.equal(r.path,'');assert.equal(r.activeText,'B retained');assert.equal(r.saved,'A snapshot');return r;
-});
+await record('background-pending-save-keeps-tabs-editable-until-close-retry',async()=>{
+ await p.evaluate(async()=>{add('A snapshot');window.first=a.tabs.active;Object.defineProperty(be,'desktop',{get:()=>true});be.saveFile=req=>{window.payload=req;return new Promise(r=>window.finishSave=r)};window.saving=a.saveAs();await new Promise(r=>setTimeout(r,0));await a.newDoc();add('B retained');window.second=a.tabs.active});
+ const waiting=await p.evaluate(async()=>({closed:await a.tabs.close(first),ownsA:a.tabs.owns(first),stillB:a.tabs.active===second,locked:a.ui.editLocked||a.tabs.busy}));
+ assert.deepEqual(waiting,{closed:false,ownsA:true,stillB:true,locked:false});
+ const r=await p.evaluate(async()=>{finishSave('C:/synthetic/closed-A.chemdoc');await saving;await a.tabs.close(first);return{ownsA:a.tabs.owns(first),currentB:a.tabs.active===second,activeText:[...a.doc.texts.values()][0].text,path:a.filePath,dirty:a.dirty,tabs:a.tabs.items.length,saved:JSON.parse(payload.data).texts[0].text,ownerPath:first.filePath}});
+ assert(!r.ownsA&&r.currentB&&r.dirty);assert.equal(r.tabs,1);assert.equal(r.path,'');assert.equal(r.activeText,'B retained');assert.equal(r.saved,'A snapshot');assert.equal(r.ownerPath,'C:/synthetic/closed-A.chemdoc');return r;
+});
 await record('inactive-close-cancel-preserves-live-input-and-binding',async()=>{
  await p.evaluate(async()=>{add('A');window.first=a.tabs.active;await a.newDoc();add('B before');window.second=a.tabs.active;window.tid=[...a.doc.texts.keys()][0];a.editor.editText(tid)});
  await p.locator('.inplace-edit').fill('B committed on background close');await p.locator('.tab-close[data-close-id="1"]').click();await p.getByRole('button',{name:'取消',exact:true}).click();

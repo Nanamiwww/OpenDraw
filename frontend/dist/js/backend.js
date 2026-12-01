@@ -80,12 +80,12 @@ export const backend = {
 
   // png/emf: Uint8Array; fragment: JSON string; text: plain text
   async copy({ png = null, emf = null, fragment = null, text = null }) {
-    memClipboard = { fragment, text };
     if (goApp()) {
       return goApp().CopyToClipboard({
         PNG: png ? uint8ToBase64(png) : '', EMF: emf ? uint8ToBase64(emf) : '', Fragment: fragment || '', Text: text || '',
       });
     }
+    memClipboard = { fragment, text };
     try {
       if (png && window.ClipboardItem) {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([png], { type: 'image/png' }) })]);
@@ -101,12 +101,13 @@ export const backend = {
     }
     let text = null;
     try { text = await navigator.clipboard.readText(); } catch { /* ignore */ }
-    if (memClipboard && (!text || text === memClipboard.text)) return { fragment: memClipboard.fragment, text };
+    if (memClipboard && (!text || text === memClipboard.text)) return { ...memClipboard };
     return { fragment: null, text };
   },
 
   async copyText(text) {
     if (goApp()) return goApp().CopyToClipboard({ PNG: '', EMF: '', Fragment: '', Text: text });
+    memClipboard = { fragment: null, text };
     try { await navigator.clipboard.writeText(text); } catch { /* ignore */ }
     return '';
   },
@@ -118,9 +119,13 @@ export const backend = {
 
   async fetchText(url) {
     if (goApp()) return goApp().FetchText(url);
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return r.text();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const r = await fetch(url, { signal: controller.signal });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return await r.text();
+    } finally { clearTimeout(timer); }
   },
 
   setDirty(d) { try { goApp()?.SetDirty(!!d); } catch { /* ignore */ } },
@@ -130,7 +135,15 @@ export const backend = {
   openURL(u) { if (rt()?.BrowserOpenURL) rt().BrowserOpenURL(u); else window.open(u, '_blank'); },
   on(name, cb) { try { rt()?.EventsOn(name, cb); } catch { /* ignore */ } },
   // (x, y): where the files were dropped, in CSS pixels of the window
-  onFileDrop(cb) { try { rt()?.OnFileDrop((x, y, paths) => cb(paths, x, y), false); return true; } catch { return false; } },
+  onFileDrop(cb) {
+    try {
+      const host = rt();
+      if (!host) return false;
+      host.EventsOn('opendraw:files-chosen', (x, y, paths) => cb(paths, x, y));
+      host.OnFileDrop(() => {}, false); // enable native drag tracking
+      return true;
+    } catch { return false; }
+  },
   async appInfo() { if (goApp()) { try { return await goApp().AppInfo(); } catch { return null; } } return null; },
   async registerFileType() { if (goApp()) return goApp().RegisterFileType(); throw new Error('仅桌面版可用'); },
   async fileAssociationStatus() { if (goApp()?.FileAssociationStatus) return goApp().FileAssociationStatus(); return { Supported: false, Types: [] }; },

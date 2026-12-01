@@ -456,7 +456,7 @@ function rekekulizeMerged(doc, tpl, map, preDouble) {
   const pi = new Set();
   for (const b of ringBonds) if (preDouble.has(b.id) || tplDouble.has(b.id)) { pi.add(b.a); pi.add(b.b); }
   for (const id of [...pi]) {
-    for (const bid of doc.bondIdsOf(id)) { const b = doc.bonds.get(bid); if (!ringIds.has(bid) && b.order >= 2) { pi.delete(id); break; } }
+    for (const bid of doc.bondIdsOf(id)) { const b = doc.bonds.get(bid); if (!ringIds.has(bid) && (b.order === 2 || b.order === 3)) { pi.delete(id); break; } }
   }
   if (!pi.size) return false;
   const cand = new Map([...pi].map((i) => [i, []]));
@@ -477,7 +477,7 @@ function rekekulizeMerged(doc, tpl, map, preDouble) {
 export function applyKekuleRing(doc, map, ringIdx) {
   const ring = ringIdx.map((k) => map[k]);
   const n = ring.length;
-  const hasDouble = (aid) => doc.bondIdsOf(aid).some((bid) => doc.bonds.get(bid).order >= 2);
+  const hasDouble = (aid) => doc.bondIdsOf(aid).some((bid) => [2, 3].includes(doc.bonds.get(bid).order));
   // start after a bond that existed before / already double
   let start = 0;
   for (let k = 0; k < n; k++) {
@@ -498,7 +498,7 @@ function fixDoubleBondClashes(doc, newBonds) {
   for (const { bond, existed } of newBonds) {
     if (existed || bond.order !== 2) continue;
     for (const end of [bond.a, bond.b]) {
-      const others = doc.bondIdsOf(end).map((id) => doc.bonds.get(id)).filter((b) => b.id !== bond.id && b.order >= 2);
+      const others = doc.bondIdsOf(end).map((id) => doc.bonds.get(id)).filter((b) => b.id !== bond.id && (b.order === 2 || b.order === 3));
       if (others.length) { bond.order = 1; if (bond.stereo === 'either') bond.stereo = ''; break; }
     }
   }

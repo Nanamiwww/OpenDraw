@@ -100,7 +100,7 @@ for (const c of cases) {
   }
 }
 const guards = [
-  'C[Si]1(C)c2ccccc2S(=O)c2ccccc21', // oxidised bridge sulphur
+  'C[Si]1(C)c2ccccc2S(=[18O])c2ccccc21', // labelled bridge oxygen needs an explicit isotope locant
   'C[Si]1(C)C2=CC=CCC2C2=CC=CC=C21', // partially reduced ring
 ];
 for (const smiles of guards) for (const lang of ['en','zh']) {

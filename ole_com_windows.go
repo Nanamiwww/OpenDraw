@@ -160,7 +160,7 @@ var (
 	cfNative           = registerClipFormat(oleNativeFormat)
 	cfFragment         = registerClipFormat(fragmentFormat)
 	comLogMu           sync.Mutex
-	comLogFile         *os.File
+	comLogPath         string
 	comLogOpened       bool
 )
 
@@ -205,13 +205,20 @@ func oleLog(format string, args ...any) {
 			if st, err := os.Stat(p); err == nil && st.Size() > 1<<20 {
 				_ = os.Remove(p)
 			}
-			comLogFile, _ = os.OpenFile(p, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+			comLogPath = p
 		}
 	}
-	if comLogFile == nil {
+	if comLogPath == "" {
 		return
 	}
-	fmt.Fprintf(comLogFile, "%s [%d] %s\n", time.Now().Format("2006-01-02 15:04:05.000"), os.Getpid(), fmt.Sprintf(format, args...))
+	// Release the file between entries so another OpenDraw process can
+	// rotate it at startup, and subsequent writes go to the current log.
+	f, err := os.OpenFile(comLogPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	fmt.Fprintf(f, "%s [%d] %s\n", time.Now().Format("2006-01-02 15:04:05.000"), os.Getpid(), fmt.Sprintf(format, args...))
 }
 
 // ---------------------------------------------------------------- memory
@@ -711,6 +718,7 @@ var keepVtables [][]uintptr // vtables stay reachable for the life of the proces
 type staThread struct {
 	hwnd  uintptr
 	queue chan func()
+	done  chan struct{}
 	busy  bool // running queued work (COM thread only)
 }
 
@@ -748,6 +756,7 @@ var (
 	procCreateWindowExW  = user2.NewProc("CreateWindowExW")
 	procDefWindowProcW   = user2.NewProc("DefWindowProcW")
 	procPostMessageW     = user2.NewProc("PostMessageW")
+	procPostQuitMessage  = user2.NewProc("PostQuitMessage")
 	procGetModuleHandleW = kern2.NewProc("GetModuleHandleW")
 
 	staWndProc = syscall.NewCallback(func(hwnd, msg, wp, lp uintptr) uintptr {
@@ -762,20 +771,26 @@ var (
 
 // sta starts the COM thread on first use.
 func sta() (*staThread, error) {
-	staOnce.Do(func() { staMain, staErr = startSTA() })
+	staOnce.Do(func() {
+		staMain = &staThread{queue: make(chan func(), 256), done: make(chan struct{})}
+		staErr = startSTA(staMain)
+	})
+	if staErr != nil {
+		return nil, staErr
+	}
 	return staMain, staErr
 }
 
-func startSTA() (*staThread, error) {
-	t := &staThread{queue: make(chan func(), 256)}
-	staMain = t // the window procedure finds the queue here
+func startSTA(t *staThread) error {
 	errc := make(chan error, 1)
 	go func() {
 		runtime.LockOSThread()
+		defer close(t.done)
 		if hr, _, _ := procOleInitialize.Call(0); failed(hr) {
 			errc <- hrErr("OleInitialize", hr)
 			return
 		}
+		defer procOleUninitialize.Call()
 		inst, _, _ := procGetModuleHandleW.Call(0)
 		cls, _ := syscall.UTF16PtrFromString("OpenDrawCOMThread")
 		wc := wndClassEx{lpfnWndProc: staWndProc, hInstance: inst, lpszClassName: cls}
@@ -798,12 +813,8 @@ func startSTA() (*staThread, error) {
 			procTranslateMessage.Call(uintptr(unsafe.Pointer(&msg)))
 			procDispatchMessageW.Call(uintptr(unsafe.Pointer(&msg)))
 		}
-		procOleUninitialize.Call()
 	}()
-	if err := <-errc; err != nil {
-		return nil, err
-	}
-	return t, nil
+	return <-errc
 }
 
 // drain runs queued work. Woken again while work is running (COM pumps
@@ -829,21 +840,54 @@ func (t *staThread) drain() {
 }
 
 // do queues fn on the COM thread.
-func (t *staThread) do(fn func()) {
-	t.queue <- fn
-	procPostMessageW.Call(t.hwnd, wmRunQueue, 0, 0)
+func (t *staThread) do(fn func()) error {
+	select {
+	case <-t.done:
+		return errors.New("COM 线程已退出")
+	default:
+	}
+	// An earlier notification may already be draining the queue. Only run
+	// the operation if posting succeeded, even when it was picked up early.
+	posted := make(chan bool, 1)
+	select {
+	case <-t.done:
+		return errors.New("COM 线程已退出")
+	case t.queue <- func() {
+		if <-posted {
+			fn()
+		}
+	}:
+	}
+	if ok, _, err := procPostMessageW.Call(t.hwnd, wmRunQueue, 0, 0); ok == 0 {
+		posted <- false
+		return fmt.Errorf("通知 COM 线程：%w", err)
+	}
+	posted <- true
+	return nil
 }
 
 // call runs fn on the COM thread and waits for it. Never call it from the
 // COM thread itself.
 func (t *staThread) call(fn func() error) error {
 	done := make(chan error, 1)
-	t.do(func() {
+	if err := t.do(func() {
 		var err error = errors.New("内部错误")
 		defer func() { done <- err }()
 		err = fn()
-	})
-	return <-done
+	}); err != nil {
+		return err
+	}
+	select {
+	case err := <-done:
+		return err
+	case <-t.done:
+		select {
+		case err := <-done:
+			return err
+		default:
+			return errors.New("COM 线程已退出")
+		}
+	}
 }
 
 // pumpUntil keeps the COM thread's messages flowing (calls coming in from
@@ -859,6 +903,10 @@ func pumpUntil(done func() bool, timeout time.Duration) bool {
 			r, _, _ := procPeekMessageW.Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0, pmRemove)
 			if r == 0 {
 				break
+			}
+			if msg.message == wmQuit {
+				procPostQuitMessage.Call(msg.wParam)
+				return false
 			}
 			procTranslateMessage.Call(uintptr(unsafe.Pointer(&msg)))
 			procDispatchMessageW.Call(uintptr(unsafe.Pointer(&msg)))

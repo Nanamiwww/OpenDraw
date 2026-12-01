@@ -10,15 +10,21 @@ const preparation = () => prepareReady ||= (async () => {
   return {namer,model,identity};
 })();
 globalThis.onmessage = async (e) => {
-  const {id,input,lang,snapshot,group,prepare} = e.data || {};
+  const {id,input,lang,snapshot,group,prepare,biochemical} = e.data || {};
   let res;
   try {
     const {nameStructure} = await engine();
     if (prepare) {
       const {namer,model,identity} = await preparation(),doc=model.Doc.fromJSON(snapshot);
-      const prepared=namer.namingInputGroup(doc,group);
-      res=prepared.input?nameStructure(prepared.input,lang):{ok:false,reason:prepared.reason,retry:!!prepared.retry};
-      if (res.ok) res.source=identity.nameSrc(doc,group.frags.flat());
+      const prepared=namer.namingInputGroup(doc,group,{biochemical});
+      if (!prepared.input) res={ok:false,reason:prepared.reason,retry:!!prepared.retry};
+      else if (biochemical) {
+        const { biochemicalName } = await import('./naming-biochemical.js');
+        res=biochemicalName(prepared);
+      } else {
+        res=nameStructure(prepared.input,lang);
+        if (res.ok) res.source=identity.nameSrc(doc,group.frags.flat());
+      }
     } else res=nameStructure(input,lang);
   } catch {
     res={ok:false,reason:'命名组件运行失败，请重试',retry:true,error:true};

@@ -4,7 +4,7 @@
 
 **面向 Windows 的化学结构编辑器。** 绘制具体结构，生成中英文名称，导出图片或放进 Word / PowerPoint 继续编辑。
 
-[下载 Windows x64 版][windows-x64] · [最新发布说明](https://github.com/Nanamiwww/OpenDraw/releases/latest) · [命名范围](docs/naming-scope.md) · [源码构建](docs/BUILD.md)
+[下载 Windows x64 版][releases] · [本地 MCP 接入](docs/MCP.md) · [1.0.41 命名示例](docs/naming-141-r17.md) · [命名范围](docs/naming-scope.md) · [源码构建](docs/BUILD.md)
 
 ## 从绘图到文档
 
@@ -20,17 +20,19 @@
 
 ## 下载与使用
 
-1. 下载 [OpenDraw-1.0.40-windows-x64.zip][windows-x64]。
+1. 打开 [最新正式发布页][releases]，下载附件中以 `-windows-x64.zip` 结尾的 Windows 包。
 2. 解压后运行 `OpenDraw.exe`。系统需 Windows 10/11 x64 和 Microsoft Edge WebView2。
 3. 直接绘图，或打开结构文件。可用随包 `structure-and-naming.chemdoc` 体验结构与名称。
 
 生成名称：选中结构后，从软件的“结构”菜单选择相应的中英文命名选项。
 
+MCP 版还可从客户端调用本地双语命名、结构分析和绘图文档生成。在完整解压目录运行 `.\runtime\node.exe .\mcp\config.mjs` 可获得本机配置。[MCP 接入与调用示例](docs/MCP.md)
+
 在 Word 或 PowerPoint 中使用可编辑结构时，先在 OpenDraw 启用当前版本的双击编辑关联，再用“复制为可编辑对象”（`Ctrl+J`）将结构粘贴到文档。双击结构进行修改，点击“更新文档”后，回到 Word 或 PowerPoint 保存宿主文档。移动 OpenDraw 程序目录后需重新启用关联，可从“帮助 → Word / PPT 诊断…”检查本机设置。
 
 CDXML 导出的无反应箭头、双电子弯箭和单电子鱼钩箭头已用 InDraw 8.2.3 回读。文件保留原始贝塞尔曲线，并为 InDraw 提供经过同一起点、中点和终点的椭圆弧。无反应叉号采用 CDXML 的 `arrow` 对象，仅识别旧式 `graphic` 对象的软件可能不显示它。
 
-校验下载文件时，可将其 SHA-256 与 [SHA256SUMS.txt][checksums] 中对应文件名的值比较。要自行构建本版，请选用发布页中的 [冻结源码包][source-zip]。
+校验时，将文件的 SHA-256 与同版 `SHA256SUMS.txt` 中对应文件名的值比较。要自行构建，选用同版以 `-source.zip` 结尾的冻结源码包。
 
 ## 命名与化学范围
 
@@ -38,15 +40,19 @@ CDXML 导出的无反应箭头、双电子弯箭和单电子鱼钩箭头已用 I
 
 性质与 HRMS 展示的是计算结果；软件不替代实验确认。
 
-在两个窗口编辑同一份 `.chemdoc` 时，若另一窗口已经保存，当前窗口会保留编辑并提示冲突。选「另存为」可保存自己的版本，再重新打开原文件比较。
+在两个窗口编辑同一份 `.chemdoc` 时，若另一窗口已经保存，当前窗口会保留编辑并提示冲突。保存写入期间若撤销到另一份画布内容，当前标签页会保留相应的恢复副本。写入尚未结束时点击关闭，程序会提示等待，文档仍可继续编辑。选「另存为」可保存自己的版本，再重新打开原文件比较。
 
 导入支持的 MOL/SDF 缩写组时，多连接点结构会保留展开的原子和键。相对立体构型可用原生文档或 MOL/SDF 保存。若普通 SMILES 无法完整表达所选结构，程序会提示原因。导出一条记录中的部分原子时，片段会去掉母体名称、已跟踪的身份字段，以及可识别的结构标签，如 `SMILES_CANONICAL` 和 `Structure ID`。批次号和其他自定义注释会保留。含未定义 R 基时，质量和元素分析要等组成确定后才显示。
 
 ## 当前版本
 
-**OpenDraw 1.0.40** 使用命名规则修订 **15**。新增覆盖包括碳二亚胺类试剂（如 EDC 游离碱）、螺二芴和 EDOT 等材料母体，以及部分中文复合取代基。水合物和其他溶剂合物需要在记录中明确声明溶剂及个数。支持的配离子和相对构型也有各自的输入条件。[本版覆盖范围和输入示例](docs/naming-140.md)
+**OpenDraw 1.0.41 使用命名规则 18。** 此次修正了 `PtBu3` 和 `NiPr2` 的组成、膦配体的电荷、醚或硫醚与硼烷配位时的隐式氢数，并改进了联吡啶、菲啰啉和硫代苝二酰亚胺在等价单双键画法下的命名。给有明确连接原子的缩写指定同位素、自由基或氢数后，收缩态和展开态使用同一连接原子的属性。编辑手性中心导致构型改变时，已有自动名称会提示重新生成。[规则 17 新增的六类结构及其输入边界](docs/naming-141-r17.md)
 
-本版也包含此前的 Windows 文档保存、结构导入导出和 Office 嵌入修复。[1.0.40 发布说明](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.40)
+命名范围也区分了同位素标记的位置。短桥上的杂原子带有显式同位素标记时，程序提示原因。部分碳酸氢根含 ¹³C、其余为天然丰度的碳酸氢钙可生成英文名称，中文名称会提示当前限制。
+
+桌面版从“打开”、系统拖放和启动参数获得文件读取授权。旧记录若提示重新选择文件，可从“打开”再选一次。MCP 服务默认通过本地标准输入输出处理单条结构，并在连续调用间复用化学引擎。[MCP 接入说明](docs/MCP.md)
+
+1.0.40 的合成试剂、材料、显式溶剂合物和相对构型示例仍可查阅。[1.0.40 命名说明](docs/naming-140.md)
 
 ## 数据与网络
 
@@ -84,8 +90,8 @@ OpenDraw 自有代码采用 [MIT](LICENSE)，署名 **OpenDraw contributors**。
 
 ## English
 
-OpenDraw is a Windows chemical structure editor with offline Chinese and English naming, chemical information, multi-document editing, and editable Word / PowerPoint objects. [Download OpenDraw 1.0.40 for Windows x64][windows-x64], extract the ZIP, and run `OpenDraw.exe`. See the [naming scope and examples](docs/naming-140.md) for supported structures and input requirements.
+The Windows MCP edition includes a portable Node.js runtime. Its local stdio server exposes bilingual naming, structure analysis and creation of editable OpenDraw documents from inline SMILES, MOL or single-record SDF. Run `runtime\node.exe mcp\config.mjs` from the extracted directory to print a client configuration. [MCP setup](docs/MCP.md)
 
-[windows-x64]: https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.40/OpenDraw-1.0.40-windows-x64.zip
-[source-zip]: https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.40/OpenDraw-1.0.40-source.zip
-[checksums]: https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.40/SHA256SUMS.txt
+OpenDraw is a Windows chemical structure editor with offline Chinese and English naming, chemical information, multi-document editing, and editable Word / PowerPoint objects. On the [latest release page][releases], download the asset ending in `-windows-x64.zip`, extract it, and run `OpenDraw.exe`. Version 1.0.41 uses naming rule 18. It corrects phosphine charges and borane adduct formulas, recognizes additional equivalent drawings of ligands and thionated perylene diimides, and marks existing names for regeneration after a stereochemical change. [Examples introduced with rule 17](docs/naming-141-r17.md)
+
+[releases]: https://github.com/Nanamiwww/OpenDraw/releases/latest

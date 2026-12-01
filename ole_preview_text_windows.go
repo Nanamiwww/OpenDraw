@@ -24,6 +24,7 @@ var (
 	previewDeleteObject = gdi2.NewProc("DeleteObject")
 	previewTextFace     = gdi2.NewProc("GetTextFaceW")
 	previewBeginPath    = gdi2.NewProc("BeginPath")
+	previewAbortPath    = gdi2.NewProc("AbortPath")
 	previewEndPath      = gdi2.NewProc("EndPath")
 	previewGetPath      = gdi2.NewProc("GetPath")
 	previewExtTextOut   = gdi2.NewProc("ExtTextOutW")
@@ -109,28 +110,31 @@ func capturePreviewText(hdc uintptr, x, y int32, text []uint16, dx []int32) (pre
 	if r, _, _ := previewBeginPath.Call(hdc); r == 0 {
 		return previewTextPath{}, fmt.Errorf("BeginPath")
 	}
-	var advances uintptr
+	var advances *int32
 	if len(dx) > 0 {
-		advances = uintptr(unsafe.Pointer(&dx[0]))
+		advances = &dx[0]
 	}
-	r, _, _ := previewExtTextOut.Call(hdc, uintptr(x), uintptr(y), 0, 0, uintptr(unsafe.Pointer(&text[0])), uintptr(len(text)), advances)
+	r, _, lastErr := previewExtTextOut.Call(hdc, uintptr(x), uintptr(y), 0, 0, uintptr(unsafe.Pointer(&text[0])), uintptr(len(text)), uintptr(unsafe.Pointer(advances)))
 	runtime.KeepAlive(text)
 	runtime.KeepAlive(dx)
 	if r == 0 {
-		return previewTextPath{}, fmt.Errorf("ExtTextOutW")
+		previewAbortPath.Call(hdc)
+		return previewTextPath{}, fmt.Errorf("ExtTextOutW (%d UTF-16 units): %w", len(text), lastErr)
 	}
-	if r, _, _ := previewEndPath.Call(hdc); r == 0 {
-		return previewTextPath{}, fmt.Errorf("EndPath")
+	if r, _, err := previewEndPath.Call(hdc); r == 0 {
+		previewAbortPath.Call(hdc)
+		return previewTextPath{}, fmt.Errorf("EndPath: %w", err)
 	}
-	n, _, _ := previewGetPath.Call(hdc, 0, 0, 0)
-	if int32(n) < 0 || n > 1<<20 {
-		return previewTextPath{}, fmt.Errorf("invalid outline size")
+	count, _, lastErr := previewGetPath.Call(hdc, 0, 0, 0)
+	n := int32(count)
+	if n < 0 || n > 1<<20 {
+		return previewTextPath{}, fmt.Errorf("GetPath size %d: %w", n, lastErr)
 	}
 	p := previewTextPath{Points: make([]previewPathPoint, int(n)), Types: make([]byte, int(n))}
 	if n > 0 {
-		got, _, _ := previewGetPath.Call(hdc, uintptr(unsafe.Pointer(&p.Points[0])), uintptr(unsafe.Pointer(&p.Types[0])), n)
-		if got != n {
-			return previewTextPath{}, fmt.Errorf("GetPath")
+		got, _, err := previewGetPath.Call(hdc, uintptr(unsafe.Pointer(&p.Points[0])), uintptr(unsafe.Pointer(&p.Types[0])), uintptr(n))
+		if int32(got) != n {
+			return previewTextPath{}, fmt.Errorf("GetPath read %d of %d points (%d UTF-16 units): %w", int32(got), n, len(text), err)
 		}
 	}
 	return p, nil
@@ -149,6 +153,7 @@ func (p previewTextPath) signature() []byte {
 
 type previewFont struct {
 	Name    string
+	LogFont []byte
 	Handle  uintptr
 	Checked map[uint16]bool
 	Missing [][]byte
@@ -243,6 +248,9 @@ func preparePreviewText(src []byte, records [][]byte) ([]byte, []uint16, error) 
 	var current *previewFont
 	var driverChars []uint16
 	var dc, originalFont uintptr
+	// A memory DC created with NULL belongs to its creating thread.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	defer func() {
 		if dc != 0 {
 			if originalFont != 0 {
@@ -265,7 +273,27 @@ func preparePreviewText(src []byte, records [][]byte) ([]byte, []uint16, error) 
 		kind := le.Uint32(r)
 		switch kind {
 		case 82:
-			fonts[le.Uint32(r[8:])] = &previewFont{Name: previewFontName(r)}
+			h := le.Uint32(r[8:])
+			if fonts[h] != nil {
+				return nil, nil, fmt.Errorf("font handle %d already active", h)
+			}
+			fonts[h] = &previewFont{Name: previewFontName(r), LogFont: r[12:104]}
+		case 40: // EMR_DELETEOBJECT: a later font may reuse this slot.
+			h := le.Uint32(r[8:])
+			if f := fonts[h]; f != nil {
+				if current == f {
+					current = nil
+				}
+				if f.Handle != 0 {
+					// The outline DC may still select this font even when the
+					// source EMF has already selected a stock or ASCII font.
+					previewSelect.Call(dc, originalFont)
+					if ok, _, err := previewDeleteObject.Call(f.Handle); ok == 0 {
+						return nil, nil, fmt.Errorf("DeleteObject font: %w", err)
+					}
+				}
+				delete(fonts, h)
+			}
 		case 37:
 			h := le.Uint32(r[8:])
 			if f := fonts[h]; f != nil {
@@ -313,17 +341,7 @@ func preparePreviewText(src []byte, records [][]byte) ([]byte, []uint16, error) 
 			previewSetBkMode.Call(dc, 1)
 		}
 		if current.Handle == 0 {
-			// Locate the actual LOGFONT of this selected handle.
-			var lf []byte
-			for _, frec := range records {
-				if le.Uint32(frec) == 82 && fonts[le.Uint32(frec[8:])] == current {
-					lf = frec[12:104]
-					break
-				}
-			}
-			if len(lf) == 0 {
-				return nil, nil, fmt.Errorf("missing LOGFONT")
-			}
+			lf := current.LogFont
 			current.Handle, _, _ = previewCreateFont.Call(uintptr(unsafe.Pointer(&lf[0])))
 			runtime.KeepAlive(lf)
 			if current.Handle == 0 {
@@ -343,7 +361,7 @@ func preparePreviewText(src []byte, records [][]byte) ([]byte, []uint16, error) 
 			return nil, nil, fmt.Errorf("requested font unavailable: %s", current.Name)
 		}
 		if err := current.checkCharacters(dc, chars); err != nil {
-			return nil, nil, err
+			return nil, nil, fmt.Errorf("font %s: %w", current.Name, err)
 		}
 		p, err := capturePreviewText(dc, int32(le.Uint32(r[36:])), int32(le.Uint32(r[40:])), chars, dx)
 		if err != nil {

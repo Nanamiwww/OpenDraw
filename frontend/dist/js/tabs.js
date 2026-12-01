@@ -33,7 +33,7 @@ export class DocumentTabs {
   find(path) { const k = pathKey(path); return k && this.items.find((t) => pathKey(t.filePath || t.sourcePath) === k); }
   reusableBlank() {
     const t = this.active;
-    return !this.app.editor.editing && !t.dirty && t.doc.isEmpty() && !t.filePath && !t.sourcePath && !t.history.canUndo();
+    return !this.app.editor.editing && !t.dirty && !t.pendingFileSave && t.doc.isEmpty() && !t.filePath && !t.sourcePath && !t.history.canUndo();
   }
 
   stash() {
@@ -54,7 +54,7 @@ export class DocumentTabs {
     if (tab === this.active) return true;
     this.stash();
     a.ui.closePopup();
-    a.namer.stop('已切换文件');
+    if (a.namer.waiting.size) a.namer.stop('已切换文件');
     a.dropNamingNotices();
     this.active = tab;
     a.docEpoch++;
@@ -70,6 +70,7 @@ export class DocumentTabs {
     a.ui._dataEdit = null;
     a.ui.esDismissed = v?.dismissed ? a.docEpoch : null;
     a.backfillIdentity();
+    if (a.doc.settings.showStereo && !a.stereoLabels) a.computeStereo();
     e.updateTransform(); e.render();
     a.ui.refresh(); a.updateTitle();
     this.render(true);
@@ -103,23 +104,62 @@ export class DocumentTabs {
     this.activate(this.items[(i + delta + this.items.length) % this.items.length]);
   }
 
+  closeStates(tabs) {
+    const a = this.app;
+    a.commitInput();
+    a.editor.cancelDrag();
+    a.ui.lockEditing('正在关闭…');
+    return tabs.map(tab => ({ tab, session: tab.recSession, doc: tab.doc,
+      seq: tab.editSeq, version: tab.doc.version, request: tab.fileSaveRequest }));
+  }
+
+  saving(tabs) {
+    if (!tabs.some(tab => tab.pendingFileSave)) return false;
+    this.app.ui.toast('文件正在保存，保存完成后可再次关闭', 'info');
+    return true;
+  }
+
+  closeUnchanged(states) {
+    return states.every(({ tab, session, doc, seq, version, request }) =>
+      this.owns(tab) && tab.recSession === session && tab.doc === doc &&
+      tab.editSeq === seq && tab.doc.version === version && tab.fileSaveRequest === request &&
+      !tab.pendingFileSave && !(this.active === tab && this.app.editor.editing));
+  }
+
+  canFinishClose(states) {
+    return this.closeUnchanged(states) && states.every(({ tab }) => !tab.dirty || tab.recoveryClosed);
+  }
+
+  async confirmClose(states) {
+    const a = this.app;
+    for (const state of states) {
+      if (!this.closeUnchanged(states)) return false;
+      const tab = state.tab;
+      if (!tab.dirty) continue;
+      this.activate(tab, true);
+      a.ui.unlockEditing();
+      const choice = await a.ui.askSave(tab.fileName);
+      a.ui.lockEditing('正在关闭…');
+      if (choice === 'cancel' || this.active !== tab || !this.closeUnchanged(states)) return false;
+      if (choice === 'save') {
+        // Only the save explicitly requested by this prompt belongs here.
+        state.request++;
+        if (!(await a.save()) || tab.dirty) return false;
+      } else if (choice === 'discard') await a.keepDiscarded();
+      else return false;
+    }
+    return true;
+  }
+
   async close(tab = this.active) {
     const a = this.app;
-    if (!this.available() || !this.owns(tab)) return false;
+    if (!this.available() || !this.owns(tab) || this.saving([tab])) return false;
     this.activate(tab);
-    a.commitInput(); a.editor.cancelDrag();
     this.busy = true;
     try {
-      const state = a.documentState();
-      if (tab.dirty) {
-        const r = await a.ui.askSave(tab.fileName);
-        if (r === 'cancel' || !a.documentCurrent(state)) return false;
-        a.ui.lockEditing(r === 'save' ? '正在保存…' : '正在关闭标签页…');
-        if (r === 'save') { if (!(await a.save()) || tab.dirty) return false; }
-        else await a.keepDiscarded();
-      }
-      if (!a.documentCurrent(state)) return false;
-      a.namer.stop('标签页已关闭');
+      const states = this.closeStates([tab]);
+      if (!(await this.confirmClose(states)) || !this.canFinishClose(states)) return false;
+      if (a.namer.waiting.size) a.namer.stop('标签页已关闭');
       const i = this.items.indexOf(tab);
       if (this.items.length > 1) this.activate(this.items[i + 1] || this.items[i - 1], true);
       this.items.splice(i, 1);
@@ -141,26 +181,15 @@ export class DocumentTabs {
   async closeWindow() {
     const a = this.app;
     backend.ackClose();
-    if (this.busy || a.ui.editLocked || a.ui.modal) return;
-    a.commitInput(); a.editor.cancelDrag();
+    if (this.busy || a.ui.editLocked || a.ui.modal || this.saving(this.items)) return;
     this.busy = true;
     let quit = false;
     try {
-      const states = this.items.map((tab) => ({ tab, doc: tab.doc, seq: tab.editSeq, version: tab.doc.version }));
-      for (const { tab } of states) {
-        if (!tab.dirty) continue;
-        this.activate(tab, true);
-        const r = await a.ui.askSave(tab.fileName);
-        if (r === 'cancel') return;
-        a.ui.lockEditing(r === 'save' ? '正在保存…' : '正在关闭…');
-        if (r === 'save') { if (!(await a.save()) || tab.dirty) return; }
-        else await a.keepDiscarded();
-        a.ui.unlockEditing();
-      }
-      a.ui.lockEditing('正在关闭…');
-      await a.recQueue;
+      const states = this.closeStates(this.items);
+      if (!(await this.confirmClose(states)) || !this.canFinishClose(states)) return;
       await a.fileSaveQueue;
-      if (states.some(({ tab, doc, seq, version }) => !this.owns(tab) || tab.doc !== doc || tab.editSeq !== seq || tab.doc.version !== version)) {
+      await a.recQueue;
+      if (states.length !== this.items.length || !this.canFinishClose(states)) {
         a.ui.toast('关闭期间文件有变化，窗口保持打开', 'info'); return;
       }
       quit = true; backend.forceQuit();

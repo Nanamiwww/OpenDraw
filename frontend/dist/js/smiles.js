@@ -14,6 +14,9 @@ export function valenceList(el, charge = 0) {
   const e = ELEMENTS[el];
   if (!e || !e.valences) return null;
   const g = e.group;
+  if (el === 'P' && charge === 1) return [4];
+  if (['Si','Ge','Sn'].includes(el) && charge === -2) return [2,6];
+  if (el === 'Xe' && !charge) return [0,2,4,6,8];
   const out = e.valences.map((v) => {
     if (charge === 0) return v;
     if (g === 13) return v - charge; // B-: 4
@@ -21,13 +24,16 @@ export function valenceList(el, charge = 0) {
     if (g >= 15 && g <= 17) return v + charge; // N+: 4, O-: 1
     if (g === 1 || g === 2) return Math.max(0, v - Math.abs(charge));
     return v;
-  }).filter((v) => v >= 0);
+  }).filter((v) => v >= 0 && !(e.z >= 5 && e.z <= 9 && v > 4));
+  // An isolated main-group metal does not denote its hydride. Explicit H
+  // counts retain drawn metal hydrides independently of this default.
+  if (!charge && ['Li','Na','K','Mg','Al','Ga'].includes(el)) out.unshift(0);
   // (a hypervalent anion of a heavier group-15 element: PF6⁻, SbF6⁻ – 6)
   if (g === 15 && charge === -1 && el !== 'N') for (const v of e.valences) if (!out.includes(v + 1)) out.push(v + 1);
   return out.sort((a, b) => a - b);
 }
 
-export function parseSmiles(str) {
+export function parseSmiles(str, { keepAromatic = false } = {}) {
   if (typeof str !== 'string' || str.length > 200000) throw new SmilesError('SMILES 为空或超出读取长度上限');
   const s = str.trim().split(/\s+/)[0];
   if (!s) throw new SmilesError('空 SMILES');
@@ -142,7 +148,7 @@ export function parseSmiles(str) {
   // clean placeholders
   for (const a of atoms) a.nbrs = a.nbrs.filter((x) => x >= 0);
   const mol = { atoms, bonds };
-  kekulize(mol);
+  if (!kekulize(mol, keepAromatic)) throw new SmilesError('芳香键无法形成有效的单双键排列');
   assignImplicitH(mol);
   return mol;
 }
@@ -168,7 +174,7 @@ function parseBracket(t) {
 }
 
 // Assign Kekulé double bonds to aromatic systems.
-export function kekulize(mol) {
+export function kekulize(mol, keepAromatic = false) {
   const { atoms, bonds } = mol;
   const aromBonds = bonds.filter((b) => b.aromatic);
   if (!aromBonds.length) return true;
@@ -177,7 +183,7 @@ export function kekulize(mol) {
   const need = atoms.map((a, i) => {
     if (!a.aromatic) return false;
     let nonArom = 0, arom = 0;
-    for (const k of adjB[i]) { const b = bonds[k]; if (b.aromatic) arom++; else nonArom += b.order; }
+    for (const k of adjB[i]) { const b = bonds[k]; if (b.aromatic) arom++; else nonArom += b.order === 9 ? Number(b.b === i) : b.order; }
     const vl = valenceList(a.el, a.charge) || [];
     const h = a.bracket ? a.hcount : 0;
     for (const v of vl) {
@@ -198,7 +204,8 @@ export function kekulize(mol) {
     }
   }
   const matched = new Map();
-  const needed = [...cand.keys()].filter((i) => need[i]);
+  const needed = atoms.flatMap((_, i) => need[i] ? [i] : []);
+  for (const i of needed) if (!cand.has(i)) cand.set(i, []);
   mol.nhGuessed = [];
   let ok;
   if (mol.guessNH) {
@@ -212,7 +219,7 @@ export function kekulize(mol) {
   for (const b of new Set(matched.values())) b.order = 2;
   // atoms needing a double bond that could not get one: leave as radical-free (H added)
   mol.kekuleFailed = !ok;
-  for (const b of bonds) b.aromatic = b.aromatic && false;
+  if (!keepAromatic) for (const b of aromBonds) b.aromatic = false;
   return ok;
 }
 
@@ -577,6 +584,7 @@ export function writeSmiles(graph) {
   const parts = [];
   let ringNum = 0;
   const freeNums = [];
+  const ringLabel = n => n < 10 ? String(n) : n < 100 ? '%' + n : '%(' + n + ')';
   const takeNum = () => (freeNums.length ? freeNums.sort((a, b) => a - b).shift() : ++ringNum);
 
   const atomStr = (i) => {
@@ -636,9 +644,9 @@ export function writeSmiles(graph) {
       for (const rec of closures.get(u) || []) {
         if (rec.opener === u && rec.num == null) {
           rec.num = takeNum();
-          out.push(bondStr(graph.bonds[rec.bond].order) + (rec.num > 9 ? '%' + rec.num : rec.num));
+          out.push(bondStr(graph.bonds[rec.bond].order) + ringLabel(rec.num));
         } else if (rec.opener !== u && rec.num != null) {
-          out.push(rec.num > 9 ? '%' + rec.num : String(rec.num));
+          out.push(ringLabel(rec.num));
           freeNums.push(rec.num);
         }
       }

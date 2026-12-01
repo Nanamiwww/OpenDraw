@@ -2,6 +2,8 @@
 // on-screen SVG, SVG/PNG export, EMF export and hit-testing geometry.
 
 import { analyze, atomKind, eitherDrawnPlain } from './chem.js';
+import { isGeometryCentre } from './pt-geometry.js';
+import { printableGeometry } from './coordination-display.js';
 import { metrics } from './styles.js';
 import { textWidth, CAP_HEIGHT, ASCENT, DESCENT } from './textmetrics.js';
 import { labelRuns, anchorRange, resolveAbbr, reverseLabel, abbrMol } from './abbrev.js';
@@ -109,7 +111,7 @@ function runShape(r, margin, round) {
   return s;
 }
 
-function layoutAtom(doc, a, an, colorOn) {
+function layoutAtom(doc, a, an, colorOn, opts) {
   const style = doc.styleOf(a);
   const M = metrics(style);
   const rec = an.info.get(a.id);
@@ -167,6 +169,13 @@ function layoutAtom(doc, a, an, colorOn) {
     }
     const dx = a.x - ax;
     for (const r of runs) r.x += dx;
+    if (a.iso && rec?.anchor) {
+      // A nickname may not spell the element (Et, Ph) and can face either
+      // direction. Place the isotope and its element above the attachment.
+      const isotope = String(a.iso) + rec.anchor.el;
+      const width = textWidth(isotope, S * SUP_SCALE, {family: font});
+      pushRun(runs, isotope, a.x - width / 2, yb - 0.55 * S, S, 'sup', color, {family: font});
+    }
     if (a.charge) placeCharge(doc, a, runs, S, yb, color, font, M);
   } else {
     const isD = a.el === 'H' && a.iso === 2;
@@ -196,6 +205,12 @@ function layoutAtom(doc, a, an, colorOn) {
         x += pushRun(runs, 'H', x, yb, S, 'norm', color, { family: font, isH: true });
         if (h > 1) x += pushRun(runs, String(h), x, yb, S, 'sub', color, { family: font, isH: true });
       }
+    }
+    const geometry = isGeometryCentre(a) && printableGeometry(doc, a, an, opts.only);
+    if (geometry) {
+      const label = geometry + '-', size = 0.78 * S;
+      const leftEdge = Math.min(...runs.map(r => r.x));
+      pushRun(runs, label, leftEdge - textWidth(label, size, { family: font, italic: true }), yb, size, 'norm', color, { family: font, italic: true });
     }
     if (a.charge) placeCharge(doc, a, runs, S, yb, color, font, M);
   }
@@ -450,6 +465,13 @@ function bondGeometry(doc, b, an, labels) {
   const P = (t) => v.lerp(A, B, t);
   const st = b.stereo || '';
 
+  if (b.order === 9) {
+    const head = Math.min(M.bl * 0.23, v.dist(main.p, main.q) * 0.4);
+    const back = v.sub(main.q, v.mul(u, head));
+    items.push(lineItem(main.p, main.q, lw, c));
+    for (const side of [-1, 1]) items.push(lineItem(v.add(back, v.mul(n, side * head * 0.42)), main.q, lw, c));
+    return geom;
+  }
   if (b.order === 2 && st === 'either' && !eitherDrawnPlain(doc, b, an)) {
     // cis / trans unknown: the two lines cross in the middle (a conjugated
     // macrocycle is drawn as usual, see eitherDrawnPlain)
@@ -556,6 +578,7 @@ function bondGeometry(doc, b, an, labels) {
 // free text
 
 export function textRuns(line, chem) {
+  if (chem === false) return line ? [{ s: line }] : [];
   // ^x superscript, _x subscript (until space); chem: digits after letters → subscript
   const runs = [];
   let i = 0;
@@ -626,6 +649,8 @@ export function layoutText(doc, t) {
 // ------------------------------------------------------------------
 // arrows
 
+export function fishhookHeadRight(r) { return r.curv < 0 || (!r.curv && r.flatHeadRight === true); }
+
 export function arrowControl(r) {
   const mid = { x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2 };
   const d = { x: r.x2 - r.x1, y: r.y2 - r.y1 };
@@ -673,7 +698,7 @@ export function arrowGeometry(doc, r) {
     // stop the shaft inside the head
     const cut = Math.max(2, Math.round(N * Math.min(0.5, (inset * 0.8) / Math.max(L, 1))));
     items.push({ t: 'polyline', pts: pts.slice(0, (N + 1 - cut) * 2), w: lw, c, cap: 'round' });
-    const side = (r.curv || 0) >= 0 ? -1 : 1;
+    const side = fishhookHeadRight(r) ? 1 : -1;
     items.push(headPoly(p2, dir, M, r.kind === 'fishhook' ? side : 0, c));
     return { items, kind: r.kind, ctrl: C };
   }

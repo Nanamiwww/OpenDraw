@@ -6,7 +6,8 @@ import { ELEMENTS, isElement, MAX_ISO } from './elements.js';
 import { kekulize, valenceList } from './smiles.js';
 import { median } from './util.js';
 import { definiteWedge } from './model.js';
-import { halometalateElements, isHalometalateCentre } from './naming-halometalates.js';
+import { halometalateElements } from './naming-halometalates.js';
+import { bondValenceSums } from './bond-valence.js';
 
 export class MolfileError extends Error {}
 
@@ -67,9 +68,7 @@ function checkIsotopes(atoms) {
 
 const CHG_CODE = { 1: 3, 2: 2, 3: 1, 4: 0, 5: -1, 6: -2, 7: -3 };
 
-// Bond types this program can hold: 1–3, and aromatic (4, read as Kekulé).
-// Any other is refused with its name rather than read as a single bond (a
-// coordination bond read as single would change the donor's hydrogens).
+// Ordinary and aromatic bonds, and directional coordination bonds (type 9).
 const BOND_TYPE_NAME = { 5: '“单键或双键”查询键', 6: '“单键或芳香键”查询键', 7: '“双键或芳香键”查询键', 8: '“任意键”查询键', 9: '配位键', 10: '氢键' };
 function bondTypeError(t, n) {
   const what = BOND_TYPE_NAME[t] ? `${BOND_TYPE_NAME[t]}（键型 ${t}）` : Number.isFinite(t) ? `未知的键型 ${t}` : '无法读取的键型';
@@ -77,19 +76,20 @@ function bondTypeError(t, n) {
   e.unsupported = true;
   return e;
 }
-const okBondType = (t) => t === 1 || t === 2 || t === 3 || t === 4;
+const okBondType = (t) => t === 1 || t === 2 || t === 3 || t === 4 || t === 9;
 
 // A metal atom's explicit parity cannot be reconstructed from the flat
 // ordinary-bond representation of a homohalide ion.
 function checkMetalParity(marked, atoms, bonds) {
   if (!marked.size) return;
   const neighbours = new Map([...marked].map(i => [i, [atoms[i]]]));
-  for (const { a, b } of bonds) {
+  for (const { a, b, order } of bonds) {
+    if (order === 9 && (marked.has(a) || marked.has(b))) throw unsupportedMol('配位中心或供体的原子立体标注');
     neighbours.get(a)?.push(atoms[b]);
     neighbours.get(b)?.push(atoms[a]);
   }
   for (const group of neighbours.values()) {
-    if (halometalateElements(group)) throw unsupportedMol('卤合金属配离子的原子立体标注');
+    if (halometalateElements(group)) throw unsupportedMol('配位金属中心的原子立体标注');
   }
 }
 
@@ -98,8 +98,7 @@ function checkMetalParity(marked, atoms, bonds) {
 // or a metal with no hydrogens): kept as a specified hydrogen count.
 function applyValences(mol) {
   if (!mol.atoms.some((a) => a.val != null)) return;
-  const sum = mol.atoms.map(() => 0);
-  for (const b of mol.bonds) { sum[b.a] += b.order; sum[b.b] += b.order; }
+  const sum = bondValenceSums(mol);
   mol.atoms.forEach((a, i) => {
     if (a.val == null) return;
     const val = a.val;
@@ -170,7 +169,7 @@ export function parseMolfile(text, opts = {}) {
     if (!validCoordinates || !sym || /^\d/.test(sym) || /^M\s/.test(l)) throw invalidMol(`第 ${i + 1} 个原子行缺失或无效`);
     const f = (j, name, min, max) => intField(fields[j], `第 ${i + 1} 个原子 ${name}`, min, max);
     const dd = f(0, 'mass difference', -3, 4), ccc = f(1, 'charge code', 0, 7), vvv = f(5, 'VAL', 0, 15);
-    if (f(2, 'parity', 0, 3) && isHalometalateCentre(sym)) metalParity.add(i);
+    if (f(2, 'parity', 0, 3)) metalParity.add(i);
     queryField(f(3, 'HCOUNT', 0, 5), 'HCOUNT');
     queryField(f(4, 'STBOX', 0, 1), 'STBOX');
     queryField(f(6, 'H0', 0, 1), 'H0');
@@ -183,7 +182,10 @@ export function parseMolfile(text, opts = {}) {
     else if (isElement(sym)) {
       a.el = sym;
       // mass difference is relative to the most common isotope (as RDKit reads it)
-      if (dd) a.iso = Math.round(ELEMENTS[sym].mono) + dd;
+      if (dd) {
+        a.iso = Math.round(ELEMENTS[sym].mono) + dd;
+        if (a.iso < 1) throw invalidMol('质量差产生了无效的同位素质量数');
+      }
     } else {
       a.label = sym === 'R#' ? 'R' : sym === '*' || sym === 'A' || sym === 'Q' || sym === 'L' ? (sym === '*' ? 'R' : sym) : sym;
     }
@@ -216,6 +218,7 @@ export function parseMolfile(text, opts = {}) {
     const bd = { a: a - 1, b: b - 1, order: 1, stereo: '', aromatic: false };
     if (t === 2) bd.order = 2;
     else if (t === 3) bd.order = 3;
+    else if (t === 9) bd.order = 9;
     else if (t === 4) { bd.aromatic = true; aromatic = true; }
     if (bd.order === 1 && !bd.aromatic) {
       if (s === 1) bd.stereo = 'wedge';
@@ -448,7 +451,7 @@ export function parseMolfileV3000(text) {
       for (const key of Object.keys(kv)) if (!['CHG', 'RAD', 'MASS', 'VAL', 'CFG', 'RGROUPS', 'HCOUNT', 'SUBST', 'UNSAT', 'RBCNT', 'STBOX', 'INVRET', 'EXACHG'].includes(key)) throw unsupportedMol(`V3000 原子属性 ${key}`);
       for (const [key, min, max] of [['HCOUNT',-1,Number.MAX_SAFE_INTEGER], ['SUBST',-2,Number.MAX_SAFE_INTEGER], ['UNSAT',0,1], ['RBCNT',-2,Number.MAX_SAFE_INTEGER], ['STBOX',0,1]]) queryField(propInt(key,min,max), key);
       if (propInt('INVRET',0,2) || propInt('EXACHG',0,1)) throw unsupportedMol('反应原子标记');
-      if (propInt('CFG', 0, 3) && isHalometalateCentre(sym)) metalParity.add(atoms.length);
+      if (propInt('CFG', 0, 3)) metalParity.add(atoms.length);
       if (Math.abs(z || 0) > 1e-3) has3d = true;
       const a = { el: 'C', x, y: -y, charge: chargeValue(propInt('CHG', -15, 15), `原子 ${idx} CHG`), iso: 0, rad: radicalValue(propInt('RAD', 0, 3), `原子 ${idx} RAD`), label: null };
       const mass = propInt('MASS', 1, MAX_ISO), val = propInt('VAL', -1, 14);
@@ -475,6 +478,7 @@ export function parseMolfileV3000(text) {
       const bd = { a: ia, b: ib, order: 1, stereo: '', aromatic: false };
       if (t === 2) bd.order = 2;
       else if (t === 3) bd.order = 3;
+      else if (t === 9) bd.order = 9;
       else if (t === 4) { bd.aromatic = true; aromatic = true; }
       for (const key of Object.keys(kv)) if (!['CFG', 'TOPO', 'STBOX', 'RXCTR'].includes(key)) throw unsupportedMol(`V3000 键属性 ${key}`);
       queryField(propInt('TOPO', 0, 2), 'TOPO');
@@ -629,10 +633,16 @@ function collapseSuperatoms(mol, sgroups) {
       if (ia !== ib) anchors.push(ia ? b.a : b.b);
     }
     const pseudoAlias = inGroup.size === 1 && mol.atoms[g.atoms[0]].label;
+    // The source structure locates these properties exactly. A nickname
+    // cannot encode isotope/charge/spin/H on an arbitrary internal atom.
+    if (!pseudoAlias && g.atoms.some(i => {
+      const a = mol.atoms[i];
+      return a.iso || a.charge || a.rad || a.hc != null;
+    })) continue;
     if (anchors.length > 1 && !pseudoAlias) continue;
     const attach = anchors[0] ?? g.atoms[0];
     const at = mol.atoms[attach];
-    at.label = g.label; at.el = 'C'; at.charge = 0; at.iso = 0;
+    at.label = g.label; at.el = 'C';
     for (const ai of g.atoms) if (ai !== attach) remove.add(ai);
   }
   if (!remove.size) return;
@@ -690,13 +700,14 @@ const padR = (s, n) => String(s).padEnd(n, ' ');
 // Never for an atom at the edge of a part (a bond to outside it left out,
 // `cut`): its open valence is the reader's to fill, as before.
 function writtenValences(graph) {
-  const sum = graph.atoms.map(() => 0);
-  for (const b of graph.bonds) { const o = Math.min(3, b.order || 1); sum[b.a] += o; sum[b.b] += o; }
+  const sum = bondValenceSums(graph);
   return graph.atoms.map((a, i) => {
     if (a.dummy || a.h == null || a.cut) return 0;
     const vl = valenceList(a.el, a.charge || 0);
     const g = ELEMENTS[a.el]?.group;
-    let need = !!(a.hFixed || a.hExplicit) || a.el === 'Sn';
+    let need = !!(a.hFixed || a.hExplicit) || a.el === 'Sn' ||
+      (!sum[i] && !a.charge && !a.h && ['Li','Na','K','Mg','Al','Ga'].includes(a.el)) ||
+      (a.el==='B' && !a.charge && graph.bonds.some(b=>b.b===i && b.order===9));
     if (!need && (!vl || !vl.length)) need = g === 1 || g === 2 || (g >= 13 && g <= 16);
     if (!need && vl && vl.length) {
       const radAdj = a.rad === 1 ? 1 : a.rad === 2 ? 2 : 0;
@@ -790,6 +801,23 @@ export function writeMolfile(graph, opts = {}) {
 // taken for that element.
 const v30Quote = (t) => (/^[^\s"=()]+$/.test(t) ? t : '"' + t.replace(/"/g, '""') + '"');
 const v30Clash = (t) => isElement(t) || ['D', 'T', 'R#', '*'].includes(t) || querySymbol(t);
+function wrapV30(line) {
+  if (!line.startsWith('M  V30 ') || /^[\x20-\x7e]{0,80}$/.test(line)) return line;
+  const parts = [];
+  let part = '', bytes = 0;
+  for (const c of line.slice(7)) {
+    const code = c.codePointAt(0);
+    const width = code < 128 ? 1 : code < 2048 ? 2 : code < 65536 ? 3 : 4;
+    if (bytes + width > 72) {
+      parts.push('M  V30 ' + part + '-');
+      part = '';
+      bytes = 0;
+    }
+    part += c;
+    bytes += width;
+  }
+  return [...parts, 'M  V30 ' + part].join('\n');
+}
 export function writeMolfileV3000(graph, opts = {}) {
   validateWriteGraph(graph);
   const bl = opts.bondLength || 14.4;
@@ -863,12 +891,13 @@ export function writeMolfileV3000(graph, opts = {}) {
   }
   out.push('M  V30 END CTAB');
   out.push('M  END');
-  return out.join('\n') + '\n';
+  return out.map(wrapV30).join('\n') + '\n';
 }
 
 function validateWriteGraph(graph) {
   const fail = (msg) => { throw new MolfileError(`无法导出 MOL：${msg}`); };
   for (const [i, a] of graph.atoms.entries()) {
+    if (a.alias && /[\r\n\0]/.test(a.alias)) fail(`原子 ${i + 1} 的别名含有 MOL 不支持的控制字符`);
     if (![a.x, a.y].every(Number.isFinite)) fail(`原子 ${i + 1} 的坐标无效`);
     if (!a.dummy && !isElement(a.el)) fail(`原子 ${i + 1} 的元素无效`);
     for (const [key, min, max] of [['charge', -8, 8], ['iso', 0, MAX_ISO], ['rad', 0, 2]]) {
@@ -887,6 +916,8 @@ function validateWriteGraph(graph) {
 }
 
 function v2000Limit(graph, opts) {
+  if (graph.atoms.some(a => a.alias && /^(M {2}|\$\$\$\$)/.test(a.alias.trim()))) return '此原子别名需要 V3000';
+  if (graph.bonds.some(b => b.order === 9)) return '有向配位键需要 V3000';
   if (graph.atoms.length > 999 || graph.bonds.length > 999) return '原子或键超过 999 个';
   if (graph.atoms.some(a => a.iso > 999)) return '同位素质量数超出 V2000 字段宽度';
   if (!graph.atoms.length) return '';

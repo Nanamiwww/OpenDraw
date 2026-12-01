@@ -1,0 +1,473 @@
+[
+  {
+    "id": "NDI-1000",
+    "s": "CN1C(=S)c2cc(Br)c3c4c(ccc(c24)C1=O)C(=O)N(CC)C3=O",
+    "equiv": null,
+    "en": "10-bromo-2-ethyl-7-methyl-8-sulfanylidene-7,8-dihydrobenzo[lmn][3,8]phenanthroline-1,3,6(2H)-trione",
+    "zh": "10-溴-2-乙基-7-甲基-8-硫亚基-7,8-二氢苯并[lmn][3,8]菲咯啉-1,3,6(2H)-三酮"
+  },
+  {
+    "id": "NDI-1100",
+    "s": "CN1C(=S)c2cc(Br)c3c4c(ccc(c24)C1=S)C(=O)N(CC)C3=O",
+    "equiv": null,
+    "en": "4-bromo-2-ethyl-7-methyl-1,3-dioxo-6,8-dithioxo-1,2,3,6,7,8-hexahydrobenzo[lmn][3,8]phenanthroline",
+    "zh": "4-溴-2-乙基-7-甲基-1,3-二氧亚基-6,8-二硫亚基-1,2,3,6,7,8-六氢苯并[lmn][3,8]菲咯啉"
+  },
+  {
+    "id": "NDI-1010",
+    "s": "CN1C(=S)c2cc(Br)c3c4c(ccc(c24)C1=O)C(=S)N(CC)C3=O",
+    "equiv": null,
+    "en": "5-bromo-7-ethyl-2-methyl-3,8-disulfanylidene-2,3,7,8-tetrahydrobenzo[lmn][3,8]phenanthroline-1,6-dione",
+    "zh": "5-溴-7-乙基-2-甲基-3,8-二硫亚基-2,3,7,8-四氢苯并[lmn][3,8]菲咯啉-1,6-二酮"
+  },
+  {
+    "id": "NDI-1110",
+    "s": "CN1C(=S)c2cc(Br)c3c4c(ccc(c24)C1=S)C(=S)N(CC)C3=O",
+    "equiv": null,
+    "en": "10-bromo-2-ethyl-7-methyl-3,6,8-trisulfanylidene-3,6,7,8-tetrahydrobenzo[lmn][3,8]phenanthrolin-1(2H)-one",
+    "zh": "10-溴-2-乙基-7-甲基-3,6,8-三硫亚基-3,6,7,8-四氢苯并[lmn][3,8]菲咯啉-1(2H)-酮"
+  },
+  {
+    "id": "NDI-1111",
+    "s": "CN1C(=S)c2cc(Br)c3c4c(ccc(c24)C1=S)C(=S)N(CC)C3=S",
+    "equiv": null,
+    "en": "4-bromo-2-ethyl-7-methylbenzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetrathione",
+    "zh": "4-溴-2-乙基-7-甲基苯并[lmn][3,8]菲咯啉-1,3,6,8(2H,7H)-四硫酮"
+  },
+  {
+    "id": "PDI-1000",
+    "s": "CCN1C(=S)c2ccc3c4ccc5c6c(ccc(c7ccc(c2c37)C1=O)c46)C(=O)N(C)C5=O",
+    "equiv": null,
+    "en": "9-ethyl-2-methyl-10-sulfanylidene-9,10-dihydroanthra[2,1,9-def:6,5,10-d′e′f′]diisoquinoline-1,3,8(2H)-trione",
+    "zh": "9-乙基-2-甲基-10-硫亚基-9,10-二氢蒽并[2,1,9-def:6,5,10-d′e′f′]二异喹啉-1,3,8(2H)-三酮"
+  },
+  {
+    "id": "PDI-1100",
+    "s": "CCN1C(=S)c2ccc3c4ccc5c6c(ccc(c7ccc(c2c37)C1=S)c46)C(=O)N(C)C5=O",
+    "equiv": null,
+    "en": "2-ethyl-9-methyl-8,10-dioxo-1,3-dithioxo-1,2,3,8,9,10-hexahydroanthra[2,1,9-def:6,5,10-d′e′f′]diisoquinoline",
+    "zh": "2-乙基-9-甲基-8,10-二氧亚基-1,3-二硫亚基-1,2,3,8,9,10-六氢蒽并[2,1,9-def:6,5,10-d′e′f′]二异喹啉"
+  },
+  {
+    "id": "PDI-1010",
+    "s": "CCN1C(=S)c2ccc3c4ccc5c6c(ccc(c7ccc(c2c37)C1=O)c46)C(=S)N(C)C5=O",
+    "equiv": null,
+    "en": "2-ethyl-9-methyl-3,10-disulfanylidene-2,3,9,10-tetrahydroanthra[2,1,9-def:6,5,10-d′e′f′]diisoquinoline-1,8-dione",
+    "zh": "2-乙基-9-甲基-3,10-二硫亚基-2,3,9,10-四氢蒽并[2,1,9-def:6,5,10-d′e′f′]二异喹啉-1,8-二酮"
+  },
+  {
+    "id": "PDI-1110",
+    "s": "CCN1C(=S)c2ccc3c4ccc5c6c(ccc(c7ccc(c2c37)C1=S)c46)C(=S)N(C)C5=O",
+    "equiv": null,
+    "en": "9-ethyl-2-methyl-3,8,10-trisulfanylidene-3,8,9,10-tetrahydroanthra[2,1,9-def:6,5,10-d′e′f′]diisoquinolin-1(2H)-one",
+    "zh": "9-乙基-2-甲基-3,8,10-三硫亚基-3,8,9,10-四氢蒽并[2,1,9-def:6,5,10-d′e′f′]二异喹啉-1(2H)-酮"
+  },
+  {
+    "id": "PDI-1111",
+    "s": "CCN1C(=S)c2ccc3c4ccc5c6c(ccc(c7ccc(c2c37)C1=S)c46)C(=S)N(C)C5=S",
+    "equiv": null,
+    "en": "2-ethyl-9-methylanthra[2,1,9-def:6,5,10-d′e′f′]diisoquinoline-1,3,8,10(2H,9H)-tetrathione",
+    "zh": "2-乙基-9-甲基蒽并[2,1,9-def:6,5,10-d′e′f′]二异喹啉-1,3,8,10(2H,9H)-四硫酮"
+  },
+  {
+    "id": "NDI-mixed",
+    "s": "CN1C(=O)c2cc(Br)c3c4c(ccc(c24)C1=O)C(=O)OC3=O",
+    "equiv": null,
+    "en": "4-bromo-7-methyl-2-oxa-7-azapyrene-1,3,6,8(7H)-tetrone",
+    "zh": "4-溴-7-甲基-2-氧杂-7-氮杂芘-1,3,6,8(7H)-四酮"
+  },
+  {
+    "id": "NDI-dianhydride",
+    "s": "O1C(=O)c2cc(Br)c3c4c(ccc(c24)C1=O)C(=O)OC3=O",
+    "equiv": null,
+    "en": "4-bromonaphtho[1,8-cd:4,5-c′d′]dipyran-1,3,6,8-tetrone",
+    "zh": "4-溴萘并[1,8-cd:4,5-c′d′]二吡喃-1,3,6,8-四酮"
+  },
+  {
+    "id": "PDI-mixed",
+    "s": "CCN1C(=O)c2ccc3c4ccc5c6c(ccc(c7ccc(c2c37)C1=O)c46)C(=O)OC5=O",
+    "equiv": null,
+    "en": "9-ethyl-1H-pyrano[3′′,4′′,5′′:1′,8′]naphtho[4′,5′:5,6,7]naphtho[2,1,8-def]isoquinoline-1,3,8,10(9H)-tetrone",
+    "zh": "9-乙基-1H-吡喃并[3′′,4′′,5′′:1′,8′]萘并[4′,5′:5,6,7]萘并[2,1,8-def]异喹啉-1,3,8,10(9H)-四酮"
+  },
+  {
+    "id": "PDI-dianhydride",
+    "s": "O1C(=O)c2ccc3c4ccc5c6c(ccc(c7ccc(c2c37)C1=O)c46)C(=O)OC5=O",
+    "equiv": null,
+    "en": "peryleno[3,4-cd:9,10-c′d′]dipyran-1,3,8,10-tetrone",
+    "zh": "苝并[3,4-cd:9,10-c′d′]二吡喃-1,3,8,10-四酮"
+  },
+  {
+    "id": "sulfur-cyclic-5",
+    "s": "N=S1(=O)CCCC1",
+    "equiv": null,
+    "en": "1-oxo-1λ⁶-thiolan-1-imine",
+    "zh": "1-氧亚基-1λ⁶-硫杂环戊烷-1-亚胺"
+  },
+  {
+    "id": "sulfur-cyclic-6",
+    "s": "N=S1(=O)CCCCC1",
+    "equiv": null,
+    "en": "1-oxo-1λ⁶-thian-1-imine",
+    "zh": "1-氧亚基-1λ⁶-硫杂环己烷-1-亚胺"
+  },
+  {
+    "id": "sulfur-cyclic-N-methyl",
+    "s": "CN=S1(=O)CCCC1",
+    "equiv": null,
+    "en": "N-methyl-1-oxo-1λ⁶-thiolan-1-imine",
+    "zh": "N-甲基-1-氧亚基-1λ⁶-硫杂环戊烷-1-亚胺"
+  },
+  {
+    "id": "sulfur-cyclic-N-acetyl",
+    "s": "CC(=O)N=S1(=O)CCCC1",
+    "equiv": null,
+    "en": "N-acetyl-1-oxo-1λ⁶-thiolan-1-imine",
+    "zh": "N-乙酰基-1-氧亚基-1λ⁶-硫杂环戊烷-1-亚胺"
+  },
+  {
+    "id": "sulfur-cyclic-S",
+    "s": "NC1CC[S@](=N)(=O)C1",
+    "equiv": null,
+    "en": "(1S)-3-amino-1-oxo-1λ⁶-thiolan-1-imine",
+    "zh": "(1S)-3-氨基-1-氧亚基-1λ⁶-硫杂环戊烷-1-亚胺"
+  },
+  {
+    "id": "sulfur-cyclic-R",
+    "s": "NC1CC[S@@](=N)(=O)C1",
+    "equiv": null,
+    "en": "(1R)-3-amino-1-oxo-1λ⁶-thiolan-1-imine",
+    "zh": "(1R)-3-氨基-1-氧亚基-1λ⁶-硫杂环戊烷-1-亚胺"
+  },
+  {
+    "id": "sulfur-cyclic-isotope",
+    "s": "[15NH]=S1(=[18O])CCCCC1",
+    "equiv": null,
+    "en": "1-(¹⁸O)oxo-1λ⁶-thian-1-(¹⁵N)imine",
+    "zh": "1-(¹⁸O)氧亚基-1λ⁶-硫杂环己烷-1-(¹⁵N)亚胺"
+  },
+  {
+    "id": "sulfur-chain-isotope",
+    "s": "CS(=[15NH])(=[18O])c1ccccc1",
+    "equiv": null,
+    "en": "S-methyl-S-phenyl(¹⁵N,¹⁸O)sulfoximide",
+    "zh": "S-甲基-S-苯基(¹⁵N,¹⁸O)亚砜亚胺"
+  },
+  {
+    "id": "bis-sulfur",
+    "s": "CS(=N)(=O)CCS(C)(=N)=O",
+    "equiv": null,
+    "en": "1,2-bis(methylsulfonimidoyl)ethane",
+    "zh": "1,2-双(甲基亚磺酰亚胺基)乙烷"
+  },
+  {
+    "id": "bis-sulfur-a",
+    "s": "C[S@](=N)(=O)CC[S@](C)(=N)=O",
+    "equiv": null,
+    "en": "1-[(R)-methylsulfonimidoyl]-2-[(S)-methylsulfonimidoyl]ethane",
+    "zh": "1-[(R)-甲基亚磺酰亚胺基]-2-[(S)-甲基亚磺酰亚胺基]乙烷"
+  },
+  {
+    "id": "bis-sulfur-b",
+    "s": "C[S@](=N)(=O)CC[S@@](C)(=N)=O",
+    "equiv": null,
+    "en": "1,2-bis[(S)-methylsulfonimidoyl]ethane",
+    "zh": "1,2-双[(S)-甲基亚磺酰亚胺基]乙烷"
+  },
+  {
+    "id": "bis-sulfur-labels",
+    "s": "CS(=[15NH])(=O)CCS(C)(=N)=[18O]",
+    "equiv": null,
+    "en": "1-[methyl(¹⁵N)sulfonimidoyl]-2-[methyl(¹⁸O)sulfonimidoyl]ethane",
+    "zh": "1-[甲基(¹⁵N)亚磺酰亚胺基]-2-[甲基(¹⁸O)亚磺酰亚胺基]乙烷"
+  },
+  {
+    "id": "amidic-N",
+    "s": "CNS(C)(=N)=O",
+    "equiv": null,
+    "en": "N-methylmethanesulfonimidamide",
+    "zh": "N-甲基甲磺酰亚胺酰胺"
+  },
+  {
+    "id": "iminic-N",
+    "s": "CN=S(C)(N)=O",
+    "equiv": null,
+    "en": "N′-methylmethanesulfonimidamide",
+    "zh": "N′-甲基甲磺酰亚胺酰胺"
+  },
+  {
+    "id": "sulfonimidamide",
+    "s": "CS(=N)(=O)N",
+    "equiv": null,
+    "en": "methanesulfonimidamide",
+    "zh": "甲磺酰亚胺酰胺"
+  },
+  {
+    "id": "sulfonimidofluoride",
+    "s": "CS(=N)(=O)F",
+    "equiv": null,
+    "en": "methanesulfonimidoyl fluoride",
+    "zh": "甲磺酰亚胺酰氟"
+  },
+  {
+    "id": "sulfonimidate",
+    "s": "CCOS(=N)(=O)C",
+    "equiv": null,
+    "en": "ethyl methanesulfonimidate",
+    "zh": "甲磺酰亚胺酸乙酯"
+  },
+  {
+    "id": "MIDA-phenyl",
+    "s": "C[N+]12CC(=O)O[B-]1(c1ccccc1)OC(=O)C2",
+    "equiv": null,
+    "en": "5-methyl-1-phenyl-2,8-dioxa-5-azonia-1-boranuidabicyclo[3.3.0]octane-3,7-dione",
+    "zh": "5-甲基-1-苯基-2,8-二氧杂-5-氮正离子杂-1-硼负离子杂双环[3.3.0]辛烷-3,7-二酮"
+  },
+  {
+    "id": "MIDA-p-bromophenyl",
+    "s": "C[N+]12CC(=O)O[B-]1(c1ccc(Br)cc1)OC(=O)C2",
+    "equiv": null,
+    "en": "1-(4-bromophenyl)-5-methyl-2,8-dioxa-5-azonia-1-boranuidabicyclo[3.3.0]octane-3,7-dione",
+    "zh": "1-(4-溴苯基)-5-甲基-2,8-二氧杂-5-氮正离子杂-1-硼负离子杂双环[3.3.0]辛烷-3,7-二酮"
+  },
+  {
+    "id": "phosphane-borane",
+    "s": "C[P+]([BH3-])(c1ccccc1)c1ccccc1",
+    "equiv": null,
+    "en": "methyldi(phenyl)phosphane–borane (1/1)",
+    "zh": "甲基(二苯基)膦–硼烷(1/1)",
+    "noOpsin": true
+  },
+  {
+    "id": "chiral-P-adduct",
+    "s": "C[P@+]([BH3-])(CC)c1ccccc1",
+    "equiv": null,
+    "en": "(R)-ethyl(methyl)(phenyl)phosphane–borane (1/1)",
+    "zh": "(R)-乙基(甲基)(苯基)膦–硼烷(1/1)",
+    "noOpsin": true
+  },
+  {
+    "id": "Wittig",
+    "s": "C=P(c1ccccc1)(c1ccccc1)c1ccccc1",
+    "equiv": null,
+    "en": "methylidenetriphenylphosphorane",
+    "zh": "甲亚基三苯基磷烷"
+  },
+  {
+    "id": "ester-Wittig",
+    "s": "CCOC(=O)C=P(c1ccccc1)(c1ccccc1)c1ccccc1",
+    "equiv": null,
+    "en": "ethyl (triphenylphosphoranylidene)acetate",
+    "zh": "(三苯基磷烷亚基)乙酸乙酯"
+  },
+  {
+    "id": "iodonium-BF4",
+    "s": "[I+](c1ccccc1)c1ccc(Br)cc1.[B-](F)(F)(F)F",
+    "equiv": null,
+    "en": "(4-bromophenyl)(phenyl)iodanium tetrafluoroborate",
+    "zh": "四氟硼酸(4-溴苯基)(苯基)碘鎓"
+  },
+  {
+    "id": "phosphane-oxide",
+    "s": "C[P@](=O)(CC)c1ccccc1",
+    "equiv": null,
+    "en": "(S)-ethyl(methyl)(phenyl)-λ⁵-phosphanone",
+    "zh": "(S)-乙基(甲基)(苯基)-λ⁵-磷烷酮"
+  },
+  {
+    "id": "selene",
+    "s": "c1cc[se]c1",
+    "equiv": null,
+    "en": "selenophene",
+    "zh": "硒吩"
+  },
+  {
+    "id": "tellure",
+    "s": "c1cc[te]c1",
+    "equiv": null,
+    "en": "tellurophene",
+    "zh": "碲吩"
+  },
+  {
+    "id": "benzoselenophene",
+    "s": "c1ccc2[se]ccc2c1",
+    "equiv": null,
+    "en": "1-benzoselenophene",
+    "zh": "1-苯并硒吩"
+  },
+  {
+    "id": "dibenzoselenophene",
+    "s": "[Se]1c2ccccc2-c2ccccc21",
+    "equiv": null,
+    "en": "dibenzo[b,d]selenophene",
+    "zh": "二苯并[b,d]硒吩"
+  },
+  {
+    "id": "phosphole-oxide",
+    "s": "O=P1(c2ccccc2)c2ccccc2-c2ccccc21",
+    "equiv": null,
+    "en": "5-phenyl-5H-dibenzo[b,d]phosphole 5-oxide",
+    "zh": "5-苯基-5H-二苯并[b,d]磷杂环戊熳 5-氧化物"
+  },
+  {
+    "id": "phosphole-sulfide",
+    "s": "S=P1(c2ccccc2)c2ccccc2-c2ccccc21",
+    "equiv": null,
+    "en": "5-phenyl-5H-dibenzo[b,d]phosphole 5-sulfide",
+    "zh": "5-苯基-5H-二苯并[b,d]磷杂环戊熳 5-硫化物"
+  },
+  {
+    "id": "spiro-rhodamine",
+    "s": "CCN(CC)c1ccc2c(c1)Oc1cc(N(CC)CC)ccc1C21OC(=O)c2ccccc21",
+    "equiv": null,
+    "en": "3′,6′-bis(diethylamino)-3H-spiro[[2]benzofuran-1,9′-xanthen]-3-one",
+    "zh": "3′,6′-二(二乙氨基)-3H-螺[2-苯并呋喃-1,9′-呫吨]-3-酮"
+  },
+  {
+    "id": "zwitterionic-rhodamine",
+    "s": "CCN(CC)c1ccc2c(c1)oc1cc(=[N+](CC)CC)ccc1c2-c1ccccc1C(=O)[O-]",
+    "equiv": null,
+    "en": "2-[6-(diethylamino)-3-(diethyliminio)-3H-xanthen-9-yl]benzoate",
+    "zh": "2-[6-(二乙氨基)-3-(二乙亚铵基)-3H-呫吨-9-基]苯甲酸根"
+  },
+  {
+    "id": "cationic-rhodamine",
+    "s": "CCN(CC)c1ccc2c(c1)oc1cc(=[N+](CC)CC)ccc1c2-c1ccccc1C(=O)O",
+    "equiv": null,
+    "en": "9-(2-carboxyphenyl)-6-(diethylamino)-N,N-diethyl-3H-xanthen-3-iminium",
+    "zh": "9-(2-羧基苯基)-6-(二乙氨基)-N,N-二乙基-3H-呫吨-3-亚铵"
+  },
+  {
+    "id": "bis-seleno-22",
+    "s": "c1cc[se]c1-c1ccc[se]1",
+    "equiv": null,
+    "en": "2,2′-biselenophene",
+    "zh": "2,2′-联硒吩"
+  },
+  {
+    "id": "bis-seleno-23",
+    "s": "c1cc[se]c1-c1cc[se]c1",
+    "equiv": null,
+    "en": "2,3′-biselenophene",
+    "zh": "2,3′-联硒吩"
+  },
+  {
+    "id": "ter-Se",
+    "s": "Cc1ccc(-c2ccc(-c3ccc(Br)[se]3)[se]2)[se]1",
+    "equiv": null,
+    "en": "5-bromo-5''-methyl-2,2′:5′,2′′-terselenophene",
+    "zh": "5-溴-5''-甲基-2,2′:5′,2′′-三联硒吩"
+  },
+  {
+    "id": "ter-Thio",
+    "s": "Cc1ccc(-c2cc(-c3ccc(Br)s3)cs2)s1",
+    "equiv": null,
+    "en": "5″-bromo-5-methyl-2,2′:4′,2″-terthiophene",
+    "zh": "5″-溴-5-甲基-2,2′:4′,2″-三联噻吩"
+  },
+  {
+    "id": "DPP-Cz",
+    "s": "O=C1NC(c2ccc(-n3c4ccccc4c4ccccc43)cc2)=C2C(=O)NC(c3cccs3)=C12",
+    "equiv": null,
+    "en": "3-[4-(9H-carbazol-9-yl)phenyl]-6-(thiophen-2-yl)-2,5-dihydropyrrolo[3,4-c]pyrrole-1,4-dione",
+    "zh": "3-[4-(9H-咔唑-9-基)苯基]-6-(噻吩-2-基)-2,5-二氢吡咯并[3,4-c]吡咯-1,4-二酮"
+  },
+  {
+    "id": "DPP-dimer",
+    "s": "O=C1NC(c2ccc(-c3ccc(C4=C5C(=O)NC(c6ccccc6)=C5C(=O)N4)s3)s2)=C2C(=O)NC(c3ccccc3)=C12",
+    "equiv": null,
+    "en": "3-[5′-(3,6-dioxo-4-phenyl-2,3,5,6-tetrahydropyrrolo[3,4-c]pyrrol-1-yl)[2,2′-bithiophen]-5-yl]-6-phenyl-2,5-dihydropyrrolo[3,4-c]pyrrole-1,4-dione",
+    "zh": "3-[5′-(3,6-二氧亚基-4-苯基-2,3,5,6-四氢吡咯并[3,4-c]吡咯-1-基)[2,2′-联噻吩]-5-基]-6-苯基-2,5-二氢吡咯并[3,4-c]吡咯-1,4-二酮"
+  },
+  {
+    "id": "BODIPY",
+    "s": "[B-]1(N2C=CC=C2C=C3[N+]1=CC=C3)(F)F",
+    "equiv": null,
+    "en": "4,4-difluoro-4H-3a-azonia-4a-aza-4-boranuida-s-indacene",
+    "zh": "4,4-二氟-4H-3a-氮正离子杂-4a-氮杂-4-硼烷负离子杂-s-二环戊熳并苯"
+  },
+  {
+    "id": "isoindigo-E",
+    "s": "O=C1Nc2ccccc2/C1=C1/c2ccccc2NC1=O",
+    "equiv": null,
+    "en": "(3E)-3-(2-oxo-1,2-dihydro-3H-indol-3-ylidene)-1,3-dihydro-2H-indol-2-one",
+    "zh": "(E)-3-(2-氧亚基-1,2-二氢-3H-吲哚-3-亚基)-1,3-二氢-2H-吲哚-2-酮"
+  },
+  {
+    "id": "isoindigo-Z",
+    "s": "O=C1Nc2ccccc2/C1=C1\\c2ccccc2NC1=O",
+    "equiv": null,
+    "en": "(3Z)-3-(2-oxo-1,2-dihydro-3H-indol-3-ylidene)-1,3-dihydro-2H-indol-2-one",
+    "zh": "(Z)-3-(2-氧亚基-1,2-二氢-3H-吲哚-3-亚基)-1,3-二氢-2H-吲哚-2-酮"
+  },
+  {
+    "id": "isoindigo-unspecified",
+    "s": "O=C1Nc2ccccc2C1=C1c2ccccc2NC1=O",
+    "equiv": null,
+    "en": "3-(2-oxo-1,2-dihydro-3H-indol-3-ylidene)-1,3-dihydro-2H-indol-2-one",
+    "zh": "3-(2-氧亚基-1,2-二氢-3H-吲哚-3-亚基)-1,3-二氢-2H-吲哚-2-酮"
+  },
+  {
+    "id": "indigo-a",
+    "s": "O=C1/C(=C2/Nc3ccccc3C2=O)Nc2ccccc12",
+    "equiv": null,
+    "en": "(2Z)-2-(3-oxo-1,3-dihydro-2H-indol-2-ylidene)-1,2-dihydro-3H-indol-3-one",
+    "zh": "(Z)-2-(3-氧亚基-1,3-二氢-2H-吲哚-2-亚基)-1,2-二氢-3H-吲哚-3-酮"
+  },
+  {
+    "id": "indigo-b",
+    "s": "O=C1/C(=C2\\Nc3ccccc3C2=O)Nc2ccccc12",
+    "equiv": null,
+    "en": "(2E)-2-(3-oxo-1,3-dihydro-2H-indol-2-ylidene)-1,2-dihydro-3H-indol-3-one",
+    "zh": "(E)-2-(3-氧亚基-1,3-二氢-2H-吲哚-2-亚基)-1,2-二氢-3H-吲哚-3-酮"
+  },
+  {
+    "id": "indigo-unspecified",
+    "s": "O=C1C(=C2Nc3ccccc3C2=O)Nc2ccccc12",
+    "equiv": null,
+    "en": "2-(3-oxo-1,3-dihydro-2H-indol-2-ylidene)-1,2-dihydro-3H-indol-3-one",
+    "zh": "2-(3-氧亚基-1,3-二氢-2H-吲哚-2-亚基)-1,2-二氢-3H-吲哚-3-酮"
+  },
+  {
+    "id": "Wittig-zwitterionic",
+    "s": "[CH2-][P+](c1ccccc1)(c1ccccc1)c1ccccc1",
+    "equiv": "Wittig",
+    "en": "methylidenetriphenylphosphorane",
+    "zh": "甲亚基三苯基磷烷"
+  },
+  {
+    "id": "ester-Wittig-zwitterionic",
+    "s": "CCOC(=O)[CH-][P+](c1ccccc1)(c1ccccc1)c1ccccc1",
+    "equiv": "ester-Wittig",
+    "en": "ethyl (triphenylphosphoranylidene)acetate",
+    "zh": "(三苯基磷烷亚基)乙酸乙酯"
+  },
+  {
+    "id": "DABNA1",
+    "s": "B12C3=CC=CC=C3N(C4=C1C(=CC=C4)N(C5=CC=CC=C25)C6=CC=CC=C6)C7=CC=CC=C7",
+    "equiv": null,
+    "en": "5,9-diphenyl-5,9-dihydro-5,9-diaza-13b-boranaphtho[3,2,1-de]anthracene",
+    "zh": "5,9-二苯基-5,9-二氢-5,9-二氮杂-13b-硼杂萘并[3,2,1-de]蒽"
+  },
+  {
+    "id": "DABNA-F",
+    "s": "B12C3=CC(F)=CC=C3N(C4=C1C(=CC=C4)N(C5=CC=CC=C25)C6=CC=CC=C6)C7=CC=CC=C7",
+    "equiv": null,
+    "en": "2-fluoro-5,9-diphenyl-5,9-dihydro-5,9-diaza-13b-boranaphtho[3,2,1-de]anthracene",
+    "zh": "2-氟-5,9-二苯基-5,9-二氢-5,9-二氮杂-13b-硼杂萘并[3,2,1-de]蒽"
+  },
+  {
+    "id": "tBuCzDABNA",
+    "s": "B12C3=CC=CC=C3N(C4=C1C(=CC(=C4)N5C6=C(C=C(C=C6)C(C)(C)C)C7=C5C=CC(=C7)C(C)(C)C)N(C8=CC9=C(B1C3=CC=CC=C3N(C3=C1C(=CC(=C3)N1C3=C(C=C(C=C3)C(C)(C)C)C3=C1C=CC(=C3)C(C)(C)C)N9C1=CC=CC=C1)C1=CC=CC=C1)C=C28)C1=CC=CC=C1)C1=CC=CC=C1",
+    "equiv": null,
+    "en": "15,25-bis(3,6-di-tert-butyl-9H-carbazol-9-yl)-12,18,22,28-tetraphenyl-12,18,22,28-tetraaza-1,5-diboranonacyclo[21.11.1.1^5,13.0^2,21.0^4,19.0^6,11.0^27,35.0^29,34.0^17,36]hexatriaconta-2(21),3,6,8,10,13(36),14,16,19,23,25,27(35),29,31,33-pentadecaene",
+    "zh": "15,25-二(3,6-二叔丁基-9H-咔唑-9-基)-12,18,22,28-四苯基-12,18,22,28-四氮杂-1,5-二硼杂九环[21.11.1.1^5,13.0^2,21.0^4,19.0^6,11.0^27,35.0^29,34.0^17,36]三十六碳-2(21),3,6,8,10,13(36),14,16,19,23,25,27(35),29,31,33-十五烯"
+  },
+  {
+    "id": "Y6",
+    "s": "Fc1cc2c(cc1F)C(=C(C#N)C#N)\\C(=C\\c3[s]c4c([s]c5c4[n](c6c7[n](c8c([s]c%10c8[s]c(c%10CCCCCCCCCCC)\\C=C%11/C(=O)c%12c(cc(c(c%12)F)F)C/%11=C(C#N)C#N)c7c9n[s]nc9c65)CC(CCCC)CC)CC(CCCC)CC)c3CCCCCCCCCCC)\\C2=O",
+    "equiv": null,
+    "en": "{(2Z)-2-[(10-{(Z)-[1-(dicyanomethylidene)-5,6-difluoro-3-oxo-1,3-dihydro-2H-inden-2-ylidene]methyl}-12,13-bis(2-ethylhexyl)-3,9-diundecyl-12,13-dihydro[1,2,5]thiadiazolo[3,4-e]thieno[2′,3′:4,5]thieno[3,2-b]thieno[3′′,2′′:2′,3′]thieno[5′,4′:4,5]pyrrolo[3,2-g]indol-2-yl)methylidene]-5,6-difluoro-3-oxo-2,3-dihydro-1H-inden-1-ylidene}propanedinitrile",
+    "zh": "{(2Z)-2-[(10-{(Z)-[1-(二氰基甲亚基)-5,6-二氟-3-氧亚基-1,3-二氢-2H-茚-2-亚基]甲基}-12,13-二(2-乙基己基)-3,9-二(十一基)-12,13-二氢[1,2,5]噻二唑并[3,4-e]噻吩并[2′,3′:4,5]噻吩并[3,2-b]噻吩并[3′′,2′′:2′,3′]噻吩并[5′,4′:4,5]吡咯并[3,2-g]吲哚-2-基)甲亚基]-5,6-二氟-3-氧亚基-2,3-二氢-1H-茚-1-亚基}丙二腈"
+  }
+]

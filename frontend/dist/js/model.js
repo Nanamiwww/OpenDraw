@@ -4,7 +4,9 @@
 import { defaultStyle, makeStyle } from './styles.js';
 import { median, bboxOfPoints, deepClone } from './util.js';
 import { isElement, MAX_ISO } from './elements.js';
-import { isSolvateField, parseSolvate } from './solvate.js';
+import { isSolvateField, parseSolvate, conflictingSolvateRecord, solvateConflictReason } from './solvate.js';
+import { isDeclarationField, requireFullDeclarations } from './record-declarations.js';
+import { isPtGeometryField, copiedPtDeclarations, isGeometryCentre, ptGeometryAt } from './pt-geometry.js';
 
 export const FORMAT = 'StructureStudio'; // document format id, unchanged by the rename to OpenDraw
 export const FORMAT_VERSION = 1;
@@ -62,7 +64,7 @@ const EXTRA_ID_TAGS = new Set([
 ]);
 
 function fragmentIdentityField(key) {
-  if (isSolvateField(key)) return true;
+  if (isSolvateField(key) || isPtGeometryField(key) || isDeclarationField(key)) return true;
   const normalized = normFieldName(String(key).normalize('NFKC'));
   if (IDENTITY_RE.test(normalized)) return true;
   const compact = normalized.replace(/_/g, '');
@@ -107,8 +109,7 @@ export function cleanSrc(s) {
   }
   // the values the tracked fields had (cleaned like the fields themselves)
   if (s.vals && typeof s.vals === 'object') {
-    out.vals = {};
-    for (const k of fields) if (Object.prototype.hasOwnProperty.call(s.vals, k)) out.vals[k] = fieldValue(s.vals[k]);
+    out.vals = Object.fromEntries(fields.filter(k => Object.hasOwn(s.vals, k)).map(k => [k, fieldValue(s.vals[k])]));
   }
   // with nothing tracked it still marks the record as one whose identity the
   // user has taken over (not to be tracked again when the file is opened)
@@ -125,6 +126,7 @@ export function cleanGen(g) {
   if (!atoms.length || !s || typeof s !== 'object' || typeof s.key !== 'string' || !/^[0-9a-f]{16}$/.test(s.key)) return undefined;
   const src = { key: s.key };
   if (parseSolvate(s.solvate)) src.solvate = s.solvate;
+  if (typeof s.declaration === 'string' && s.declaration.length <= 200) src.declaration = s.declaration;
   for (const k of ['topo', 'geo']) if (typeof s[k] === 'string' && /^[0-9a-f]{16}$/.test(s[k])) src[k] = s[k];
   if (typeof s.smi === 'string' && s.smi.length <= 4000) {
     src.smi = s.smi.replace(CTRL_RE, '');
@@ -208,7 +210,7 @@ export function mergeRecordData(recs, choice = {}) {
       done.add(k);
       const f = conf.get(k);
       if (!f) { props.push([k, val]); origin.push([ri, k]); continue; }
-      const c = choice.fields?.[k];
+      const c = choice.fields && Object.hasOwn(choice.fields, k) ? choice.fields[k] : undefined;
       if (c && Number.isInteger(c.pick) && f.values[c.pick]) { props.push([k, f.values[c.pick].value]); origin.push([f.values[c.pick].rec, k]); continue; }
       f.values.forEach((x, i) => {
         let key = c?.keys?.[i];
@@ -236,14 +238,16 @@ export class Doc {
     this.checks = new Map();
     this.nextId = 1;
     this.style = defaultStyle();
-    this.styles = {}; // per-object style overrides: sid -> style
+    this.styles = Object.create(null); // per-object style overrides: sid -> style
     this.settings = { atomColors: false, showTerminalMethyl: false, showCarbonLabels: false, showStereo: false, showAtomNumbers: false };
     this.version = 0;
+    this.chemVersion = 0;
     this._adj = null;
   }
 
   newId() { return this.nextId++; }
-  touch() { this._adj = null; this.version++; }
+  touch() { this._adj = null; this.chemVersion = ++this.version; }
+  touchGeometry() { this.version++; }
 
   outgoingWedges(id) {
     return this.bondIdsOf(id).map(bid => this.bonds.get(bid)).filter(b => b.a === id && definiteWedge(b));
@@ -284,7 +288,7 @@ export class Doc {
     this.atoms.set(a.id, a);
     // (the adjacency is kept up to date rather than rebuilt: importing or
     // pasting thousands of atoms stays linear)
-    this.version++;
+    this.chemVersion = ++this.version;
     if (this._adj) this._adj.set(a.id, []);
     return a;
   }
@@ -295,7 +299,7 @@ export class Doc {
     if (ex) return ex;
     const bd = { id: this.newId(), a, b, order: 1, stereo: '', dbl: 'auto', ...props };
     this.bonds.set(bd.id, bd);
-    this.version++;
+    this.chemVersion = ++this.version;
     if (this._adj) { this._adj.get(a)?.push(bd.id); this._adj.get(b)?.push(bd.id); }
     return bd;
   }
@@ -306,9 +310,14 @@ export class Doc {
   }
 
   removeAtom(id) {
-    if (!this.atoms.has(id)) return;
+    const atom = this.atoms.get(id);
+    if (!atom) return;
     const bonds = this.bondIdsOf(id).map(bid => this.bonds.get(bid));
     this.editBonds(bonds, () => {
+      // A remaining counterion or solvent cannot inherit this centre's
+      // geometry. Undo restores the atom and its record together.
+      const rec = isGeometryCentre(atom) && ptGeometryAt(this,id) && this.records.get(atom.rec);
+      if (rec) rec.props = rec.props.filter(([key]) => !isPtGeometryField(key));
       for (const b of bonds) this.bonds.delete(b.id);
       this.atoms.delete(id);
     });
@@ -384,7 +393,10 @@ export class Doc {
       const ex = this.bondBetween(o, dst);
       if (ex) {
         // duplicate bond: keep the higher order and any stereo mark / style it carried
-        if (b.order > ex.order) { ex.order = b.order; ex.stereo = ''; }
+        if (b.order > ex.order) {
+          ex.order = b.order; ex.stereo = '';
+          if (b.order === 9) { ex.a = b.a === src ? dst : b.a; ex.b = b.b === src ? dst : b.b; }
+        }
         if (!ex.stereo && b.stereo && ex.order === 1) {
           ex.a = b.a === src ? dst : b.a;
           ex.b = b.b === src ? dst : b.b;
@@ -629,7 +641,7 @@ export class Doc {
       format: FORMAT,
       version: FORMAT_VERSION,
       style: this.style,
-      styles: this.styles,
+      styles: { ...this.styles },
       settings: this.settings,
       nextId: this.nextId,
       atoms: [...this.atoms.values()],
@@ -699,7 +711,8 @@ export class Doc {
     const bkeys = new Set();
     for (const b of list(o.bonds)) {
       if (!Number.isSafeInteger(b.a) || !Number.isSafeInteger(b.b) || b.a === b.b || !d.atoms.has(b.a) || !d.atoms.has(b.b)) continue;
-      const bd = { a: b.a, b: b.b, order: [1, 2, 3].includes(b.order) ? b.order : 1, stereo: BOND_STEREO.includes(b.stereo) ? b.stereo : '', dbl: DBL.includes(b.dbl) ? b.dbl : 'auto' };
+      const bd = { a: b.a, b: b.b, order: [1, 2, 3, 9].includes(b.order) ? b.order : 1, stereo: BOND_STEREO.includes(b.stereo) ? b.stereo : '', dbl: DBL.includes(b.dbl) ? b.dbl : 'auto' };
+      if (bd.order === 9) bd.stereo = '';
       if (bd.stereo === 'either' && bd.order !== 2) bd.stereo = ''; // (only a double bond is crossed)
       const sid = sidOf(b.sid); if (sid) bd.sid = sid;
       const key = bd.a < bd.b ? `${bd.a}-${bd.b}` : `${bd.b}-${bd.a}`;
@@ -721,6 +734,7 @@ export class Doc {
       if (c.some((v) => v == null)) continue;
       const ar = { x1: c[0], y1: c[1], x2: c[2], y2: c[3], kind: ARROW_KINDS.includes(r.kind) ? r.kind : 'arrow', curv: num(r.curv) == null ? 0 : Math.max(-1.5, Math.min(1.5, num(r.curv))) };
       if (typeof r.color === 'string' && COLOR_RE.test(r.color)) ar.color = r.color;
+      if (ar.kind === 'fishhook' && !ar.curv && r.flatHeadRight === true) ar.flatHeadRight = true;
       const sid = sidOf(r.sid); if (sid) ar.sid = sid;
       take(d.arrows, r, ar);
     }
@@ -762,6 +776,10 @@ export class Doc {
   // Extract a sub-document (fragment clipboard) for the given item keys.
   extract(sel) {
     const atomIds = new Set(sel.atoms || []);
+    if (atomIds.size && atomIds.size < this.atoms.size && conflictingSolvateRecord(this, atomIds, { partialTransfer: true }))
+      throw new Error(solvateConflictReason);
+    const keepGeometry = copiedPtDeclarations(this, atomIds);
+    requireFullDeclarations(this,atomIds);
     // bonds whose both ends are included
     const bonds = [];
     for (const b of this.bonds.values()) if (atomIds.has(b.a) && atomIds.has(b.b)) bonds.push(deepClone(b));
@@ -775,10 +793,12 @@ export class Doc {
       if (!rec) return null;
       const members = whole?.get(id);
       const subset = selected?.get(id);
-      if (whole && (!members || !subset || members.size !== subset.size || ![...subset].every((a) => members.has(a)))) {
-        return deepClone({ id, ...fragmentMetadata(rec) });
-      }
-      return deepClone(rec);
+      const partial = whole && (!members || !subset || members.size !== subset.size || ![...subset].every(a => members.has(a)));
+      const copy = partial ? {id, ...fragmentMetadata(rec)} : {...rec};
+      if (keepGeometry.get(id) === false) copy.props = copy.props.filter(([k]) => !isPtGeometryField(k));
+      else if (partial && keepGeometry.get(id))
+        copy.props = [...copy.props, ...rec.props.filter(([k]) => isPtGeometryField(k))];
+      return deepClone(copy);
     }).filter(Boolean);
     const chkIds = new Set(atoms.map((a) => a.chk).filter((c) => c != null));
     const out = {
@@ -798,11 +818,11 @@ export class Doc {
   insertFragment(frag, dx = 0, dy = 0, opts = {}) {
     const map = new Map();
     const res = { atoms: [], bonds: [], texts: [], arrows: [] };
-    const sidMap = {};
+    const sidMap = Object.create(null);
     const mapSid = (sid) => {
       if (!sid) return undefined;
       if (sidMap[sid] !== undefined) return sidMap[sid];
-      const st = frag.styles && frag.styles[sid];
+      const st = frag.styles && Object.hasOwn(frag.styles, sid) ? frag.styles[sid] : undefined;
       sidMap[sid] = st ? this.ensureStyle(st) : undefined;
       return sidMap[sid];
     };
@@ -903,10 +923,27 @@ export class History {
     this.marks = [];
     this.redoMarks = [];
     this.serial = 0;
+    this.baseMark = 0; // position before the oldest retained undo step
+    this.savedMark = 0;
     this.pending = null;
     this.limit = 200;
   }
   lastMark() { return this.marks.length ? this.marks[this.marks.length - 1] : null; }
+  position() { return this.lastMark() ?? this.baseMark; }
+  // A second click on an atom turns the first tool action into label editing.
+  // Preserve the existing branch, including steps evicted at the history limit.
+  clickCheckpoint() {
+    return { undo: this.undoStack.slice(), redo: this.redoStack.slice(), marks: this.marks.slice(),
+      redoMarks: this.redoMarks.slice(), baseMark: this.baseMark };
+  }
+  revertClick(before) {
+    const s = this.undoStack.at(-1);
+    if (!s || this.pending) return;
+    this.undoStack = before.undo; this.redoStack = before.redo;
+    this.marks = before.marks; this.redoMarks = before.redoMarks; this.baseMark = before.baseMark;
+    this.app.replaceDoc(Doc.fromJSON(JSON.parse(s)), true);
+    this.app.onDocChanged?.('undo');
+  }
   snapshot() { return JSON.stringify(this.app.doc.toJSON()); }
   begin() {
     if (this.pending) return;
@@ -919,7 +956,7 @@ export class History {
     if (this.app.doc.version === p.version) return false;
     this.undoStack.push(p.snap);
     this.marks.push(++this.serial);
-    if (this.undoStack.length > this.limit) { this.undoStack.shift(); this.marks.shift(); }
+    if (this.undoStack.length > this.limit) { this.undoStack.shift(); this.baseMark = this.marks.shift(); }
     this.redoStack.length = 0;
     this.redoMarks.length = 0;
     this.app.onDocChanged?.('edit');
@@ -959,7 +996,11 @@ export class History {
     this.app.replaceDoc(Doc.fromJSON(JSON.parse(s)), true);
     this.app.onDocChanged?.('redo');
   }
-  clear() { this.undoStack.length = 0; this.redoStack.length = 0; this.marks.length = 0; this.redoMarks.length = 0; this.pending = null; }
+  clear() {
+    this.undoStack.length = this.redoStack.length = this.marks.length = this.redoMarks.length = 0;
+    this.baseMark = this.savedMark = ++this.serial;
+    this.pending = null;
+  }
 }
 
 export function docBounds(doc) {

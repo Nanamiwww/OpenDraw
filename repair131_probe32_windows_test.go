@@ -36,15 +36,7 @@ func init() {
 	if len(os.Args) < 2 || os.Args[1] != "-NoProfile" {
 		return
 	}
-	var report, release string
-	for i := 1; i+1 < len(os.Args); i++ {
-		if os.Args[i] == "-Report" {
-			report = os.Args[i+1]
-		}
-		if os.Args[i] == "-Release" {
-			release = os.Args[i+1]
-		}
-	}
+	report, release := os.Getenv("OPENDRAW_PROBE_REPORT"), os.Getenv("OPENDRAW_PROBE_RELEASE")
 	if report == "" || release == "" {
 		os.Exit(72)
 	}
@@ -89,10 +81,9 @@ func TestRepair131Probe32ReleaseAndExit(t *testing.T) {
 			dir := filepath.Join(root, mode)
 			os.MkdirAll(dir, 0700)
 			t.Setenv("LOCALAPPDATA", filepath.Join(dir, "local"))
-			t.Setenv("WINDIR", filepath.Join(dir, "win"))
 			t.Setenv("OPENDRAW_FORMAL_PROBE32_MODE", mode)
 			t.Setenv("OPENDRAW_FORMAL_PARENT_EXE", os.Args[0])
-			fake := filepath.Join(os.Getenv("WINDIR"), `SysWOW64\WindowsPowerShell\v1.0\powershell.exe`)
+			fake := filepath.Join(dir, "helper", "powershell.exe")
 			os.MkdirAll(filepath.Dir(fake), 0700)
 			bytes, e := os.ReadFile(os.Args[0])
 			if e != nil {
@@ -110,7 +101,7 @@ func TestRepair131Probe32ReleaseAndExit(t *testing.T) {
 			diagCtl.st = DiagState{RunID: "formal-" + mode, Running: true}
 			diagCtl.mu.Unlock()
 			started := time.Now()
-			r.probe32(context.Background())
+			r.runProbe32(context.Background(), fake)
 			st := diagSnapshot()
 			b, _ := os.ReadFile(filepath.Join(dir, "probe32.json"))
 			records = append(records, map[string]any{"mode": mode, "elapsedMS": time.Since(started).Milliseconds(), "state": st, "lastWorkerReport": string(b)})

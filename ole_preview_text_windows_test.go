@@ -86,6 +86,8 @@ func TestOlePreviewUnicodeSubscriptSourceAndFallback(t *testing.T) {
 }
 
 func TestOlePreviewMissingGlyphIsRejected(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	dc, _, _ := previewCreateDC.Call(0)
 	if dc == 0 {
 		t.Fatal("CreateCompatibleDC")

@@ -5,11 +5,14 @@
 
 import { buildGraph } from './io.js';
 import { writeMolfile } from './molfile.js';
-import { analyze } from './chem.js';
+import { analyze, unlocatedAnchorReason } from './chem.js';
+import { isNeutralBoronAdductBond } from './bond-valence.js';
 import * as RDK from './rdkit.js';
 import { NAMING_MAX_ATOMS } from './naming.js';
 import { halometalateElements } from './naming-halometalates.js';
-import { isSolvateField, recordSolvate } from './solvate.js';
+import { isSolvateField, recordSolvate, conflictingSolvateRecord, solvateConflictReason, MAX_SOLVATE_COMPONENTS } from './solvate.js';
+import { isPtGeometryField, recordPtGeometry, ptGeometryAt, touchesPtGeometry, geometryOwnershipReason } from './pt-geometry.js';
+import { declaredScopes, isDeclarationField, recordDeclaration, declarationOwnershipReason } from './record-declarations.js';
 
 const CHECK_LABEL = { 'nh-guess': 'N–H 位置为推断', 'rdkit-kekule': '芳香键由 RDKit 定域', '3d': '三维坐标转为平面', sgroups: '丢失了 S 基团', 'stereo-groups': '丢失了 AND / OR 立体分组' };
 
@@ -52,8 +55,12 @@ export function namingGroups(doc, atomIds) {
 // do not enter the worker; import-check facts and geometry are retained.
 export function namingSnapshot(doc, group) {
   if (!group?.frags?.length) return { reason: '没有可命名的结构' };
-  if (group.frags.length > 12) return { reason: '记录中的结构过多（超过 12 个），不作为一个化合物命名' };
-  const ids = new Set(), atoms = [], bonds = [], bondIds = new Set(), checks = new Set(), recs = new Set(), styles = {};
+  if (conflictingSolvateRecord(doc, group.frags.flat())) return { reason: solvateConflictReason };
+  if (declaredScopes(doc, group.frags.flat()).some(s=>s.mixed)) return {reason:declarationOwnershipReason};
+  if (group.frags.some(f => touchesPtGeometry(doc, f, true))) return { reason: geometryOwnershipReason };
+  const limit = recordSolvate(doc.records.get(group.rec)) ? MAX_SOLVATE_COMPONENTS : 12;
+  if (group.frags.length > limit) return { reason: `记录中的结构过多（超过 ${limit} 个），不作为一个化合物命名` };
+  const ids = new Set(), atoms = [], bonds = [], bondIds = new Set(), checks = new Set(), recs = new Set(), styles = Object.create(null);
   const frags = [];
   for (const frag of group.frags) {
     let heavy = 0; const copy = [];
@@ -80,25 +87,55 @@ export function namingSnapshot(doc, group) {
   }
   return { snapshot: {
     style: { ...doc.style }, styles, atoms, bonds,
-    records: [...recs].filter(id=>doc.records.has(id)).map(id=>({id,name:'',props:doc.records.get(id).props.filter(([key]) => isSolvateField(key))})),
+    records: [...recs].filter(id=>doc.records.has(id)).map(id=>({id,name:'',props:doc.records.get(id).props.filter(([key]) => isSolvateField(key) || isPtGeometryField(key) || isDeclarationField(key))})),
     checks: [...checks].map(id=>doc.checks.get(id)).filter(Boolean).map(c=>({id:c.id,done:!!c.done,items:c.items.map(it=>({kind:it.kind,retained:it.retained}))})),
   }, group: { rec: group.rec ?? null, frags } };
 }
 
 // the engine input of a group: one structure, or the components of a record
-export function namingInputGroup(doc, group) {
+export function namingInputGroup(doc, group, { biochemical = false } = {}) {
+  if (conflictingSolvateRecord(doc, group.frags.flat())) return { reason: solvateConflictReason };
   const rec = group.rec ?? doc.fragmentRecord(group.frags[0]);
   const solvate = recordSolvate(doc.records.get(rec));
-  if (solvate === 'invalid') return { reason: '溶剂合物字段须唯一，并填写溶剂及整数个数，例如 water 2' };
-  if (group.frags.length === 1) return solvate ? { reason: '溶剂合物须包含分别画出的主体和溶剂组分' } : namingInput(doc, group.frags[0]);
-  if (group.frags.length > 12) return { reason: '记录中的结构过多（超过 12 个），不作为一个化合物命名' };
+  const claim = recordDeclaration(doc.records.get(rec));
+  if (declaredScopes(doc,group.frags.flat()).some(s=>s.mixed)) return {reason:declarationOwnershipReason};
+  if (claim && (claim.invalid || biochemical || solvate || recordPtGeometry(doc.records.get(rec))))
+    return {reason:'共晶、轴构型或电子态声明无效，或所选命名方式不能完整表达多个声明。'};
+  if (claim?.field === 'OPENDRAW_OCCUPANCY') return {reason:'记录声明占位不确定，不能给出确定的计量名称'};
+  if (claim?.field === 'OPENDRAW_MULTICENTRE') return {reason:'已保留多中心或 π 配位声明；尚不能确定桥联端点或 η 配位原子组'};
+  if (claim && ((claim.field === 'OPENDRAW_COCRYSTAL') !== (group.frags.length > 1)))
+    return {reason:'共晶声明需要含多个组分的整条记录；轴向或自旋声明只适用于单个完整结构。'};
+  if (group.frags.some(f => touchesPtGeometry(doc, f, true))) return {reason: geometryOwnershipReason};
+  if (recordPtGeometry(doc.records.get(rec)) && group.frags.filter(f => ptGeometryAt(doc,f[0])).length !== 1)
+    return {reason: '方平面铂的顺反声明须唯一归属完整配合物'};
+  if (solvate === 'invalid') return { reason: '请在一个溶剂合物字段中填写相对每份主体的最简比例，例如 water 1/2 或 water 1; ethanol 1' };
+  if (group.frags.length === 1) {
+    if (solvate) return {reason:'溶剂合物须包含分别画出的主体和溶剂组分'};
+    const result = namingInput(doc,group.frags[0],{biochemical});
+    if (claim && result.input) result.input.declaration = claim;
+    return result;
+  }
+  if (biochemical) {
+    const unsupported={reason:'生化盐专用名需要同一完整记录中一个带电主体和一个等量的氯离子或钠离子'};
+    if(solvate || recordPtGeometry(doc.records.get(rec)) || group.frags.length!==2 || !doc.records.has(rec) ||
+       group.frags.flat().some(id=>doc.atoms.get(id)?.rec!==rec)) return unsupported;
+    const singleton=group.frags.find(f=>f.length===1), host=group.frags.find(f=>f.length>1);
+    if(!singleton||!host) return unsupported;
+    const ion=namingInput(doc,singleton,{record:true,biochemical:true});
+    if(!ion.input) return ion;
+    const salt={'[Cl-]':'hydrochloride','[Na+]':'sodium'}[ion.smiles];
+    if(!salt) return unsupported;
+    return {...namingInput(doc,host,{record:true,biochemical:true}),biochemicalSalt:salt};
+  }
+  const limit = solvate ? MAX_SOLVATE_COMPONENTS : 12;
+  if (group.frags.length > limit) return { reason: `记录中的结构过多（超过 ${limit} 个），不作为一个化合物命名` };
   const components = [];
   for (const f of group.frags) {
     const r = namingInput(doc, f, { record: true });
     if (!r.input) return r;
     components.push(r.input);
   }
-  return { input: { components, ...(solvate ? { solvate } : {}) } };
+  return { input: { components, ...(solvate ? { solvate } : {}), ...(claim ? {declaration:claim} : {}) } };
 }
 
 // The engine's input for one structure (atom ids of one fragment), or the
@@ -106,6 +143,9 @@ export function namingInputGroup(doc, group) {
 // not (valence errors, records of several structures, import checks).
 // opts.record: a component of a record (named with the others).
 export function namingInput(doc, frag, opts = {}) {
+  const ptGeometry = ptGeometryAt(doc, frag[0]);
+  if (ptGeometry === 'mixed') return { reason: geometryOwnershipReason };
+  if (ptGeometry === 'invalid') return { reason: '配位几何字段须唯一；请核对原铂顺反字段或当前单核配位构型字段的值' };
   const grouped = frag.filter(id => doc.atoms.get(id)?.mdlRelative);
   const groupId = grouped.length ? doc.atoms.get(grouped[0]).mdlRelative : 0;
   const groupReason = '该 AND / OR 立体分组暂不能给出完整的相对构型名称';
@@ -115,6 +155,7 @@ export function namingInput(doc, frag, opts = {}) {
       grouped.some(id => doc.atoms.get(id).mdlRelative !== groupId) ||
       [...doc.atoms.values()].some(a => a.mdlRelative === groupId && !grouped.includes(a.id)))) return { reason: groupReason };
   const an = analyze(doc);
+  if (frag.some(id => an.info.get(id)?.unlocated)) return { reason: unlocatedAnchorReason };
   if (frag.some((id) => an.info.get(id)?.err)) return { reason: '有价态错误的原子，请先修正' };
   if (!opts.record) {
     const recs = new Set(frag.map((id) => doc.atoms.get(id)?.rec).filter((r) => r != null && doc.records.has(r)));
@@ -131,9 +172,19 @@ export function namingInput(doc, frag, opts = {}) {
   }
   if (!RDK.rdkitReady()) return { reason: 'RDKit 还在加载，请稍后再试', retry: true };
   const g = buildGraph(doc, frag);
-  if (halometalateElements(g.atoms) && (g.atoms.some(a => a.mdlChiral) || g.bonds.some(b => b.stereo) ||
+  // RDKit's neutral boron valence does not include a fourth bond to a
+  // neutral lone-pair donor. Use the same graph's explicit Lewis charge form for
+  // descriptor assignment. Native documents and V3000 retain the arrow.
+  const arrows = g.bonds.filter(b=>b.order===9);
+  if (arrows.length===1 && isNeutralBoronAdductBond(arrows[0],g.atoms[arrows[0].a],g.atoms[arrows[0].b])) {
+    const bond=arrows[0];
+    g.atoms[bond.a].charge=1;
+    g.atoms[bond.b].charge=-1;
+    bond.order=1;
+  }
+  if ((halometalateElements(g.atoms) || g.bonds.some(b => b.order === 9)) && (g.atoms.some(a => a.mdlChiral || a.mdlRelative) || g.bonds.some(b => b.stereo) ||
       [...chks].some(id => doc.checks.get(id)?.items.some(it => it.kind === '3d'))))
-    return { reason: '卤合金属配离子带有立体标注或三维投影，尚不能核对其几何构型' };
+    return { reason: '配离子带有立体标注或三维投影，尚不能核对其几何构型' };
   // Ask RDKit for the descriptors of the drawn representative, retaining
   // the group separately. The drawing and its export graph stay intact.
   if (groupId) for (const a of g.atoms) delete a.mdlRelative;
@@ -162,7 +213,7 @@ export function namingInput(doc, frag, opts = {}) {
   // name would silently leave it out
   const centre = new Set(st.atoms.map(([i]) => i));
   const multi = new Set();
-  for (const b of g.bonds) if (b.order >= 2) { multi.add(b.a); multi.add(b.b); }
+  for (const b of g.bonds) if (b.order === 2 || b.order === 3) { multi.add(b.a); multi.add(b.b); }
   if (g.bonds.some((b) => (b.stereo === 'wedge' || b.stereo === 'hashw') && !centre.has(b.a) && multi.has(b.a))) return { reason: '含画在双键或芳环原子上的楔形键（如联芳基的轴手性），这类立体信息本阶段无法表示，不命名' };
   const units0 = unitCount(doc, g, st);
   if (units0 == null) return { reason: 'RDKit 无法读取这个结构的立体信息' };
@@ -183,12 +234,14 @@ export function namingInput(doc, frag, opts = {}) {
     if (!first || !second || first === second) return { reason: groupReason };
   }
   return {
+    ...(opts.biochemical ? { smiles: RDK.canonicalSmiles(mb) } : {}),
     input: {
       atoms: g.atoms.map((a) => ({ el: a.el, h: a.h || 0, charge: a.charge || 0, iso: a.iso || 0, rad: a.rad || 0, origin: { docId: a.docId ?? null } })),
       bonds: g.bonds.map((b) => ({ a: b.a, b: b.b, order: b.order })),
       cip: { atoms: st.atoms, bonds: st.bonds },
       unknownStereo: g.bonds.some((b) => b.stereo === 'wavy' || b.stereo === 'either'),
       stereoUnits: units,
+      ...(ptGeometry ? { squarePlanar: ptGeometry } : {}),
       ...(groupId ? { relativeConfiguration: true } : {}),
     },
   };
@@ -337,10 +390,10 @@ export class Namer {
     return this.request({ input, lang });
   }
 
-  nameGroup(doc, group, lang) {
+  nameGroup(doc, group, lang, { biochemical = false } = {}) {
     const began = Date.now(), prepared = namingSnapshot(doc, group);
     if (!prepared.snapshot) return Promise.resolve({ ok: false, reason: prepared.reason });
-    return this.request({ ...prepared, lang, prepare: true }, began);
+    return this.request({ ...prepared, lang, prepare: true, biochemical }, began);
   }
 
   request(payload, began = Date.now()) {

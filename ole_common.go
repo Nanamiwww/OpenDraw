@@ -8,6 +8,7 @@ package main
 // registry entries.
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
@@ -311,8 +312,7 @@ func decodeDrawing(doc, emf64 string) ([]byte, []byte, error) {
 	if doc != "" && !json.Valid([]byte(doc)) {
 		return nil, nil, errors.New("结构数据不是有效的 JSON")
 	}
-	// The 32 MiB storage contract applies to the actual envelope, including
-	// JSON HTML escaping, rather than only to the unwrapped document.
+	// The limit includes the envelope header and closing brace.
 	if _, err := makeEnvelope([]byte(doc)); err != nil {
 		return nil, nil, err
 	}
@@ -338,6 +338,12 @@ type oleEnvelope struct {
 	Doc     json.RawMessage `json:"doc"`
 }
 
+func envelopePrefix(version string) []byte {
+	v, _ := json.Marshal(version) // JSON string encoding always succeeds.
+	prefix := append([]byte(`{"app":"OpenDraw","version":`), v...)
+	return append(prefix, `,"doc":`...)
+}
+
 func makeEnvelope(doc []byte) ([]byte, error) {
 	if len(doc) > oleMaxDoc {
 		return nil, errors.New("绘图太大")
@@ -348,14 +354,17 @@ func makeEnvelope(doc []byte) ([]byte, error) {
 	if !json.Valid(doc) {
 		return nil, errors.New("结构数据不是有效的 JSON")
 	}
-	b, err := json.Marshal(oleEnvelope{App: "OpenDraw", Version: AppVersion, Doc: doc})
-	if err != nil {
-		return nil, err
-	}
-	if len(b) > oleMaxDoc {
+	// RawMessage passed through json.Marshal would compact the drawing and
+	// HTML-escape its SMILES arrows, ampersands, and label text. This is a
+	// JSON storage stream: keep the complete validated drawing verbatim.
+	prefix := envelopePrefix(AppVersion)
+	if len(doc) > oleMaxDoc-len(prefix)-1 {
 		return nil, errors.New("绘图封装后太大")
 	}
-	return b, nil
+	b := make([]byte, 0, len(prefix)+len(doc)+1)
+	b = append(b, prefix...)
+	b = append(b, doc...)
+	return append(b, '}'), nil
 }
 
 // readEnvelope returns the drawing stored in an object (nil for an empty one).
@@ -369,6 +378,16 @@ func readEnvelope(b []byte) ([]byte, error) {
 	}
 	if len(e.Doc) == 0 || string(e.Doc) == "null" {
 		return nil, nil
+	}
+	// Unmarshal's RawMessage drops whitespace around the JSON value. For
+	// our own envelope layout recover it, including across product versions.
+	// Other valid envelopes can order or space their members independently.
+	body := bytes.TrimSpace(b)
+	if e.App == "OpenDraw" && len(body) > 0 {
+		if raw, ok := bytes.CutPrefix(body[:len(body)-1], envelopePrefix(e.Version)); ok &&
+			len(raw) != len(e.Doc) && bytes.Equal(bytes.TrimSpace(raw), e.Doc) {
+			return bytes.Clone(raw), nil
+		}
 	}
 	return e.Doc, nil
 }

@@ -53,6 +53,7 @@ func runWails(app *App, embedded bool) error {
 		Bind:             []interface{}{app},
 		DragAndDrop:      &options.DragAndDrop{EnableFileDrop: true, DisableWebViewDrop: true},
 		Windows: &windows.Options{
+			DLLSearchPaths:       windows.DLLSearchDefaultDirs,
 			IsZoomControlEnabled: false,
 			DisablePinchZoom:     true,
 			WebviewUserDataPath:  dataDir,

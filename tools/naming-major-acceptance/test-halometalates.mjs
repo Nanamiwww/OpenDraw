@@ -62,7 +62,7 @@ for (const version of ['V2000', 'V3000']) {
   }
 }
 
-for (const s of ['[K+].Cl[Zn-2](Cl)(Cl)Cl', '[K+].Cl[Al-](Br)(Cl)Cl', '[K+].[35Cl][Al-](Cl)(Cl)Cl',
+for (const s of ['[K+].Cl[Zn-2](Cl)(Cl)Cl', '[K+].[35Cl][Al-](Cl)(Cl)Cl',
   '[K+].Cl[Ga-](Cl)(Cl)Cl', '[Cu+].[Cl-].[Cl-]', '[Ag+].[Cl-].[Cl-]']) {
   for (const lang of ['en','zh']) assert.equal(rt.name(s, lang).ok, false, s);
 }
@@ -77,6 +77,7 @@ const wedge = fromMol(smilesToMol('Cl[Ag-]Cl'));
 [...wedge.bonds.values()][0].stereo = 'wedge';
 wedge.touch();
 assert.match(namingInputGroup(wedge, namingGroups(wedge, [...wedge.atoms.keys()])[0]).reason, /几何构型/);
-assert.throws(() => rt.input('CC#N->[Cu+](<-N#CC)(<-N#CC)<-N#CC.F[B-](F)(F)F'), /配位键/);
+assert.equal(rt.name('CC#N->[Cu+](<-N#CC)(<-N#CC)<-N#CC.F[B-](F)(F)F', 'en').name,
+  'tetrakis(acetonitrile)copper(I) tetrafluoroborate');
 assert.throws(() => rt.input('Cl[Zn@SP1-2](Cl)(Cl)Cl'), /完整保留/);
 console.log(`Homoleptic halometalates: ${named} structures, native/MOL/SDF/worker snapshot round trips and boundaries passed`);

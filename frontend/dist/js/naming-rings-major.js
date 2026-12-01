@@ -140,6 +140,12 @@ export function shortBridgedFused(sys,ctx){
  const best=candidates[0],same=candidates.filter(c=>c.T.en===best.T.en&&cmpArr(c.ends,best.ends)===0),n=best.bridge.length;
  const bridgeKey=c=>c.bridge.slice().sort((a,b)=>a-b).join(',');
  if(new Set(same.map(bridgeKey)).size!==1)return {refuse:'该短桥稠环有多个同级桥分解，编号组合暂不支持'};
+ // A heteroatom introduced by a bridge prefix is not part of the fused
+ // parent. The parent isotope renderer cannot scope its descriptor here.
+ if(best.bridge.some(a=>ctx.el(a)!=='C'&&ctx.at[a].iso)){
+  if(!ctx.legacyIsotopeProof)return {refuse:'该短桥的杂原子带有同位素标记，暂不能确定其桥前缀的同位素写法'};
+  ctx.legacyIsotopeProof.affected=true;
+ }
  const pattern=best.bridgeOrder.map(ctx.el).join(''),hetero=/[NOS]/.test(pattern);
  // CCS2017 3.5.5.2(3), printed87-88: composite bridges are enclosed
  // substituent names and do not carry the simple-bridge suffix 桥.

@@ -23,6 +23,7 @@ const WARN = '#d4540f';
 
 export const BOND_TOOLS = {
   single: { order: 1, stereo: '' }, double: { order: 2, stereo: '' }, triple: { order: 3, stereo: '' },
+  dative: { order: 9, stereo: '' },
   wedge: { order: 1, stereo: 'wedge' }, hashw: { order: 1, stereo: 'hashw' }, hash: { order: 1, stereo: 'hash' },
   wavy: { order: 1, stereo: 'wavy' }, bold: { order: 1, stereo: 'bold' }, dash: { order: 1, stereo: 'dash' },
   either: { order: 2, stereo: 'either' }, // a double bond of unknown cis / trans (crossed)
@@ -538,6 +539,10 @@ export class Editor {
     const off = (q, k) => ({ x: q.x + nx * k, y: q.y + ny * k });
     const at = (s) => ({ x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s });
     const pts = (list) => list.map((q) => `${q.x},${q.y}`).join(' ');
+    if (bd.order === 9) {
+      const head = Math.min(bd.bl * 0.23, L * 0.4), back = at(1 - head / L);
+      return line(a, b) + line(off(back, head * 0.42), b) + line(off(back, -head * 0.42), b);
+    }
     // (filled shapes at least a few screen pixels wide, as the lines are)
     const half = Math.max(bd.bold / 2, 2.2 / this.zpx);
     const st = bd.stereo || '';
@@ -830,6 +835,13 @@ export class Editor {
     const cx = (bb.x1 + bb.x2) / 2, cy = (bb.y1 + bb.y2) / 2;
     this.begin();
     this.transformSelection((p) => (axis === 'h' ? { x: 2 * cx - p.x, y: p.y } : { x: p.x, y: 2 * cy - p.y }));
+    for (const id of this.sel.arrows) {
+      const arrow = this.doc.arrows.get(id);
+      if (arrow && (arrow.kind === 'curved' || arrow.kind === 'fishhook')) {
+        if (arrow.curv) arrow.curv = -arrow.curv;
+        else if (arrow.kind === 'fishhook') arrow.flatHeadRight = !arrow.flatHeadRight;
+      }
+    }
     // flipping in 2D inverts stereo meaning of wedges: keep configuration by swapping wedge/hash
     const inSel = this.selectedAtomIds();
     for (const bid of this.doc.bonds.keys()) {
@@ -940,6 +952,10 @@ export class Editor {
         else if (pl.side === 1) b.dbl = 'right';
         else b.dbl = 'center';
       }
+    } else if (variant === 'dative') {
+      const A = doc.atoms.get(b.a), B = doc.atoms.get(b.b);
+      if (b.order === 9 || (clickP && v.dist(clickP, B) < v.dist(clickP, A))) [b.a, b.b] = [b.b, b.a];
+      b.order = 9; b.stereo = ''; b.dbl = 'auto';
     } else if (variant === 'triple') {
       b.order = 3; b.stereo = ''; b.dbl = 'auto';
     } else {
@@ -982,7 +998,9 @@ export class Editor {
     s.addEventListener('pointerdown', (e) => this.onDown(e));
     s.addEventListener('pointermove', (e) => this.onMove(e));
     s.addEventListener('pointerup', (e) => this.onUp(e));
-    s.addEventListener('pointercancel', () => this.cancelDrag());
+    const cancelPointer = (e) => { if (this.drag?.pointerId === e.pointerId) this.cancelDrag(); };
+    s.addEventListener('pointercancel', cancelPointer);
+    s.addEventListener('lostpointercapture', cancelPointer);
     s.addEventListener('pointerleave', () => { if (!this.drag) { this.setHover(null); this.preview = null; this.mouseDoc = null; this.renderOverlay(); } });
     s.addEventListener('dblclick', (e) => this.onDblClick(e));
     s.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
@@ -1012,13 +1030,14 @@ export class Editor {
   }
 
   onDown(e) {
+    if (this.drag || e.isPrimary === false) return;
     if (this.editing) this.finishEditing(true);
     this.svg.focus({ preventScroll: true });
     const p = this.eventDoc(e);
     const r = this.svg.getBoundingClientRect();
     const sp = { x: e.clientX - r.left, y: e.clientY - r.top };
     if (e.button === 1 || (e.button === 0 && this.spaceDown)) {
-      this.drag = { kind: 'pan', start: sp, pan0: { ...this.pan } };
+      this.drag = { pointerId: e.pointerId, kind: 'pan', start: sp, pan0: { ...this.pan } };
       this.svg.setPointerCapture(e.pointerId);
       this.svg.classList.add('panning');
       return;
@@ -1026,36 +1045,35 @@ export class Editor {
     if (e.button !== 0) return;
     const hit = this.hitTest(p);
     const lc = this.lastAtomClick;
-    if (lc && hit?.type === 'atom' && hit.id === lc.id && performance.now() - lc.t < 450 && Math.hypot(sp.x - lc.sp.x, sp.y - lc.sp.y) < 6) {
+    if (lc && lc.doc === this.doc && hit?.type === 'atom' && hit.id === lc.id && performance.now() - lc.t < 450 && Math.hypot(sp.x - lc.sp.x, sp.y - lc.sp.y) < 6) {
       // second click of a double-click: revert what the first click added (only if
       // it really changed something), then edit the label
       this.lastAtomClick = null;
-      if (lc.changed && this.doc.version === lc.version && this.history.canUndo()) this.history.undo();
+      if (lc.before && this.doc.version === lc.version && this.history.lastMark() === lc.mark) this.history.revertClick(lc.before);
       this.suppressDbl = true;
       // open the editor after this press is fully handled, or the press's own
       // focus change would immediately blur (and close) it
       e.preventDefault();
       const id = hit.id;
-      setTimeout(() => { if (this.doc.atoms.has(id)) this.editAtomLabel(id); }, 0);
+      const owner = this.doc;
+      setTimeout(() => { if (this.doc === owner && this.doc.atoms.has(id)) this.editAtomLabel(id); }, 0);
       return;
     }
     this.lastAtomClick = null;
     this.svg.setPointerCapture(e.pointerId);
-    const base = { start: p, startScreen: sp, moved: false, hit, shift: e.shiftKey, alt: e.altKey, ctrl: e.ctrlKey };
+    const base = { pointerId: e.pointerId, start: p, startScreen: sp, moved: false, hit, shift: e.shiftKey, alt: e.altKey, ctrl: e.ctrlKey };
     const t = this.tool;
 
     if (t.kind === 'select') {
       if (this.rotHandle && Math.hypot(sp.x - this.rotHandle.x, sp.y - this.rotHandle.y) < 10) {
         const bb = this.selectionBox();
         const c = { x: (bb.x1 + bb.x2) / 2, y: (bb.y1 + bb.y2) / 2 };
-        this.begin();
         this.drag = { ...base, kind: 'rotate', center: c, a0: Math.atan2(p.y - c.y, p.x - c.x), orig: this.captureSelection() };
         return;
       }
       const ah = this.arrowHandleAt(p);
-      if (ah) { this.begin(); this.drag = { ...base, kind: 'arrowHandle', ...ah }; return; }
+      if (ah) { this.drag = { ...base, kind: 'arrowHandle', ...ah }; return; }
       if (hit && this.isSelected(hit)) {
-        this.begin();
         this.drag = { ...base, kind: 'moveSel', orig: this.captureSelection() };
         return;
       }
@@ -1063,13 +1081,11 @@ export class Editor {
         if (e.shiftKey) { this.toggleSelect(hit); this.drag = { ...base, kind: 'none' }; return; }
         if (hit.type === 'atom') {
           this.clearSelection(false); this.sel.atoms.add(hit.id); this.selectionChanged();
-          this.begin();
           this.drag = { ...base, kind: 'moveAtom', id: hit.id, orig: { x: this.doc.atoms.get(hit.id).x, y: this.doc.atoms.get(hit.id).y } };
           return;
         }
         if (hit.type === 'bond') {
           // dragging a bond moves its whole structure; a click selects the bond
-          this.begin();
           const b = this.doc.bonds.get(hit.id);
           const frag = this.doc.fragmentOf(b.a);
           this.drag = { ...base, kind: 'moveFrag', bond: hit.id, frag, orig: new Map(frag.map((id) => [id, { x: this.doc.atoms.get(id).x, y: this.doc.atoms.get(id).y }])) };
@@ -1079,14 +1095,12 @@ export class Editor {
         if (hit.type === 'text') this.sel.texts.add(hit.id);
         if (hit.type === 'arrow') this.sel.arrows.add(hit.id);
         this.selectionChanged();
-        this.begin();
         this.drag = { ...base, kind: 'moveSel', orig: this.captureSelection() };
         return;
       }
       // the frame drawn round a selection, inside and on its edge, moves it
       // (a click there without moving still clears the selection)
       if (!e.shiftKey && this.inSelectionFrame(sp)) {
-        this.begin();
         this.drag = { ...base, kind: 'moveSel', fromFrame: true, orig: this.captureSelection() };
         return;
       }
@@ -1133,7 +1147,7 @@ export class Editor {
     }
     if (t.kind === 'arrow') {
       const ah = this.arrowHandleAt(p);
-      if (ah) { this.begin(); this.drag = { ...base, kind: 'arrowHandle', ...ah }; return; }
+      if (ah) { this.drag = { ...base, kind: 'arrowHandle', ...ah }; return; }
       this.drag = { ...base, kind: 'arrowDraw' };
       return;
     }
@@ -1174,10 +1188,11 @@ export class Editor {
       const a = fn({ x: p.x1, y: p.y1 }), b = fn({ x: p.x2, y: p.y2 });
       r.x1 = a.x; r.y1 = a.y; r.x2 = b.x; r.y2 = b.y;
     }
-    doc.touch();
+    doc.touchGeometry();
   }
 
   onMove(e) {
+    if (e.isPrimary === false || (this.drag && e.pointerId !== this.drag.pointerId)) return;
     const p = this.eventDoc(e);
     this.mouseDoc = p;
     const d = this.drag;
@@ -1195,7 +1210,10 @@ export class Editor {
     }
     const r = this.svg.getBoundingClientRect();
     const sp = { x: e.clientX - r.left, y: e.clientY - r.top };
-    if (!d.moved && Math.hypot(sp.x - d.startScreen?.x, sp.y - d.startScreen?.y) > 3) d.moved = true;
+    if (!d.moved && Math.hypot(sp.x - d.startScreen?.x, sp.y - d.startScreen?.y) > 3) {
+      d.moved = true;
+      if (['rotate', 'arrowHandle', 'moveSel', 'moveAtom', 'moveFrag'].includes(d.kind)) this.begin();
+    }
     if (d.kind === 'pan') {
       this.pan.x = d.pan0.x + (sp.x - d.start.x);
       this.pan.y = d.pan0.y + (sp.y - d.start.y);
@@ -1209,24 +1227,24 @@ export class Editor {
       case 'moveSel': {
         const dx = p.x - d.start.x, dy = p.y - d.start.y;
         this.restoreMove(d.orig, (q) => ({ x: q.x + dx, y: q.y + dy }));
-        this.render();
+        this.requestRender();
         break;
       }
       case 'moveAtom': {
         const a = doc.atoms.get(d.id);
         a.x = d.orig.x + p.x - d.start.x; a.y = d.orig.y + p.y - d.start.y;
-        doc.touch();
+        doc.touchGeometry();
         const hit = this.hitTest(a, { atomsOnly: true, excludeAtoms: new Set([d.id]) });
         d.mergeTarget = hit && !doc.bondBetween(d.id, hit.id) ? hit.id : null;
         this.preview = d.mergeTarget ? { target: doc.atoms.get(d.mergeTarget) } : null;
-        this.render();
+        this.requestRender();
         break;
       }
       case 'moveFrag': {
         const dx = p.x - d.start.x, dy = p.y - d.start.y;
         for (const [id, q] of d.orig) { const a = doc.atoms.get(id); a.x = q.x + dx; a.y = q.y + dy; }
-        doc.touch();
-        this.render();
+        doc.touchGeometry();
+        this.requestRender();
         break;
       }
       case 'rotate': {
@@ -1234,7 +1252,7 @@ export class Editor {
         if (!e.altKey) ang = snapAngle(ang, 15);
         this.restoreMove(d.orig, (q) => v.rotAround(q, d.center, ang));
         this.preview = { label: { at: { x: d.center.x, y: d.center.y }, text: `${Math.round(normAngle(ang) / DEG)}°` } };
-        this.render();
+        this.requestRender();
         break;
       }
       case 'arrowHandle': {
@@ -1247,9 +1265,10 @@ export class Editor {
           const L = Math.hypot(r.x2 - r.x1, r.y2 - r.y1) || 1;
           const n = { x: -(r.y2 - r.y1) / L, y: (r.x2 - r.x1) / L };
           r.curv = clamp((2 * ((p.x - mid.x) * n.x + (p.y - mid.y) * n.y)) / L, -1.5, 1.5);
+          if (r.curv) delete r.flatHeadRight;
         }
-        doc.touch();
-        this.render();
+        doc.touchGeometry();
+        this.requestRender();
         break;
       }
       case 'rubber': {
@@ -1307,10 +1326,10 @@ export class Editor {
 
   onUp(e) {
     const d = this.drag;
+    if (!d || e.pointerId !== d.pointerId) return;
     this.drag = null;
     try { this.svg.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
     this.svg.classList.remove('panning');
-    if (!d) return;
     const p = this.eventDoc(e);
     const doc = this.doc;
     switch (d.kind) {
@@ -1388,16 +1407,20 @@ export class Editor {
         if (b) { this.begin(); this.modifyBond(b, d.start); this.commit(); }
         break;
       }
-      case 'bondDraw': {
-        const v0 = doc.version;
-        this.finishBondDraw(d, p, e);
-        if (!d.moved && d.from != null) this.lastAtomClick = { id: d.from, t: performance.now(), sp: d.startScreen, version: doc.version, changed: doc.version !== v0 };
-        break;
-      }
+      case 'bondDraw':
       case 'chain': {
-        const v0 = doc.version;
-        this.finishChain(d, p);
-        if (!d.moved && d.from != null) this.lastAtomClick = { id: d.from, t: performance.now(), sp: d.startScreen, version: doc.version, changed: doc.version !== v0 };
+        const click = !d.moved && d.from != null;
+        const before = click ? this.history.clickCheckpoint() : null;
+        const oldMark = this.history.lastMark();
+        if (d.kind === 'chain') this.finishChain(d, p);
+        else this.finishBondDraw(d, p, e);
+        if (click) {
+          const mark = this.history.lastMark();
+          const last = { id: d.from, t: performance.now(), sp: d.startScreen, doc, version: doc.version, mark,
+            before: oldMark !== mark ? before : null };
+          this.lastAtomClick = last;
+          setTimeout(() => { if (this.lastAtomClick === last) this.lastAtomClick = null; }, 450);
+        }
         break;
       }
       case 'tpl':
@@ -1421,8 +1444,9 @@ export class Editor {
 
   cancelDrag() {
     if (!this.drag) return;
-    const k = this.drag.kind;
+    const { kind: k, pointerId } = this.drag;
     this.drag = null;
+    if (this.svg.hasPointerCapture?.(pointerId)) this.svg.releasePointerCapture(pointerId);
     this.preview = null;
     if (['moveSel', 'moveAtom', 'moveFrag', 'rotate', 'arrowHandle', 'erase'].includes(k)) this.history.cancel();
     this.svg.classList.remove('panning');

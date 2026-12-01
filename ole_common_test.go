@@ -5,6 +5,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
@@ -103,6 +104,31 @@ func TestEnvelope(t *testing.T) {
 	}
 	if _, err := readEnvelope([]byte(`not json`)); err == nil {
 		t.Fatal("unreadable stream accepted")
+	}
+}
+
+func TestEnvelopePreservesDrawingBytes(t *testing.T) {
+	drawings := []string{
+		`{"smi":"N->[Zn+2](<-N)(<-N)<-O","text":"A & B"}`,
+		" \n{ \"a\": \"x<y\", \"b\": 1.00, \"c\": \"\u2028\u2029\" }\t\r\n",
+		`{"literal":"<","escaped":"\u003c","nested":{"doc":"x"},"backslash":"\\u003c"}`,
+	}
+	for _, input := range drawings {
+		doc := []byte(input)
+		env, err := makeEnvelope(doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		back, err := readEnvelope(env)
+		if err != nil || !bytes.Equal(back, doc) {
+			t.Fatalf("original JSON bytes did not survive: got %q, err %v", back, err)
+		}
+	}
+	// A host or an older build may use another field order or add members.
+	legacy := []byte(`{"doc":{"smi":"N-\u003e[Ag+]"},"extra":{},"version":"1.0.39","app":"OpenDraw"}`)
+	got, err := readEnvelope(legacy)
+	if err != nil || string(got) != `{"smi":"N-\u003e[Ag+]"}` {
+		t.Fatalf("legacy envelope changed: %q, %v", got, err)
 	}
 }
 

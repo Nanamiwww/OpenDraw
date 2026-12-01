@@ -3,7 +3,9 @@
 import { Doc, History, docBounds, FORMAT, MAX_RECORDS, MAX_KEY, MAX_VALUE, MAX_FIELDS, CHECK_KINDS, mergeRecordData } from './model.js';
 import { Editor, BOND_TOOLS } from './editor.js';
 import { UI } from './ui.js';
-import { isSolvateField } from './solvate.js';
+import { isSolvateField, recordSolvate, conflictingSolvateRecord } from './solvate.js';
+import { isPtGeometryField, isGeometryCentre, ptGeometryAt } from './pt-geometry.js';
+import { isDeclarationField, declaredScopes, declarationSignature, declarationExportReason } from './record-declarations.js';
 import { backend } from './backend.js';
 import * as RDK from './rdkit.js';
 import { presetById, makeStyle, matchPreset, PRESETS } from './styles.js';
@@ -117,6 +119,7 @@ export class App {
     // (also after RDKit had to be loaded again: see rdkit.js)
     RDK.onRDKitReady(() => {
       this.backfillIdentity();
+      this.computeStereo();
       // Some old-name rule checks require RDKit. A file opened before it
       // was ready must show its updated status without a canvas gesture.
       this.editor.requestRender();
@@ -174,7 +177,7 @@ export class App {
     if (!fromHistory) { trackRecords(doc); this.docEpoch = (this.docEpoch || 0) + 1; } // (undo and redo keep the epoch)
     this.doc = doc;
     if (!fromHistory) this._wedges = { epoch: this.docEpoch, n: wedgeCount(doc) }; // (see stereoHintOnce)
-    if (!fromHistory) this.backfillIdentity();
+    if (!fromHistory) { this.backfillIdentity(); this.computeStereo(); }
     this.editor.clearSelection(false);
     this.editor.hover = null;
     this.editor.requestRender();
@@ -195,10 +198,12 @@ export class App {
   onDocChanged(kind) {
     this.editSeq++;
     this.tabs.active.recoveryClosed = false;
-    this.setDirty(true);
+    this.dirty = this.history.savedMark !== this.history.position();
+    this.updateTitle();
     this.stereoLabels = null;
     this.refreshInfo();
-    this.autosave();
+    if (this.dirty) this.autosave();
+    else { this.autosave.cancel?.(); this.dropSessionRecovery(); }
     if (this.embedLive()) this.embedSyncSoon();
     this.ui.onDocChanged();
     this.noteRecordMix(kind === 'edit');
@@ -257,6 +262,7 @@ export class App {
   }
 
   setDirty(d) {
+    this.history.savedMark = d ? null : this.history.position();
     this.dirty = d;
     this.updateTitle();
   }
@@ -308,7 +314,7 @@ export class App {
 
   writeAutosave(owner = this.tabs.active) {
     const doc = owner.doc, session = owner.recSession, name = owner.fileName;
-    if (!owner.dirty || owner.recoveryClosed || doc.isEmpty()) return Promise.resolve();
+    if (!owner.dirty || owner.recoveryClosed) return Promise.resolve();
     const json = JSON.stringify(doc.toJSON()), counts = { atoms: doc.atoms.size, texts: doc.texts.size, arrows: doc.arrows.size };
     return this.recTask(async () => {
       const now = Date.now();
@@ -380,6 +386,9 @@ export class App {
     owner.recCur = null;
     return this.recTask(async () => {
       for (const m of await recoveryStore.list()) if (m.session === session) await recoveryStore.remove(m.id);
+      // A write already in the queue may have installed its metadata before
+      // this removal. Later writes in the same session must start a new copy.
+      if (owner.recSession === session) owner.recCur = null;
     });
   }
 
@@ -1142,10 +1151,17 @@ export class App {
     const data = JSON.stringify(this.doc.toJSON());
     const owner = this.tabs.active, session = owner.recSession;
     const state = this.documentState(), request = ++owner.fileSaveRequest;
+    const savedMark = owner.history.pending ? null : owner.history.position();
+    let pending;
     try {
-      const saved = await this.queueFileSave({ documentSave: true, title: '保存', defaultName: defaultName || owner.fileName + '.chemdoc', filters: this.fileFilters('save'), data, path });
+      pending = this.queueFileSave({ documentSave: true, title: '保存', defaultName: defaultName || owner.fileName + '.chemdoc', filters: this.fileFilters('save'), data, path });
+      owner.pendingFileSave = pending;
+      const saved = await pending;
       if (!saved) return false;
-      if (this.tabs.owns(owner) && owner.recSession === session && request === owner.fileSaveRequest) {
+      // A later request may still fail or be canceled. Only a newer
+      // successful receipt can supersede this one for the same tab.
+      if (this.tabs.owns(owner) && owner.recSession === session && request > (owner.lastAppliedSave || 0)) {
+        owner.lastAppliedSave = request;
         if (backend.desktop) {
           owner.filePath = saved;
           // After Save As, this tab owns the new file, not the old source.
@@ -1153,9 +1169,18 @@ export class App {
         }
         owner.fileName = saved.split(/[\\/]/).pop().replace(/\.chemdoc$/i, '');
         if (this.tabs.active === owner && !this.ui.modal) this.commitInput();
-        if (owner.doc === state.doc && owner.editSeq === state.seq && owner.doc.version === state.version && !(this.tabs.active === owner && this.editor.editing)) {
+        owner.history.savedMark = savedMark;
+        const sameState = owner.doc === state.doc && owner.editSeq === state.seq && owner.doc.version === state.version;
+        const revisited = savedMark !== null && owner.editSeq !== state.seq && owner.history.position() === savedMark && !owner.history.pending;
+        if ((sameState || revisited) && !(this.tabs.active === owner && this.editor.editing)) {
           owner.dirty = false;
           this.dropSessionRecovery(owner);
+        } else {
+          owner.dirty = true;
+          // An undo to the old saved mark can already have removed the copy.
+          // The disk now holds the submitted state. Back up the owner's
+          // current drawing even if a different tab is being edited.
+          this.writeAutosave(owner);
         }
         this.updateTitle();
       }
@@ -1163,6 +1188,7 @@ export class App {
       this.ui.toast(`已保存：${saved}`, 'ok');
       return true;
     } catch (e) { this.ui.toast('保存失败：' + (e.message || e), 'err'); return false; }
+    finally { if (owner.pendingFileSave === pending) owner.pendingFileSave = null; }
   }
 
   rememberRecent(path) {
@@ -1289,6 +1315,11 @@ export class App {
   }
 
   // ------------------------------------------------------------ clipboard
+  extractForCopy(only) {
+    try { return this.doc.extract({ atoms: [...only.atoms], texts: [...only.texts], arrows: [...only.arrows] }); }
+    catch (e) { this.ui.toast(e.message || '选区无法完整复制', 'err'); return null; }
+  }
+
   async copy(cut = false) {
     this.commitInput();
     const ed = this.editor;
@@ -1309,16 +1340,14 @@ export class App {
     only = await this.staleNamesCheck(only, cut ? '剪切' : '复制');
     if (!only || !this.outputCurrent(state)) return false;
     if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('除去过期的名称后没有可复制的内容', 'info'); return false; }
-    // (a cut leaves the names it did not take on the canvas)
-    if (cut && only.omitted?.length) { for (const id of only.omitted) ed.sel.texts.delete(id); ed.selectionChanged(); }
     // what a cut deletes once the clipboard has it: this document, as it is
     // now, and exactly this selection (the picture and the clipboard take a
     // while; another document, a change or another selection meanwhile, and
     // nothing is deleted)
     const doc = this.doc, v0 = doc.version, s0 = selectionKey(ed), epoch = this.docEpoch;
-    const frag = this.doc.extract({ atoms: [...only.atoms], texts: [...only.texts], arrows: [...only.arrows] });
+    const frag = this.extractForCopy(only);
+    if (!frag) return false;
     const fragJson = JSON.stringify(frag);
-    this.clipFragment = fragJson;
     const mono = !this.doc.settings.atomColors;
     let png = null, emf = null;
     try { emf = makeEmf(this.doc, only, { mono }); } catch { /* ignore */ }
@@ -1337,7 +1366,11 @@ export class App {
       return true;
     }
     this.ui.toast(cut && all ? '没有选中内容：已复制整个画布，没有删除' : cut ? '已剪切' : all ? '已复制整个画布（可直接粘贴到 Word / PPT）' : '已复制（可直接粘贴到 Word / PPT）', cut && all ? 'info' : 'ok');
-    if (cut && !all) ed.deleteSelection();
+    if (cut && !all) {
+      // Names deliberately left out of the clipboard stay on the canvas.
+      for (const id of only.omitted || []) ed.sel.texts.delete(id);
+      ed.deleteSelection();
+    }
     return true;
   }
 
@@ -1371,7 +1404,8 @@ export class App {
     if (!only || !this.outputCurrent(state)) return false;
     if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('除去过期的名称后没有可复制的内容', 'info'); return false; }
     if (!(await this.confirmStereoOutput(only, state)) || !this.outputCurrent(state)) return false;
-    const frag = this.doc.extract({ atoms: [...only.atoms], texts: [...only.texts], arrows: [...only.arrows] });
+    const frag = this.extractForCopy(only);
+    if (!frag) return false;
     const fragJson = JSON.stringify(frag);
     const objDoc = { ...frag, format: FORMAT, settings: { ...this.doc.settings } };
     let emf = null;
@@ -1382,7 +1416,6 @@ export class App {
       this.ui.toast('复制失败：' + (e.message || e), 'err');
       return false;
     }
-    this.clipFragment = fragJson;
     // copied; a double-click is promised only as far as a check found out
     // (the registry may name this program while Windows starts another one)
     if (registered) await this.ui.confirmOle({ copied: true });
@@ -1397,14 +1430,15 @@ export class App {
     if (!only.atoms.size) { this.ui.toast('没有结构可复制', 'err'); return; }
     if (['smiles', 'mol', 'inchi', 'inchikey'].includes(kind) && (!(await this.confirmStereoOutput(only, state)) || !this.outputCurrent(state))) return;
     let text = '';
-    if (kind === 'smiles') {
-      try { text = makeSmiles(this.doc, only); }
+    if (kind === 'smiles' || kind === 'mol') {
+      try { text = kind === 'smiles' ? makeSmiles(this.doc, only) : makeMol(this.doc, only); }
       catch (e) { this.ui.toast(e.message, 'err'); return; }
     }
-    else if (kind === 'mol') text = makeMol(this.doc, only);
     else if (kind === 'inchi' || kind === 'inchikey') {
       const id = identifiers(this.doc, [...only.atoms]);
       text = kind === 'inchi' ? id?.inchi : id?.key;
+      if (id?.squarePlanar) { this.ui.toast('标准 InChI 无法保留该顺反配位几何', 'err'); return; }
+      if (id?.coordination) { this.ui.toast('标准 InChI 会拆分金属配位键。请使用有向 SMILES 或 V3000。', 'err'); return; }
       if (id?.relativeStereo) { this.ui.toast('结构含相对或不确定构型，无法给出唯一的标准 InChI', 'err'); return; }
       if (!text) { this.ui.toast(id?.large ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），RDKit 不处理，没有 InChI` : '需要 RDKit 且结构中不能含未定义基团', 'err'); return; }
     } else if (kind === 'svg') {
@@ -1412,7 +1446,8 @@ export class App {
       if (!o || !this.outputCurrent(state)) return;
       text = makeSvg(this.doc, o, { mono: !this.doc.settings.atomColors });
     }
-    await backend.copyText(text);
+    try { await backend.copyText(text); }
+    catch (err) { this.ui.toast('复制失败：' + (err?.message || err), 'err'); return; }
     this.ui.toast({ smiles: '已复制 SMILES', mol: '已复制 MOL', inchi: '已复制 InChI', inchikey: '已复制 InChIKey', svg: '已复制 SVG 代码' }[kind], 'ok');
     if (kind === 'mol' && this.documentCurrent(state)) {
       const lost = styleLossText(molStyleLosses(this.doc, only));
@@ -1436,8 +1471,14 @@ export class App {
     const rec = doc.records.get(recId);
     if (!rec) return;
     const atoms = doc.recordAtoms(recId);
+    if (declaredScopes(doc,atoms).length) { this.ui.toast(declarationExportReason, 'err'); return; }
+    if (recordSolvate(rec) || conflictingSolvateRecord(doc, atoms)) {
+      this.ui.toast('按 SMILES 查询不能保留记录的结晶溶剂关系。请使用结构菜单生成该记录的名称。', 'err');
+      return;
+    }
     if (!RDK.rdkitReady()) { this.ui.toast('按结构查询需要化学引擎 RDKit（仍在加载或加载失败）', 'err'); return; }
     const id = identifiers(doc, atoms, { lite: true });
+    if (id?.squarePlanar) { this.ui.toast('当前查询无法保留该顺反配位几何', 'err'); return; }
     if (id?.relativeStereo) { this.ui.toast('结构含相对或不确定构型，无法按唯一立体异构体查询', 'err'); return; }
     if (!id?.rdkitOk || !id.smiles) { this.ui.toast(id?.large ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），不能按结构查询` : 'RDKit 无法解析这个结构，不能按结构查询', 'err'); return; }
     const version = doc.version;
@@ -1489,7 +1530,11 @@ export class App {
   async paste() {
     const epoch = this.docEpoch;
     let r;
-    try { r = await backend.paste(); } catch { r = { fragment: this.clipFragment, text: null }; }
+    try { r = await backend.paste(); }
+    catch (e) {
+      if (this.docEpoch === epoch && !this.ui.editLocked) this.ui.toast('读取剪贴板失败：' + (e.message || e), 'err');
+      return;
+    }
     if (this.ui.editLocked) return; // the window started closing meanwhile
     // (another document meanwhile – new, opened: the paste was for the other
     // one; an undo or redo keeps the document and goes on)
@@ -1556,7 +1601,8 @@ export class App {
     this.editor.finishEditing(true);
     if (!this.editor.hasSelection()) return;
     const only = exportScope(this, true);
-    const frag = this.doc.extract({ atoms: [...only.atoms], texts: [...only.texts], arrows: [...only.arrows] });
+    const frag = this.extractForCopy(only);
+    if (!frag) return;
     this.history.begin();
     this.pasteFragment(frag, null);
     this.history.commit();
@@ -1698,18 +1744,39 @@ export class App {
     const multi = recs.filter((r) => (pieces.get(r) || []).length > 1);
     if (!multi.length) { this.ui.toast('选中的组只有一个结构，无需拆分', 'err'); return; }
     const n = multi.reduce((s, r) => s + pieces.get(r).length, 0);
+    if (doc.records.size + n - multi.length > MAX_RECORDS) {
+      this.ui.toast('拆分后将超过记录数上限，请减少所选记录。','err'); return;
+    }
+    const geometryTargets = new Map();
+    let removesComposition = false;
+    for (const r of multi) {
+      const rec = doc.records.get(r);
+      removesComposition ||= rec.props.some(([k]) => isSolvateField(k) || String(k).trim().toUpperCase() === 'OPENDRAW_COCRYSTAL');
+      if (rec.props.some(([k]) => isDeclarationField(k) && String(k).trim().toUpperCase() !== 'OPENDRAW_COCRYSTAL')) {
+        this.ui.toast('此记录的化学声明无法自动分配到单一结构，请先核对记录字段。','err'); return;
+      }
+      if (!rec.props.some(([k]) => isPtGeometryField(k))) continue;
+      const targets = pieces.get(r).filter(f => f.every(id => doc.atoms.get(id).rec === r) &&
+        f.some(id => isGeometryCentre(doc.atoms.get(id)) && doc.bondIdsOf(id).some(i => doc.bonds.get(i).order === 9)));
+      if (targets.length !== 1 || !ptGeometryAt(doc,targets[0][0]) || ptGeometryAt(doc,targets[0][0]) === 'mixed') {
+        this.ui.toast('无法唯一确定几何声明所属的完整配合物，请先核对记录。','err'); return;
+      }
+      geometryTargets.set(r,targets[0]);
+    }
     this.recordEdit(() => {
       for (const r of multi) {
-        const rec = doc.records.get(r);
-        rec.props = rec.props.filter(([key]) => !isSolvateField(key));
-        pieces.get(r).slice(1).forEach((f) => {
-          const nr = doc.addRecord(rec.name, rec.props);
-          // each piece keeps the whole's identity – out of date for it now
-          if (nr && rec.src) nr.src = deepClone(rec.src);
-          if (nr) for (const id of f) doc.atoms.get(id).rec = nr.id;
-        });
+        const rec = doc.records.get(r), original = rec.props;
+        const propsFor = f => original.filter(([k]) => !isSolvateField(k) && !isDeclarationField(k) &&
+          (!isPtGeometryField(k) || geometryTargets.get(r) === f));
+        const fragments = pieces.get(r);
+        rec.props = propsFor(fragments[0]);
+        for (const f of fragments.slice(1)) {
+          const nr = doc.addRecord(rec.name, propsFor(f));
+          if (rec.src) nr.src = deepClone(rec.src);
+          for (const id of f) doc.atoms.get(id).rec = nr.id;
+        }
       }
-    }, `已拆为 ${n} 组（各保留名称和数据）`);
+    }, `已拆为 ${n} 组${removesComposition ? '；已移除只属于原整条记录的组成声明' : ''}`);
   }
 
   // remove the records the selection touches (all their structures); the
@@ -1758,7 +1825,7 @@ export class App {
     }
     for (const a of doc.atoms.values()) delete a.sid;
     for (const bd of doc.bonds.values()) delete bd.sid;
-    doc.styles = {};
+    doc.styles = Object.create(null);
     doc.style = ns;
     doc.touch();
     this.history.commit();
@@ -1851,20 +1918,28 @@ export class App {
     const ids = ed.hasSelection() ? [...ed.selectedAtomIds()] : [...doc.atoms.keys()];
     const targets = ids.filter((id) => { const a = doc.atoms.get(id); return a && atomKind(a).kind === 'abbr' && ABBR_COORDS[atomKind(a).abbr.key]; });
     if (!targets.length) { this.ui.toast('没有可展开的缩写基团（如 OMe、Boc、Ph）', 'err'); return; }
+    const analysis = analyze(doc);
     this.history.begin();
     for (const id of targets) {
       const a = doc.atoms.get(id);
-      const key = atomKind(a).abbr.key;
+      const { abbr } = atomKind(a);
+      const key = abbr.key;
       const coords = ABBR_COORDS[key];
       const bl = doc.styleOf(a).bondLength;
       const nb = doc.neighbors(id)[0]?.atom;
       const ang = nb ? Math.atan2(a.y - nb.y, a.x - nb.x) : 0;
       const ids2 = [];
       coords.atoms.forEach(([el, charge, iso, x, y], i) => {
-        if (i === 0) { a.el = el; a.charge = charge || 0; a.iso = iso || 0; a.label = null; a.hc = null; ids2.push(id); return; }
+        if (i === 0) {
+          Object.assign(a, analysis.info.get(id).anchor, {label: null});
+          ids2.push(id);
+          return;
+        }
         const rel = v.rot({ x: x - 1, y }, ang);
         const na = doc.addAtom(a.x + rel.x * bl, a.y + rel.y * bl, { el, charge: charge || 0, iso: iso || 0 });
         if (a.sid) na.sid = a.sid;
+        if (a.rec != null) na.rec = a.rec;
+        if (a.chk != null) na.chk = a.chk;
         ids2.push(na.id);
       });
       for (const [i, j, o] of coords.bonds) { const bd = doc.addBond(ids2[i], ids2[j], { order: o }); if (bd && a.sid) bd.sid = a.sid; }
@@ -1874,16 +1949,18 @@ export class App {
     this.editor.requestRender();
   }
 
-  async computeStereo() {
+  computeStereo() {
     this.stereoLabels = null;
     if (!this.doc.settings.showStereo || !RDK.rdkitReady()) return;
     const doc = this.doc;
     const atoms = new Map(), bonds = new Map();
     for (const frag of doc.fragments()) {
-      const g = buildGraph(doc, frag);
-      if (g.atoms.some(a => a.mdlRelative)) continue;
-      const mb = writeMolfile(g, { bondLength: doc.style.bondLength });
-      const st = RDK.stereoTags(mb);
+      let g, st;
+      try {
+        g = buildGraph(doc, frag);
+        if (g.atoms.some(a => a.mdlRelative)) continue;
+        st = RDK.stereoTags(writeMolfile(g, { bondLength: doc.style.bondLength }));
+      } catch { continue; } // unsupported fragments cannot supply absolute descriptors
       if (!st) continue;
       for (const [i, lab] of st.atoms) { const id = g.atoms[i]?.docId; if (id != null) atoms.set(id, lab.replace(/[()]/g, '')); }
       for (const [i, j, lab] of st.bonds) {
@@ -1897,6 +1974,47 @@ export class App {
   }
 
   // ------------------------------------------------------------ naming (测试版)
+  showBiochemicalName() { return this.showSelectedName(false); }
+  showSelectedIonName() { return this.showSelectedName(true); }
+  async showSelectedName(ionOnly) {
+    if (this.ui.editLocked || this._naming) return;
+    this.editor.finishEditing(true);
+    const doc = this.doc, epoch = this.docEpoch, version = doc.version;
+    const selection = selectionKey(this.editor);
+    const ids=[...this.editor.selectedAtomIds()];
+    let source=doc;
+    if(ionOnly) {
+      const selected=new Set(ids), fragment=ids.length ? doc.fragmentOf(ids[0]) : [];
+      if (!fragment.length || fragment.length!==selected.size || !fragment.every(id=>selected.has(id)) ||
+          !fragment.reduce((q,id)=>q+doc.atoms.get(id).charge,0)) {
+        this.ui.toast('请完整选中一个带净电荷的离子，包括配位键连接的全部配体。'); return;
+      }
+      if(doc.mixedRecords(fragment).length || fragment.some(id=>{
+        const a=doc.atoms.get(id); return a.mdlRelative && !doc.relativeGroupIn(a,selected);
+      })) { this.ui.toast('选中离子的记录归属或立体分组不完整。');return; }
+      try { source=Doc.fromJSON(doc.extract({atoms:ids})); }
+      catch(err) { this.ui.toast(err.message,'err');return; }
+    }
+    const groups = namingGroups(source, ids);
+    if (groups.length !== 1) { this.ui.toast('请选择一个结构查看专用名称'); return; }
+    this._naming = true;
+    this.namer.retry();
+    let result;
+    try {
+      if(ionOnly) {
+        const [zh,en]=await Promise.all(['zh','en'].map(l=>this.namer.nameGroup(source,groups[0],l)));
+        result=(!zh.ok?zh:!en.ok?en:{ok:true,zh:zh.name,en:en.name});
+      } else result = await this.namer.nameGroup(doc, groups[0], null, { biochemical: true });
+    } finally {
+      this._naming = false;
+      this.ui.refreshInfoSoon?.();
+    }
+    if (this.doc !== doc || this.docEpoch !== epoch || doc.version !== version ||
+        this.history.pending || this.ui.editLocked || this.ui.modal || selection !== selectionKey(this.editor)) return;
+    if (result.ok) this.ui.showBiochemicalResult(result,ionOnly?'所选离子的名称':undefined);
+    else this.ui.toast(result.reason, 'info', null, 7000);
+  }
+
   // Systematic names of the selected structures (or of the structures the
   // atoms `atomIds` are in), each put as a text under its structure, in one
   // undo step. A structure this stage does not cover gets no text: the
@@ -2112,6 +2230,8 @@ export class App {
     const src = { key: binding.key, topo: binding.topo, geo: binding.geo };
     const solvate = source ? source.solvate : nameSolvateDeclaration(doc, frag);
     if (solvate) src.solvate = solvate;
+    const declaration = source ? source.declaration : declarationSignature(doc,frag);
+    if (declaration) src.declaration = declaration;
     if (binding.smi) { src.smi = binding.smi; src.rd = binding.rd; }
     const gen = { lang, atoms: [...frag], src };
     if (Number.isSafeInteger(ver) && ver > 0) gen.ver = ver;

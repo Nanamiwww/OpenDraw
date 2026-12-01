@@ -15,6 +15,7 @@ export const ICONS = {
   select: S('<path d="M6 4l11 8.2-5 1 2.9 5.6-2.2 1.1-2.9-5.6-3.8 3.4z" fill="currentColor" stroke-width="1.2"/>'),
   erase: S('<path d="M8.5 19h11M5.2 14.6l8.6-8.6a1.6 1.6 0 0 1 2.3 0l3 3a1.6 1.6 0 0 1 0 2.3L12 18.4a2 2 0 0 1-1.4.6H8.8a2 2 0 0 1-1.4-.6l-2.2-2.2a1.1 1.1 0 0 1 0-1.6z"/><path d="M9.5 10.4l5.2 5.2"/>'),
   single: S('<path d="M5 18.5L19 5.5"/>', 'stroke-width="1.9"'),
+  dative: S('<path d="M5 19L19 5m-7 1 7-1-1 7"/>', 'stroke-width="1.7"'),
   double: S('<path d="M4.5 16.5L17 4.9M7.2 19.4L19.7 7.8"/>', 'stroke-width="1.7"'),
   either: S('<path d="M4.5 16.5L19.7 7.8M7.2 19.4L17 4.9"/>', 'stroke-width="1.7"'),
   triple: S('<path d="M3.8 15.7L16.3 4.1M5.9 18.1L18.4 6.5M8.1 20.4L20.6 8.8"/>', 'stroke-width="1.5"'),

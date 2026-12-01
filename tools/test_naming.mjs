@@ -48,6 +48,9 @@ const expectedUpgrade = (row,lang,result) => {
 legacyUpgrades.set('C=C=O', { id: '140-ketene', expected: {
   en: { status: 'name', name: 'ethenone' }, zh: { status: 'name', name: '乙烯酮' },
 } });
+legacyUpgrades.set('C=P(c1ccccc1)(c1ccccc1)c1ccccc1', { id:'methylidenephosphorane', expected:{
+  en:{status:'name',name:'methylidenetriphenylphosphorane'},zh:{status:'name',name:'甲亚基三苯基磷烷'},
+} });
 
 let total = 0, bad = 0;
 const check = (ok, label, extra = '') => { total++; if (!ok) { bad++; console.log(`✘ ${label}${extra ? '：' + extra : ''}`); } else console.log(`✓ ${label}`); };

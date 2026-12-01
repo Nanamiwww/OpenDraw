@@ -64,6 +64,7 @@ export function textWidth(str, size, opts = {}) {
       c.font = `${opts.italic ? 'italic ' : ''}${opts.bold ? 'bold ' : ''}1000px ${family}`;
       w1000 = c.measureText(str).width;
     }
+    if (cache.size >= 8192) cache.delete(cache.keys().next().value);
     cache.set(key, w1000);
   }
   return (w1000 / 1000) * size;

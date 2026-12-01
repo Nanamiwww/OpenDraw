@@ -29,6 +29,10 @@ func TestTabSaveDoesNotOverwriteAnotherOpenFile(t *testing.T) {
 		t.Fatal("same file alias was not protected")
 	}
 	app := NewApp()
+	t.Setenv("LOCALAPPDATA", dir)
+	t.Setenv("XDG_CACHE_HOME", dir)
+	app.grant(a)
+	app.grant(b)
 	if got := app.MatchOpenFile(a, []string{b, a}); got != a {
 		t.Fatalf("wrong open file: %q", got)
 	}

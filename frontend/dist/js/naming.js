@@ -38,11 +38,14 @@ import {
   cmpArr, hydroState, hydroWays, ordinaryRingPB, ringOxide,
 } from './naming-rings.js';
 import { describeRing2 } from './naming-rings2.js';
-import { parseSolvate, SOLVENTS } from './solvate.js';
+import { parseSolvate, SOLVENTS, sameSolvateSpecies, solventMatches, MAX_SOLVATE_COMPONENTS } from './solvate.js';
+import { nameRadical } from './naming-radicals.js';
 import { benzoFusionRank } from './naming-rings-major.js';
 import { ChemicalInformationError, atomInformation, foldHydrogenInformation, createAtomOwnership, elementLocant, renderLocant, numericLocantFromRingKey, locantSortKey } from './naming-contract.js';
 import { namePBSIMajor } from './naming-pbsi-major.js';
+import { nameMaterialParent, nameMainGroupReagent } from './naming-materials.js';
 import { halometalate } from './naming-halometalates.js';
+import { dativeComplex } from './naming-coordination.js';
 import { inorganicIsotopeInfo, nameOrganicIonMajor } from './naming-ions-major.js';
 
 // rule revisions (docs/naming-scope.md, section 8): 1 – 1.0.21; 2 – 1.0.22,
@@ -68,9 +71,13 @@ import { inorganicIsotopeInfo, nameOrganicIonMajor } from './naming-ions-major.j
 // Chinese mixed esters / ring-chain parent choice. Existing valid names stay valid.
 // 14 – 1.0.38: preserve specified input stereo through depiction and refuse
 // unreadable definite wedges; no new naming scope or unspecified count.
-export const NAMING_VERSION = 15;
+// 15 – 1.0.40: cumulated groups, materials, solvates and relative stereochemistry.
+// 16 – 1.0.41: functional families, radical states, adducts and coordination.
+// 17 – OpenDraw 1.0.41 expanded naming revision.
+// 18 – equivalent Kekulé drawings and corrected abbreviation chemistry.
+export const NAMING_VERSION = 18;
 // the engine that made a name (recorded with it beside the rule revision)
-export const NAMING_ENGINE = 'OpenDraw 1.0.40';
+export const NAMING_ENGINE = 'OpenDraw 1.0.41';
 
 const MAX_ATOMS = 150; // heavy atoms
 export const NAMING_MAX_ATOMS = MAX_ATOMS;
@@ -419,22 +426,22 @@ function graphKey(nodes) {
 
 // input: { atoms: [{el, h, charge, iso, rad}], bonds: [{a, b, order}],
 //          cip: { atoms: [[i, '(R)']], bonds: [[i, j, '(E)']] }, unknownStereo }
-function readInput(input) {
+function readInput(input, allowRadical = false) {
   const src = Array.isArray(input?.atoms) ? input.atoms : [];
   if (!src.length) refuse('没有可命名的原子');
   const at = src.map(atomInformation);
   const seenBonds = new Set();
   for (const b of input.bonds || []) {
-    if (![1, 2, 3].includes(b?.order) || !Number.isInteger(b.a) || !Number.isInteger(b.b) || !at[b.a] || !at[b.b] || b.a === b.b) refuse('含无法命名的键（如配位键、芳香键未定域）');
+    if (![1, 2, 3, 9].includes(b?.order) || !Number.isInteger(b.a) || !Number.isInteger(b.b) || !at[b.a] || !at[b.b] || b.a === b.b) refuse('含无法命名的键（如未定域的芳香键）');
     const key = bk(b.a, b.b);
     if (seenBonds.has(key)) refuse('同一对原子之间有重复的键');
     seenBonds.add(key);
-    at[b.a].nb.push({ to: b.b, o: b.order });
+    at[b.a].nb.push({ to: b.b, o: b.order, ...(b.order === 9 ? { donates: true } : {}) });
     at[b.b].nb.push({ to: b.a, o: b.order });
   }
   for (const a of at) {
     if (!a.el || a.el === '*') refuse('含未知原子、R 基、缩写或查询原子');
-    if (a.rad) refuse('含自由基');
+    if (a.rad && (!allowRadical || a.el === 'H')) refuse('含尚未支持的自由基');
   }
   // explicit hydrogens join the atom they are bonded to (²H, ³H counted
   // there: the isotopes are named, P-82)
@@ -450,7 +457,7 @@ function readInput(input) {
   at.forEach((a, i) => { if (keep[i]) { map.set(i, atoms.length); atoms.push({ ...a, nb: [] }); } });
   if (!atoms.length) refuse('不含碳原子');
   if (atoms.length > MAX_ATOMS) refuse(`结构过大（${atoms.length} 个非氢原子）：最多命名 ${MAX_ATOMS} 个`);
-  at.forEach((a, i) => { if (keep[i]) for (const x of a.nb) if (keep[x.to]) atoms[map.get(i)].nb.push({ to: map.get(x.to), o: x.o }); });
+  at.forEach((a, i) => { if (keep[i]) for (const x of a.nb) if (keep[x.to]) atoms[map.get(i)].nb.push({ ...x, to: map.get(x.to) }); });
   const strip = (d) => String(d || '').replace(/[()]/g, '');
   const cipA = new Map(), cipB = new Map();
   // ('?': a possible centre whose configuration is not given – no
@@ -478,14 +485,14 @@ function readInput(input) {
   // RDKit labels neither crossed double bonds nor centres with wavy bonds);
   // without that count, the labels given plus one for any unknown stereo
   const units = Number.isInteger(input.stereoUnits) ? Math.max(input.stereoUnits, cipA.size + cipB.size) : cipA.size + cipB.size + unspecified + (input.unknownStereo ? 1 : 0);
-  return { at: atoms, cipA, cipB, units, unknownStereo: !!input.unknownStereo, inputMap: map };
+  return { at: atoms, cipA, cipB, units, unknownStereo: !!input.unknownStereo, inputMap: map, squarePlanar: input.squarePlanar };
 }
 
 // ---------------------------------------------------------------- perception
 // What every atom is: ring systems (naming-rings.js), and the characteristic
 // groups – carbon centres (fc), sulfur centres (fs), the roles of the other
 // heteroatoms – with the reasons for what is not named.
-function perceive(G) {
+function perceive(G, legacyIsotopeProof) {
   const at = G.at, n = at.length;
   const el = (i) => at[i].el;
   const ord = (i, j) => { for (const x of at[i].nb) if (x.to === j) return x.o; return 0; };
@@ -557,7 +564,7 @@ function perceive(G) {
   const ringOf = RS.sysOf;
   const ringSet = new Set();
   for (let i = 0; i < n; i++) if (ringOf[i] >= 0) ringSet.add(i);
-  const ctx0 = { at, el, ord, ringBond };
+  const ctx0 = { at, el, ord, ringBond, legacyIsotopeProof };
   const rings = [];
   try {
     for (const sys of RS.systems) rings.push(describeRing2(sys, ctx0));
@@ -869,9 +876,10 @@ function perceive(G) {
   const addedSulfur = new Set(['sothiol', 'sfen', 'sfinacid', 'sfinester', 'sfinamide', 'sfaacid', 'sfaester', 'sfadiamide', 'sulfate']);
   if (fs.some((f) => addedSulfur.has(f)) && fs.filter((f) => f && f !== 'pS' && f !== 'ringOxide').length > 2) refuse('环外含硫功能中心超过本阶段两个的组合范围');
   for (let i = 0; i < n; i++) if (el(i) === 'S' && inRing(i) && val(at[i]) !== 2) {
-    const oxide=ringOxide(i,at,RS),rs=rings[ringOf[i]];
+    const rs=rings[ringOf[i]],oxide=ringOxide(i,at,RS,rs);
     if(!oxide||rs.oxides?.length)refuse('该高价硫环的组合暂不支持');
-    if(G.cipA.has(i))refuse('该高价环中心的指定构型映射暂不支持');
+    if (G.cipA.has(i) && !(rs.kind === 'fused' && oxide.oxygens.length === 1 &&
+        ['R','S'].includes(G.cipA.get(i)))) refuse('该高价环中心的指定构型映射暂不支持');
     rs.oxides=[oxide];fs[i]='ringOxide';for(const o of oxide.oxygens)role[o]='ringOxideO';
   }
   // bonds between heteroatoms: within a ring; nitro; the sulfonyl family
@@ -2777,7 +2785,7 @@ function ringWords(ctx, part, kind, count, sufLocs) {
   // attachment site. Retain its locant and the indicated H of the parent
   // hydride (e.g. the dithiole components of tetrathiafulvalene).
   if (kind === 'ylidene' && rs.kind !== 'assembly' &&
-      !(rs.kind === 'mono' && st === 'mancude' && part.cite && sufLocs?.length === 1 &&
+      !(['mono', 'fused'].includes(rs.kind) && st === 'mancude' && part.cite && sufLocs?.length === 1 &&
         rs.atoms.some(a => v.pos.get(a) === sufLocs[0] && ctx.el(a) === 'C'))) {
     zh = null; zhWhy = '环亚基（中文写法）';
   }
@@ -2788,10 +2796,17 @@ function ringWords(ctx, part, kind, count, sufLocs) {
   // bis(1,2-oxazol-3-yl), P-16.3.6 (c); retained names keep di: di(morpholin-4-yl))
   const aPrefix = !!rs.hetero && (rs.kind === 'mono' ? !RETAINED_RING.has(baseEn) : rs.kind === 'fused' ? FUSED_HW.has(baseEn) : false);
   if(rs.oxides?.length){
-    if(kind==='yl'||kind==='ylidene')refuse('环氧化物作为复杂基团的该连接组合暂不支持');
     const g=rs.oxides[0],site=v.pos.get(g.atom),locs=Array(g.oxygens.length).fill(site);
-    en+=' '+J(locs)+'-'+(g.oxygens.length===2?'dioxide':'oxide');
-    if(zh)zh+=' '+J(locs)+'-'+(g.oxygens.length===2?'二氧化物':'氧化物');
+    if (kind === 'yl' || kind === 'ylidene') {
+      if (rs.kind !== 'fused' || ctx.el(g.atom) !== 'S' || kind !== 'yl')
+        refuse('环氧化物作为复杂基团的该连接组合暂不支持');
+      const n = g.oxygens.length, lambda = site + (n === 1 ? 'λ⁴-' : 'λ⁶-');
+      en = J(locs) + '-' + (n === 1 ? 'oxo-' : 'dioxo-') + lambda + en;
+      if (zh) zh = J(locs) + '-' + zhMult(n) + '氧亚基-' + lambda + zh;
+    } else {
+      en+=' '+J(locs)+'-'+(g.oxygens.length===2?'dioxide':'oxide');
+      if(zh)zh+=' '+J(locs)+'-'+(g.oxygens.length===2?'二氧化物':'氧化物');
+    }
   }
   return { en, zh, zhWhy, zv, aPrefix };
 }
@@ -3464,7 +3479,7 @@ function locantedPrefixes(items, lang) {
     groups.get(nm.en).locs.push(loc);
   }
   return [...groups.values()].sort((a, b) => alphaCmp(a.nm, b.nm)).map(({ nm, locs }) => {
-    const n = locs.length, ls = locs.sort().join(',') + '-', word = nm[lang];
+    const n = locs.length, ls = locs.sort((a,b)=>String(a).localeCompare(String(b),'en',{numeric:true})).join(',') + '-', word = nm[lang];
     if (word == null) throw new Refusal(nm.zhWhy || '该取代基暂不给中文名', true);
     const complex = nm.compound || nm.hasLoc;
     const multi = lang === 'en' ? complex ? enBis(n) : enMult(n) : zhMult(n);
@@ -4285,7 +4300,7 @@ function nameCester(ctx, lang) {
     const r = esterOrganylZh(R);
     let pre = '';
     if (subs.length === 1) pre = 'N-' + (subs[0].compound || subs[0].hasLoc ? enclose(subs[0].zh || '') : subs[0].zh);
-    else if (subs.length === 2 && subs[0].en === subs[1].en && !subs[0].compound && !subs[0].hasLoc) pre = 'N,N-二' + subs[0].zh;
+    else if (subs.length === 2 && subs[0].en === subs[1].en) pre = 'N,N-' + (subs[0].compound || subs[0].hasLoc ? '双' + enclose(subs[0].zh || '') : '二' + subs[0].zh);
     else if (subs.length === 2) pre = 'N-' + (subs[0].compound || subs[0].hasLoc ? enclose(subs[0].zh || '') : subs[0].zh) + '-N-' + (subs[1].compound || subs[1].hasLoc ? enclose(subs[1].zh || '') : subs[1].zh);
     if (subs.some((x) => x.zh == null)) throw new Refusal(subs.find((x) => x.zh == null).zhWhy || '中文写法', true);
     return pre + '氨基甲酸' + r + '酯';
@@ -4569,18 +4584,90 @@ function completeName(name) {
   return name;
 }
 
+// Two naphthalene rings linked through their 1 positions. Both hydroxy
+// groups must be ortho to that bond on the 2 positions (unsubstituted BINOL).
+function isBinolAxis(g) {
+  if (g.at.length !== 22 || g.units || g.unknownStereo ||
+      g.at.some(a=>a.charge || a.iso || a.rad || Object.keys(a.hiso || {}).length)) return false;
+  const edges=[];
+  for (const start of [0,10]) {
+    for (const [a,b] of [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,0],[9,4]])
+      edges.push([start+a,start+b,1]);
+  }
+  edges.push([0,10,1],[1,20,1],[11,21,1]);
+  const atoms=Array.from({length:22},(_,i)=>i>=20 ? ['O',1,0] :
+    ['C',3-edges.filter(([a,b])=>a===i||b===i).length,0]);
+  if (g.at.some(a=>a.el === 'C' && (a.nb.filter(e=>e.o===2 && g.at[e.to].el==='C').length!==1 ||
+      a.nb.some(e=>![1,2].includes(e.o))))) return false;
+  const topology={at:g.at.map(a=>({...a,nb:a.nb.map(e=>({...e,o:1}))}))};
+  return matchesIonGraph(topology,{atoms,bonds:edges});
+}
+
+function nameDeclaredCompound(input,lang,opts) {
+  const {field,value}=input.declaration;
+  if (input.solvate || input.squarePlanar || input.relativeConfiguration) refuse('不能同时表达所给化学声明');
+  if (field === 'OPENDRAW_COCRYSTAL') {
+    if (!/^[1-9](\/[1-9]){1,2}$/.test(value) || !Array.isArray(input.components) || input.components.length>12) refuse('请注明共晶各组分的最简整数比');
+    const species=[];
+    for (const part of input.components) {
+      if (part.squarePlanar || part.relativeConfiguration || part.declaration || part.components) refuse('该共晶含不能完整表达的构型或组分');
+      const g=readInput(part);
+      if(g.unknownStereo || g.at.some(a=>a.charge || a.nb.some(e=>e.o===9))) refuse('共晶目前限明确声明的中性分子');
+      const same=species.find(s=>sameSolvateSpecies(s.graph,g,bk));
+      if(same){same.count++;continue;}
+      if(species.length===3) refuse('共晶暂支持两至三种分子');
+      const en=renderStructure(part,'en',true,opts), local=lang==='en'?en:renderStructure(part,lang,true,opts);
+      if(!en.ok || !local.ok) refuse(en.reason || local.reason);
+      if(species.some(s=>s.en===en.name)) refuse('不同共晶组分的名称不能唯一对应');
+      species.push({graph:g,count:1,en:en.name,name:local.name,zv:local.zv});
+    }
+    const gcd=(a,b)=>b?gcd(b,a%b):a;
+    if (species.length<2) refuse('共晶需要至少两种不同的主体分子');
+    species.sort((a,b)=>a.en.localeCompare(b.en,'en'));
+    const divisor=species.reduce((n,s)=>gcd(n,s.count),0);
+    const ratio=species.map(s=>s.count/divisor).join('/');
+    if(ratio!==value) refuse('共晶声明的比例与按英文名称排序的实际组分不符');
+    const names=species.map(s=>s.name);
+    return {name:lang==='zh'?names.join('·')+'共晶('+ratio+')':names.join('—')+' cocrystal ('+ratio+')',zv:new Set(species.flatMap(s=>[...s.zv]))};
+  }
+  if (field==='OPENDRAW_AXIAL_STEREO' && ['ra','sa'].includes(value) && !input.components) {
+    if(!isBinolAxis(readInput(input))) refuse('该轴向声明须唯一对应未取代的 1,1′-联萘-2,2′-二酚联芳轴');
+    const descriptor=value==='ra'?'(Rₐ)-':'(Sₐ)-';
+    return {name:descriptor+(lang==='zh'?'1,1′-联萘-2,2′-二酚':'[1,1′-binaphthalene]-2,2′-diol'),zv:new Set()};
+  }
+  if (field==='OPENDRAW_SPIN_MULTIPLICITY') refuse('已保留声明的自旋多重度，暂不能生成包含该自旋态的系统名称');
+  if (field==='OPENDRAW_OCCUPANCY') refuse('记录声明占位不确定，不能给出确定的计量名称');
+  if (field==='OPENDRAW_MULTICENTRE') refuse('多中心或 π 配位的声明已保留，命名需要可核对的桥联端点或 η 配位原子组');
+  refuse('无法完整表达记录中的化学声明');
+}
+
 export function nameStructure(input, lang = 'en', inner = false) {
+  return renderStructure(input, lang, inner, {});
+}
+
+function renderStructure(input, lang, inner, opts) {
   try {
+    if (input?.declaration) {
+      const result=nameDeclaredCompound(input,lang,opts);
+      if(inner)return {ok:true,...result};
+      return {ok:true,name:completeName(result.name),notes:[],meta:{zhUnverified:lang==='zh'?[...result.zv]:[]},version:NAMING_VERSION,engine:NAMING_ENGINE};
+    }
     // (a record of several structures – a salt: its components together)
     if (Array.isArray(input?.components)) {
-      const r = input.solvate == null ? nameRecord(input.components, lang) : nameSolvate(input, lang);
+      if (input.squarePlanar != null || input.components.filter(c => c?.squarePlanar != null).length > 1)
+        refuse('方平面铂的顺反声明须唯一归属完整配合物');
+      const r = input.solvate == null ? nameRecord(input.components, lang, false, false, opts) : nameSolvate(input, lang, opts);
       completeName(r.name);
       if (inner) return { ok: true, name: r.name, zv: r.zv };
       const meta = { zhUnverified: lang === 'zh' ? [...r.zv] : [] };
       return { ok: true, name: r.name, notes: [], meta, version: NAMING_VERSION, engine: NAMING_ENGINE };
     }
-    const G = readInput(input);
-    const r = nameGraph(G, lang, { inner });
+    const radical = input?.atoms?.some(a => a.rad);
+    const dative = input?.bonds?.some(b => b.order === 9);
+    if (input?.squarePlanar != null && !dative) refuse('配位几何声明须用于带显式配位键的配合物');
+    const G = readInput(input, radical);
+    const r = radical && !dative ? nameRadical(G, lang, { matchGraph:matchesIonGraph, nameParent:nameGraph, refuse }) :
+      nameGraph(G, lang, { ...opts, inner });
     // (a lone anion or a zwitterion in Chinese: 根离子 – 乙酸根离子,
     // 1,1,1-三甲基肼-1-正离子-2-磺酸根离子, CCS 2017 6.7.3, 6.7.4)
     // (a lone boranuide: 四甲基硼(烷)负离子, CCS 2017 p. 268)
@@ -4665,15 +4752,92 @@ function nameMethanediimine(G, lang, saltComponent) {
   return { name: prefix + (lang === 'en' ? 'methanediimine' : '碳二亚胺'), P: 'methanediimine', anion: false, zv };
 }
 
+// P-68.4.3.6 permits substitutive naming on the functional parent
+// sulfoximide. Explicit N/S locants distinguish the three attachment sites.
+// Chinese functional-parent usage: CN110698431A, examples 1 and 7.
+function nameSulfoximide(G, lang) {
+  const at = G.at;
+  const cores = at.flatMap((a, i) => a.el === 'S' && a.nb.length === 4 &&
+    a.nb.some(b => b.o === 2 && at[b.to].el === 'N') &&
+    a.nb.some(b => b.o === 2 && at[b.to].el === 'O') &&
+    a.nb.filter(b => b.o === 1 && at[b.to].el === 'C').length === 2 ? [i] : []);
+  if (!cores.length) return null;
+  if (cores.length !== 1 || at.some(a => a.charge || a.rad)) refuse('暂支持单中心中性亚砜亚胺');
+  const s = cores[0], n = at[s].nb.find(b => b.o === 2 && at[b.to].el === 'N').to;
+  const o = at[s].nb.find(b => b.o === 2 && at[b.to].el === 'O').to;
+  const covered = new Set([s, n, o]);
+  if (at[s].h || at[o].h || at[o].nb.length !== 1) refuse('该亚砜亚胺的硫氧价态暂不支持');
+  const items = [];
+  const add = (nm, loc, atoms) => {
+    for (const i of atoms) {
+      if (covered.has(i)) refuse('环内或桥连的亚砜亚胺暂不支持');
+      covered.add(i);
+    }
+    items.push({ nm, loc });
+  };
+  for (const b of at[s].nb.filter(b => b.o === 1)) {
+    const nm = attachedFragmentName(G, b.to, s);
+    add(nm, 'S', nm.atoms);
+  }
+  const nArm = at[n].nb.filter(b => b.to !== s);
+  if (nArm.length === 1 && !at[n].h && nArm[0].o === 1 && at[nArm[0].to].el === 'C') {
+    const c = nArm[0].to, carbon = at[c];
+    const oxo = carbon.nb.find(b => b.o === 2 && at[b.to].el === 'O');
+    const ether = carbon.nb.find(b => b.o === 1 && at[b.to].el === 'O');
+    if (oxo && ether) {
+      const link = at[ether.to], tail = link.nb.find(b => b.to !== c);
+      if (carbon.h || carbon.nb.length !== 3 || at[oxo.to].h || at[oxo.to].nb.length !== 1 ||
+          link.h || link.nb.length !== 2 || tail?.o !== 1 || at[tail.to].el !== 'C')
+        refuse('该亚砜亚胺的氮保护基连接暂不支持');
+      const nm = attachedFragmentName(G, tail.to, ether.to);
+      add(oxycarbonyl(nm), 'N', [c, oxo.to, ether.to, ...nm.atoms]);
+    } else {
+      const nm = oxo ? attachedFragmentName(G, c, n, 1, 'acyl', 'acyl') : attachedFragmentName(G, c, n);
+      add(nm, 'N', nm.atoms);
+    }
+  } else if (nArm.length || at[n].h !== 1) refuse('该亚砜亚胺的亚胺氮连接暂不支持');
+  if (covered.size !== at.length) refuse('亚砜亚胺取代基未覆盖完整结构');
+  const st = uni(...items.map(item => item.nm));
+  const marked = [n,o].filter(id => at[id].iso);
+  const isotope = isoDescriptor({at},marked,()=>null);
+  for (const id of marked) st.add('i'+id);
+  const d = G.cipA.get(s);
+  if (d) {
+    if (G.units > 1 || !['R','S'].includes(d)) refuse('多个立体单元中的亚砜亚胺硫构型暂不支持');
+    st.add('a' + s);
+  }
+  checkStereo({G, isoN: at.filter(a => a.iso || Object.keys(a.hiso || {}).length).length}, st);
+  const prefix = locantedPrefixes(items, lang);
+  return {name: (d ? '(' + d + ')-' : '') + prefix + (isotope?.text || '') + (lang === 'en' ? 'sulfoximide' : '亚砜亚胺'),
+    P: 'sulfoximide', anion: false, zv: new Set(items.flatMap(({nm}) => nm.zv || []))};
+}
+
 // One structure: { name, zv, anion (its Chinese name takes 根离子 when
 // alone), charge, P }. opts.force: { P, keep } – the principal group given
 // from outside (N-oxides: the amine, imine or ring N that carries the oxide)
 function nameGraph(G, lang, opts = {}) {
+  try { return nameOrdinaryGraph(G,lang,opts); }
+  catch (error) {
+    if (opts.force || opts.legacyProof || !(error instanceof Refusal || error?.name === 'Refusal')) throw error;
+    const api = {
+      sub:attachedFragmentName, prefix:locantedPrefixes, alpha:alphaCmp, mono:mononuclear, ester:esterZh,
+      validate:(graph,st)=>checkStereo({G:graph,isoN:graph.at.filter(a=>a.iso||Object.keys(a.hiso||{}).length).length},st),
+      refuse, isRefusal:error=>error instanceof Refusal || error?.name==='Refusal'
+    };
+    const result = nameMainGroupReagent(G,lang,api,opts.saltComponent) || nameMaterialParent(G,lang,api);
+    if (result) return result;
+    throw error;
+  }
+}
+
+function nameOrdinaryGraph(G, lang, opts = {}) {
   if (!opts.force) {
-    const complex = halometalate(G, refuse);
-    if (complex) return { name: complex[lang], anion: true, P: 'halometalate', zv: new Set() };
+    const complex = dativeComplex(G, refuse) || halometalate(G, refuse);
+    if (complex) return { name: complex[lang] + (lang === 'zh' && complex.charge > 0 && !opts.saltComponent ? '离子' : ''), anion: complex.charge < 0, P: 'coordination', zv: new Set() };
     const diimine = nameMethanediimine(G, lang, opts.saltComponent);
     if (diimine) return diimine;
+    const sulfoximide = nameSulfoximide(G, lang);
+    if (sulfoximide) return sulfoximide;
     const fragment = (graph, root, from, order, suffix, mode) => attachedFragmentName(graph, root, from, order, suffix, mode, opts);
     const iso = (graph, atoms, locOf, cite = false) => isoDescriptor({ at: graph.at }, atoms, locOf, cite);
     const major = namePBSIMajor(G, lang, { sub: attachedFragmentName, linker: attachedLinkerName, acyl: (graph, c, from, variant = 'oxy') => attachedFragmentName(graph, c, from, 1, variant, 'acyl'), iso, refuse, enMult, enBis, zhMult, enclose, cmpArr, mononuclear, esterZh, alphaCmp, alkoxyName });
@@ -4701,7 +4865,7 @@ function nameGraph(G, lang, opts = {}) {
       if (b) return b;
     }
   }
-  const ctx = perceive(G);
+  const ctx = perceive(G, opts.legacyIsotopeProof);
   ctx.lang = lang;
   ctx.legacy130Hydrazide = opts.legacy130Hydrazide === true;
   ctx.legacy130Directions = opts.legacy130Directions;
@@ -5000,10 +5164,36 @@ function matchesIonGraph(G, T) {
   };
   return search(0);
 }
+// Both sulfonyl arms must have exactly the substituent indicated by the
+// name. A formula-only lookup cannot distinguish an attachment isomer.
+const imideElectrolytes = ['fluoro', 'trifluoromethyl'].map(arm => {
+  const atoms = [['N',0,-1]], bonds = [];
+  const append = (parent,el,order) => {
+    const id = atoms.push([el,0,0]) - 1;
+    bonds.push([parent,id,order]);
+    return id;
+  };
+  for (let n = 0; n < 2; n++) {
+    const s = append(0,'S',1);
+    append(s,'O',2); append(s,'O',2);
+    if (arm === 'fluoro') append(s,'F',1);
+    else {
+      const c = append(s,'C',1);
+      for (let j = 0; j < 3; j++) append(c,'F',1);
+    }
+  }
+  return {graph:{atoms,bonds}, en:arm === 'fluoro' ? 'bis(fluorosulfonyl)imide' : 'bis(trifluoromethanesulfonyl)azanide',
+    zh:arm === 'fluoro' ? '双(氟磺酰)亚胺' : '双(三氟甲磺酰)亚胺'};
+});
 function inorganicIon(G, legacyCheck = false) {
   if (!legacyCheck) {
-    const complex = halometalate(G, refuse);
+    const complex = dativeComplex(G, refuse) || halometalate(G, refuse);
     if (complex) return complex;
+    if (!G.units && !G.unknownStereo && G.at.filter(a=>a.el === 'S').length === 2 &&
+        G.at.every(a=>!a.iso && !a.rad && !Object.keys(a.hiso || {}).length)) {
+      const ion = imideElectrolytes.find(t => matchesIonGraph(G,t.graph));
+      if (ion) return {en:ion.en, zh:ion.zh, charge:-1, inorganic:true};
+    }
   }
   const { key, charge } = formulaKey(G);
   const k2 = key.replace(/^H(\d*)N$/, 'NH$1').replace(/^HO$/, 'OH');
@@ -5019,36 +5209,64 @@ function inorganicIon(G, legacyCheck = false) {
   // the old formula lookup. It never enables unchecked name generation.
   const isotope = legacyCheck ? { en:row[2],zh:row[3] }
     : inorganicIsotopeInfo(G,{key:row[0],en:row[2],zh:row[3]},refuse);
-  return { ...isotope, style: row[4] || null, charge: row[1], inorganic: true, legacyUnsafe: !graphMatches || labelled };
+  return { ...isotope, simpleIonName: row[2], style: row[4] || null, charge: row[1], inorganic: true, legacyUnsafe: !graphMatches || labelled };
 }
 
-function nameSolvate({ components, solvate }, lang) {
+function nameSolvate({ components, solvate }, lang, opts) {
   const declaration = parseSolvate(solvate);
-  if (!declaration || components.length < 2 || components.length > 12) refuse('溶剂合物的声明或组分数无效');
-  const { solvent, count } = declaration;
-  const template = SOLVENTS.get(solvent);
-  const hosts = [];
+  if (!declaration || components.length < 2 || components.length > MAX_SOLVATE_COMPONENTS) refuse('溶剂合物的声明或组分数无效');
+  const { hosts: unitCount, solvents } = declaration;
+  const counts = new Map(solvents.map(t => [t.solvent, 0]));
+  const hostSpecies = [];
   for (const component of components) {
-    const graph = readInput(component);
-    if (matchesIonGraph(graph, template.graph)) {
-      if (graph.units || graph.at.some(a => a.iso || Object.keys(a.hiso || {}).length)) refuse('暂不支持指定核素或构型的结晶溶剂');
-    } else hosts.push(component);
+    const graph = readInput(component, true);
+    const term = solvents.find(t => solventMatches(graph, SOLVENTS.get(t.solvent), matchesIonGraph));
+    if (term) {
+      if (component.squarePlanar) refuse('溶剂组分不能携带金属顺反声明');
+      counts.set(term.solvent, counts.get(term.solvent) + 1);
+      continue;
+    }
+    if (unitCount > 1 && (component.relativeConfiguration || graph.unknownStereo || component.bonds?.some(b => b.order > 3)))
+      refuse('分数溶剂比暂不支持相对构型、未定立体标记或配位键主体');
+    const same = unitCount > 1 && hostSpecies.find(s => sameSolvateSpecies(s.graph, graph, bk));
+    if (same) same.count++;
+    else hostSpecies.push({ component, graph, count: 1 });
   }
-  if (!hosts.length || components.length - hosts.length !== count) refuse('声明的溶剂或个数与记录中的结构不符');
+  if (!hostSpecies.length || solvents.some(t => counts.get(t.solvent) !== t.count) ||
+      hostSpecies.some(s => s.count % unitCount)) refuse('声明的比例与实际画出的主体或溶剂个数不符');
+  const hosts = hostSpecies.flatMap(s => Array(s.count / unitCount).fill(s.component));
   let host;
   if (hosts.length === 1) {
-    const graph = readInput(hosts[0]);
+    const graph = readInput(hosts[0], true);
     if (graph.at.reduce((sum, a) => sum + a.charge, 0) !== 0) refuse('溶剂合物主体的净电荷须为零');
-    host = nameStructure(hosts[0], lang, true);
+    host = renderStructure(hosts[0], lang, true, opts);
     if (!host.ok) refuse(host.reason);
-  } else host = nameRecord(hosts, lang, false, false, { singleFormulaUnit: true });
-  if (solvent === 'water') {
+  } else host = nameRecord(hosts, lang, false, false, { ...opts, singleFormulaUnit: true });
+  const { solvent, count } = solvents[0];
+  if (solvents.length === 1 && solvent === 'water' && (unitCount === 1 || unitCount === 2 && count === 1)) {
+    if (unitCount === 2) return { name: host.name + (lang === 'zh' ? '半水合物' : ' hemihydrate'), zv: host.zv };
     const prefix = count === 1 ? 'mono' : enMult(count);
     return { name: lang === 'zh' ? host.name + zhNum(count) + '水合物' : host.name + ' ' + prefix + 'hydrate', zv: host.zv };
   }
-  const name = lang === 'zh' ? host.name + '·' + template.zh + '溶剂合物(1/' + count + ')' :
-    host.name + ' ' + solvent + ' solvate (1/' + count + ')';
+  const ratio = [unitCount, ...solvents.map(t => t.count)].join('/');
+  const labels = solvents.map(t => lang === 'zh' ? SOLVENTS.get(t.solvent).zh : SOLVENTS.get(t.solvent).en || t.solvent);
+  const name = solvents.length === 1 ? (lang === 'zh' ? host.name + '·' + labels[0] + '溶剂合物(' + ratio + ')' :
+    host.name + ' ' + labels[0] + ' solvate (' + ratio + ')') :
+    [host.name, ...labels].join(lang === 'zh' ? '·' : '—') + (lang === 'zh' ? '(' : ' (') + ratio + ')';
   return { name, zv: host.zv };
+}
+
+// For the interactive declaration editor. Only complete, drawn solvent
+// molecules can be offered; the user still decides their role in the record.
+export function solventInComponent(input) {
+  if (!input || input.atoms?.length > 25 || input.squarePlanar || input.relativeConfiguration) return null;
+  try {
+    const g = readInput(input);
+    for (const [key,entry] of SOLVENTS) if (solventMatches(g,entry,matchesIonGraph)) return key;
+  } catch (e) {
+    if (!(e instanceof Refusal || e instanceof ChemicalInformationError)) throw e;
+  }
+  return null;
 }
 
 // A record of several structures (a salt; P-77, CCS 2017 6.2.6, 6.5.4.1):
@@ -5065,7 +5283,19 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
   let legacyUnsafe = false;
   const items = comps.map((c) => {
     if (c.relativeConfiguration) refuse('暂不支持含相对立体组分的盐');
-    const G = readInput(c);
+    const hasRadical = !legacyCheck && c.atoms?.some(a => a.rad);
+    const G = readInput(c, hasRadical);
+    if (c.squarePlanar != null && !c.bonds?.some(b=>b.order === 9))
+      refuse('配合物几何声明须归属于具有配位键的金属组分');
+    if (hasRadical && !c.bonds?.some(b => b.order === 9)) {
+      const charge = G.at.reduce((n,a) => n + a.charge,0);
+      if (!charge) refuse('中性自由基不能作为盐的反离子');
+      const result = nameStructure(c,lang,true);
+      const english = lang === 'en' ? result : nameStructure(c,'en',true);
+      if (!result.ok || !english.ok) refuse(result.reason || english.reason);
+      for (const z of result.zv) zv.add(z);
+      return {charge, en:english.name, zh:result.name, organic:true, radicalIon:true, key:'r:'+english.name};
+    }
     // (an isotopically modified inorganic ion or acid: not in the table)
     const labelledInorganic = !G.at.some((x) => x.el === 'C') && G.at.some((x) => x.iso || Object.keys(x.hiso || {}).length);
     if (legacyCheck && labelledInorganic) refuse('暂不支持同位素标记的无机组分');
@@ -5116,6 +5346,30 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
   const componentOrder = legacyCheck || legacySortOnly ? (a, b) => a.en.localeCompare(b.en) : alphaCmp;
   const cations = species.filter((x) => x.charge > 0).sort(componentOrder);
   const anions = species.filter((x) => x.charge < 0).sort(componentOrder);
+  if (species.some(x => x.radicalIon)) {
+    const [cation] = cations, [anion] = anions;
+    const counter = cation?.radicalIon ? anion : cation;
+    if (species.length !== 2 || !counter?.simpleIonName)
+      refuse('自由基离子盐需有一种已核对的无机反离子与明确配比');
+    const ionZh = x => {
+      if (x.radicalIon) return x.zh;
+      const usesRoot = x.style === 'ate' || ['hydroxide','cyanide','azide'].includes(x.simpleIonName);
+      return x.zh + (usesRoot ? '根离子' : '离子');
+    };
+    let a = cation.n, b = anion.n;
+    while (b) [a,b] = [b,a % b];
+    const ratio = '(' + cation.n / a + '/' + anion.n / a + ')';
+    const name = lang === 'en' ? cation.en + '—' + anion.en + ' ' + ratio : ionZh(cation) + '·' + ionZh(anion) + ratio;
+    return {name,zv,legacyUnsafe};
+  }
+  if (cations.some(x => x.dativeComplex)) {
+    if (cations.length !== 1 || anions.length !== 1 || !anions[0].inorganic ||
+        cations[0].n > 1 && anions[0].n > 1) refuse('配阳离子盐暂支持一种无机反离子的最简配平比');
+    if (lang === 'zh') {
+      const a = anions[0];
+      return { name: a.zh + (a.style === 'ide' ? '化' : '') + cations[0].zh, zv, legacyUnsafe };
+    }
+  }
   if (!cations.length || !anions.length) refuse('无法识别的盐组成');
   if (cations.some((x) => x.diimine) && (cations.length !== 1 || anions.length !== 1 ||
       !anions[0].inorganic || anions[0].n !== 1))
@@ -5139,9 +5393,22 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
     ? !/[\s([{]/.test(x.en) && !/^(?:di|tri|tetra|penta|hexa|hepta|octa|nona|deca)/.test(x.en)
     : !/[\d([{′]/.test(x.en) && !/ium$/.test(x.en) && !/\s/.test(x.en);
   if (legacyCheck && lang === 'en' && species.some((x) => x.inorganic && x.n > 1 && !simple(x))) legacyUnsafe = true;
-  const simpleForOutput = (x) => legacyCheck && x.inorganic || simple(x);
+  // IUPAC Brief Guide table 4: disulfate/diphosphate name condensed
+  // anions; two separate sulfate/phosphate ions take bis(...).
+  const simpleForOutput = (x) => legacyCheck && x.inorganic ||
+    (simple(x) && !(x.inorganic && /^(sulfate|phosphate)$/.test(x.en)));
   const mult = (x) => (x.n === 1 ? x.en : simpleForOutput(x) ? enMult(x.n) + x.en : enBis(x.n) + enclose(x.en));
   if (lang === 'en') return { name: [...cations, ...anions].map(mult).join(' '), zv, legacyUnsafe, cationKinds: cations.length };
+  // The Chinese concatenation below has no component delimiter. Isotopologues
+  // of the same ion must be distinguished; identical copies were grouped above.
+  if (!legacyCheck && species.some(x => x.isotope && x.simpleIonName &&
+      species.some(y => x !== y && x.simpleIonName === y.simpleIonName))) {
+    if (!opts.legacyIsotopeProof) throw new Refusal('同种无机离子的不同同位素组成需分别列出，暂不能确定其中文盐名写法', true);
+    opts.legacyIsotopeProof.affected = true;
+  }
+  if (!legacyCheck && anions.length===1 && anions[0].en==='sulfate' && anions[0].n===2 &&
+      cations.length===2 && cations.every(c=>c.n===1) && cations[0].en==='aluminium' && cations[1].en==='potassium')
+    return {name:'硫酸铝钾',zv,legacyUnsafe};
   // Chinese: explicit complete component names, not a net-formula shortcut.
   // The old path is retained solely for exact known-error migration checks.
   if (legacyCheck && anions.length > 1) throw new Refusal('含多种负离子的盐（中文写法），本阶段暂不给中文名', true);
@@ -5182,6 +5449,15 @@ export function legacySaltNameIssue(input, lang, text) {
     const old = nameRecord(input.components, lang, true);
     return !!old.legacyUnsafe && old.name === text;
   } catch { return false; }
+}
+
+// Only a bound automatic name can be expired by identity.js. Reconstruct
+// the old text and require proof that one of the two affected rules fired.
+export function legacyIsotopeCompositionIssue(input, lang, text) {
+  if (!['en','zh'].includes(lang) || typeof text !== 'string') return false;
+  const legacyIsotopeProof = { affected:false };
+  const old = renderStructure(input,lang,false,{legacyIsotopeProof});
+  return legacyIsotopeProof.affected && old.ok && old.name === text && nameStructure(input,lang).name !== text;
 }
 
 // Revision-6 English ordering / Chinese numeric salt separator. Full

@@ -15,7 +15,9 @@ async function fresh(smiles='CCO'){
  await page.evaluate(async smiles=>{
   const r=await import('./js/rdkit.js');await r.loadRDKit('lib/');const {Doc}=await import('./js/model.js'),io=await import('./js/io.js');
   const d=new Doc();io.addMolToDoc(d,io.smilesToMol(smiles),{});__app.replaceDoc(d);__app.editor.selectAll();__app.editor.fit();__app.ui.refresh();
-  window.mainRdCalls=[];window.mainDuringNamingRdCalls=0;const rd=r.rdkit(),real=rd.get_mol;rd.get_mol=function(...args){mainRdCalls.push(new Error().stack);if(__app._naming)mainDuringNamingRdCalls++;return real.apply(this,args);};
+  window.mainRdCalls=[];window.mainDuringNamingRdCalls=0;const rd=r.rdkit();
+  // Preserve Emscripten's overload table, which the dispatcher reads through get_mol.
+  rd.get_mol=new Proxy(rd.get_mol,{apply(target,receiver,args){mainRdCalls.push(new Error().stack);if(__app._naming)mainDuringNamingRdCalls++;return Reflect.apply(target,receiver,args);}});
   window.done=false;window.status=null;window.ticks=0;window.tickTimer=setInterval(()=>ticks++,10);
  },smiles);
 }
@@ -29,6 +31,113 @@ async function test(name,fn){try{report.tests.push({name,...await fn(),status:'p
  browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-gpu','--no-first-run']});
  for(const [smiles,expected]of[['CCO','ethanol'],['C/C=C/C','(2E)-but-2-ene'],['[Na+].[O-][15N+](=O)[O-]','sodium (¹⁵N)nitrate']])await test('real Worker preparation/name/source '+smiles,async()=>{
   await fresh(smiles);const t=Date.now();await start();await page.waitForFunction(()=>done);const r=await result();assert.equal(r.names.length,1);assert.equal(r.names[0].text,expected);assert(r.names[0].source.key&&r.names[0].source.topo&&r.names[0].source.geo&&r.names[0].source.smi);assert.equal(r.mainNamingRdCalls,0);assert.equal(r.mainDuringNamingRdCalls,0);assert(!r.naming&&!r.waiting);const stale=await page.evaluate(async()=>{const {nameStale}=await import('./js/identity.js');return nameStale(__app.doc,[...__app.doc.texts.values()].find(t=>t.gen));});assert(!stale);return{ms:Date.now()-t,stale,...r};
+ });
+ await test('biochemical menu shows and copies bilingual names without changing drawing names',async()=>{
+  const examples = [
+   ['NCC(=O)N[C@@H](C)C(=O)O', 'glycyl-L-alanine', '甘氨酰-L-丙氨酸'],
+   ['OC[C@H]1O[C@H](O)[C@H](O)[C@@H](O)[C@@H]1O', 'α-D-glucopyranose', 'α-D-吡喃葡萄糖'],
+   ['NCC(=O)N[C@@H](C)C(=O)NCC(=O)N[C@@H](CO)C(=O)O', 'glycyl-L-alanylglycyl-L-serine', '甘氨酰-L-丙氨酰甘氨酰-L-丝氨酸'],
+   ['OC[C@H]1O[C@@H](O)[C@H](NC(C)=O)[C@@H](O)[C@@H]1O', '2-acetamido-2-deoxy-β-D-glucopyranose', '2-乙酰氨基-2-脱氧-β-D-吡喃葡萄糖'],
+   ['OC[C@H]1O[C@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O', 'β-maltose', 'β-麦芽糖'],
+   ['[Cl-].[NH3+]CC(=O)O', 'glycine hydrochloride', '甘氨酸盐酸盐'],
+  ];
+  for (const [smiles, en, zh] of examples) {
+   await fresh(smiles);
+   await page.evaluate(async () => {
+    await __app.generateNames('en');
+    __app.editor.selectAll();
+    window.drawingBeforeSpecialName = JSON.stringify(__app.doc.toJSON());
+    window.go.main.App.CopyToClipboard = async data => { window.copiedSpecialName = data.Text; };
+   });
+   await page.locator('#menubar').getByRole('button', {name:'结构', exact:true}).click();
+   await page.getByRole('menuitem', {name:'查看糖、氨基酸与短肽专用名…'}).click();
+   const dialog = page.getByRole('dialog', {name:'糖、氨基酸与短肽专用名'});
+   await dialog.getByText(zh, {exact:true}).waitFor();
+   await dialog.getByText(en, {exact:true}).waitFor();
+   await dialog.getByRole('button', {name:'复制英文名'}).click();
+   const copied = await page.evaluate(() => ({
+    text: window.copiedSpecialName,
+    sameDrawing: JSON.stringify(__app.doc.toJSON()) === window.drawingBeforeSpecialName,
+    hasSystematicName: [...__app.doc.texts.values()].some(t => t.gen && t.gen.lang === 'en'),
+   }));
+   assert.deepEqual(copied, {text:en, sameDrawing:true, hasSystematicName:true});
+  }
+  return {examples:examples.length};
+ });
+ await test('selecting the parent radical ion in a salt offers its bilingual name without replacing the salt name',async()=>{
+  await fresh('[C]1(SC=CS1)C2=[S+]C=CS2.[Cl-]');
+  await page.evaluate(async()=>{
+   await __app.generateNames('en');
+   const ed=__app.editor,d=__app.doc,fragment=d.fragments().find(f=>f.length>1);
+   ed.clearSelection(false); for(const id of fragment) ed.sel.atoms.add(id);ed.selectionChanged();
+   window.originalSaltDrawing=JSON.stringify(d.toJSON());
+  });
+  await page.locator('#menubar').getByRole('button',{name:'结构',exact:true}).click();
+  await page.getByRole('menuitem',{name:'查看所选离子的名称…'}).click();
+  const modal=page.getByRole('dialog',{name:'所选离子的名称'});
+  await modal.getByText('tetrathiafulvalene radical cation',{exact:true}).waitFor();
+  await modal.getByText('四硫富瓦烯自由基阳离子',{exact:true}).waitFor();
+  await modal.getByRole('button',{name:'关闭',exact:true}).click();
+  const state=await page.evaluate(async()=>{
+   const d=__app.doc;
+   const same=window.originalSaltDrawing===JSON.stringify(d.toJSON());
+   const labels=[...d.texts.values()].filter(t=>t.gen).map(t=>t.text);
+   __app.editor.selectAll(); await __app.showSelectedIonName();
+   const refused=document.querySelector('#toasts').textContent.includes('完整选中一个');
+   return {same,labels,refused};
+  });
+  assert.deepEqual(state,{same:true,labels:['tetrathiafulvalene radical cation—chloride (1/1)'],refused:true});
+  return state;
+ });
+ await test('solvent picker reads the drawn solvent, writes a ratio and supports undo',async()=>{
+  await fresh('CC.CN(C)C=O');
+  await page.getByRole('tab',{name:'数据',exact:true}).click();
+  await page.getByRole('button',{name:'填写结晶溶剂…'}).click();
+  const dialog=page.getByRole('dialog',{name:'按所画结构填写结晶溶剂'});
+  await dialog.getByRole('checkbox').check();
+  assert.equal(await dialog.getByRole('spinbutton',{name:'主体份数'}).inputValue(),'1');
+  await dialog.getByRole('button',{name:'写入比例'}).click();
+  const props=()=>page.evaluate(()=>[...__app.doc.records.values()][0].props);
+  assert.deepEqual(await props(),[['OPENDRAW_SOLVATE','dimethylformamide 1']]);
+  await page.evaluate(()=>__app.generateNames('en'));
+  const label=await page.evaluate(()=>[...__app.doc.texts.values()].find(t=>t.gen)?.text);
+  assert.match(label,/ethane/i);assert.match(label,/formamide/i);
+  await page.evaluate(()=>{__app.history.undo();__app.history.undo();});assert.deepEqual(await props(),[]);
+  return {label};
+ });
+ await test('splitting a hydrate retains the geometry only on the complete metal component',async()=>{
+  for(const s of ['N->[Pt+2](<-N)(<-[Cl-])<-[Cl-].O','O.N->[Pt+2](<-N)(<-[Cl-])<-[Cl-]']){
+   await fresh(s);
+   const state=await page.evaluate(()=>{
+    const d=__app.doc,r=[...d.records.values()][0];r.props=[['OPENDRAW_PT_GEOMETRY','cis'],['OPENDRAW_SOLVATE','water 1'],['code','test']];d.touch();
+    __app.splitRecords();
+    const records=[...d.records.values()].map(rec=>({pt:d.recordAtoms(rec.id).some(i=>d.atoms.get(i).el==='Pt'),props:rec.props}));
+    __app.history.undo();
+    return {records,restored:[...__app.doc.records.values()][0].props};
+   });
+   assert.equal(state.records.length,2);
+   assert.deepEqual(state.records.find(x=>x.pt).props,[['OPENDRAW_PT_GEOMETRY','cis'],['code','test']]);
+   assert.deepEqual(state.records.find(x=>!x.pt).props,[['code','test']]);assert.equal(state.restored.length,3);
+  }
+  return {orders:2};
+ });
+ await test('a dot-SMILES lookup cannot replace a declared solvate identity',async()=>{
+  await fresh('CCC.O');
+  const result=await page.evaluate(async()=>{
+   const {backend}=await import('./js/backend.js'),d=__app.doc;
+   const rec=[...d.records.values()][0],calls=[];
+   const saved=backend.fetchText;
+   try {
+    backend.fetchText=async url=>{calls.push(url);return JSON.stringify({PropertyTable:{Properties:[{CID:77,IUPACName:'synthetic control'}]}});};
+    rec.props=[['OPENDRAW_SOLVATE','water 1']];d.touch();await __app.requeryRecord(rec.id);
+    const protectedRecord={requests:calls.length,props:structuredClone(rec.props)};
+    rec.props=[];d.touch();await __app.requeryRecord(rec.id);
+    const controlCID=rec.props.find(([k])=>k==='PUBCHEM_COMPOUND_CID')?.[1];
+    return {protectedRecord,controlRequests:calls.length,controlCID};
+   }finally{backend.fetchText=saved;}
+  });
+  assert.deepEqual(result,{protectedRecord:{requests:0,props:[['OPENDRAW_SOLVATE','water 1']]},controlRequests:1,controlCID:'77'});
+  return result;
  });
  await test('cold Wasm preparation stays responsive and stop terminates it',async()=>{
   await fresh();const hold=await holdWasm();await start();await sleep(650);assert(hold.seen.length);const before=await result();assert(before.ticks>=15&&!before.done);assert.equal(before.mainDuringNamingRdCalls,0);await page.getByRole('button',{name:'停止',exact:true}).click();await page.waitForFunction(()=>done);const r=await result();assert.equal(r.status,'stopped');assert(!r.hasWorker&&!r.names.length&&!r.naming);assert.equal(r.mainNamingRdCalls,0);await hold.release();await sleep(250);const restored=await result();assert(restored.mainRdCalls>r.mainRdCalls);assert.equal(restored.mainDuringNamingRdCalls,0);return{before,cancelled:r,sidebarRestored:restored};

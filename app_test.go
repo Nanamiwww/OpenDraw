@@ -67,8 +67,8 @@ func TestGrantOnlyChosen(t *testing.T) {
 		}
 	}
 	a := &App{}
-	if _, err := a.ReadFile(other); err != nil {
-		t.Fatal(err)
+	if _, err := a.ReadFile(other); err == nil {
+		t.Fatal("a document without a native grant was read")
 	}
 	if a.isApproved(other) {
 		t.Fatal("a read granted silent save")
@@ -114,6 +114,26 @@ func TestGrantOnlyChosen(t *testing.T) {
 	a.grant(doc)
 	if l := readTrusted(); len(l) < 2 || l[0] != doc {
 		t.Fatalf("order %v", l)
+	}
+}
+
+func TestRecentStructureReadNeedsNativeChoice(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("LOCALAPPDATA", dir)
+	t.Setenv("XDG_CACHE_HOME", dir)
+	p := filepath.Join(dir, "sample.smi")
+	if err := os.WriteFile(p, []byte("CCO"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	first := &App{}
+	if _, err := first.ReadFile(p); err == nil {
+		t.Fatal("read before choice")
+	}
+	first.grant(p)
+	for _, a := range []*App{first, {}} {
+		if fd, err := a.ReadFile(p); err != nil || fd.Text != "CCO" {
+			t.Fatalf("selected structure unavailable: %v", err)
+		}
 	}
 }
 

@@ -57,16 +57,21 @@ func recoveryPath(id, ext string) (string, error) {
 // writeReplace writes through a temporary file, so a failed write never
 // leaves a half-written copy behind.
 func writeReplace(p string, data []byte) error {
-	tmp := p + ".sstmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		_ = os.Remove(tmp)
+	f, err := os.CreateTemp(filepath.Dir(p), ".opendraw-*.sstmp")
+	if err != nil {
 		return err
 	}
-	if err := renameRetry(tmp, p); err != nil {
-		_ = os.Remove(tmp)
+	defer os.Remove(f.Name())
+	if _, err = f.Write(data); err == nil {
+		err = f.Sync()
+	}
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
 		return err
 	}
-	return nil
+	return renameRetry(f.Name(), p)
 }
 
 // RecoveryPut stores a copy; with an empty doc only the description changes.
@@ -78,7 +83,16 @@ func (a *App) RecoveryPut(id, meta, doc string) error {
 	if err != nil {
 		return err
 	}
-	dp, _ := recoveryPath(id, ".doc")
+	dp := filepath.Join(filepath.Dir(mp), id+".doc")
+	target, err := resolveSaveTarget(mp)
+	if err != nil {
+		return err
+	}
+	release, err := target.lock()
+	if err != nil {
+		return err
+	}
+	defer release()
 	if doc != "" {
 		if err := writeReplace(dp, []byte(doc)); err != nil {
 			return err
@@ -170,7 +184,16 @@ func (a *App) RecoveryDelete(id string) error {
 	if err != nil {
 		return err
 	}
-	dp, _ := recoveryPath(id, ".doc")
+	dp := filepath.Join(filepath.Dir(mp), id+".doc")
+	target, err := resolveSaveTarget(mp)
+	if err != nil {
+		return err
+	}
+	release, err := target.lock()
+	if err != nil {
+		return err
+	}
+	defer release()
 	for _, p := range []string{mp, dp, mp + ".sstmp", dp + ".sstmp"} {
 		if err := removeRetry(p); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err

@@ -72,12 +72,6 @@ const cmp = (a, b) => {
 // limits: the searches are exhaustive; beyond these the system is refused
 const MAX_ATOMS = 60;
 const BUDGET = 400000;
-// and a time limit for one call (ms): past it the system is refused (the
-// ring systems of real molecules take a few ms; cages like dodecahedrane
-// some tens)
-const TIME_LIMIT = 100;
-let deadline = 0;
-const late = () => Date.now() > deadline;
 
 // the ring system as indices 0 … n-1
 function graphOf(atoms, rnb) {
@@ -92,7 +86,7 @@ function graphOf(atoms, rnb) {
   const edges = [];
   for (let i = 0; i < n; i++) for (const j of adj[i]) if (i < j) { eid.set(i * 4096 + j, edges.length); edges.push([i, j]); }
   const E = (i, j) => eid.get(i < j ? i * 4096 + j : j * 4096 + i);
-  return { n, m, adj, idx, edges, E, r: m - n + 1 };
+  return { n, m, adj, idx, edges, E, r: m - n + 1, remaining: BUDGET };
 }
 
 // connected and without a cut atom (a spiro atom splits a ring system)
@@ -165,7 +159,7 @@ function longestCycles(g, budget) {
         return c;
       };
       const dfs = (v) => {
-        if (++steps > budget || ((steps & 255) === 0 && late())) return false;
+        if (++steps > budget || --g.remaining < 0) return false;
         if (path.length + reach(v) < L) return true;
         for (const w of adj[v]) {
           if (w === s) {
@@ -213,7 +207,7 @@ function bridgesOf(g, C, budget) {
       const path = [u, w];
       on[w] = 1;
       const dfs = (x) => {
-        if (++steps > budget || ((steps & 255) === 0 && late())) return false;
+        if (++steps > budget || --g.remaining < 0) return false;
         for (const y of adj[x]) {
           if (y === path[path.length - 2]) continue;
           if (inC[y]) {
@@ -267,7 +261,7 @@ function decompositions(g, main, budget) {
   const pick = new Array(rest.length).fill(0);
   const through = new Map();
   for (let c = 0; c < combos; c++) {
-    if ((c & 63) === 63 && late()) return null;
+    if (--g.remaining < 0) return null;
     let x = c;
     for (let i = 0; i < rest.length; i++) { pick[i] = x % choices[i].length; x = Math.floor(x / choices[i].length); }
     through.clear();
@@ -409,7 +403,7 @@ function hasFusedPair(g, budget) {
       const path = [];
       const dfs = (x) => {
         if (hit || over) return;
-        if (++steps > budget || ((steps & 255) === 0 && late())) { over = true; return; }
+        if (++steps > budget || --g.remaining < 0) { over = true; return; }
         for (const y of adj[x]) {
           if (y === v) {
             if (x !== u && path.length >= 3) {
@@ -439,11 +433,9 @@ function hasFusedPair(g, budget) {
 }
 
 export function vonBaeyer(atoms, rnb, el) {
-  deadline = Date.now() + TIME_LIMIT;
   return vonBaeyerIn(atoms, rnb, el);
 }
 
-// (the time limit already set)
 function vonBaeyerIn(atoms, rnb, el) {
   const g = graphOf(atoms, rnb);
   if (g.r < 2 || g.n < 3) return null;
@@ -451,7 +443,7 @@ function vonBaeyerIn(atoms, rnb, el) {
   const bad = heteroCheck(atoms, rnb, el);
   if (bad) return { refuse: bad };
   if (g.n > MAX_ATOMS) return { refuse: `桥环原子过多（${g.n} 个，本阶段最多 ${MAX_ATOMS} 个）` };
-  const tooBig = { refuse: '桥环结构过于复杂，无法在时限内确定主环与主桥' };
+  const tooBig = { refuse: '桥环结构过于复杂，无法在计算预算内确定主环与主桥' };
   // P-23.2.1 the main ring: as many atoms as possible
   const cycles = longestCycles(g, BUDGET);
   if (!cycles || !cycles.length) return tooBig;
@@ -507,7 +499,7 @@ function vonBaeyerIn(atoms, rnb, el) {
       const orders = numberSecondary(base, cand.bridges, g.n);
       if (!orders) return tooBig;
       for (const order of orders) {
-        if (++work > BUDGET / 10 || ((work & 63) === 0 && late())) return tooBig;
+        if (++work > BUDGET / 10 || --g.remaining < 0) return tooBig;
         const loc = new Array(g.n).fill(0);
         order.forEach((a, i) => { loc[a] = i + 1; });
         const sec = cand.bridges.map((b) => {
@@ -608,7 +600,6 @@ function blocksOf(g) {
 // in each ring; the descriptor cites the atoms between spiro atoms, with the
 // locant of a spiro atom reached for the second time as a superscript.
 export function polySpiro(atoms, rnb, el) {
-  deadline = Date.now() + TIME_LIMIT;
   const g = graphOf(atoms, rnb);
   if (g.r < 2) return null;
   const bl = blocksOf(g);
@@ -668,7 +659,7 @@ export function polySpiro(atoms, rnb, el) {
   // it, then go round its other ring both ways; then(…) continues the walk
   const enter = (a, from, then) => {
     if (over) return;
-    if (++work > BUDGET || ((work & 255) === 0 && late())) { over = true; return; }
+    if (++work > BUDGET || --g.remaining < 0) { over = true; return; }
     const c0 = count;
     desc.push([count, 0]); count = 0;
     num(a);
@@ -833,7 +824,6 @@ const bracketLocants = (s) => (s ? s.replace(/^(\d+[a-z]?(?:,\d+[a-z]?)*)-(?=\D)
 // before heteroatoms); all such numberings are returned for the engine to
 // choose by heteroatoms, hydro prefixes and the rest.
 export function spiroComponents(atoms, rnb, el, nameComponent) {
-  deadline = Date.now() + TIME_LIMIT;
   const g = graphOf(atoms, rnb);
   if (g.r < 2) return null;
   const bl = blocksOf(g);

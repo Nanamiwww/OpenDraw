@@ -453,14 +453,16 @@ export function describeRing(sys, ctx) {
   const hetero = atoms.some((a) => el(a) !== 'C');
   // Skeletal replacement at the methylene bridge of these numbered parents.
   // Both benzene rings must be intact; Si at another ring position, Si=X,
-  // oxidised sulfur and any charged ring still go through the normal guards.
+  // terminal S-oxide ligands are checked by ringOxide after numbering.
   if (sys.nRings === 3 && (k === 13 || k === 14)) {
     const silicons = atoms.filter(a => el(a) === 'Si');
     if (silicons.length === 1 && atoms.every(a => {
       if (at[a].charge) return false;
       if (el(a) === 'Si') return rnb.get(a).length === 2 && at[a].nb.every(b => b.o === 1);
       if (el(a) === 'C') return rnb.get(a).some(b => ordR(a, b) === 2) && rnb.get(a).every(b => ordR(a, b) <= 2);
-      return ['O', 'S'].includes(el(a)) && at[a].nb.length === 2 && at[a].nb.every(b => b.o === 1);
+      return ['O', 'S'].includes(el(a)) && rnb.get(a).length === 2 &&
+        at[a].nb.every(b => set.has(b.to) ? b.o === 1 :
+          el(a) === 'S' && b.o === 2 && el(b.to) === 'O' && at[b.to].nb.length === 1);
     })) {
       const si = silicons[0], carbonParent = a => a === si ? 'C' : el(a);
       for (const T of FUSED.filter(t => ['fluorene', 'xanthene', 'thioxanthene'].includes(t.en))) {
@@ -632,10 +634,16 @@ export function ordinaryRingPB(i, at, RS) {
 // Additive oxide nomenclature (IUPAC P-64.4.2, general nomenclature;
 // CCS2017 6.3.7). This finite graph is also used to veto unrepresented
 // isotope/stereo information before the oxygen is owned by the parent.
-export function ringOxide(i, at, RS) {
+const FUSED_SULFUR_OXIDES = new Set(['1-benzothiophene', '2-benzothiophene',
+  'dibenzo[b,d]thiophene', 'phenoxathiine', 'phenothiazine', 'thioxanthene', '9-silathioxanthene']);
+
+export function ringOxide(i, at, RS, parent) {
   const a=at[i],s=RS.systems[RS.sysOf[i]];
-  if(!s||s.nRings!==1||s.atoms.length<3||s.atoms.length>7||!['S','P'].includes(a.el)||a.charge)return null;
-  if(s.atoms.some(j=>at[j].charge||!['C','N','O','S','P'].includes(at[j].el)))return null;
+  if (!s || !['S','P'].includes(a.el) || a.charge) return null;
+  const fused = a.el === 'S' && parent?.kind === 'fused' && FUSED_SULFUR_OXIDES.has(parent.base.en);
+  if (!fused && (s.nRings !== 1 || s.atoms.length < 3 || s.atoms.length > 7)) return null;
+  if (s.atoms.some(j => at[j].charge || !['C','N','O','S','P'].includes(at[j].el) &&
+    !(fused && at[j].el === 'Si' && parent.base.en === '9-silathioxanthene'))) return null;
   const ox=a.nb.filter(x=>x.o===2&&at[x.to].el==='O'&&at[x.to].nb.length===1&&!at[x.to].h&&!at[x.to].charge);
   if(!(a.el==='S'?[1,2].includes(ox.length):ox.length===1))return null;
   if(RS.ringNb[i].length!==2||RS.ringNb[i].some(j=>a.nb.find(x=>x.to===j).o!==1))return null;
@@ -643,24 +651,69 @@ export function ringOxide(i, at, RS) {
   if(ox.some(x=>at[x.to].iso||Object.keys(at[x.to].hiso||{}).length))throw new RingRefusal('该环氧化物氧核素的位次组合暂不支持');
   return {atom:i,oxygens:ox.map(x=>x.to),bondingNumber:a.nb.reduce((n,x)=>n+x.o,a.h)};
 }
-export function perfect(rs, set) {
-  const left = new Set(set);
-  const go = () => {
-    if (!left.size) return true;
-    let a = null, best = 9;
-    for (const x of left) { const d = rs.rnb.get(x).filter((y) => left.has(y)).length; if (d < best) { best = d; a = x; } }
-    if (best === 0) return false;
-    left.delete(a);
-    for (const b of rs.rnb.get(a)) {
-      if (!left.has(b)) continue;
-      left.delete(b);
-      if (go()) { left.add(b); left.add(a); return true; }
-      left.add(b);
+// Edmonds' augmenting paths with blossom contraction. Fused rings can
+// contain odd cycles, so bipartite matching is insufficient. O(V³).
+function unmatchedCount(rs, atoms) {
+  const index = new Map(atoms.map((id, i) => [id, i]));
+  const links = atoms.map(id => rs.rnb.get(id).filter(x => index.has(x)).map(x => index.get(x)));
+  const n = atoms.length, mate = new Int32Array(n).fill(-1);
+  let unmatched = n;
+  for (let root = 0; root < n; root++) {
+    if (mate[root] !== -1) continue;
+    const base = Int32Array.from({length:n}, (_, i) => i);
+    const parent = new Int32Array(n).fill(-1), outer = new Uint8Array(n);
+    const queue = [root];
+    outer[root] = 1;
+    function commonBase(a, b) {
+      const path = new Set();
+      while (true) {
+        a = base[a]; path.add(a);
+        if (mate[a] === -1) break;
+        a = parent[mate[a]];
+      }
+      while (!path.has(base[b])) b = parent[mate[base[b]]];
+      return base[b];
     }
-    left.add(a);
-    return false;
-  };
-  return go();
+    function markSide(v, child, stop, blossom) {
+      while (base[v] !== stop) {
+        blossom[base[v]] = blossom[base[mate[v]]] = 1;
+        parent[v] = child;
+        child = mate[v];
+        v = parent[child];
+      }
+    }
+    let end = -1;
+    for (let head = 0; head < queue.length && end === -1; head++) {
+      const v = queue[head];
+      for (const u of links[v]) {
+        if (base[v] === base[u] || mate[v] === u) continue;
+        if (outer[u]) {
+          const stop = commonBase(v, u), blossom = new Uint8Array(n);
+          markSide(v, u, stop, blossom);
+          markSide(u, v, stop, blossom);
+          for (let i = 0; i < n; i++) if (blossom[base[i]]) {
+            base[i] = stop;
+            if (!outer[i]) { outer[i] = 1; queue.push(i); }
+          }
+        } else if (parent[u] === -1) {
+          parent[u] = v;
+          if (mate[u] === -1) { end = u; break; }
+          outer[mate[u]] = 1;
+          queue.push(mate[u]);
+        }
+      }
+    }
+    if (end !== -1) unmatched -= 2;
+    while (end !== -1) {
+      const v = parent[end], next = mate[v];
+      mate[v] = end; mate[end] = v; end = next;
+    }
+  }
+  return unmatched;
+}
+export function perfect(rs, atoms) {
+  const ids = [...atoms];
+  return ids.length % 2 === 0 && unmatchedCount(rs, ids) === 0;
 }
 
 // The hydrogenation of a mancude ring system as drawn: the parent's number
@@ -669,17 +722,7 @@ export function perfect(rs, set) {
 export function hydroState(rs, ctx) {
   const cap = capable(rs, ctx);
   const capSet = new Set(cap);
-  let i0 = 0;
-  // (the smallest number of atoms left without a double bond in the parent)
-  const subsets = function* (arr, r, start = 0, acc = []) {
-    if (acc.length === r) { yield acc; return; }
-    for (let i = start; i < arr.length; i++) yield* subsets(arr, r, i + 1, [...acc, arr[i]]);
-  };
-  for (i0 = 0; i0 <= 3; i0++) {
-    let ok = false;
-    for (const I of subsets(cap, i0)) { const s = new Set(I); if (perfect(rs, cap.filter((a) => !s.has(a)))) { ok = true; break; } }
-    if (ok) break;
-  }
+  const i0 = unmatchedCount(rs, cap);
   if (i0 > 3) refuse('环系无法确定母体的双键');
   const covered = new Set();
   for (const a of rs.atoms) for (const b of rs.rnb.get(a)) {
@@ -707,18 +750,21 @@ export function hydroWays(rs, ctx, hs, E) {
   const { cap, i0, exo, sat } = hs;
   const free = [...sat, ...exo.keys()];
   const out = [];
+  // Bound the enumeration as a whole, including paths with no valid answer.
+  let remaining = 120000;
   const subsets = function* (arr, r, start = 0, acc = []) {
     if (acc.length === r) { yield acc; return; }
     for (let i = start; i < arr.length; i++) yield* subsets(arr, r, i + 1, [...acc, arr[i]]);
   };
   for (const I of subsets(free, i0)) {
+    if ((remaining -= cap.length) < 0) refuse('环系的加氢位次超出计算预算');
     const Is = new Set(I);
     if (!perfect(rs, cap.filter((a) => !Is.has(a)))) continue;
     const Eleft = E.filter((e) => !Is.has(e));
     const satLeft = sat.filter((a) => !Is.has(a));
     // each E atom: an added hydrogen partner, or 'pair' (with another E)
     const assign = (i, used, P, self) => {
-      if (out.length > 400) return;
+      if (--remaining < 0 || out.length > 400) refuse('环系的加氢位次超出计算预算');
       if (i === Eleft.length) {
         if (self.length % 2) return;
         const gone = new Set([...I, ...Eleft, ...P.map((p) => p[1])]);

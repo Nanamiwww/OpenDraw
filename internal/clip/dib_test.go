@@ -9,6 +9,17 @@ import (
 	"testing"
 )
 
+func TestClipboardImageDimensionLimit(t *testing.T) {
+	img := image.NewGray(image.Rect(0, 0, 12001, 1))
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := PNGToDIB(buf.Bytes(), 96); err == nil {
+		t.Fatal("clipboard dimension limit was not applied")
+	}
+}
+
 func TestPNGToDIB(t *testing.T) {
 	img := image.NewNRGBA(image.Rect(0, 0, 3, 2))
 	img.SetNRGBA(0, 0, color.NRGBA{255, 0, 0, 255}) // top-left red

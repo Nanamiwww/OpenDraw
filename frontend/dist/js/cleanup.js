@@ -5,6 +5,7 @@ import { docToMolfile, separateFragments } from './io.js';
 import { parseMolfile } from './molfile.js';
 import { depictionQuality } from './depiction.js';
 import { median } from './util.js';
+import { Doc } from './model.js';
 
 // Join disconnected pieces only when they belong to the same explicit record
 // (e.g. a salt); unrelated structures on a reaction canvas stay separate.
@@ -61,7 +62,10 @@ export function cleanDocument(doc, fragments) {
   for (const ids of cleanupGroups(doc, fragments)) {
     if (ids.length < 2) { result.single++; continue; }
     try {
-      const { graph, molblock } = docToMolfile(doc, ids, { expand: false });
+      // These molblocks supply coordinates only. The authoritative Pt
+      // geometry stays in the original record throughout this edit.
+      const coordinateOptions = { expand: false, geometryInRecord: true };
+      const { graph, molblock } = docToMolfile(doc, ids, coordinateOptions);
       if (RDK.tooLarge(molblock)) { result.failed.push({ ids, reason: '结构过大，超出排布引擎的处理范围' }); continue; }
       const input = parseMolfile(molblock), originalBonds = doc.bondsWithin(new Set(ids));
       const bl = doc.styleOf(doc.atoms.get(ids[0])).bondLength, candidates = [];
@@ -73,10 +77,17 @@ export function cleanDocument(doc, fragments) {
           if (m.atoms.some((a, i) => ['el','iso','charge','rad'].some(k => (a[k] || 0) !== (input.atoms[i][k] || 0)))) continue;
           const pairs = new Set(input.bonds.map(b => [Math.min(b.a,b.b),Math.max(b.a,b.b)].join(':')));
           if (m.bonds.some(b => !pairs.has([Math.min(b.a,b.b),Math.max(b.a,b.b)].join(':')))) continue;
-          const copy = doc.clone(); applyCoordinates(copy, graph, m, ids, bl);
+          // Candidate layouts only change coordinates and wedge directions in
+          // this complete group. Other records, graphics and history can stay put.
+          const copy = new Doc();
+          copy.style = doc.style; copy.styles = doc.styles; copy.settings = doc.settings;
+          copy.records = doc.records; copy.checks = doc.checks;
+          for (const id of ids) copy.atoms.set(id, { ...doc.atoms.get(id) });
+          for (const bond of originalBonds) copy.bonds.set(bond.id, { ...bond });
+          applyCoordinates(copy, graph, m, ids, bl);
           // Check the actual retained bond orders/labels/H counts after copying
           // coordinates and wedges, not just RDKit's intermediate molblock.
-          const after = docToMolfile(copy, ids, { expand: false }).molblock;
+          const after = docToMolfile(copy, ids, coordinateOptions).molblock;
           if (RDK.depictionIdentity(after, c.unsanitized) !== c.identity) continue;
           candidates.push({ copy, score: depictionQuality(parseMolfile(after)), engine: c.engine });
         } catch { /* the other complete candidate can still succeed */ }

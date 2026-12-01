@@ -34,6 +34,7 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
@@ -85,11 +86,8 @@ func writeDiagRecord(r diagRecord) {
 		return
 	}
 	_ = os.MkdirAll(filepath.Dir(p), 0o755)
-	if b, err := json.Marshal(r); err == nil && os.WriteFile(p+".tmp", b, 0o644) == nil {
-		// another OpenDraw reading it a moment holds the rename up: try again
-		for i := 0; i < 20 && os.Rename(p+".tmp", p) != nil; i++ {
-			time.Sleep(50 * time.Millisecond)
-		}
+	if b, err := json.Marshal(r); err == nil {
+		_ = writeReplace(p, b)
 	}
 }
 
@@ -534,8 +532,7 @@ func (r *diagRun) claimContext(ctx context.Context) (notice string, err error) {
 	return notice, nil
 }
 
-// newDiagRun makes the report folder: beside OpenDraw's folder in temp\ (as
-// office-check did), else in OpenDraw's local data folder.
+// Keep default reports in the current user's local application data.
 func newDiagRun(dir string) (*diagRun, error) {
 	exe, err := os.Executable()
 	if err != nil {
@@ -544,26 +541,17 @@ func newDiagRun(dir string) (*diagRun, error) {
 	stamp := fmt.Sprintf("%s-%d-%d", time.Now().Format("20060102-150405"), os.Getpid(), diagRunSerial.Add(1))
 	name := "OpenDraw-Office诊断-" + stamp
 	if dir == "" {
-		cands := []string{filepath.Join(filepath.Dir(filepath.Dir(exe)), "temp", name)}
-		if base, err := os.UserCacheDir(); err == nil {
-			cands = append(cands, filepath.Join(base, "StructureStudio", "诊断", name))
-		}
-		for _, c := range cands {
-			if os.MkdirAll(c, 0o755) == nil && os.WriteFile(filepath.Join(c, "summary.txt"), []byte("\ufeff"+diagUnfinishedText), 0o644) == nil {
-				dir = c
-				break
-			}
-		}
-		if dir == "" {
-			return nil, fmt.Errorf("无法创建报告文件夹")
-		}
-	} else {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		base, err := os.UserCacheDir()
+		if err != nil {
 			return nil, err
 		}
-		if err := os.WriteFile(filepath.Join(dir, "summary.txt"), []byte("\ufeff"+diagUnfinishedText), 0o644); err != nil {
-			return nil, err
-		}
+		dir = filepath.Join(base, "StructureStudio", "诊断", name)
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "summary.txt"), []byte("\ufeff"+diagUnfinishedText), 0o600); err != nil {
+		return nil, err
 	}
 	r := &diagRun{dir: dir, exe: exe, work: filepath.Join(os.TempDir(), name), spared: map[uint32]bool{}}
 	return r, nil
@@ -997,7 +985,8 @@ func readSelftestProgress(file string) []checkResult {
 // first) and holds it; the diagnosis meanwhile names the process that
 // answered, then lets the 32-bit side go. The 32-bit side reports its
 // phase: activating, holding, failed, released.
-const probe32Script = `param([string]$Report, [string]$Release)
+const probe32Script = `$Report = $env:OPENDRAW_PROBE_REPORT
+$Release = $env:OPENDRAW_PROBE_RELEASE
 $r = [ordered]@{ Bits = [IntPtr]::Size * 8; Phase = 'activating'; Error = ''; HResult = '' }
 function Save { for ($i = 0; $i -lt 20; $i++) { try { ($r | ConvertTo-Json) | Set-Content -Encoding UTF8 -LiteralPath $Report -ErrorAction Stop; return } catch { Start-Sleep -Milliseconds 50 } } }
 Save
@@ -1043,27 +1032,38 @@ func readProbe32(file string) *probe32Report {
 }
 
 func (r *diagRun) probe32(ctx context.Context) {
+	buf := make([]uint16, 32768)
+	n, _, _ := kern2.NewProc("GetSystemWow64DirectoryW").Call(uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+	var ps32 string
+	if n > 0 && n < uintptr(len(buf)) {
+		ps32 = filepath.Join(windows.UTF16ToString(buf[:n]), `WindowsPowerShell\v1.0\powershell.exe`)
+	}
+	r.runProbe32(ctx, ps32)
+}
+
+func (r *diagRun) runProbe32(ctx context.Context, ps32 string) {
 	name := "双击时启动的程序（32 位启动实测）"
 	add := func(st, d string) { r.add(DiagItem{Part: "32 位", Name: name, Status: st, Detail: d}) }
 	if ctx.Err() != nil {
 		add(diagSkipped, "已停止，没有启动32位检查程序")
 		return
 	}
-	ps32 := filepath.Join(os.Getenv("WINDIR"), `SysWOW64\WindowsPowerShell\v1.0\powershell.exe`)
 	if _, err := os.Stat(ps32); err != nil {
 		add(diagSkipped, "找不到 32 位 PowerShell，无法实测")
 		return
 	}
-	script := filepath.Join(r.dir, "probe32.ps1")
 	report := filepath.Join(r.dir, "probe32.json")
 	release := filepath.Join(r.dir, "probe32.release")
-	if err := os.WriteFile(script, []byte(strings.ReplaceAll(probe32Script, "\n", "\r\n")), 0o644); err != nil {
-		add(probeUnconfirmed, "检查没能进行："+err.Error())
-		return
+	for _, previous := range []string{report, release} {
+		if err := os.Remove(previous); err != nil && !os.IsNotExist(err) {
+			add(probeUnconfirmed, "无法准备诊断结果文件："+err.Error())
+			return
+		}
 	}
 	before := processNames()
 	logLen := oleLogSize()
-	cmd := exec.Command(ps32, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script, "-Report", report, "-Release", release)
+	cmd := exec.Command(ps32, "-NoProfile", "-NonInteractive", "-Command", probe32Script)
+	cmd.Env = append(os.Environ(), "OPENDRAW_PROBE_REPORT="+report, "OPENDRAW_PROBE_RELEASE="+release)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
 	if err := cmd.Start(); err != nil {
 		add(probeUnconfirmed, "无法启动 32 位 PowerShell："+err.Error())
@@ -1079,6 +1079,7 @@ func (r *diagRun) probe32(ctx context.Context) {
 	ended := false
 	var found logServer
 	var foundPid uint32
+	var exe string
 	deadline := time.Now().Add(70 * time.Second)
 wait:
 	for time.Now().Before(deadline) {
@@ -1115,6 +1116,12 @@ wait:
 				foundPid = news[0]
 			}
 		}
+		if foundPid != 0 {
+			exe = processImage(foundPid)
+			if exe == "" {
+				exe = found.exe
+			}
+		}
 	}
 	releaseErr := os.WriteFile(release, []byte("release"), 0o644)
 	forcedStop := ""
@@ -1133,14 +1140,8 @@ wait:
 	// Holding proves activation only. The helper must publish its completed
 	// release and exit normally before this whole check can be called passed.
 	observed := ""
-	if foundPid != 0 {
-		exe := processImage(foundPid)
-		if exe == "" {
-			exe = found.exe
-		}
-		if exe != "" {
-			observed = "；已识别回应程序：" + exe
-		}
+	if exe != "" {
+		observed = "；已识别回应程序：" + exe
 	}
 	final := readProbe32(report)
 	if ctx.Err() == nil {
@@ -1183,10 +1184,6 @@ wait:
 		}
 		add(diagFail, "由 32 位进程验证："+why)
 	default:
-		exe := processImage(foundPid)
-		if exe == "" {
-			exe = found.exe
-		}
 		if foundPid == 0 || exe == "" {
 			add(probeUnconfirmed, "有程序回应，但无法确定是哪个程序")
 			return

@@ -4,7 +4,9 @@
 
 | 路径 | 用途 |
 | --- | --- |
+| [材料与中间体](test-materials-r17.mjs)、[电子态与配合物](test-electron-coordination-17.mjs)、[糖与肽](test-biochemical-r17.mjs)、[溶剂与电解质](test-solvent-electrolyte-revision17.mjs)、[显式记录字段](test-record-declarations-revision17.mjs) | [1.0.41 命名规则修订 17](../docs/naming-141-r17.md) 的精确双语名、结构回读与边界 |
 | `test_naming*.mjs`、`test_ion_major_information.mjs` | 命名及输入信息保护回归 |
+| [合成中间体与含硫材料](test_naming_functional141.mjs)、[自由基与溶剂合物](test-radicals-solvates-141.mjs) | 对照取代位置、电子态和组成，核对双语结果 |
 | [累积双键](test-naming-cumulenes.mjs)、[溶剂合物与相对构型](test_solvate_relative.mjs)、[中文复合取代基](naming-major-acceptance/test-zh-compound-prefixes.mjs)、[同卤配离子](naming-major-acceptance/test-halometalates.mjs) | 1.0.40 命名专项回归 |
 | `test_masses.mjs`、`test_molfile_v3000.mjs` | 质量计算与结构格式 |
 | `test_template_atoms.mjs`、`test_aromatic_nh.mjs` | 模板操作与芳香 N–H 输入 |

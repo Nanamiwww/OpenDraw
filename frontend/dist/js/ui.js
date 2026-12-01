@@ -1,7 +1,11 @@
 // User interface: menus, palette, inspector, style switcher, dialogs.
 
 import { icon } from './icons.js';
-import { SOLVATE_FIELD } from './solvate.js';
+import { SOLVATE_FIELD, SOLVENTS, isSolvateField, parseSolvate, recordSolvate, MAX_SOLVATE_COMPONENTS, conflictingSolvateRecord, solvateConflictReason } from './solvate.js';
+import { namingInput } from './namer.js';
+import { solventInComponent } from './naming.js';
+import { DECLARATION_FIELDS, declaredScopes, declarationExportReason } from './record-declarations.js';
+import { PT_GEOMETRY_FIELD, COORD_GEOMETRY_FIELD, touchesPtGeometry, geometryExportReason } from './pt-geometry.js';
 import { allStyles, presetById, makeStyle, matchPreset, saveCustomStyle, deleteCustomStyle, STYLE_KEYS, PRESETS } from './styles.js';
 import { Doc, recordName, fieldKey, fieldValue, recordConflicts, mergeRecordData, sourceKey, MAX_FIELDS } from './model.js';
 import { buildScene } from './render.js';
@@ -69,7 +73,10 @@ function h(tag, attrs = {}, ...kids) {
 // Field names often used in SD files, offered while a field name is typed
 // (any other name can still be typed).
 const FIELD_NAMES = [['Compound_ID', '化合物编号'], ['CAS', 'CAS 号'], ['Batch', '批号'], ['Source', '来源'], ['Yield', '产率'], ['Purity', '纯度'], ['MP', '熔点'], ['Appearance', '外观'], ['Rf', 'Rf 值'], ['Reference', '文献'], ['Notes', '备注']];
-FIELD_NAMES.push([SOLVATE_FIELD, '结晶溶剂及个数，例如 water 2']);
+FIELD_NAMES.push(...Object.entries(DECLARATION_FIELDS));
+FIELD_NAMES.push([SOLVATE_FIELD, '结晶溶剂与主体的比例，如 water 1/2 或 water 1; ethanol 1']);
+FIELD_NAMES.push([PT_GEOMETRY_FIELD, '二氨二卤合铂(II)的方平面几何：cis（顺式）或 trans（反式）']);
+FIELD_NAMES.push([COORD_GEOMETRY_FIELD, '配位构型可填 square-cis、square-trans、oct-cis、oct-trans、fac、mer、delta 或 lambda']);
 function fieldNameList() {
   const id = 'sdf-field-names';
   if (!document.getElementById(id)) document.body.append(h('datalist', { id }, ...FIELD_NAMES.map(([v, l]) => h('option', { value: v, label: l }))));
@@ -1148,7 +1155,20 @@ export class UI {
     return [
       { label: '生成中文名称', tag: '测试版', disabled: none, run: () => app.generateNames('zh') },
       { label: '生成英文名称', tag: '测试版', disabled: none, run: () => app.generateNames('en') },
+      { label: '查看所选离子的名称…', disabled: none, run: () => app.showSelectedIonName() },
+      { label: '查看糖、氨基酸与短肽专用名…', disabled: none, run: () => app.showBiochemicalName() },
     ];
+  }
+
+  showBiochemicalResult(result,title='糖、氨基酸与短肽专用名') {
+    const body = h('div', {}, h('p', {}, result.zh), h('p', { lang: 'en' }, result.en));
+    const copy = (label, value) => ({ label, run: async () => {
+      try {await backend.copyText(value);} catch(err) {this.toast('复制名称失败：'+(err.message||err),'err');}
+      return false;
+    } });
+    return this.openModal(title, body, [
+      copy('复制中文名', result.zh), copy('复制英文名', result.en), { label: '关闭', primary: true },
+    ]);
   }
 
   recordItems() {
@@ -1504,7 +1524,7 @@ export class UI {
     return [
       { items: [{ split: 'select', title: '选择方式', variants: [T({ tool: { kind: 'select' }, icon: 'select' }, '选择 / 移动（框选）', 'V'), T({ tool: { kind: 'select', variant: 'lasso' }, icon: 'lasso' }, '套索选择', 'V', '沿要选的部分画一圈')] }, T({ tool: { kind: 'erase' }, icon: 'erase' }, '橡皮擦', 'E')] },
       { label: '键', items: [B('single', 'single', '单键', '1'), B('double', 'double', '双键', '2', '单击双键切换偏置位置'), B('triple', 'triple', '三键', '3'), B('wedge', 'wedge', '实楔键', 'W', '再点一次翻转方向'), B('hashw', 'hashw', '虚楔键', 'H'),
-        { split: 'bond', title: '更多键型', variants: [B('hash', 'hash', '虚键（平行）'), B('wavy', 'wavy', '波浪键（构型不定）'), B('bold', 'bold', '粗键'), B('dash', 'dash', '虚线键'), B('either', 'either', '交叉双键（顺反未定）')] }] },
+        { split: 'bond', title: '更多键型', variants: [B('dative', 'dative', '配位键（从供体拖向受体，再点一次翻转方向）'), B('hash', 'hash', '虚键（平行）'), B('wavy', 'wavy', '波浪键（构型不定）'), B('bold', 'bold', '粗键'), B('dash', 'dash', '虚线键'), B('either', 'either', '交叉双键（顺反未定）')] }] },
       { label: '链与环', items: [T({ tool: { kind: 'chain' }, icon: 'chain' }, '碳链', 'Z', '拖动决定长度'), R(6, 'benzene', '苯环', 'B', true), R(6, 'ring6', '环己烷', '6'), R(5, 'ring5', '环戊烷', '5'),
         T({ action: 'templates', icon: 'templates' }, '结构模板库', '', '杂环、稠环、荧光团、氨基酸…'),
         { split: 'ring', title: '更多环', variants: [R(3, 'ring3', '环丙烷'), R(4, 'ring4', '环丁烷', '4'), R(7, 'ring7', '环庚烷', '7'), R(8, 'ring8', '环辛烷', '8')] }] },
@@ -2374,13 +2394,13 @@ export class UI {
     };
     const bondEditors = (parent) => {
       scopeNote(parent, bonds.length, '根键');
-      const typeOf = (b) => (b.order === 2 ? (b.stereo === 'either' ? 'either' : 'double') : b.order === 3 ? 'triple' : b.stereo || 'single');
+      const typeOf = (b) => (b.order === 2 ? (b.stereo === 'either' ? 'either' : 'double') : b.order === 3 ? 'triple' : b.order === 9 ? 'dative' : b.stereo || 'single');
       const cur = common(bonds, typeOf);
       // grouped as a chemist reads them: bond order, stereo single bonds,
       // single-bond line styles (one choice among all ten: a stereo or line
       // style makes the bond single)
       const groups = [
-        ['键级', [['single', 'single', '单键'], ['double', 'double', '双键'], ['triple', 'triple', '三键'], ['either', 'either', '交叉双键（顺反未定）']]],
+        ['键级', [['single', 'single', '单键'], ['double', 'double', '双键'], ['triple', 'triple', '三键'], ['dative', 'dative', '配位键（再次单击翻转方向）'], ['either', 'either', '交叉双键（顺反未定）']]],
         ['立体单键', [['wedge', 'wedge', '改为实楔键'], ['hashw', 'hashw', '改为虚楔键'], ['hash', 'hash', '改为虚键（平行）'], ['wavy', 'wavy', '改为波浪键（构型不定）']]],
         ['单键线型', [['bold', 'bold', '改为粗单键'], ['dash', 'dash', '改为虚线单键']]],
       ];
@@ -2389,7 +2409,10 @@ export class UI {
         for (const [k, ic, title] of types) {
           const b = h('button', { type: 'button', class: cur === k ? 'on' : '', title, 'aria-label': title, 'aria-pressed': cur === k ? 'true' : 'false', html: icon(ic) });
           b.addEventListener('click', () => mutate(() => bonds.forEach((bd) => {
-            if (k === 'single') { bd.order = 1; bd.stereo = ''; } else if (k === 'double') { bd.order = 2; bd.stereo = ''; } else if (k === 'triple') { bd.order = 3; bd.stereo = ''; } else if (k === 'either') { bd.order = 2; bd.stereo = 'either'; bd.dbl = 'auto'; } else { bd.order = 1; bd.stereo = k; }
+            if (k === 'dative') {
+              if (bd.order === 9) [bd.a, bd.b] = [bd.b, bd.a];
+              bd.order = 9; bd.stereo = ''; bd.dbl = 'auto';
+            } else if (k === 'single') { bd.order = 1; bd.stereo = ''; } else if (k === 'double') { bd.order = 2; bd.stereo = ''; } else if (k === 'triple') { bd.order = 3; bd.stereo = ''; } else if (k === 'either') { bd.order = 2; bd.stereo = 'either'; bd.dbl = 'auto'; } else { bd.order = 1; bd.stereo = k; }
           })));
           seg.append(b);
         }
@@ -2545,6 +2568,46 @@ export class UI {
   // 数据 tab: the record of the selected structures – its data fields (SDF
   // > <KEY> items), read as text with the field name on a line of its own;
   // 编辑字段 turns them into fields. Out-of-date identity fields are marked.
+  editSolventRatio(doc, rec, mutate) {
+    const frags = doc.recordFragments(rec.id);
+    if (frags.length > MAX_SOLVATE_COMPONENTS) return this.toast('该记录的组分过多，无法按整条记录声明溶剂。','err');
+    if (conflictingSolvateRecord(doc, frags.flat())) return this.toast(solvateConflictReason,'err');
+    const observed = new Map();
+    for (const frag of frags) {
+      if (frag.length > 25) continue;
+      const {input} = namingInput(doc,frag,{record:true});
+      const key = solventInComponent(input);
+      if (key) observed.set(key,(observed.get(key) || 0) + 1);
+    }
+    if (!observed.size) return this.toast('这条记录中没有可识别的独立溶剂分子；请核对结构和导入检查。','info');
+    const current = parseSolvate(recordSolvate(rec));
+    const body = h('div', {}, h('p',{},'勾选图中属于结晶溶剂的分子；离子盐的一份主体按一个最简配平化学式单元计算。'));
+    const choices = [...observed].map(([key,count]) => {
+      const box = h('input',{type:'checkbox'});
+      box.checked = !!current?.solvents.some(t => t.solvent === key);
+      body.append(h('p',{},h('label',{},box,' '+SOLVENTS.get(key).zh+' × '+count)));
+      return {key,count,box};
+    });
+    const hosts = h('input',{type:'number',min:1,max:23,step:1,value:current?.hosts || 1,'aria-label':'主体份数'});
+    body.append(h('label',{},'所画主体份数　',hosts));
+    const version = doc.version;
+    this.openModal('按所画结构填写结晶溶剂',body,[{label:'取消'},{label:'写入比例',primary:true,run:()=>{
+      if (this.doc !== doc || doc.version !== version || doc.records.get(rec.id) !== rec) throw Error('记录已改变，请重新选择溶剂');
+      const n = Number(hosts.value), chosen = choices.filter(c=>c.box.checked);
+      if (!Number.isInteger(n) || n < 1 || n > 23 || !chosen.length || chosen.length > 3) throw Error('请选择一至三种溶剂并填写有效主体份数');
+      if (frags.length - chosen.reduce((sum,c)=>sum+c.count,0) < n) throw Error('剩余组分不足以组成所填的主体份数');
+      const gcd = (a,b) => b ? gcd(b,a%b) : a;
+      const field = chosen.map(({key,count})=>{
+        const d = gcd(count,n);
+        return key+' '+count/d+(d===n?'':'/'+(n/d));
+      }).join('; ');
+      if (!parseSolvate(field)) throw Error('该比例超出可保存范围');
+      const rest = rec.props.filter(([k])=>!isSolvateField(k));
+      if (rest.length >= MAX_FIELDS) throw Error('该记录的字段数已到上限');
+      mutate(()=>{rec.props=[...rest,[SOLVATE_FIELD,field]];});
+    }}]);
+  }
+
   dataPane(pane, rs, frags, mutate) {
     const app = this.app, doc = this.doc;
     const { recs, loose, mixed } = rs;
@@ -2753,7 +2816,7 @@ export class UI {
         focusLater('.ditem:last-child .dkeyrow input');
       }, { disabled: full, title: full ? `每条记录最多 ${MAX_FIELDS} 个数据字段` : null });
       const edit = rec.props.length || pending ? button(editing ? '完成' : '编辑字段', () => { if (editing) finish(); else { this._dataEdit = { epoch: app.docEpoch, id: rec.id }; this.refreshProps(); } }, { primary: editing, title: editing ? '完成（Ctrl+Enter）' : null, keepFocus: editing }) : null;
-      wrap.append(btnrow(edit, add));
+      wrap.append(btnrow(edit, add, n > 1 && button('填写结晶溶剂…', () => this.editSolventRatio(doc,rec,mutate))));
       const more = [];
       if (n > 1) more.push(button('拆分记录', () => app.splitRecords(), { title: '每个结构各成一条记录（名称和字段各复制一份）' }));
       if (!doc.recordAtoms(rec.id).every((id) => this.ed.sel.atoms.has(id))) more.push(button('选择整条记录', () => app.selectRecord(rec.id)));
@@ -3388,6 +3451,8 @@ export class UI {
     const ed = this.ed, doc = this.doc;
     const ids = [...ed.selectedAtomIds()];
     if (!ids.length) { this.toast('先在画布上选中要保存为模板的结构', 'err'); return; }
+    if (touchesPtGeometry(doc, ids)) { this.toast(geometryExportReason, 'err'); return; }
+    if (declaredScopes(doc,ids).length) { this.toast(declarationExportReason, 'err'); return; }
     let attach = defaultAttach(doc, ids);
     const set = new Set(ids);
     const bonds = new Set(doc.bondsWithin(set).map((b) => b.id));
@@ -3464,8 +3529,8 @@ export class UI {
       const a = doc.atoms.get(hit.id);
       items.push({ label: '编辑标签…', key: 'Enter', run: () => ed.editAtomLabel(hit.id) });
       items.push({ label: '元素', sub: ['C', 'N', 'O', 'S', 'P', 'F', 'Cl', 'Br', 'I', 'H', 'B', 'Si'].map((el) => ({ label: el, run: () => mut(() => { a.el = el; a.label = null; a.hc = null; delete a.cshow; }) })) });
-      items.push({ label: '电荷 +1', run: () => mut(() => { a.charge = (a.charge || 0) + 1; }) });
-      items.push({ label: '电荷 −1', run: () => mut(() => { a.charge = (a.charge || 0) - 1; }) });
+      items.push({ label: '电荷 +1', disabled: a.charge >= 8, run: () => mut(() => { a.charge = Math.min(8, (a.charge || 0) + 1); }) });
+      items.push({ label: '电荷 −1', disabled: a.charge <= -8, run: () => mut(() => { a.charge = Math.max(-8, (a.charge || 0) - 1); }) });
       items.push({ label: a.cshow ? '隐藏碳原子符号' : '显示碳原子符号', hidden: a.el !== 'C' || !!a.label, run: () => mut(() => { if (a.cshow) delete a.cshow; else a.cshow = true; }) });
       items.push({ label: '选择整个结构', run: () => ed.selectFragment(hit.id) });
       const rec = doc.fragmentRecord(doc.fragmentOf(hit.id));
@@ -3551,12 +3616,13 @@ export class UI {
       if (b.title) el.title = b.title;
       el.addEventListener('click', async () => {
         const owner = this.modal;
-        if (owner?.back !== back) return;
+        if (owner?.back !== back || owner.busy) return;
+        owner.busy = true;
         try { if (b.run) { const keep = await b.run(); if (keep === false) return; } }
         catch (e) {
           this.toast('操作失败：' + (e.message || e), 'err', null, 0, { dismiss: '关闭', modal: owner });
           return;
-        }
+        } finally { owner.busy = false; }
         // run() may have taken a while: close this dialog only, not one opened meanwhile
         if (this.modal?.back === back) this.closeModal();
         resolveFn(b.value);
@@ -3566,7 +3632,7 @@ export class UI {
     }
     dlg.append(foot);
     back.append(dlg);
-    back.addEventListener('pointerdown', (e) => { if (e.target === back && opts.dismiss !== false) { this.closeModal(); resolveFn(opts.cancelValue); } });
+    back.addEventListener('pointerdown', (e) => { if (e.target === back && !this.modal?.busy && opts.dismiss !== false) { this.closeModal(); resolveFn(opts.cancelValue); } });
     document.body.append(back);
     document.body.classList.add('has-modal');
     // The drawing and its notices wait behind the dialog. Inert blocks pointer,
@@ -3609,7 +3675,12 @@ export class UI {
     if (this.modal) {
       const dlg = this.modal.dlg;
       const act = document.activeElement;
-      if (e.key === 'Escape') { e.preventDefault(); const m = this.modal; this.closeModal(); m.resolve(m.cancelValue); return true; }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        const m = this.modal;
+        if (!m.busy) { this.closeModal(); m.resolve(m.cancelValue); }
+        return true;
+      }
       // Tab and Shift+Tab go round the dialog's own controls
       if (e.key === 'Tab') {
         // (of a radio group only the checked one, or the first, is in the Tab order)
@@ -3638,7 +3709,7 @@ export class UI {
         }
         const own = act && dlg.contains(act) && act.matches('button, [href], summary');
         if (own) return true;
-        if (act?.tagName === 'TEXTAREA' && !(e.ctrlKey || e.metaKey)) return true;
+        if (act?.tagName === 'TEXTAREA' && act.dataset.enter !== 'submit' && !(e.ctrlKey || e.metaKey)) return true;
         if (e.shiftKey) return true;
         e.preventDefault();
         dlg._primary?.click();
@@ -3731,7 +3802,7 @@ export class UI {
       }
     };
     // thumbnails are drawn from the copies after the list is up
-    const thumbCache = this._rvThumbs || (this._rvThumbs = new Map());
+    const thumbCache = new Map(); // owned by this dialog and its recovery list
     let drawing = 0;
     const drawThumbs = async () => {
       const run = ++drawing;
@@ -3782,6 +3853,7 @@ export class UI {
   showImportSmiles() {
     const ta = h('textarea', { placeholder: '每行一个 SMILES，例如\nCC(=O)Oc1ccccc1C(=O)O\nCn1cnc2c1c(=O)n(C)c(=O)n2C', spellcheck: 'false' });
     const err = h('div', { class: 'err' });
+    ta.dataset.enter = 'submit';
     const body = h('div', {}, ta, h('p', { class: 'hint' }, '回车导入 · Shift+回车换行'),
       h('details', { class: 'more' }, h('summary', {}, '输入说明'), h('p', { class: 'hint' }, '每行一个 SMILES，支持立体化学（@ / @@、/ \\），自动生成二维坐标。也可以在画布上直接按 Ctrl+V 粘贴。')), err);
     this.openModal('从 SMILES 导入', body, [
@@ -3927,7 +3999,7 @@ export class UI {
     body.append(count, err);
     body.addEventListener('change', () => upd());
     const collect = () => {
-      const choice = { fields: {} };
+      const choice = { fields: Object.create(null) };
       if (nameConflict) {
         const sel = nameRadios.find((r) => r.checked);
         choice.name = sel?.value === 'custom' ? recordName(custom.value).trim() : names[+(sel?.value || 0)];
@@ -4246,7 +4318,7 @@ export class UI {
     const info = await backend.appInfo();
     const body = h('div', {},
       h('p', {}, 'OpenDraw — 化学结构式编辑器'),
-      h('p', { class: 'hint' }, `版本 ${info?.Version || '1.0.37'}${RDK.rdkitVersion() ? `　·　RDKit ${RDK.rdkitVersion()}` : ''}${info?.WebView ? `　·　WebView2 ${info.WebView}` : ''}`),
+      h('p', { class: 'hint' }, `版本 ${info?.Version || '1.0.41'}${RDK.rdkitVersion() ? `　·　RDKit ${RDK.rdkitVersion()}` : ''}${info?.WebView ? `　·　WebView2 ${info.WebView}` : ''}`),
       h('p', { class: 'hint' }, '期刊样式参数来自 ACS、RSC、Wiley、Nature、Thieme 公开的作者指南。化学计算（规范 SMILES、InChI、立体标记、结构整理）由 RDKit 提供。'));
     this.openModal('关于', body, [{ label: '第三方许可', run: () => { this.showLicenses(); return false; } }, { label: '关闭', primary: true }]);
   }

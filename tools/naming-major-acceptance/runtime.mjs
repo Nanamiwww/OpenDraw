@@ -41,7 +41,7 @@ export function permuteInput(input, seed) {
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const graph = (g) => {
     const order = shuffle(g.atoms.map((_, i) => i)), map = new Map(order.map((v, i) => [v, i]));
-    return { ...g, atoms: order.map((i) => structuredClone(g.atoms[i])), bonds: shuffle(g.bonds.map((b) => ({ ...b, a: map.get(b.a), b: map.get(b.b) }))).map((b) => rand() < .5 ? { ...b, a: b.b, b: b.a } : b), cip: { atoms: (g.cip?.atoms || []).map(([i, d]) => [map.get(i), d]), bonds: (g.cip?.bonds || []).map(([i, j, d]) => [map.get(i), map.get(j), d]) } };
+    return { ...g, atoms: order.map((i) => structuredClone(g.atoms[i])), bonds: shuffle(g.bonds.map((b) => ({ ...b, a: map.get(b.a), b: map.get(b.b) }))).map((b) => b.order !== 9 && rand() < .5 ? { ...b, a: b.b, b: b.a } : b), cip: { atoms: (g.cip?.atoms || []).map(([i, d]) => [map.get(i), d]), bonds: (g.cip?.bonds || []).map(([i, j, d]) => [map.get(i), map.get(j), d]) } };
   };
   return input.components ? { ...input, components: shuffle(input.components.map(graph)) } : graph(input);
 }

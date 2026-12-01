@@ -67,6 +67,9 @@ func TestNamingFrontendPayloadInMemory(t *testing.T) {
 	for _, id := range []string{"140-EDC", "140-sulfonylurea", "140-EDOT", "140-dihydrate", "140-relative-OR"} {
 		wantCases[id] = false
 	}
+	for _, id := range []string{"17-PROXYL", "17-zinc-mixed", "17-FSI", "17-DMF", "17-axial", "17-cocrystal", "141-sulfoximide", "141-fused-sulfone", "141-TEMPO", "141-hemihydrate", "141-mixed-halide", "141-Pt-cis", "141-Pt-trans", "141-mixed-solvate-2-2-1"} {
+		wantCases[id] = false
+	}
 	if len(captured.Rows) != len(wantCases) {
 		t.Fatal("missing real frontend payload provenance")
 	}
@@ -140,8 +143,20 @@ func TestNamingFrontendPayloadInMemory(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			if !bytes.Equal(doc, backDoc) || !bytes.Equal(converted, backEMF) {
-				t.Fatal("native IStorage changed document or preview bytes")
+			for _, stream := range []struct {
+				name      string
+				want, got []byte
+			}{{oleStreamDoc, doc, backDoc}, {oleStreamEMF, converted, backEMF}} {
+				if bytes.Equal(stream.want, stream.got) {
+					continue
+				}
+				i := 0
+				for i < len(stream.want) && i < len(stream.got) && stream.want[i] == stream.got[i] {
+					i++
+				}
+				t.Fatalf("IStorage changed %s at offset %d: want %x (%d bytes), got %x (%d bytes)",
+					stream.name, i, stream.want[i:min(i+8, len(stream.want))], len(stream.want),
+					stream.got[i:min(i+8, len(stream.got))], len(stream.got))
 			}
 			working := &oleEmbed{}
 			if e = working.setWorking(doc, emf); e != nil {

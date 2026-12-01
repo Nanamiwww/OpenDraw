@@ -17,10 +17,19 @@ const { Doc } = await mod('model.js');
 const io = await mod('io.js');
 const { namingInputGroup, namingGroups } = await mod('namer.js');
 const engine = await import(pathToFileURL(process.env.OPENDRAW_NAMING_JS || path.join(root, 'frontend/dist/js/naming.js')).href);
-const { nameStructure, legacySaltNameIssue } = engine;
+const { nameStructure, legacySaltNameIssue, NAMING_VERSION } = engine;
 const cases = [];
 const add = (id, smiles, en, zh = undefined) => cases.push({ id, smiles, en, zh });
 const bicarbonate = 'OC(=O)[O-]', bisulfate = 'OS(=O)(=O)[O-]', dihydrogenphosphate = 'OP(=O)(O)[O-]';
+const labelledBicarbonate = 'O[13C](=O)[O-]';
+const mixedBicarbonate = '[Ca+2].' + labelledBicarbonate + '.' + bicarbonate;
+add('labelled-bicarbonate', mixedBicarbonate, NAMING_VERSION >= 18 ? 'calcium hydrogen (¹³C)carbonate hydrogen carbonate' : null, null);
+if (NAMING_VERSION >= 18) {
+  add('identical-labelled-bicarbonates', '[Ca+2].' + labelledBicarbonate + '.' + labelledBicarbonate,
+    'calcium bis[hydrogen (¹³C)carbonate]', '二[(¹³C)碳酸氢]钙');
+  add('mixed-bicarbonate-magnesium', '[Mg+2].' + labelledBicarbonate + '.' + bicarbonate,
+    'magnesium hydrogen (¹³C)carbonate hydrogen carbonate', null);
+}
 add('audit-calcium-bicarbonate', '[Ca+2].' + [bicarbonate, bicarbonate].join('.'), 'calcium bis(hydrogen carbonate)', '二碳酸氢钙');
 add('audit-calcium-bisulfate', '[Ca+2].' + [bisulfate, bisulfate].join('.'), 'calcium bis(hydrogen sulfate)', '二硫酸氢钙');
 add('audit-calcium-dihydrogenphosphate', '[Ca+2].' + [dihydrogenphosphate, dihydrogenphosphate].join('.'), 'calcium bis(dihydrogen phosphate)', '二磷酸二氢钙');
@@ -56,7 +65,6 @@ add('resonance-acid-control', '[Ca+2].O[S+2]([O-])([O-])[O-].OS(=O)(=O)[O-]', 'c
 for (const [id, smi] of [
   ['unbalanced-one-bicarbonate', '[Ca+2].' + bicarbonate],
   ['unbalanced-sulfate', '[Na+].[O-]S(=O)(=O)[O-]'],
-  ['labelled-bicarbonate', '[Ca+2].O[13C](=O)[O-].' + bicarbonate],
   ['connectivity-isomer', '[Ca+2].[O-]ON=O.[O-]ON=O'],
   ['neutral-adduct', '[Ca+2].' + [bicarbonate, bicarbonate].join('.') + '.O'],
 ]) add(id, smi, null, null);
@@ -65,10 +73,37 @@ let state = 26127, checks = 0, failures = 0;
 const rnd = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296);
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const check = (ok, msg) => { checks++; if (!ok) { failures++; console.error('FAIL ' + msg); } };
+// OPSIN 2.10.0 parsed the literal English reference into this three-ion graph.
+if (NAMING_VERSION >= 18) check(makeSame(RD)(mixedBicarbonate, 'C(O)([O-])=O.[13C](O)([O-])=O.[Ca+2]'), 'mixed bicarbonate OPSIN structure');
 const inputFor = (d) => { const groups = namingGroups(d, [...d.atoms.keys()]); if (groups.length !== 1) throw Error('one record expected'); const r = namingInputGroup(d, groups[0]); if (!r.input) throw Error(r.reason); return r.input; };
 const result = (input) => Object.fromEntries(['en', 'zh'].map((l) => [l, nameStructure(input, l)]));
 const signature = (r) => JSON.stringify(['en', 'zh'].map((l) => r[l].ok ? r[l].name : [false, r[l].reason]));
 const rows = [], legacyRows = [];
+if (NAMING_VERSION >= 18) {
+  const {nameSrc,nameStale,nameRuleCheckPending} = await mod('identity.js');
+  const {setRDKit} = await mod('rdkit.js');
+  const bridge = 'C1=CC2[18O]C1c1ccccc12';
+  for (const [smi, lang, text, expected] of [
+    [bridge,'en','1,4-dihydro(¹⁸O)-1,4-epoxynaphthalene','rules'],
+    [bridge,'zh','1,4-二氢(¹⁸O)-1,4-氧桥萘','rules'],
+    [mixedBicarbonate,'zh','(¹³C)碳酸氢碳酸氢钙','rules'],
+    [mixedBicarbonate,'en','calcium hydrogen (¹³C)carbonate hydrogen carbonate',null],
+    [mixedBicarbonate,'zh','手写标记 (¹³C)碳酸氢钙',null],
+    ['[Ca+2].' + labelledBicarbonate + '.' + labelledBicarbonate,'zh','二[(¹³C)碳酸氢]钙',null],
+  ]) {
+    const d = new Doc(); io.addMolToDoc(d,io.smilesToMol(smi),{});
+    const atoms = [...d.atoms.keys()], src = nameSrc(d,atoms);
+    const auto = d.addText(0,0,text,{gen:{atoms,src,lang,ver:17,eng:'OpenDraw 1.0.41'}});
+    const ordinary = d.addText(0,0,text);
+    check(nameStale(d,auto) === expected, 'revision-17 automatic label ' + text);
+    check(nameStale(d,ordinary) === null, 'user label survives ' + text);
+    if (expected) {
+      setRDKit(null);
+      try { check(nameRuleCheckPending(auto,d), 'revision-17 isotope check pending ' + text); }
+      finally { setRDKit(RD); }
+    }
+  }
+}
 for (const c of cases) {
   const d = new Doc(); io.addMolToDoc(d, io.smilesToMol(c.smiles), {});
   const input = inputFor(d), base = result(input);

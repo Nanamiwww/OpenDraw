@@ -3,7 +3,10 @@
 import { parseMolfile, normalizeMol, writeMolfile, isV3000, v2000ChiralFlag, splitSdfNumbered, sdfMeta, MolfileError } from './molfile.js';
 import { parseLabel, resolveAbbr } from './abbrev.js';
 import { ABBR_COORDS } from './abbrcoords.js';
-import { analyze, atomKind } from './chem.js';
+import { unlocatedAnchorReason, analyze, atomKind } from './chem.js';
+import { bondValenceSums } from './bond-valence.js';
+import { touchesPtGeometry, geometryExportReason } from './pt-geometry.js';
+import { declaredScopes, declarationExportReason } from './record-declarations.js';
 import { valenceList, writeSmiles } from './smiles.js';
 import * as RDK from './rdkit.js';
 import { Doc, MAX_KEY, MAX_VALUE, MAX_RECORDS, MAX_FIELDS, CHECK_KINDS, remapStereoGroup } from './model.js';
@@ -35,7 +38,8 @@ export function applyLabel(doc, atom, text) {
   atom.el = 'C'; atom.charge = 0; atom.iso = 0;
   if (p.kind === 'abbr') {
     const ab = resolveAbbr(p.key);
-    atom.label = text === ab.left && text !== ab.key ? ab.key : text.trim();
+    atom.label = p.charge || text === ab.left && text !== ab.key ? ab.key : text.trim();
+    atom.charge = p.charge || 0;
   } else {
     atom.label = p.text;
   }
@@ -44,6 +48,7 @@ export function applyLabel(doc, atom, text) {
 
 // text that represents the atom when editing its label
 export function labelEditText(doc, atom) {
+  if (atom.label === 'PPh3' && atom.charge === 1) return 'PPh3+';
   if (atom.label) return atom.label;
   const h = analyze(doc).info.get(atom.id)?.h || 0;
   let s = '';
@@ -68,7 +73,13 @@ export function addMolToDoc(doc, mol, opts = {}) {
     if (a.mdlChiral) at.mdlChiral = true;
     if (a.hc != null) at.hc = a.hc; // a hydrogen count the file fixed (its valence)
     if (opts.sid) at.sid = opts.sid;
-    if (a.label) applyLabel(doc, at, a.label);
+    if (a.label) {
+      applyLabel(doc, at, a.label);
+      if (a.iso) at.iso = a.iso;
+      if (a.charge) at.charge = a.charge;
+      if (a.hc != null) at.hc = a.hc;
+      doc.touch();
+    }
     ids.push(at.id);
     res.atoms.push(at.id);
   }
@@ -158,7 +169,7 @@ export function parseChemText(text) {
     if (/^\$RXN\b/.test(t)) { const e = new MolfileError('文件是反应文件（RXN），本程序还不能读入反应，没有读入'); e.unsupported = true; throw e; }
     const recs = /^\$\$\$\$/m.test(t) ? splitSdfNumbered(t) : [{ text: t, n: 1 }];
     const mols = [];
-    // records that cannot be read as they are (a coordination bond, a query
+    // records that cannot be read as they are (a hydrogen bond, a query
     // bond, an R-group definition…) are left out, each with its reason; the
     // others of an SD file are read
     const skipped = [];
@@ -268,7 +279,13 @@ export function buildGraph(doc, atomIds = null, opts = {}) {
       const base = atoms.length;
       coords.atoms.forEach(([el, charge, iso, x, y], i) => {
         const rel = v.rot({ x: x - 1, y }, ang);
-        atoms.push({ el, charge, iso, rad: 0, h: null, x: a.x + rel.x * bl, y: a.y + rel.y * bl, docId: i === 0 ? id : null });
+        const node = { el, charge, iso, rad: 0, h: null, x: a.x + rel.x * bl, y: a.y + rel.y * bl, docId: i === 0 ? id : null };
+        if (i === 0) {
+          const { anchor, h } = an.info.get(id);
+          Object.assign(node, {charge: anchor.charge, iso: anchor.iso, rad: anchor.rad, h, hFixed: anchor.hc != null});
+          fixedH.add(base);
+        }
+        atoms.push(node);
       });
       map.set(id, base);
       for (const [i, j, o] of coords.bonds) bonds.push({ a: base + i, b: base + j, order: o, stereo: '' });
@@ -276,6 +293,7 @@ export function buildGraph(doc, atomIds = null, opts = {}) {
       map.set(id, atoms.length);
       fixedH.add(atoms.length);
       atoms.push({ el: '*', dummy: true, alias: a.label || '*', charge: 0, iso: 0, rad: 0, h: 0, x: a.x, y: a.y, docId: id });
+      if (an.info.get(id).unlocated) atoms[atoms.length - 1].unlocated = true;
       warnings.push(a.label || '?');
     }
     const node = atoms[map.get(id)];
@@ -297,8 +315,7 @@ export function buildGraph(doc, atomIds = null, opts = {}) {
     bonds.push({ a: ia, b: ib, order: b.order, stereo: b.stereo || '', docBond: b.id });
   }
   // implicit hydrogens for expanded atoms
-  const sum = atoms.map(() => 0);
-  for (const b of bonds) { sum[b.a] += b.order; sum[b.b] += b.order; }
+  const sum = bondValenceSums({ atoms, bonds });
   atoms.forEach((a, i) => {
     if (fixedH.has(i) || a.dummy) return;
     a.h = defaultHydrogens(a, sum[i]);
@@ -310,12 +327,15 @@ export function buildGraph(doc, atomIds = null, opts = {}) {
 // bracket atoms in SMILES; for the molfile, add explicit H via valence (RDKit
 // recomputes implicit H, so non-default counts get an explicit count field).
 export function graphToMolfile(graph, opts = {}) {
+  if (graph.atoms.some(a => a.unlocated)) throw new MolfileError(unlocatedAnchorReason);
   return writeMolfile(graph, opts);
 }
 
 export function docToMolfile(doc, atomIds = null, opts = {}) {
+  if (!opts.geometryInRecord && touchesPtGeometry(doc, atomIds)) throw new MolfileError(geometryExportReason);
+  if (!opts.geometryInRecord && declaredScopes(doc,atomIds).length) throw new MolfileError(declarationExportReason);
   const g = buildGraph(doc, atomIds, opts);
-  const mb = writeMolfile(addExplicitHydrogens(g), { bondLength: doc.style.bondLength, name: opts.name || '', version: opts.version || 'auto' });
+  const mb = graphToMolfile(addExplicitHydrogens(g), { bondLength: doc.style.bondLength, name: opts.name || '', version: opts.version || 'auto' });
   return { molblock: mb, graph: g };
 }
 
@@ -330,8 +350,7 @@ function defaultHydrogens(atom, bondOrderSum) {
 // aside) get explicit H atoms so the chemistry round-trips exactly.
 function addExplicitHydrogens(g) {
   const out = { atoms: g.atoms.map((a) => ({ ...a })), bonds: g.bonds.map((b) => ({ ...b })) };
-  const sum = out.atoms.map(() => 0);
-  for (const b of out.bonds) { sum[b.a] += b.order; sum[b.b] += b.order; }
+  const sum = bondValenceSums(out);
   const n = out.atoms.length;
   for (let i = 0; i < n; i++) {
     const a = out.atoms[i];
@@ -355,7 +374,7 @@ function addExplicitHydrogens(g) {
 // This writer has no tetrahedral or double-bond stereo notation. A double
 // bond with substituents on both ends can carry E/Z through its coordinates.
 export function graphSmilesFallback(g, doc = null) {
-  if (g.atoms.some((a) => a.mdlRelative) || g.bonds.some((b) => b.stereo === 'wedge' || b.stereo === 'hashw')) return null;
+  if (g.atoms.some((a) => a.mdlRelative || a.unlocated) || g.bonds.some((b) => b.order === 9 || b.stereo === 'wedge' || b.stereo === 'hashw')) return null;
   const degree = g.atoms.map(() => 0), orderSum = g.atoms.map(() => 0);
   for (const b of g.bonds) {
     degree[b.a]++; degree[b.b]++;
@@ -388,11 +407,22 @@ export function graphSmilesFallback(g, doc = null) {
 // SMILES / InChI for a set of atoms (RDKit when available); opts.lite: SMILES
 // and the RDKit check only
 export function identifiers(doc, atomIds = null, opts = {}) {
-  const { molblock, graph } = docToMolfile(doc, atomIds);
+  if (atomIds) atomIds = [...atomIds];
+  const analysis = analyze(doc);
+  if ([...(atomIds || doc.atoms.keys())].some(id => analysis.info.get(id)?.unlocated)) {
+    return {smiles:null,inchi:null,key:null,stereo:null,desc:null,molblock:null,graph:buildGraph(doc,atomIds),
+      rdkit:RDK.rdkitReady(),rdkitOk:false,reason:unlocatedAnchorReason};
+  }
+  const squarePlanar = touchesPtGeometry(doc, atomIds);
+  const declared = declaredScopes(doc,atomIds).length > 0;
+  const { molblock, graph } = docToMolfile(doc, atomIds, {geometryInRecord: squarePlanar || declared});
   if (!graph.atoms.length) return null;
+  if (declared) return {smiles:null,inchi:null,key:null,stereo:null,desc:null,molblock:null,graph,rdkit:RDK.rdkitReady(),rdkitOk:false,declared:true};
+  const coordination = graph.bonds.some(b => b.order === 9);
   let smiles = null, inchi = null, key = null, stereo = null, desc = null, rdkitOk = false;
   // too large for RDKit's recursion (rdkit.js): not handed to it at all
   const large = RDK.rdkitReady() && RDK.tooLarge(molblock);
+  if (squarePlanar) return { smiles, inchi, key, stereo, desc, molblock: null, graph, rdkit: RDK.rdkitReady(), rdkitOk: false, large, squarePlanar: true };
   if (graph.atoms.some(a => a.mdlRelative)) {
     // Plain SMILES, standard InChI and CIP labels would identify one member
     // of the group. Formula and mass remain meaningful for all members.
@@ -404,7 +434,7 @@ export function identifiers(doc, atomIds = null, opts = {}) {
     smiles = RDK.canonicalSmiles(molblock);
     rdkitOk = !!smiles; // false: RDKit rejected the structure (valence/charge it cannot accept)
     if (!opts.lite) {
-      if (!graph.warnings.length) {
+      if (!graph.warnings.length && !coordination) {
         const ii = RDK.inchiInfo(molblock);
         if (ii) { inchi = ii.inchi; key = ii.key; }
       }
@@ -413,5 +443,5 @@ export function identifiers(doc, atomIds = null, opts = {}) {
     }
   }
   if (!smiles) smiles = graphSmilesFallback(graph, doc);
-  return { smiles, inchi, key, stereo, desc, molblock, graph, rdkit: RDK.rdkitReady(), rdkitOk, large };
+  return { smiles, inchi, key, stereo, desc, molblock, graph, rdkit: RDK.rdkitReady(), rdkitOk, large, coordination };
 }

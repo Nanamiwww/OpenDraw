@@ -21,7 +21,7 @@ import (
 )
 
 // AppVersion is shown in the About dialog and embedded in the exe resources.
-const AppVersion = "1.0.40"
+const AppVersion = "1.0.41"
 
 type App struct {
 	ctx          context.Context
@@ -35,9 +35,7 @@ type App struct {
 	embedded     bool            // started by Word / PowerPoint to edit an object
 }
 
-// Only document/structure files can be read, and only documents the user chose
-// (access.go) can be overwritten silently — so even a script that got into the
-// page could not read or clobber arbitrary files.
+// Page-initiated reads require both a supported type and a native file grant.
 var readableExt = map[string]bool{".chemdoc": true, ".json": true, ".mol": true, ".mdl": true, ".sdf": true, ".sd": true, ".smi": true, ".smiles": true, ".txt": true}
 
 // readUserFile reads a structure or document file. chosen: the user chose
@@ -46,6 +44,9 @@ var readableExt = map[string]bool{".chemdoc": true, ".json": true, ".mol": true,
 func (a *App) readUserFile(p string, chosen bool) (*FileData, error) {
 	if !readableExt[strings.ToLower(filepath.Ext(p))] {
 		return nil, errors.New("不支持的文件类型")
+	}
+	if !chosen && !a.isApproved(p) {
+		return nil, errors.New("请通过“打开文件”重新选择此文件，以授权读取")
 	}
 	fd, err := readFileData(p)
 	if err == nil && chosen {
@@ -112,7 +113,9 @@ func NewApp() *App {
 }
 
 func (a *App) startup(ctx context.Context) {
+	a.mu.Lock()
 	a.ctx = ctx
+	a.mu.Unlock()
 	if a.embedded {
 		embedStarted(ctx)
 		return
@@ -225,10 +228,17 @@ func (a *App) beforeCloseEmbedded(ctx context.Context) bool {
 func (a *App) quitNow() {
 	a.mu.Lock()
 	a.forceQuit = true
+	ctx := a.ctx
 	a.mu.Unlock()
-	if a.ctx != nil {
-		runtime.Quit(a.ctx)
+	if ctx != nil {
+		runtime.Quit(ctx)
 	}
+}
+
+func (a *App) windowContext() context.Context {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.ctx
 }
 
 // AckClose is called by the page as soon as it handles "app:beforeclose".
@@ -245,10 +255,7 @@ func (a *App) SetDirty(d bool) {
 }
 
 func (a *App) ForceQuit() {
-	a.mu.Lock()
-	a.forceQuit = true
-	a.mu.Unlock()
-	runtime.Quit(a.ctx)
+	a.quitNow()
 }
 
 func toWailsFilters(fs []FileFilter) []runtime.FileFilter {
@@ -260,7 +267,7 @@ func toWailsFilters(fs []FileFilter) []runtime.FileFilter {
 }
 
 func (a *App) OpenFile(title string, filters []FileFilter) (*FileData, error) {
-	p, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{Title: title, Filters: toWailsFilters(filters)})
+	p, err := runtime.OpenFileDialog(a.windowContext(), runtime.OpenDialogOptions{Title: title, Filters: toWailsFilters(filters)})
 	if err != nil {
 		return nil, err
 	}
@@ -273,7 +280,7 @@ func (a *App) OpenFile(title string, filters []FileFilter) (*FileData, error) {
 // OpenFiles only grants paths actually picked in the native multi-select dialog.
 // The frontend reads them sequentially, isolating an unreadable file from the rest.
 func (a *App) OpenFiles(title string, filters []FileFilter) ([]string, error) {
-	paths, err := runtime.OpenMultipleFilesDialog(a.ctx, runtime.OpenDialogOptions{Title: title, Filters: toWailsFilters(filters)})
+	paths, err := runtime.OpenMultipleFilesDialog(a.windowContext(), runtime.OpenDialogOptions{Title: title, Filters: toWailsFilters(filters)})
 	if err != nil {
 		return nil, err
 	}
@@ -313,8 +320,11 @@ func blockedDocumentSave(path string, paths []string) bool {
 // MatchOpenFile resolves path aliases without treating distinct case-sensitive
 // files as identical. It only compares metadata; it does not grant save access.
 func (a *App) MatchOpenFile(path string, paths []string) string {
+	if !a.isApproved(path) {
+		return ""
+	}
 	for _, candidate := range paths {
-		if blockedDocumentSave(path, []string{candidate}) {
+		if a.isApproved(candidate) && blockedDocumentSave(path, []string{candidate}) {
 			return candidate
 		}
 	}
@@ -328,19 +338,28 @@ func (a *App) MatchOpenFile(path string, paths []string) string {
 func (a *App) ReadFile(path string) (*FileData, error) { return a.readUserFile(path, false) }
 
 func readFileData(p string) (*FileData, error) {
-	st, err := os.Stat(p)
+	const limit = 64 << 20
+	f, err := os.Open(p)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	st, err := f.Stat()
 	if err != nil {
 		return nil, err
 	}
 	if st.IsDir() {
 		return nil, errors.New("这是一个文件夹")
 	}
-	if st.Size() > 64<<20 {
+	if st.Size() > limit {
 		return nil, errors.New("文件太大（超过 64 MB）")
 	}
-	b, err := os.ReadFile(p)
+	b, err := io.ReadAll(io.LimitReader(f, limit+1))
 	if err != nil {
 		return nil, err
+	}
+	if len(b) > limit {
+		return nil, errors.New("文件太大（超过 64 MB）")
 	}
 	text, err := decodeText(b)
 	if err != nil {
@@ -426,6 +445,28 @@ func (a *App) SaveDocument(req SaveRequest) (DocumentReceipt, error) {
 }
 
 func (a *App) SaveFile(req SaveRequest) (string, error) {
+	// Paths supplied as tab metadata may refer to aliases. Only native
+	// selections may cause metadata access to a network/device namespace.
+	allowsComparison := func(p string) bool {
+		return !strings.HasPrefix(filepath.ToSlash(p), "//") || a.isApproved(p)
+	}
+	blocked := req.BlockedPaths[:0]
+	for _, p := range req.BlockedPaths {
+		if allowsComparison(p) {
+			blocked = append(blocked, p)
+		}
+	}
+	req.BlockedPaths = blocked
+	receipts := req.ExpectedRevisions[:0]
+	for _, seen := range req.ExpectedRevisions {
+		if allowsComparison(seen.Path) {
+			receipts = append(receipts, seen)
+		}
+	}
+	req.ExpectedRevisions = receipts
+	if req.DefaultName != "" {
+		req.DefaultName = filepath.Base(req.DefaultName)
+	}
 	path := req.Path
 	defaultDir := ""
 	if path != "" {
@@ -434,7 +475,7 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 		// opens on it
 		if !strings.EqualFold(filepath.Ext(path), ".chemdoc") || !a.isApproved(path) {
 			if filepath.IsAbs(path) {
-				if st, err := os.Stat(filepath.Dir(path)); err == nil && st.IsDir() {
+				if a.isApproved(path) {
 					defaultDir = filepath.Dir(path)
 				}
 				req.DefaultName = filepath.Base(path)
@@ -443,7 +484,7 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 		}
 	}
 	if path == "" {
-		p, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+		p, err := runtime.SaveFileDialog(a.windowContext(), runtime.SaveDialogOptions{
 			Title:                req.Title,
 			DefaultDirectory:     defaultDir,
 			DefaultFilename:      req.DefaultName,
@@ -464,7 +505,7 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 		if appended {
 			// the dialog's overwrite prompt only saw the name without the extension
 			if _, err := os.Stat(path); err == nil {
-				r, _ := runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
+				r, _ := runtime.MessageDialog(a.windowContext(), runtime.MessageDialogOptions{
 					Type:          runtime.QuestionDialog,
 					Title:         "确认另存为",
 					Message:       filepath.Base(path) + " 已存在。\n要替换它吗？",
@@ -672,10 +713,16 @@ func (a *App) CopyOle(p OlePayload) error {
 	return copyOle(doc, emf, []byte(p.Fragment))
 }
 
-func (a *App) OleStatus() OleState           { return oleStatus() }
-func (a *App) OleRegister() error            { return oleRegister() }
-func (a *App) OleRegisterCurrentUser() error { return oleRegisterCurrentUser() }
-func (a *App) OleUnregister() error          { return oleUnregister() }
+func (a *App) OleStatus() OleState { return oleStatus() }
+func (a *App) changeOleRegistration(change func() error) error {
+	if a.embedded {
+		return errors.New("请在独立运行的 OpenDraw 窗口中更改 Office 注册")
+	}
+	return change()
+}
+func (a *App) OleRegister() error            { return a.changeOleRegistration(oleRegister) }
+func (a *App) OleRegisterCurrentUser() error { return a.changeOleRegistration(oleRegisterCurrentUser) }
+func (a *App) OleUnregister() error          { return a.changeOleRegistration(oleUnregister) }
 
 // OleCheck starts, as Word / PowerPoint would, the program a double-click on
 // an object opens, and says which one it is.
@@ -683,7 +730,7 @@ func (a *App) OleCheck() OleCheck { return oleCheck() }
 
 // OleRemoveMachine removes the registration for all users of the computer;
 // Windows asks for administrator rights.
-func (a *App) OleRemoveMachine() error { return oleRemoveMachine() }
+func (a *App) OleRemoveMachine() error { return a.changeOleRegistration(oleRemoveMachine) }
 
 // EmbedState describes the object being edited (Active is false otherwise).
 func (a *App) EmbedState() EmbedInfo { return embedState() }

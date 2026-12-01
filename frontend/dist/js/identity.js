@@ -23,10 +23,16 @@
 import { isIdentityField } from './model.js';
 export { isIdentityField, normFieldName } from './model.js';
 import { identifiers } from './io.js';
+import { abbrMol, abbreviationAnchorCharge, isAlkylPrefix, parseLabel, resolveAbbr } from './abbrev.js';
+import { isElement } from './elements.js';
+import { valenceList } from './smiles.js';
+import { bondValenceAt, isNeutralBoronAdductBond } from './bond-valence.js';
 import * as RDK from './rdkit.js';
-import { recordSolvate } from './solvate.js';
+import { recordSolvate, conflictingSolvateRecord } from './solvate.js';
+import { declarationSignature } from './record-declarations.js';
+import { ptGeometryAt, isGeometryCentre } from './pt-geometry.js';
 import { stereoUnitCount, namingInputGroup } from './namer.js';
-import { nameStructure, legacySaltNameIssue, legacySaltOrderIssue, legacy128FormattingIssue, legacy129NitrogenIssue, legacy130NitrogenIssue, legacy131SulfurIssue, legacy135MixedEsterIssue, legacy140AmidiniumIssue } from './naming.js';
+import { nameStructure, legacyIsotopeCompositionIssue, legacySaltNameIssue, legacySaltOrderIssue, legacy128FormattingIssue, legacy129NitrogenIssue, legacy130NitrogenIssue, legacy131SulfurIssue, legacy135MixedEsterIssue, legacy140AmidiniumIssue } from './naming.js';
 
 // the identity scheme; a stored SMILES made by another RDKit or scheme is
 // not compared, but made anew while the structure is still as tracked
@@ -62,7 +68,53 @@ function bondsAmong(doc, set) {
   return out;
 }
 
-const atomLabel = (a) => [a.label || a.el, a.charge || 0, a.iso || 0, a.rad || 0, a.hc == null ? '' : a.hc].join(',');
+// Older documents store the drawn label, but the molecular interpretation of
+// these particular labels and implicit valences changed in revision 18. Force
+// comparison against the saved molecular identity before trusting old fields.
+function revisedAtomMeaning(doc, a) {
+  if (a.label) {
+    const ab = resolveAbbr(a.label);
+    if (ab) {
+      if (ab.key === 'PPh3') return abbreviationAnchorCharge(doc, a, ab, 0) !== 1;
+      if (a.charge) return true;
+      const root = abbrMol(ab).atoms[0];
+      if (!root.bracket) return false;
+      const occupied = doc.bondIdsOf(a.id).reduce((n,id) => n + bondValenceAt(doc.bonds.get(id), a.id), ab.rootBondSum);
+      const oldH = (valenceList(root.el, root.charge)?.find(v => v >= occupied) ?? occupied) - occupied;
+      return oldH !== (root.hcount || 0);
+    }
+    const p = parseLabel(a.label);
+    if (p?.kind !== 'formula') return !!a.charge;
+    if (p.charge) return true;
+    for (let i = 1; i < a.label.length; i++) {
+      if (isElement(a.label.slice(i-1,i+1)) && isAlkylPrefix(a.label, i)) return true;
+    }
+    return false;
+  }
+  if (a.hc != null) return false;
+  if (!a.charge) {
+    if (['Li','Na','K','Mg','Al','Ga'].includes(a.el)) return doc.degree(a.id) === 0;
+    if (a.el === 'Xe') return doc.degree(a.id) > 0;
+    return a.el === 'B' && doc.bondIdsOf(a.id).some(id => {
+      const b = doc.bonds.get(id), donor = doc.atoms.get(b.a);
+      return b.b === a.id && ['O', 'S'].includes(donor?.el) && isNeutralBoronAdductBond(b, donor, a);
+    });
+  }
+  return (a.charge === -2 && ['Si','Ge','Sn'].includes(a.el)) ||
+    (a.el === 'P' && a.charge === 1 && doc.degree(a.id) > 4) ||
+    (a.el === 'N' && a.charge > 1) || (a.el === 'O' && a.charge > 2) ||
+    (a.el === 'B' && a.charge < -1) || (a.el === 'F' && a.charge > 3);
+}
+
+function atomLabel(doc, id) {
+  const a = doc.atoms.get(id);
+  const value = [a.label || a.el, a.charge || 0, a.iso || 0, a.rad || 0, a.hc == null ? '' : a.hc].join(',');
+  const geometry = isGeometryCentre(a) && ptGeometryAt(doc, id);
+  const claim = declarationSignature(doc,[id]);
+  const decorated = a.label && (a.iso || a.rad || a.hc != null);
+  const revision = decorated ? ',anchor18' : revisedAtomMeaning(doc, a) ? ',chem18' : '';
+  return value + revision + (geometry ? ',Pt-' + geometry : '') + (claim ? ','+claim : '');
+}
 
 function stereoGroupSignature(doc, ids, labels) {
   const groups = new Map();
@@ -86,7 +138,7 @@ export function structureKey(doc, atomIds) {
   if (!ids.length) return '';
   const set = new Set(ids);
   const at = new Map(ids.map((id, i) => [id, i]));
-  let lab = ids.map((id) => atomLabel(doc.atoms.get(id)));
+  let lab = ids.map(id => atomLabel(doc, id));
   const adj = ids.map(() => []);
   let nb = 0;
   for (const b of bondsAmong(doc, set)) {
@@ -94,8 +146,9 @@ export function structureKey(doc, atomIds) {
     // a wedge and a hashed wedge read alike here (which one, and where its
     // neighbours lie, is geo's part: a mirrored drawing with swapped wedges
     // is the same molecule)
-    const dir = b.stereo === 'wedge' || b.stereo === 'hashw';
-    const st = dir ? 'w' : b.stereo || '';
+    const wedge = b.stereo === 'wedge' || b.stereo === 'hashw';
+    const dir = wedge || b.order === 9;
+    const st = wedge ? 'w' : b.stereo || '';
     adj[i].push([j, `${b.order}${st}${dir ? '>' : ''}`]);
     adj[j].push([i, `${b.order}${st}${dir ? '<' : ''}`]);
     nb++;
@@ -115,7 +168,7 @@ export function structureKey(doc, atomIds) {
 // wedge alike, as in the key): whether a record's atoms and bonds are the
 // very ones they were
 function topoSig(doc, ids, bonds) {
-  const parts = [...ids].sort((x, y) => x - y).map((id) => `${id}:${atomLabel(doc.atoms.get(id))}`);
+  const parts = [...ids].sort((x, y) => x - y).map((id) => `${id}:${atomLabel(doc, id)}`);
   for (const b of bonds) parts.push(`${b.a}-${b.b}:${b.order}${b.stereo === 'wedge' || b.stereo === 'hashw' ? 'w' : b.stereo || ''}`);
   return parts.join(';') + stereoGroupSignature(doc, ids, ids);
 }
@@ -161,6 +214,16 @@ function geoSig(doc, bonds) {
       if (flip) order.reverse();
       const i = order.indexOf(Math.min(...order));
       turn = [...order.slice(i), ...order.slice(0, i)].join(',');
+      // With three drawn bonds and an implicit fourth ligand, two ordinary
+      // bonds can pass through 180° without changing their circular order.
+      // RDKit then reads the opposite tetrahedral configuration.
+      if (ns.length === 3) {
+        const ordered = [...ns].sort((a, b) => a - b);
+        for (let j = 0; j < ordered.length; j++) {
+          const a = doc.atoms.get(ordered[j]), b = doc.atoms.get(ordered[(j + 1) % ordered.length]);
+          turn += '/' + sgn(cross(C, a, b)) * (flip ? -1 : 1);
+        }
+      }
     } else if (ns.length === 2) {
       const [p, q] = [...ns].sort((x, y) => x - y);
       turn = String(sgn(cross(C, doc.atoms.get(p), doc.atoms.get(q))) * (flip ? -1 : 1));
@@ -175,7 +238,7 @@ function canonKey(doc, atomIds) {
   if (!RDK.rdkitReady()) return null;
   try {
     const id = identifiers(doc, [...atomIds], { lite: true });
-    return id?.rdkitOk ? id.smiles : null;
+    return id?.rdkitOk && !id.graph.atoms.some(a => a.dummy) ? id.smiles : null;
   } catch { return null; }
 }
 
@@ -242,9 +305,9 @@ const tracked = (rec) => !!rec?.src && ((rec.src.nameAuto && !!rec.name) || rec.
 
 // the values of the tracked fields, as they are now
 export function fieldValues(props, fields) {
-  const vals = {};
+  const vals = Object.create(null);
   for (const [k, v] of props || []) if (fields.includes(k) && !Object.prototype.hasOwnProperty.call(vals, k)) vals[k] = v;
-  return vals;
+  return { ...vals };
 }
 
 // What a record's identity is tied to, made now from its atoms (props: the
@@ -400,6 +463,7 @@ function fillNameSmiles(doc, t) {
 // or restyling; out of date once it is another molecule (RDKit decides, as
 // for records), or once its atoms are gone.
 export function nameSolvateDeclaration(doc, ids) {
+  if (conflictingSolvateRecord(doc, ids)) return 'invalid';
   const rec = doc.atoms.get(ids[0])?.rec ?? doc.fragmentRecord(ids);
   const declaration = recordSolvate(doc.records.get(rec));
   if (!declaration) return null;
@@ -411,6 +475,8 @@ export function nameSrc(doc, atomIds) {
   const out = { key: s.key, topo: s.topo, geo: s.geo };
   const solvate = nameSolvateDeclaration(doc, atomIds);
   if (solvate) out.solvate = solvate;
+  const declaration = declarationSignature(doc,atomIds);
+  if (declaration) out.declaration = declaration;
   if (s.smi) { out.smi = s.smi; out.rd = s.rd; }
   return out;
 }
@@ -594,9 +660,59 @@ function nameInputForAtoms(doc, ids) {
   return namingInputGroup(doc, { frags });
 }
 
+const repeatedOxoanions = {bis:'di',tris:'tri',tetrakis:'tetra',pentakis:'penta',hexakis:'hexa'};
+function oldOxoanionCandidate(t) {
+  const g = t?.gen;
+  return g?.lang === 'en' && g.ver >= 5 && g.ver <= 16 && /^OpenDraw 1\.0\.\d+$/.test(g.eng || '') &&
+    /\b(?:di|tri|tetra|penta|hexa)(?:sulfate|phosphate)\b/.test(t.text || '');
+}
+function oldOxoanionName(doc, t, ids) {
+  if (!oldOxoanionCandidate(t) || !RDK.rdkitReady()) return false;
+  const prepared = nameInputForAtoms(doc,ids);
+  if (!prepared.input?.components) return false;
+  const current = nameStructure(prepared.input,'en');
+  if (!current.ok || current.name === t.text) return false;
+  const old = current.name.replace(/\b(bis|tris|tetrakis|pentakis|hexakis)\((sulfate|phosphate)\)/g,
+    (_,prefix,ion) => repeatedOxoanions[prefix] + ion);
+  return old === t.text;
+}
+
 function oldAmidiniumCandidate(t) {
   return t?.gen?.lang === 'en' && Number.isInteger(t.gen.ver) && t.gen.ver > 0 && t.gen.ver < 15 &&
     /^OpenDraw 1\.0\.\d+$/.test(t.gen.eng || '') && /imidamid/i.test(t.text || '');
+}
+
+function oldRule17Candidate(t, doc) {
+  if (t?.gen?.ver !== 17 || t.gen.eng !== 'OpenDraw 1.0.41') return false;
+  const text = t.text || '';
+  if (t.gen.lang === 'zh' && ((text.includes(')-N-(') && text.includes('氨基甲酸')) || text.includes(']双('))) return true;
+  return !!doc && t.gen.atoms.some(id => doc.atoms.get(id)?.label === 'PPh3');
+}
+
+function oldIsotopeCompositionCandidate(t, doc) {
+  const g=t?.gen;
+  if (!g || !Number.isInteger(g.ver) || g.ver<13 || g.ver>17 || !/^OpenDraw 1\.0\.(?:3[789]|4[01])$/.test(g.eng || '') ||
+      !/[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(t.text || '')) return false;
+  if (g.lang==='en') return /(?:epoxy|epithio|epimino|sulfano|azano|oxymethano)/.test(t.text);
+  return g.lang==='zh' && (/[桥叉]/.test(t.text) || !doc || g.atoms.some(id=>doc.atoms.get(id)?.charge));
+}
+
+function oldIsotopeCompositionName(doc,t,ids) {
+  if (!oldIsotopeCompositionCandidate(t,doc) || !RDK.rdkitReady()) return false;
+  const { input }=nameInputForAtoms(doc,ids);
+  return !!input && legacyIsotopeCompositionIssue(input,t.gen.lang,t.text);
+}
+
+// The previous rules could emit redundant carbamate prefixes, a multiplicative
+// prefix for two instead of three parents, or a name using the PPh3 template's
+// old charge. Only a linked label for which the actual current name differs
+// needs to be regenerated.
+function oldRule17Name(doc, t, ids) {
+  if (!oldRule17Candidate(t, doc) || !RDK.rdkitReady()) return false;
+  const prepared = nameInputForAtoms(doc, ids);
+  if (!prepared.input) return false;
+  const current = nameStructure(prepared.input, t.gen.lang);
+  return current.ok && current.name !== t.text;
 }
 
 // A candidate needs the structure-aware migration check once RDKit loads;
@@ -604,7 +720,7 @@ function oldAmidiniumCandidate(t) {
 // treating an unavailable check as proof that the name is still valid.
 export function nameRuleCheckPending(t, doc = null) {
   const grouping = !!t?.gen && t.gen.lang === 'zh' && (t.gen.ver || 0) < 5 && OLD_ZH_NUMERAL_JOIN.test(t.text || '');
-  return (grouping || oldAmidiniumCandidate(t) || legacySaltCandidate(t, doc) || legacySaltOrderCandidate(t, doc) ||
+  return (grouping || oldIsotopeCompositionCandidate(t,doc) || oldRule17Candidate(t, doc) || oldOxoanionCandidate(t) || oldAmidiniumCandidate(t) || legacySaltCandidate(t, doc) || legacySaltOrderCandidate(t, doc) ||
     legacy137Candidate(t,doc) || legacy135Candidate(t,doc) || legacy131Candidate(t, doc) || legacy130Candidate(t, doc) || legacy129Candidate(t, doc) || legacy128Candidate(t, doc) && !/undefined|NaN|\[object Object\]/.test(t.text || '')) && !RDK.rdkitReady();
 }
 
@@ -663,12 +779,14 @@ export function nameStale(doc, t) {
     const v = look(doc, ids);
     const src = t.gen.src;
     if ((src.solvate ?? null) !== nameSolvateDeclaration(doc, ids)) r = 'changed';
+    if ((src.declaration ?? null) !== declarationSignature(doc, ids)) r = 'changed';
     if (!asTracked(v, src)) {
       const smi = src.smi && src.rd === rdTag() ? v.smiles() : null;
       if (smi ? smi !== src.smi : v.key !== src.key || (!!src.geo && v.geo !== src.geo)) r = 'changed';
     }
     if (!r && t.gen.lang === 'zh' && !t.gen.ver && OLD_ZH_STEREO.test(t.text || '') && (stereoUnitCount(doc, ids) || 0) > 1) r = 'rules';
     if (!r && legacyNumberGrouping(doc, t, ids)) r = 'rules';
+    if (!r && oldOxoanionName(doc, t, ids)) r = 'rules';
     if (!r && legacySaltName(doc, t, ids)) r = 'rules';
     if (!r && legacy128Name(doc, t, ids)) r = 'rules';
     if (!r && legacy129Name(doc, t, ids)) r = 'rules';
@@ -676,6 +794,8 @@ export function nameStale(doc, t) {
     if (!r && legacy131Name(doc, t, ids)) r = 'rules';
     if (!r && legacy135Name(doc,t,ids)) r = 'rules';
     if (!r && legacy137Name(doc,t,ids)) r = 'rules';
+    if (!r && oldRule17Name(doc,t,ids)) r = 'rules';
+    if (!r && oldIsotopeCompositionName(doc,t,ids)) r = 'rules';
     if (!r && oldAmidiniumCandidate(t) && RDK.rdkitReady()) {
       const prepared = nameInputForAtoms(doc, ids);
       if (prepared.input && legacy140AmidiniumIssue(prepared.input, t.gen.lang, t.text)) r = 'rules';

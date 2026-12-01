@@ -21,7 +21,7 @@ package main
 //                                  Word / PPT 诊断… runs it); report in folder
 //   --office-diag-worker word|ppt <folder> <work folder>
 //                                  one Office program's part of it
-//   --ole-machine-unregister [report]
+//   --ole-machine-unregister
 //                                  removes the registration for all users (needs
 //                                  administrator rights; started by oleRemoveMachine)
 // Reports are JSON; the exit code is 0 when everything passed.
@@ -303,12 +303,18 @@ func runOleCommand(args []string) (int, bool) {
 		r.Extra = oleStatus()
 		return r.write(arg(1)), true
 	case "--ole-machine-unregister":
-		r := newReport()
-		// all or nothing, like disabling
-		err := changeHives([]hiveChange{hiveStep(registry.LOCAL_MACHINE, removeRegistration)})
-		r.add("移除全电脑关联", err == nil, errText(err))
-		r.Extra = OleCheck{State: oleStatus()}
-		return r.write(arg(1)), true
+		if len(args) != 1 {
+			return 2, true
+		}
+		release, err := lockSaveKey("OpenDraw.OLE.Registration")
+		if err != nil {
+			return 2, true
+		}
+		defer release()
+		if err := changeHives([]hiveChange{hiveStep(registry.LOCAL_MACHINE, removeRegistration)}); err != nil {
+			return 2, true
+		}
+		return 0, true
 	case "--ole-status":
 		r := newReport()
 		c := oleCheck()

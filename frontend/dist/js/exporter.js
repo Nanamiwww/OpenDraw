@@ -6,8 +6,11 @@ import { svgDocument } from './svgout.js';
 import { itemsToEmf } from './emf.js';
 import { docToCdxml } from './cdxml.js';
 import { docToMolfile, identifiers } from './io.js';
+import { recordPtGeometry, touchesPtGeometry, geometryExportReason, geometryOwnershipReason } from './pt-geometry.js';
+import { requireFullDeclarations, recordDeclaration, declarationExportReason } from './record-declarations.js';
 import { fieldKey, fieldValue, fragmentMetadata } from './model.js';
 import { crc32 } from './util.js';
+import { conflictingSolvateRecord, solvateConflictReason } from './solvate.js';
 
 // which objects to export: the selection or everything
 export function exportScope(app, useSelection = true) {
@@ -73,12 +76,18 @@ export async function makePng(doc, only, opts = {}) {
   await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('PNG 渲染失败')); img.src = url; });
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  if (opts.background) { ctx.fillStyle = opts.background; ctx.fillRect(0, 0, W, H); }
-  ctx.drawImage(img, 0, 0, W, H);
-  const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
-  const buf = new Uint8Array(await blob.arrayBuffer());
-  return { png: withDpi(buf, (scale * 72)), width: W, height: H, dpi: Math.round(scale * 72), capped: g.capped, wCm: g.wCm, hCm: g.hCm };
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('无法创建 PNG 画布，请降低导出分辨率');
+    if (opts.background) { ctx.fillStyle = opts.background; ctx.fillRect(0, 0, W, H); }
+    ctx.drawImage(img, 0, 0, W, H);
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+    if (!blob) throw new Error('PNG 编码失败，请降低导出分辨率');
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    return { png: withDpi(buf, (scale * 72)), width: W, height: H, dpi: Math.round(scale * 72), capped: g.capped, wCm: g.wCm, hCm: g.hCm };
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
 }
 
 // insert/replace a pHYs chunk so Office and Photoshop know the physical size
@@ -214,14 +223,26 @@ function sdfData(props) {
 }
 
 export function makeSdf(doc, only, opts = {}) {
+  if (conflictingSolvateRecord(doc, only ? only.atoms : doc.atoms.keys())) throw new Error(solvateConflictReason);
   return sdfEntries(doc, only, opts.by || 'record')
-    .map((e) => docToMolfile(doc, e.atoms, { name: e.name, version: opts.version }).molblock + sdfData(e.props) + '$$$$\n').join('');
+    .map((e) => {
+      requireFullDeclarations(doc,e.atoms);
+      if (touchesPtGeometry(doc, e.atoms, true)) throw new Error(geometryOwnershipReason);
+      const geometry = recordPtGeometry(e.rec);
+      if (geometry && !recordPtGeometry({props: e.props})) throw new Error(geometryExportReason);
+      const declared = recordDeclaration(e.rec);
+      if (declared && !recordDeclaration({props:e.props})) throw new Error(declarationExportReason);
+      return docToMolfile(doc, e.atoms, { name: e.name, version: opts.version, geometryInRecord: !!(geometry || declared) }).molblock + sdfData(e.props) + '$$$$\n';
+    }).join('');
 }
 
 export function makeCdxml(doc, only) { return docToCdxml(doc, only); }
 
 function requiredSmiles(doc, atoms) {
   const id = identifiers(doc, atoms, { lite: true });
+  if (id?.reason) throw new Error(id.reason);
+  if (id?.squarePlanar) throw new Error(geometryExportReason);
+  if (id?.declared) throw new Error(declarationExportReason);
   if (!id?.smiles) throw new Error('无法生成保留当前结构及其立体信息的 SMILES。请使用 MOL 或 SDF 保存结构。');
   return id.smiles;
 }

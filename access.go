@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,20 +12,9 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-// Which documents may be saved back silently (Ctrl+S without a dialog).
-//
-// Only a path the user chose is granted: one picked in an open or save
-// dialog, the file Windows started the program with (double-click, Open
-// with…), or a file dropped on the window. Reading a file the page asks for
-// (a recent file, a dropped path) grants nothing by itself, so a script that
-// got into the page could read structure files but not overwrite documents
-// the user never chose.
-//
-// Granted .chemdoc paths are also kept in %LOCALAPPDATA%\StructureStudio\
-// trusted-files.json, so that a document from the recent-files list can still
-// be saved with Ctrl+S after a restart. The list is read from disk each time
-// (several OpenDraw windows share it) and a document saved again moves to its
-// front, so one in daily use is not pushed out by newer ones.
+// Only native file choices (dialog, startup argument and drop) grant access.
+// Remember readable formats across restarts for the recent-files menu;
+// SaveFile further restricts silent writes to the native document format.
 //
 // Paths are compared as written (absolute, cleaned); one that differs only in
 // letter case counts only when it is the very same file (os.SameFile), since
@@ -47,7 +37,12 @@ func readTrusted() []string {
 	if err != nil {
 		return nil
 	}
-	b, err := os.ReadFile(f)
+	file, err := os.Open(f)
+	if err != nil {
+		return nil
+	}
+	defer file.Close()
+	b, err := io.ReadAll(io.LimitReader(file, (1<<20)+1))
 	if err != nil || len(b) > 1<<20 {
 		return nil
 	}
@@ -68,25 +63,28 @@ func readTrusted() []string {
 func rememberTrusted(p string) {
 	trustedMu.Lock()
 	defer trustedMu.Unlock()
+	f, err := trustedFile()
+	if err != nil || os.MkdirAll(filepath.Dir(f), 0o700) != nil {
+		return
+	}
+	target, err := resolveSaveTarget(f)
+	if err != nil {
+		return
+	}
+	release, err := lockSaveKey("trusted-files:" + target.key)
+	if err != nil {
+		return
+	}
+	defer release()
 	list := []string{p}
 	for _, q := range readTrusted() {
 		if q != p && len(list) < trustedMax {
 			list = append(list, q)
 		}
 	}
-	f, err := trustedFile()
-	if err != nil {
-		return
-	}
 	b, err := json.Marshal(list)
-	if err != nil || os.MkdirAll(filepath.Dir(f), 0o700) != nil {
-		return
-	}
-	tmp := f + ".tmp"
-	if os.WriteFile(tmp, b, 0o600) == nil {
-		if renameRetry(tmp, f) != nil {
-			_ = os.Remove(tmp)
-		}
+	if err == nil {
+		_ = writeReplace(f, b)
 	}
 }
 
@@ -127,12 +125,12 @@ func (a *App) grant(p string) {
 	}
 	a.approved[g] = true
 	a.mu.Unlock()
-	if strings.EqualFold(filepath.Ext(g), ".chemdoc") {
+	if readableExt[strings.ToLower(filepath.Ext(g))] {
 		rememberTrusted(g)
 	}
 }
 
-// may be saved back without a dialog
+// May be read by path. The silent-save caller also checks the document type.
 func (a *App) isApproved(p string) bool {
 	g := grantPath(p)
 	if g == "" {
@@ -160,9 +158,16 @@ func (a *App) isApproved(p string) bool {
 // ignored, so the page cannot grant itself a path.
 func (a *App) watchDrops(ctx context.Context) {
 	runtime.EventsOn(ctx, "wails:file-drop", func(data ...interface{}) {
-		for _, p := range droppedPaths(data) {
+		paths := droppedPaths(data)
+		if len(paths) == 0 {
+			return
+		}
+		for _, p := range paths {
 			a.grant(p)
 		}
+		// Wails runs backend event listeners asynchronously. Announce the drop
+		// to the page only after all grants are available to its first read.
+		runtime.EventsEmit(ctx, "opendraw:files-chosen", data[0], data[1], paths)
 	})
 }
 

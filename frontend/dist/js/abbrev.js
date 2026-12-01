@@ -1,7 +1,7 @@
 // Abbreviations (superatoms), atom-label parsing and label token layout.
 
-import { PSEUDO, isElement, MAX_ISO } from './elements.js';
-import { parseSmiles, composition } from './smiles.js';
+import { PSEUDO, isElement, atomicNumber, MAX_ISO } from './elements.js';
+import { parseSmiles, composition, valenceList } from './smiles.js';
 
 // key: [smiles from the attachment atom, left-facing form (optional), aliases]
 const DEF = {
@@ -31,17 +31,19 @@ const DEF = {
   COOH: ['C(=O)O'], CO2H: ['C(=O)O'], COOMe: ['C(=O)OC'], CO2Me: ['C(=O)OC'], COOEt: ['C(=O)OCC'], CO2Et: ['C(=O)OCC'],
   CO2tBu: ['C(=O)OC(C)(C)C'], CO2Bn: ['C(=O)OCc1ccccc1'], CONH2: ['C(N)=O'], CONMe2: ['C(=O)N(C)C'], COCl: ['C(=O)Cl'],
   'B(OH)2': ['B(O)O', '(HO)2B'], PPh2: ['P(c1ccccc1)c1ccccc1'], 'P(O)Ph2': ['P(=O)(c1ccccc1)c1ccccc1', 'Ph2(O)P'],
-  'P(O)(OEt)2': ['P(=O)(OCC)OCC', '(EtO)2(O)P'], PPh3: ['[P+](c1ccccc1)(c1ccccc1)c1ccccc1'], SnBu3: ['[Sn](CCCC)(CCCC)CCCC'],
+  'P(O)(OEt)2': ['P(=O)(OCC)OCC', '(EtO)2(O)P'], PPh3: ['[P](c1ccccc1)(c1ccccc1)c1ccccc1'], SnBu3: ['[Sn](CCCC)(CCCC)CCCC'],
   CH2OH: ['CO'], CH2OMe: ['COC'], CH2Cl: ['CCl'], CH2Br: ['CBr'], CH2NH2: ['CN'], CH2CH3: ['CC'], CH2Ph: ['Cc1ccccc1'],
   CH2CN: ['CC#N'], CH2CO2Me: ['CC(=O)OC'], OCH2Ph: ['OCc1ccccc1'], NHNH2: ['NN'], NHOH: ['NO'],
 };
 
 export const GENERIC_RE = /^(R\d*'*|R['′″]*\d*|Ar\d*'*|X\d*|Y\d*|Z\d*|Nu|E|Het|Q\d*|L\d*|M|Ln|PG\d*|LG|EWG|EDG|G\d*|\*)$/;
 
-export const ABBR = {};
+export const ABBR = Object.create(null);
 // labels that collide with element symbols but almost always mean a group
-const PREFER_ABBR = new Set(['Ac', 'Pr', 'Ar']);
-const ALIAS = {};
+const PREFER_ABBR = new Set(['Ac', 'Pr', 'Ar', 'Ts']);
+const ALIAS = Object.create(null);
+const ALKYL_AFTER_PREFIX = /^(Bu|Pr|Am|Pent|Pe|Hex|Hept|Hep|Oct|Non|Dec)(?![a-z])/;
+const ELEMENT_BEFORE_PREFIX = new Set(['Sn', 'Si', 'Zn', 'Li', 'In', 'Bi', 'As', 'Cs', 'Os', 'Mn', 'Sc', 'Ac', 'Tc', 'Ts']);
 
 function tokenizeDisplay(text) {
   // Tokens for reversing / rendering: abbreviation names, element symbols and
@@ -64,7 +66,7 @@ function tokenizeDisplay(text) {
     for (const nm of names) if (text.startsWith(nm, i)) { matched = nm; break; }
     if (!matched) {
       const two = text.slice(i, i + 2);
-      if (/^[A-Z][a-z]$/.test(two) && isElement(two)) matched = two;
+      if (/^[A-Z][a-z]$/.test(two) && isElement(two) && !isAlkylPrefix(text, i + 1)) matched = two;
       else matched = c;
     }
     let k = i + matched.length;
@@ -104,6 +106,7 @@ for (const [key, ab] of Object.entries(ABBR)) if (!ALIAS[ab.left]) ALIAS[ab.left
 Object.assign(ALIAS, { MeO: 'OMe', EtO: 'OEt', AcO: 'OAc', HOOC: 'COOH', HO2C: 'CO2H', MeO2C: 'CO2Me', EtO2C: 'CO2Et', NC: 'CN', O2N: 'NO2', F3C: 'CF3', OHC: 'CHO' });
 
 export function resolveAbbr(text) {
+  if (text === 'PPh3+' || text === 'Ph3P+') return ABBR.PPh3;
   const k = ALIAS[text];
   return k ? ABBR[k] : null;
 }
@@ -113,6 +116,10 @@ export function abbrComposition(ab) {
     try {
       ab.mol = parseSmiles(ab.smiles);
       ab.comp = composition(ab.mol, [0]);
+      const root = ab.mol.atoms[0];
+      ab.rootBondSum = ab.mol.bonds.filter(b => b.a === 0 || b.b === 0).reduce((sum, b) => sum + b.order, 0);
+      const occupied = ab.rootBondSum + 1;
+      ab.attachedRootH = root.bracket ? root.hcount || 0 : (valenceList(root.el, root.charge)?.find(v => v >= occupied) ?? occupied) - occupied;
     } catch (e) {
       ab.comp = { counts: {}, charge: 0, error: e.message };
     }
@@ -121,6 +128,19 @@ export function abbrComposition(ab) {
 }
 
 export function abbrMol(ab) { abbrComposition(ab); return ab.mol; }
+
+// A single covalent substituent gives Ph3P–R its phosphonium charge.
+// Free/donor phosphines and the Ph3P=C depiction of an ylide are neutral.
+export function abbreviationAnchorCharge(doc, atom, abbr, templateCharge) {
+  if (atom.charge) return atom.charge;
+  if (abbr.key !== 'PPh3') return templateCharge || 0;
+  if (atom.label === 'PPh3+' || atom.label === 'Ph3P+') return 1;
+  const neighbours = doc.neighbors(atom.id);
+  if (neighbours.length !== 1 || neighbours[0].bond.order !== 1) return 0;
+  const z = atomicNumber(neighbours[0].atom.el);
+  const metal = (z >= 21 && z <= 30) || (z >= 39 && z <= 48) || (z >= 57 && z <= 80) || (z >= 89 && z <= 112);
+  return metal ? 0 : 1;
+}
 
 export function allAbbreviations() { return Object.values(ABBR); }
 
@@ -152,6 +172,7 @@ export function formulaComposition(text) {
         } else {
           if (!m) return null;
           let sym = m[0];
+          if (sym.length === 2 && isAlkylPrefix(text, i + 1)) sym = sym[0];
           // D and T (deuterium/tritium) are counted as their own symbols: CD3, OD, ND2
           if (!PSEUDO[sym] && !isElement(sym)) {
             if (sym.length === 2 && (isElement(sym[0]) || PSEUDO[sym[0]])) sym = sym[0];
@@ -179,12 +200,18 @@ export function formulaComposition(text) {
 export function parseLabel(raw) {
   let text = (raw || '').trim().replace(/\s+/g, '').replace(/[−–]/g, '-');
   if (!text) return null;
+  // Brackets explicitly select an element when an organic nickname such as
+  // Ar (aryl), Ac (acetyl) or Ts (tosyl) uses the same spelling.
+  const elemental = /^\[([A-Z][a-z]?)\]$/.exec(text);
+  if (elemental && PREFER_ABBR.has(elemental[1])) return {kind:'element', el:elemental[1], iso:0, charge:0, hc:0};
   // lowercase single elements typed quickly: o, n, cl, br
   if (/^[a-z]{1,2}$/.test(text)) {
     const cap = text[0].toUpperCase() + text.slice(1);
     if (isElement(cap)) text = cap;
   }
-  if (PSEUDO[text]) return { kind: 'element', el: PSEUDO[text].el, iso: PSEUDO[text].iso, charge: 0, hc: null };
+  if (Object.hasOwn(PSEUDO, text)) return { kind: 'element', el: PSEUDO[text].el, iso: PSEUDO[text].iso, charge: 0, hc: null };
+  const chargedPhosphine = /^(PPh3|Ph3P)\+$/.test(text);
+  if (chargedPhosphine) return {kind:'abbr',key:'PPh3',charge:1};
   if (PREFER_ABBR.has(text)) {
     const ab0 = resolveAbbr(text);
     return ab0 ? { kind: 'abbr', key: ab0.key } : { kind: 'generic', text };
@@ -198,6 +225,8 @@ export function parseLabel(raw) {
     // isotope cut down to another number, see MAX_ISO)
     if (iso > MAX_ISO) return { kind: 'generic', text };
     const hc = m[3] !== undefined ? (m[3] === '' ? 1 : +m[3]) : null;
+    // NH32+ is ambiguous. NH3+2 explicitly separates H count from charge.
+    if (hc > 9 && m[5]) return {kind:'generic',text};
     let charge = 0;
     if (m[5]) charge = (m[5] === '+' ? 1 : -1) * (m[4] ? +m[4] : 1);
     else if (m[6]) charge = (m[6] === '+' ? 1 : -1) * (m[7] ? +m[7] : 1);
@@ -214,18 +243,21 @@ export function parseLabel(raw) {
   const ab = resolveAbbr(text);
   if (ab) return { kind: 'abbr', key: ab.key };
   if (GENERIC_RE.test(text)) return { kind: 'generic', text };
-  const comp = formulaComposition(text);
-  if (comp && Object.keys(comp).length) return { kind: 'formula', text, counts: comp };
+  const ionic = /([+-])(\d*)$/.exec(text);
+  const comp = formulaComposition(ionic ? text.slice(0, ionic.index) : text);
+  if (comp && Object.keys(comp).length) {
+    const formula = {kind:'formula', text, counts:comp};
+    if (ionic) formula.charge = (ionic[1] === '+' ? 1 : -1) * Number(ionic[2] || 1);
+    return formula;
+  }
   return { kind: 'generic', text };
 }
 
 // n-, i-, s-, t-, c- (cyclo) are italic only in front of an alkyl name
 // (nBu, iPr, tBu, cHex…), never in TsO, MsO, SnBu3, SiMe3 or CsF.
-const ALKYL_AFTER_PREFIX = /^(Bu|Pr|Am|Pent|Pe|Hex|Hept|Hep|Oct|Non|Dec)(?![a-z])/;
 // element symbols that win over a prefix reading (SnBu3 = Sn(Bu)3, SiPr3);
 // others such as Pt in "PtBu3" or Ni in "NiPr2" are read as P(tBu)3, N(iPr)2
-const ELEMENT_BEFORE_PREFIX = new Set(['Sn', 'Si', 'Zn', 'Li', 'In', 'Bi', 'As', 'Cs', 'Os', 'Mn', 'Sc', 'Ac', 'Tc', 'Ts']);
-function isAlkylPrefix(text, i) {
+export function isAlkylPrefix(text, i) {
   const c = text[i];
   if (!'intsc'.includes(c) || !ALKYL_AFTER_PREFIX.test(text.slice(i + 1))) return false;
   const prev = text[i - 1];

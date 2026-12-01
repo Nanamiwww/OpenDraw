@@ -11,6 +11,19 @@ const extraOraclePath=path.resolve(__dirname,'../testdata/ole/naming-major-extra
 assert.equal(extraOracle.schema,1);
 assert.deepEqual(extraOracle.rows.map(c=>c.id),['P3-central-monoester','diphosphate-explicit31P','mixed-two-P-retained-PH1']);
 const cases=[
+ {id:'141-sulfoximide',smiles:'CS(=N)(=O)c1ccccc1',en:'S-methyl-S-phenylsulfoximide',zh:'S-甲基-S-苯基亚砜亚胺'},
+ {id:'141-fused-sulfone',smiles:'O=S1(=O)c2ccccc2-c2ccccc21',en:'dibenzo[b,d]thiophene 5,5-dioxide',zh:'二苯并[b,d]噻吩 5,5-二氧化物'},
+ {id:'17-PROXYL',smiles:'CC1(C)CCC(C)(C)N1[O]',en:'2,2,5,5-tetramethylpyrrolidin-1-oxyl',zh:'(2,2,5,5-四甲基吡咯烷-1-基)氧基自由基'},
+ {id:'17-zinc-mixed',smiles:'N->[Zn+2](<-N)(<-N)<-O',en:'triammineaquazinc(II)',zh:'三氨·水合锌(II)离子'},
+ {id:'17-FSI',smiles:'[Li+].FS(=O)(=O)[N-]S(=O)(=O)F',en:'lithium bis(fluorosulfonyl)imide',zh:'双(氟磺酰)亚胺锂'},
+ {id:'17-DMF',smiles:'CC.CN(C)C=O',solvate:'dmf 1',en:'ethane N,N-dimethylformamide solvate (1/1)',zh:'乙烷·N,N-二甲基甲酰胺溶剂合物(1/1)'},
+ {id:'17-axial',smiles:'Oc1ccc2ccccc2c1-c1c(O)ccc2ccccc12',claim:['OPENDRAW_AXIAL_STEREO','Sa'],en:'(Sₐ)-[1,1′-binaphthalene]-2,2′-diol',zh:'(Sₐ)-1,1′-联萘-2,2′-二酚'},
+ {id:'17-cocrystal',smiles:'CC(=O)O.O=C(O)c1ccccc1',claim:['OPENDRAW_COCRYSTAL','1/1'],en:'acetic acid—benzoic acid cocrystal (1/1)',zh:'乙酸·苯甲酸共晶(1/1)'},
+ {id:'141-TEMPO',smiles:'CC1(C)CCCC(C)(C)N1[O]',en:'2,2,6,6-tetramethylpiperidin-1-oxyl',zh:'(2,2,6,6-四甲基哌啶-1-基)氧基自由基'},
+ {id:'141-hemihydrate',smiles:'[Na+].[Cl-].[Na+].[Cl-].O',solvate:'water 1/2',en:'sodium chloride hemihydrate',zh:'氯化钠半水合物'},
+ {id:'141-mixed-solvate-2-2-1',smiles:'CC.CC.O.CCO.CCO',solvate:'ethanol 1; water 1/2',components:['CC','CC','CCO','CCO','O'],en:'ethane—ethanol—water (2/2/1)',zh:'乙烷·乙醇·水(2/2/1)'},
+ ...['cis','trans'].map(geometry=>({id:'141-Pt-'+geometry,smiles:'N->[Pt+2](<-N)(<-[Cl-])<-[Cl-]',geometry,en:geometry+'-diamminedichloridoplatinum(II)',zh:(geometry==='cis'?'顺':'反')+'-二氯·二氨合铂(II)'})),
+ {id:'141-mixed-halide',smiles:'Cl[Zn-2](Cl)(Br)Br',en:'dibromidodichloridozincate(II)',zh:'二溴·二氯合锌(II)酸根离子'},
  {id:'140-EDC',smiles:'CCN=C=NCCCN(C)C',en:'N-[3-(dimethylamino)propyl]-N′-ethylmethanediimine',zh:'N-[3-(二甲氨基)丙基]-N′-乙基碳二亚胺'},
  {id:'140-sulfonylurea',smiles:'CCNC(=O)NS(=O)(=O)c1ccccc1',en:'N-(ethylcarbamoyl)benzenesulfonamide',zh:'N-(N-乙基氨基羰基)苯磺酰胺'},
  {id:'140-EDOT',smiles:'C1COc2cscc2O1',en:'2,3-dihydrothieno[3,4-b][1,4]dioxine',zh:'2,3-二氢噻吩并[3,4-b][1,4]二氧杂环己熳'},
@@ -34,11 +47,61 @@ const cases=[
  ...JSON.parse(fs.readFileSync(path.resolve(__dirname,'repair135/naming-reference-current.json'))).cases.filter(r=>['A-mono-hydroxy-Na','A-di-base-K','B-iso-lactam-base','C-acid-O18-hydroxy','C-phosphate-repeat'].includes(r.id)),
  ...JSON.parse(fs.readFileSync(path.resolve(__dirname,'repair132/fixtures/fluorescein-matrix.json'))).filter(r=>['fluorescein','carbonyl18O'].includes(r.id))
 ];
+
+// Check the actual chemical content separately from the captured bytes.
+// Copying an already-wrong field unchanged through IStorage would pass a hash.
+function assertChemicalFields(d, c) {
+ if (!c.geometry && !c.solvate && !c.claim) return;
+ const expectedField = c.geometry ? 'OPENDRAW_PT_GEOMETRY' : 'OPENDRAW_SOLVATE';
+ assert.equal(d.records.length, 1, c.id);
+ assert.deepEqual(d.records[0].props, [c.claim || [expectedField, c.geometry || c.solvate]], c.id);
+ assert(d.atoms.every(a=>a.rec === d.records[0].id), c.id);
+ const atoms = new Map(d.atoms.map(a=>[a.id,a]));
+ if (c.geometry) {
+  const platinum = d.atoms.filter(a=>a.el === 'Pt' && a.charge === 2);
+  assert.equal(platinum.length, 1, c.id);
+  assert.equal(atoms.size, 5, c.id);
+  assert.equal(d.bonds.length, 4, c.id);
+  const donors = d.bonds.map(b=>{
+   assert.equal(b.order, 9, c.id);
+   assert.equal(b.b, platinum[0].id, c.id+' donor must point toward Pt');
+   return atoms.get(b.a);
+  });
+  assert.equal(new Set(donors).size, 4, c.id);
+  assert.deepEqual(donors.map(a=>[a.el,a.charge || 0]).sort(), [['Cl',-1],['Cl',-1],['N',0],['N',0]], c.id);
+ }
+ if (c.components) {
+  const neighbors = new Map(d.atoms.map(a=>[a.id,[]]));
+  for (const bond of d.bonds) {
+   assert.equal(bond.order, 1, c.id);
+   neighbors.get(bond.a).push(bond.b);
+   neighbors.get(bond.b).push(bond.a);
+  }
+  const seen = new Set(), components = [];
+  for (const id of atoms.keys()) {
+   if (seen.has(id)) continue;
+   const group = [], pending = [id];
+   while (pending.length) {
+    const current = pending.pop();
+    if (seen.has(current)) continue;
+    seen.add(current);
+    group.push(atoms.get(current).el);
+    pending.push(...neighbors.get(current));
+   }
+   components.push(group.sort().join(''));
+  }
+  assert.deepEqual(components.sort(), c.components, c.id);
+  for (const a of d.atoms) {
+   assert.equal(a.charge || 0, 0, c.id);
+   if (a.el === 'O') assert(neighbors.get(a.id).length <= 1, c.id+' expected water or terminal alcohol');
+  }
+ }
+}
 // Include every local module used by naming, model, drawing and payload
 // preparation, including the newly split ion/PB/ring rules. A six-file
 // subset would let a changed imported naming module reuse stale evidence.
 const sourceHashes=()=>Object.fromEntries(fs.readdirSync(path.join(root,'js')).filter(f=>f.endsWith('.js')).sort().map(f=>[f,sha(fs.readFileSync(path.join(root,'js',f)))]));
-const result={scope:'B + Windows Go in-memory OLE, not a native EXE or Office acceptance. Inputs captured from actual App.generateNames and App.embedPayload. All nonlocal browser requests blocked.',mode,expectedProduct:{version:'1.0.40',rule:15},bridgeScope:'Session/EditSeq transport encoding is intercepted separately; no host activation or native clipboard.',independentExtraGold:{file:'testdata/ole/naming-major-extra-independent-gold.json',sha256:sha(extraOracleBytes),cases:extraOracle.rows},sourceHashes:sourceHashes(),rows:[],errors:[]};
+const result={scope:'B + Windows Go in-memory OLE, not a native EXE or Office acceptance. Inputs captured from actual App.generateNames and App.embedPayload. All nonlocal browser requests blocked.',mode,expectedProduct:{version:'1.0.41',rule:18},bridgeScope:'Session/EditSeq transport encoding is intercepted separately; no host activation or native clipboard.',independentExtraGold:{file:'testdata/ole/naming-major-extra-independent-gold.json',sha256:sha(extraOracleBytes),cases:extraOracle.rows},sourceHashes:sourceHashes(),rows:[],errors:[]};
 let browser,context,server,origin;
 (async()=>{
  server=http.createServer((req,res)=>{const url=new URL(req.url,'http://local'),f=path.resolve(root,decodeURIComponent(url.pathname).replace(/^\/+/, '')||'index.html');if(!f.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.wasm')?'application/wasm':f.endsWith('.css')?'text/css':'text/html');res.end(b);});});
@@ -53,6 +116,8 @@ let browser,context,server,origin;
    const row=await page.evaluate(async c=>{
     const {Doc}=await import('./js/model.js'),io=await import('./js/io.js'),rd=await import('./js/rdkit.js');await rd.loadRDKit('lib/');
     const d=new Doc(),mol=io.smilesToMol(c.smiles);if(c.solvate)mol.props=[['OPENDRAW_SOLVATE',c.solvate]];
+    if(c.geometry)mol.props=[['OPENDRAW_PT_GEOMETRY',c.geometry]];
+    if(c.claim)mol.props=[c.claim];
     io.addMolToDoc(d,mol,{});__app.replaceDoc(d);__app.editor.selectAll();
     const enStatus=await __app.generateNames('en');__app.editor.selectAll();const zhStatus=await __app.generateNames('zh');
     const generated=[...d.texts.values()].filter(t=>t.gen),payload=__app.embedPayload();
@@ -65,9 +130,10 @@ let browser,context,server,origin;
    },c);
    assert.equal(row.enStatus,'done');assert.equal(row.zhStatus,'done');assert.equal(row.names.length,2);
    assert(row.names.some(n=>n.text===c.en));assert(row.names.some(n=>n.text===c.zh));
-   assert(row.names.every(n=>n.source?.key&&n.source?.topo&&n.source?.geo&&(c.relative ? !n.source.smi : n.source.smi)));
+   assert(row.names.every(n=>n.source?.key&&n.source?.topo&&n.source?.geo&&((c.relative || c.geometry || c.claim) ? !n.source.smi : n.source.smi)));
+   assertChemicalFields(JSON.parse(row.json),c);
    if(c.solvate)assert(row.names.every(n=>n.source.solvate===c.solvate));
-   assert(row.names.every(n=>n.version===15&&n.engine==='OpenDraw 1.0.40'));
+   assert(row.names.every(n=>n.version===18&&n.engine==='OpenDraw 1.0.41'));
    assert.equal(row.bridge.length,2);assert(row.bridge.every(b=>b.request.Session==='memory-capture-'+c.id&&Number.isSafeInteger(b.request.EditSeq)&&b.request.Doc===row.json&&b.request.EMF===row.emfBase64));
    row.jsonSHA256=sha(row.json);row.emfSHA256=sha(Buffer.from(row.emfBase64,'base64'));result.rows.push(row);
   }
@@ -87,6 +153,8 @@ let browser,context,server,origin;
     return {id:row.id,names,sameSanitizedDocument:JSON.stringify(d.toJSON())===JSON.stringify(canonical.toJSON()),json:d.toJSON()};
    },r);
    assert(reloaded.sameSanitizedDocument);assert.equal(reloaded.names.length,2);assert(reloaded.names.some(n=>n.text===c.en));assert(reloaded.names.some(n=>n.text===c.zh));assert(reloaded.names.every(n=>!n.stale));
+   assertChemicalFields(reloaded.json,c);
+   if(c.solvate)assert(reloaded.names.every(n=>n.source.solvate===c.solvate),c.id);
    result.rows.push(reloaded);
   }
   assert.equal(result.rows.length,cases.length);

@@ -4,6 +4,18 @@
 
 ## Node 化学与排版
 
+本地 MCP 的独立入口有两组回归，可分别执行 `node tools/test-mcp-chemistry.mjs` 和 `node tools/test-mcp-stdio.mjs`。后者启动真实子进程。发布时另用解压后的 `runtime/node.exe`、`mcp/server.mjs` 和实际 MCP 客户端，分别验证发现、调用和退出。测试数据使用合成结构。
+
+[1.0.41 命名规则 17](naming-141-r17.md) 涵盖六个方向的 42 项提案。以下五个专项可从源码根目录运行。材料专项可另传一个本地 OPSIN 2.10 JAR 路径，检查适用英文名的结构反解析。[材料核对方法](materials-r17.md#核对方法)
+
+```text
+node tools/test-materials-r17.mjs
+node tools/test-electron-coordination-17.mjs
+node tools/test-biochemical-r17.mjs
+node tools/test-solvent-electrolyte-revision17.mjs
+node tools/test-record-declarations-revision17.mjs
+```
+
 Node.js 24；普通命名测试不需要安装额外 npm 包：
 
 ```text
@@ -14,6 +26,10 @@ node tools/test_molfile_v3000.mjs
 node tools/test_template_atoms.mjs
 node tools/test_aromatic_nh.mjs
 node tools/test_naming_materials.mjs
+node tools/test_naming_functional141.mjs
+node tools/test-radicals-solvates-141.mjs
+node tools/test_biochemical_names.mjs
+node tools/test-coordination-141.mjs
 node tools/test-naming-cumulenes.mjs
 node tools/naming-major-acceptance/test-zh-compound-prefixes.mjs
 node tools/naming-major-acceptance/test-halometalates.mjs
@@ -55,6 +71,8 @@ Go内存对象载荷测试校验当前前端模块哈希。修改前端后，必
 Go文件关联单元测试使用专用临时测试子键并清理，不应指向真实Classes键。真实Word/PPT诊断、系统关联切换和桌面操作不是以上后台测试的替代品；应使用独立测试文档，且不要把产生的用户路径、窗口信息或截图提交到公开仓库。
 
 Windows 的 TestDocumentRevisionProcesses 使用两个测试进程打开同一份临时文档，检查第二次保存会报告版本冲突。前端文件保留仓库原始字节，可在开启 core.autocrlf 的新检出目录中重复运行 TestNamingFrontendPayloadInMemory，核对实际 JS 与捕获记录。
+
+规则 18 的化学回归入口为 `node tools/test-chemistry-audit-r18.mjs`，缩写连接原子的同位素、电子态和文件回读用 `node tools/test-abbreviation-anchors.mjs` 核对。编辑器回归使用 `node tools/test-audit-editor.cjs`，需要 Playwright 和本机 Chrome，使用合成结构检查名称过期、缩写展开、多指编辑撤销及保存回执到达前的撤销与关闭。
 
 ## 桌面互操作回读
 

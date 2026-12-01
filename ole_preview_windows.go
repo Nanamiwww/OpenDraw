@@ -12,6 +12,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"runtime"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -275,6 +276,8 @@ func convertOlePreview(src []byte) ([]byte, error) {
 	if err = previewConvert.Find(); err != nil {
 		return nil, err
 	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	var token uintptr
 	in := previewStartupInput{Version: 2, SuppressExternalCodecs: 1}
 	if s, _, _ := previewStartup.Call(uintptr(unsafe.Pointer(&token)), uintptr(unsafe.Pointer(&in)), 0); s != 0 {

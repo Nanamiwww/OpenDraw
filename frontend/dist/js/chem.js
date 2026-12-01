@@ -2,11 +2,13 @@
 // formulae, masses and elemental analysis.
 
 import { ELEMENTS, isotopeMass } from './elements.js';
+import { bondValenceAt, bondValenceSums, isNeutralBoronAdductBond } from './bond-valence.js';
 import { escapeHtml } from './util.js';
 import { valenceList } from './smiles.js';
-import { resolveAbbr, abbrComposition, parseLabel, formulaComposition } from './abbrev.js';
+import { resolveAbbr, abbrComposition, abbreviationAnchorCharge, parseLabel, formulaComposition } from './abbrev.js';
 
 const cache = new WeakMap();
+export const unlocatedAnchorReason = '此标签没有明确的连接原子，无法定位指定的原子属性；请画出对应原子。';
 
 // What an atom stands for chemically.
 export function atomKind(a) {
@@ -14,27 +16,55 @@ export function atomKind(a) {
   const ab = resolveAbbr(a.label);
   if (ab) return { kind: 'abbr', abbr: ab };
   const p = parseLabel(a.label);
-  if (p && p.kind === 'formula') return { kind: 'formula', counts: p.counts };
+  if (p && p.kind === 'formula') return { kind: 'formula', counts: p.counts, charge: p.charge || 0 };
   return { kind: 'generic' };
 }
-
-function bondValence(b) { return b.order || 1; }
 
 export function analyze(doc) {
   const c = cache.get(doc);
   if (c && c.version === doc.version) return c;
+  if (c && doc.chemVersion != null && c.chemVersion === doc.chemVersion) {
+    const rings = { ...c.rings, list: c.rings.list.map(ring => ({ ...ring, center: ringCenter(doc, ring.atoms) })) };
+    const res = { ...c, rings, version: doc.version };
+    cache.set(doc, res);
+    return res;
+  }
   const info = new Map();
   for (const a of doc.atoms.values()) {
     let sum = 0;
-    for (const bid of doc.bondIdsOf(a.id)) sum += bondValence(doc.bonds.get(bid));
+    for (const bid of doc.bondIdsOf(a.id)) sum += bondValenceAt(doc.bonds.get(bid), a.id);
     const k = atomKind(a);
     const rec = { bondSum: sum, kind: k.kind, h: 0, err: false, warn: null };
-    if (k.kind === 'element') {
-      const vl = valenceList(a.el, a.charge || 0);
-      const rad = a.rad === 1 ? 1 : a.rad === 2 ? 2 : 0;
-      if (a.hc != null) {
-        rec.h = a.hc;
-        if (vl && vl.length && sum + a.hc + rad > Math.max(...vl)) rec.err = true;
+    let root = a;
+    if (k.kind === 'abbr') {
+      abbrComposition(k.abbr);
+      const template = k.abbr.mol.atoms[0];
+      root = rec.anchor = { el: template.el, iso: a.iso || template.iso || 0, rad: a.rad || 0,
+        charge: abbreviationAnchorCharge(doc, a, k.abbr, template.charge), hc: a.hc ?? (template.bracket ? template.hcount || 0 : null) };
+      sum += k.abbr.rootBondSum;
+      if (rec.bondSum > 1 && !(k.abbr.key === 'PPh3' && rec.bondSum === 2 && doc.degree(a.id) === 1)) rec.warn = '缩写基团连接了多个键';
+    }
+    if (k.kind === 'element' || rec.anchor) {
+      // A neutral Lewis borane with one incoming lone-pair donor is tetrahedral.
+      // Its three ordinary bonds (including H) accompany the donor bond.
+      const borane = root.el==='B' && doc.bondIdsOf(a.id).filter(id=>{
+        const b=doc.bonds.get(id);
+        if (b.order !== 9 || b.b !== a.id) return false;
+        let donor = doc.atoms.get(b.a);
+        const abbr = donor.label && resolveAbbr(donor.label);
+        if (abbr) {
+          abbrComposition(abbr);
+          const anchor = abbr.mol?.atoms[0];
+          if (anchor) donor = {...donor, el:anchor.el, charge:abbreviationAnchorCharge(doc, donor, abbr, anchor.charge)};
+        }
+        return isNeutralBoronAdductBond(b,donor,root);
+      }).length===1;
+      const vl = borane ? [4] : valenceList(root.el, root.charge || 0);
+      if (vl && !vl.length) rec.err = true;
+      const rad = root.rad === 1 ? 1 : root.rad === 2 ? 2 : 0;
+      if (root.hc != null) {
+        rec.h = root.hc;
+        if (vl && vl.length && sum + root.hc + rad > Math.max(...vl)) rec.err = true;
       } else if (vl && vl.length) {
         let h = null;
         for (const v of vl) if (v >= sum + rad) { h = v - sum - rad; break; }
@@ -43,15 +73,16 @@ export function analyze(doc) {
       } else {
         rec.h = 0; // metals etc.: no implicit hydrogens
       }
-    } else if (k.kind === 'abbr') {
-      if (sum > 1) rec.warn = '缩写基团连接了多个键';
+    } else if (a.iso || a.rad || a.hc != null || (k.kind === 'generic' && a.charge)) {
+      rec.unlocated = true;
+      rec.warn = unlocatedAnchorReason;
     } else if (k.kind === 'generic') {
       rec.warn = '未定义的基团';
     }
     info.set(a.id, rec);
   }
   const rings = perceiveRings(doc);
-  const res = { version: doc.version, info, rings };
+  const res = { version: doc.version, chemVersion: doc.chemVersion, info, rings };
   cache.set(doc, res);
   return res;
 }
@@ -76,7 +107,7 @@ export function eitherPlainReason(doc, b, an = analyze(doc)) {
     const a = doc.atoms.get(id);
     if (!a) return false;
     const nb = doc.neighbors(id);
-    if (nb.some(({ bond }) => bond.order >= 2)) return true; // (double or triple)
+    if (nb.some(({ bond }) => bond.order === 2 || bond.order === 3)) return true;
     if (a.charge || a.rad) return true; // carbanion, cation, radical: part of the π system
     // an atom carrying the conjugation with a lone pair: pyrrole NH, furan O…
     const lp = ['N', 'O', 'S', 'Se', 'P'].includes(a.el);
@@ -101,15 +132,12 @@ export function perceiveRings(doc) {
     list.push(path);
   }
   const rings = list.map((atoms) => {
-    let cx = 0, cy = 0;
     const bonds = [];
     for (let i = 0; i < atoms.length; i++) {
-      const a = doc.atoms.get(atoms[i]);
-      cx += a.x; cy += a.y;
       const bd = doc.bondBetween(atoms[i], atoms[(i + 1) % atoms.length]);
       if (bd) bonds.push(bd.id);
     }
-    return { atoms, bonds, size: atoms.length, center: { x: cx / atoms.length, y: cy / atoms.length } };
+    return { atoms, bonds, size: atoms.length, center: ringCenter(doc, atoms) };
   });
   const byBond = new Map();
   rings.forEach((r, i) => {
@@ -121,6 +149,14 @@ export function perceiveRings(doc) {
   const byAtom = new Map();
   rings.forEach((r, i) => { for (const a of r.atoms) { if (!byAtom.has(a)) byAtom.set(a, []); byAtom.get(a).push(i); } });
   return { list: rings, byBond, byAtom };
+}
+
+function ringCenter(doc, atoms) {
+  let x = 0, y = 0;
+  for (const id of atoms) {
+    const a = doc.atoms.get(id); x += a.x; y += a.y;
+  }
+  return { x: x / atoms.length, y: y / atoms.length };
 }
 
 function shortestPath(doc, adj, from, to, skipBond, maxLen) {
@@ -167,38 +203,66 @@ export function composition(doc, atomIds) {
   let charge = 0;
   const unknown = [];
   let abbrevCount = 0;
-  const add = (el, n) => { if (n) counts[el] = (counts[el] || 0) + n; };
+  let dbeAdjustment = 0;
+  const add = (el, n) => {
+    if (!n) return;
+    counts[el] = (counts[el] || 0) + n;
+    if (!counts[el]) delete counts[el];
+  };
+  const addAtom = (a) => {
+    if (a.el === 'H' && a.iso === 2) add('D', 1);
+    else if (a.el === 'H' && a.iso === 3) add('T', 1);
+    else {
+      add(a.el, 1);
+      if (a.iso && ELEMENTS[a.el]) {
+        // (the mass number is no stand-in for an exact mass: without the
+        // isotope's mass nothing mass-based is computed)
+        const m = isotopeMass(a.el, a.iso);
+        if (m == null) isoMissing.push(`${a.iso}${a.el}`);
+        else isoMass.push({ el: a.el, iso: a.iso, mono: m - ELEMENTS[a.el].mono, avg: m - ELEMENTS[a.el].avg });
+      }
+    }
+  };
   for (const id of atomIds) {
     const a = doc.atoms.get(id);
     if (!a) continue;
     const rec = an.info.get(id);
+    if (rec.unlocated) { unknown.push(a.label || '?'); continue; }
     if (rec.kind === 'element') {
-      if (a.el === 'H' && a.iso === 2) add('D', 1);
-      else if (a.el === 'H' && a.iso === 3) add('T', 1);
-      else {
-        add(a.el, 1);
-        if (a.iso && ELEMENTS[a.el]) {
-          // (the mass number is no stand-in for an exact mass: without the
-          // isotope's mass nothing mass-based is computed)
-          const m = isotopeMass(a.el, a.iso);
-          if (m == null) isoMissing.push(`${a.iso}${a.el}`);
-          else isoMass.push({ el: a.el, iso: a.iso, mono: m - ELEMENTS[a.el].mono, avg: m - ELEMENTS[a.el].avg });
-        }
+      if (dbeAdjustment !== null) {
+        const normal = DBE_VALENCE[a.el];
+        if (!normal || a.charge || a.rad || rec.err || doc.bondIdsOf(id).some(i => doc.bonds.get(i).order === 9)) dbeAdjustment = null;
+        else dbeAdjustment += (rec.bondSum + rec.h - normal) / 2;
       }
+      addAtom(a);
       add('H', rec.h);
       charge += a.charge || 0;
     } else if (rec.kind === 'abbr') {
-      const c = abbrComposition(atomKind(a).abbr);
+      const abbr = atomKind(a).abbr, c = abbrComposition(abbr);
       for (const [el, n] of Object.entries(c.counts)) add(el, n);
-      charge += c.charge || 0;
+      const anchor = rec.anchor, template = abbr.mol.atoms[0];
+      // The cached group formula includes its ordinary attachment atom and
+      // assumes one external bond. Substitute the actual, decorated atom.
+      add(anchor.el, -1);
+      addAtom(anchor);
+      add('H', rec.h - abbr.attachedRootH);
+      charge += c.charge + anchor.charge - template.charge;
+      if (dbeAdjustment !== null) {
+        const normal = DBE_VALENCE[anchor.el], inside = internalAbbrDBE(abbr);
+        if (!normal || inside === null || anchor.charge || anchor.rad || rec.err || doc.bondIdsOf(id).some(i => doc.bonds.get(i).order === 9)) dbeAdjustment = null;
+        else dbeAdjustment += inside + (abbr.rootBondSum + rec.bondSum + rec.h - normal) / 2;
+      }
       abbrevCount++;
     } else if (rec.kind === 'formula') {
-      for (const [el, n] of Object.entries(atomKind(a).counts)) add(el, n);
+      const formula = atomKind(a);
+      for (const [el, n] of Object.entries(formula.counts)) add(el, n);
+      charge += a.charge || formula.charge;
+      if (Object.keys(formula.counts).some(el => VARIABLE_VALENCE.has(el))) dbeAdjustment = null;
     } else {
       unknown.push(a.label || '?');
     }
   }
-  return { counts, charge, unknown, isoMass, isoMissing, abbrevCount };
+  return { counts, charge, unknown, isoMass, isoMissing, abbrevCount, dbeAdjustment };
 }
 
 const HILL_SPECIAL = ['C', 'H', 'D', 'T'];
@@ -282,15 +346,30 @@ export const ELECTRON_MASS = 0.000548579909;
 // Degree of unsaturation (rings + π bonds) from the formula; null when an
 // element has no usual valence here (metals) or a group is unknown
 const DBE_VALENCE = { C: 4, Si: 4, Ge: 4, Sn: 4, N: 3, P: 3, As: 3, B: 3, H: 1, D: 1, T: 1, F: 1, Cl: 1, Br: 1, I: 1, O: 2, S: 2, Se: 2, Te: 2 };
+const VARIABLE_VALENCE = new Set(['P','As','S','Se','Te','Cl','Br','I','Sn','Ge']);
+// The part away from an abbreviation's attachment site is constant.
+const internalDBE = new WeakMap();
+function internalAbbrDBE(abbr) {
+  if (internalDBE.has(abbr)) return internalDBE.get(abbr);
+  const sums = bondValenceSums(abbr.mol);
+  let value = 0;
+  for (let i = 1; i < abbr.mol.atoms.length; i++) {
+    const a = abbr.mol.atoms[i], normal = DBE_VALENCE[a.el];
+    if (!normal || a.charge || a.rad) { value = null; break; }
+    value += (sums[i] + a.h - normal) / 2;
+  }
+  internalDBE.set(abbr,value);
+  return value;
+}
 export function unsaturation(comp) {
-  if (comp.unknown?.length) return null;
-  let d = 1;
+  if (comp.unknown?.length || comp.charge || comp.dbeAdjustment === null) return null;
+  let d = 1 + (comp.dbeAdjustment || 0);
   for (const [el, n] of Object.entries(comp.counts)) {
     const v = DBE_VALENCE[el];
     if (v == null) return null;
     d += n * (v - 2) / 2;
   }
-  return d;
+  return Number.isInteger(d) && d >= 0 ? d : null;
 }
 
 // Calculated monoisotopic m/z of the usual ESI ions of a neutral molecule
@@ -305,9 +384,9 @@ const ADDUCTS = [
 ];
 export function hrmsIons(comp) {
   if (comp.unknown?.length || comp.isoMissing?.length || !Object.keys(comp.counts).length) return [];
-  const ion = (counts, z, label) => {
-    const c = { ...comp, counts, charge: z };
-    return { label, z, formula: siFormulaText(counts, comp.isoMass), mz: (masses(c).exact - z * ELECTRON_MASS) / Math.abs(z) };
+  const ion = (counts, z, label, isoMass = comp.isoMass) => {
+    const c = { ...comp, counts, charge: z, isoMass };
+    return { label, z, formula: siFormulaText(counts, isoMass), mz: (masses(c).exact - z * ELECTRON_MASS) / Math.abs(z) };
   };
   if (comp.charge) {
     const z = comp.charge, n = Math.abs(z);
@@ -318,7 +397,14 @@ export function hrmsIons(comp) {
     const counts = { ...comp.counts };
     let ok = true;
     for (const [el, n] of Object.entries(a.add)) { counts[el] = (counts[el] || 0) + n; if (counts[el] < 0) ok = false; if (!counts[el]) delete counts[el]; }
-    if (ok) out.push(ion(counts, a.z, a.label));
+    if (!ok) continue;
+    let isotopes = comp.isoMass || [];
+    if (a.add.H === -1 && isotopes.filter(x => x.el === 'H').length === comp.counts.H) {
+      const proton = isotopes.findIndex(x => x.el === 'H' && x.iso === 1);
+      if (proton < 0) continue;
+      isotopes = isotopes.filter((_,i) => i !== proton);
+    }
+    out.push(ion(counts, a.z, a.label, isotopes));
   }
   return out;
 }
@@ -329,7 +415,7 @@ export const hrmsText = (ion) => `HRMS (ESI) m/z: ${ion.label} Calcd for ${ion.f
 // (an ion on its own is not analysed: drawn with its counter-ion the total
 // is neutral)
 export function eaText(comp, ea) {
-  const pick = ['C', 'H', 'N', 'S'].map((el) => ea.find((e) => e.el === el)).filter(Boolean);
+  const pick = ['C', 'H', 'D', 'T', 'N', 'S'].map((el) => ea.find((e) => e.el === el)).filter(Boolean);
   if (!pick.length || comp.charge) return '';
   return `Anal. Calcd for ${siFormulaText(comp.counts, comp.isoMass)}: ${pick.map((e) => `${e.el}, ${e.pct.toFixed(2)}`).join('; ')}. Found:`;
 }
@@ -347,7 +433,7 @@ export function elementalAnalysis(comp) {
 }
 
 export function mergeCompositions(list) {
-  const out = { counts: {}, charge: 0, unknown: [], isoMass: [], isoMissing: [], abbrevCount: 0 };
+  const out = { counts: {}, charge: 0, unknown: [], isoMass: [], isoMissing: [], abbrevCount: 0, dbeAdjustment: 0 };
   for (const c of list) {
     for (const [el, n] of Object.entries(c.counts)) out.counts[el] = (out.counts[el] || 0) + n;
     out.charge += c.charge;
@@ -355,6 +441,7 @@ export function mergeCompositions(list) {
     out.isoMass.push(...(c.isoMass || []));
     out.isoMissing.push(...(c.isoMissing || []));
     out.abbrevCount += c.abbrevCount || 0;
+    if (out.dbeAdjustment !== null) out.dbeAdjustment = c.dbeAdjustment === null ? null : out.dbeAdjustment + (c.dbeAdjustment || 0);
   }
   return out;
 }

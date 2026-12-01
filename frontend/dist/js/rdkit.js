@@ -22,9 +22,10 @@ export function loadRDKit(base = 'lib/') {
   if (RD) return Promise.resolve(RD);
   if (loading) return loading;
   base0 = base;
+  failed = null;
   loading = new Promise((resolve, reject) => {
     const start = () => {
-      globalThis.initRDKitModule({ locateFile: () => base + 'RDKit_minimal.wasm' })
+      Promise.resolve().then(() => globalThis.initRDKitModule({ locateFile: () => base + 'RDKit_minimal.wasm' }))
         .then((m) => {
           RD = m;
           try { RD.prefer_coordgen(true); } catch { /* older builds */ }
@@ -40,6 +41,10 @@ export function loadRDKit(base = 'lib/') {
     s.onload = start;
     s.onerror = () => { failed = new Error('RDKit 加载失败'); reject(failed); };
     document.head.appendChild(s);
+  }).catch(error => {
+    loading = null;
+    failed = error;
+    throw error;
   });
   return loading;
 }
@@ -356,7 +361,8 @@ function mappedIdentity(m) {
   return JSON.stringify({
     smiles: m.get_smiles(),
     atoms: g.atoms.map(a => ['z', 'impHs', 'chg', 'nRad', 'isotope'].map(k => a[k] ?? da[k] ?? 0)),
-    bonds: g.bonds.map((b, i) => [Math.min(...b.atoms), Math.max(...b.atoms), aromatic.has(i) ? 1.5 : (b.bo ?? j.defaults?.bond?.bo ?? 1)]).sort((a,b) => a[0]-b[0] || a[1]-b[1]),
+    bonds: g.bonds.map((b, i) => b.bo === 17 ? [...b.atoms, b.bo] :
+      [Math.min(...b.atoms), Math.max(...b.atoms), aromatic.has(i) ? 1.5 : (b.bo ?? j.defaults?.bond?.bo ?? 1)]).sort((a,b) => a[0]-b[0] || a[1]-b[1]),
     atomsCIP: (st.CIP_atoms || []).filter(([,s]) => s !== '(?)' && s !== '?').sort((a,b) => a[0]-b[0]),
     bondsCIP: (st.CIP_bonds || []).filter(([, ,s]) => s !== '(?)' && s !== '?').map(([a,b,s]) => [Math.min(a,b),Math.max(a,b),s]).sort((a,b) => a[0]-b[0] || a[1]-b[1]),
   });
@@ -399,9 +405,11 @@ export function smilesToMolblock(smiles, accept = null) {
 // tells which of those could have a cis / trans at all (same atom and bond
 // order: the directions are only marks between atoms).
 function markUnknownDoubleBonds(smiles, molblock, given) {
-  const [base, ...rest] = smiles.trim().split(/\s+/);
+  const base = smiles.trim().split(/\s+/, 1)[0];
   if (!/[\/\\]/.test(base) || !given) return molblock;
-  const plain = [base.replace(/[\/\\]/g, ''), ...rest.filter((w) => /^\|.*\|$/.test(w))].join(' ');
+  // Strip directional marks only from the base SMILES. RDKit must receive
+  // the original CX extension intact, including spaces in labels/properties.
+  const plain = base.replace(/[\/\\]/g, '') + smiles.trim().slice(base.length);
   const ref = withMol(plain, (m) => m.get_molblock(JSON.stringify({ kekulize: true })), { removeHs: false });
   if (!ref) return molblock;
   // the bond rows of a V2000 or V3000 block (RDKit writes V3000 when the
