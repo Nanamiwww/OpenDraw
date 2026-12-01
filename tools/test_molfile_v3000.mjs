@@ -32,6 +32,48 @@ let bad = 0, total = 0;
 const check = (ok, label, extra = '') => { total++; if (!ok) { bad++; console.log(`✘ ${label}${extra ? '：' + extra : ''}`); } else console.log(`✓ ${label}`); };
 const canon = (s) => { const m = RD.get_mol(s); if (!m) return null; const c = m.get_smiles(); m.delete(); return c; };
 
+// Multiple SUP attachments, and the meaning of a wedge at the production
+// import, native serialization, clipboard, naming and structural-output boundaries.
+{
+  const { namingInputGroup, namingGroups, namingSnapshot } = await mod('namer.js');
+  const { nameStructure } = await mod('naming.js');
+  const docOf = mol => { const d = new Doc(); addMolToDoc(d, mol, { separate: false }); return d; };
+  const open = text => docOf(parseChemText(text).mols[0]);
+  const glycol = docOf(smilesToMol('OCCO'));
+  for (const version of ['V2000', 'V3000']) {
+    const plain = docToMolfile(glycol, null, {version}).molblock;
+    const grouped = version === 'V2000'
+      ? plain.replace('M  END', 'M  STY  1   1 SUP\nM  SAL   1  2   2   3\nM  SBL   1  2   1   3\nM  SMT   1 C2H4\nM  END')
+      : plain.replace('COUNTS 4 3 0', 'COUNTS 4 3 1').replace('M  V30 END CTAB', 'M  V30 BEGIN SGROUP\nM  V30 1 SUP 0 ATOMS=(2 2 3) XBONDS=(2 1 3) LABEL=C2H4\nM  V30 END SGROUP\nM  V30 END CTAB');
+    const d = open(grouped);
+    check(d.fragments().length === 1 && d.atoms.size === 4 && d.bonds.size === 3 && canon(makeSdf(d, null).split('$$$$')[0]) === 'OCCO', version + ' 双连接 SUP 保留乙二醇完整链');
+  }
+  const flag = text => Number(text.split('\n')[3].slice(12, 15));
+  const setFlag = (text, value) => { const lines = text.split('\n'); lines[3] = lines[3].slice(0,12) + '  ' + value + lines[3].slice(15); return lines.join('\n'); };
+  const input = d => namingInputGroup(d, namingGroups(d, [...d.atoms.keys()])[0]);
+  const d = docOf(smilesToMol('N[C@H](C)C(=O)O'));
+  const mb = makeMol(d, null), abs = open(setFlag(mb, 1)), rel = open(setFlag(mb, 0));
+  check(flag(mb) === 1 && /\([0-9]*[RS]\)/.test(nameStructure(input(abs).input, 'en').name), '绝对构型 SMILES 和显式 V2000 手性标志 1 可命名');
+  check(structureKey(abs, [...abs.atoms.keys()]) !== structureKey(rel, [...rel.atoms.keys()]), '绝对与相对构型的身份记录分开');
+  check(flag(makeSdf(rel, null)) === 0 && flag(makeSdf(abs, null)) === 1, 'SDF 写回原手性标志');
+  for (const c of rel.checks.values()) c.done = true;
+  const group = namingGroups(rel, [...rel.atoms.keys()])[0], snapshot = namingSnapshot(rel, group);
+  const rx = open(docToMolfile(rel, null, {version:'V3000'}).molblock);
+  for (const [path, q] of [['原生文档', rel.clone()], ['命名工作线程', Doc.fromJSON(snapshot.snapshot)], ['V3000', rx]]) {
+    const ids = identifiers(q);
+    check(flag(makeMol(q, null)) === 0 && ids.relativeStereo && !ids.smiles && !ids.inchi && !ids.stereo && !input(q).input, path + ' 保留相对构型并阻止绝对标识符与命名');
+  }
+  check(/EnhancedStereoType="And" EnhancedStereoGroupNum="\d+"/.test(makeCdxml(rel, null)), 'CDXML 写入相对构型组');
+  const mixture = rel.clone();
+  mixture.insertFragment(rel.extract({atoms:[...rel.atoms.keys()]}), 100, 0);
+  const multi = makeMol(mixture, null), groups = [...multi.matchAll(/MDLV30\/STERAC\d+/g)];
+  let refused = false; try { docToMolfile(mixture, null, {version:'V2000'}); } catch { refused = true; }
+  check(groups.length === 2 && refused, '复制生成独立分组，混合记录自动切换 V3000，强制 V2000 明确拒绝');
+  mixture.insertFragment(abs.extract({atoms:[...abs.atoms.keys()]}), 200, 0);
+  const mixed = makeMol(mixture, null);
+  check(mixed.includes('MDLV30/STEABS') && open(mixed).fragments().length === 3, '相对与绝对构型同一记录往返时分组独立');
+}
+
 // ---- 1. graph-level round trips at the format boundary
 const BL = 14.4;
 function graph(na, nb) {
@@ -372,7 +414,12 @@ M  END
   // wedge are in what is written
   {
     const d = docOf(v3('C[C@H](F)[C@H](Cl)Br |&1:1,3|'));
+    // Earlier native documents kept only the warning, without group members.
+    // They still need the output warning; new imports retain membership.
     const all = { atoms: new Set(d.atoms.keys()), bonds: new Set(d.bonds.keys()) };
+    check(openStereoGroupChecks(d, all) === 0, '保留的立体分组无需丢失提示');
+    for (const c of d.checks.values()) for (const item of c.items) delete item.retained;
+    for (const a of d.atoms.values()) delete a.mdlRelative;
     const ids = [...d.atoms.keys()];
     const part = new Set([ids[4], ids[5]]); // Cl, Br: no stereocentre
     const pOnly = { atoms: part, bonds: new Set(d.bondsWithin(part).map((b) => b.id)) };
@@ -480,7 +527,14 @@ M  END
   }
   for (const [smi, want] of [['C[C@H](F)/C=C/C=CC |&1:1|', 'CC=C/C=C/[C@H](C)F'], ['C[C@H](F)/C=C/C=CC |o1:1|', 'CC=C/C=C/[C@H](C)F'], ['C[C@H](F)C=CC |&1:1|', 'CC=C[C@H](C)F']]) {
     let got = '', info = '';
-    try { const d = new Doc(); addMolToDoc(d, smilesToMol(smi), {}); got = identifiers(d)?.smiles || ''; } catch (e) { info = e.message; }
+    try {
+      const d = new Doc(); addMolToDoc(d, smilesToMol(smi), {});
+      const id = identifiers(d);
+      if (id.smiles || !id.relativeStereo) throw Error('普通 SMILES 错误地给出了绝对构型');
+      const mb = docToMolfile(d, null, {version:'V3000'}).molblock;
+      if (!mb.includes(smi.includes('o1:') ? 'STEREL' : 'STERAC')) throw Error('立体分组丢失');
+      got = canon(mb);
+    } catch (e) { info = e.message; }
     check(canon(got) === canon(want), `带增强立体的 CXSMILES 中未定顺反的双键：${smi}`, info || `${got}（应为 ${want}）`);
   }
 }

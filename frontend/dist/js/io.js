@@ -1,12 +1,12 @@
 // Conversions between the drawing and chemical file formats.
 
-import { parseMolfile, normalizeMol, writeMolfile, isV3000, splitSdfNumbered, sdfMeta, MolfileError } from './molfile.js';
+import { parseMolfile, normalizeMol, writeMolfile, isV3000, v2000ChiralFlag, splitSdfNumbered, sdfMeta, MolfileError } from './molfile.js';
 import { parseLabel, resolveAbbr } from './abbrev.js';
 import { ABBR_COORDS } from './abbrcoords.js';
 import { analyze, atomKind } from './chem.js';
 import { valenceList, writeSmiles } from './smiles.js';
 import * as RDK from './rdkit.js';
-import { Doc, MAX_KEY, MAX_VALUE, MAX_RECORDS, MAX_FIELDS, CHECK_KINDS } from './model.js';
+import { Doc, MAX_KEY, MAX_VALUE, MAX_RECORDS, MAX_FIELDS, CHECK_KINDS, remapStereoGroup } from './model.js';
 import { v } from './util.js';
 import { MAX_ISO } from './elements.js';
 import { buildScene } from './render.js';
@@ -61,8 +61,11 @@ export function addMolToDoc(doc, mol, opts = {}) {
   normalizeMol(mol, bl, opts.center || { x: 0, y: 0 });
   const ids = [];
   const res = { atoms: [], bonds: [] };
+  const stereoGroups = new Map();
   for (const a of mol.atoms) {
     const at = doc.addAtom(a.x, a.y, { el: a.el, charge: a.charge || 0, iso: a.iso || 0, rad: a.rad || 0 });
+    if (a.mdlRelative) at.mdlRelative = remapStereoGroup(stereoGroups, a.mdlRelative, at.id);
+    if (a.mdlChiral) at.mdlChiral = true;
     if (a.hc != null) at.hc = a.hc; // a hydrogen count the file fixed (its valence)
     if (opts.sid) at.sid = opts.sid;
     if (a.label) applyLabel(doc, at, a.label);
@@ -99,9 +102,9 @@ export function addMolToDoc(doc, mol, opts = {}) {
       const and = g.filter((x) => x.kind === 'and').length, or = g.filter((x) => x.kind === 'or').length;
       return [and ? `相对构型（AND）${and} 组` : '', or ? `不确定构型（OR）${or} 组` : ''].filter(Boolean).join('、');
     };
-    const items = kinds.map((kind) => ({ kind, text: kind === 'sgroups' ? (mol.lostSgroups || []).join('、') : kind === 'nh-guess' ? String(mol.atoms.filter((a) => a.nhGuess).length) : kind === 'stereo-groups' ? groupsText() : '' }));
+    const items = kinds.map((kind) => kind === 'stereo-groups' ? { kind, text: groupsText(), retained: true } : { kind, text: kind === 'sgroups' ? (mol.lostSgroups || []).join('、') : kind === 'nh-guess' ? String(mol.atoms.filter((a) => a.nhGuess).length) : '' });
     const focus = [];
-    mol.atoms.forEach((a, i) => { if ((a.nhGuess && kinds.includes('nh-guess')) || (a.sgLost && kinds.includes('sgroups')) || (a.stGroup && kinds.includes('stereo-groups'))) focus.push(ids[i]); });
+    mol.atoms.forEach((a, i) => { if ((a.nhGuess && kinds.includes('nh-guess')) || (a.sgLost && kinds.includes('sgroups')) || (a.mdlRelative && kinds.includes('stereo-groups'))) focus.push(ids[i]); });
     const ck = doc.addCheck(opts.source || '', items, focus);
     if (ck) {
       for (const id of res.atoms) doc.atoms.get(id).chk = ck.id;
@@ -180,9 +183,11 @@ export function parseChemText(text) {
             err.rdkitPending = true;
             throw err;
           }
-          const conv = wantsRdkit ? RDK.toV2000(mb) : null;
+          // Converting an unreadable enhanced collection through V2000 loses
+          // its atom membership before the native reader can record it.
+          const conv = wantsRdkit && !(v3 && /BEGIN COLLECTION/i.test(mb)) ? RDK.toV2000(mb) : null;
           if (!conv) throw e;
-          m = parseMolfile(conv);
+          m = parseMolfile(conv, { sourceChiralFlag: v3 ? 1 : v2000ChiralFlag(mb) });
           if (e.aromatic) m.notes = [...(m.notes || []), 'rdkit-kekule'];
         }
       } catch (e) {
@@ -221,7 +226,7 @@ function checkSmilesIsotopes(smiles) {
 export function smilesToMol(smiles) {
   checkSmilesIsotopes(smiles);
   const mb = RDK.smilesToMolblock(smiles.trim(), (candidate, identity) => {
-    const parsed = parseMolfile(candidate), scratch = new Doc();
+    const parsed = parseMolfile(candidate, { smilesDepiction: true }), scratch = new Doc();
     addMolToDoc(scratch, parsed, { separate: false, record: false });
     const graph = buildGraph(scratch);
     // Check the actual native-model route as well as RDKit's own MOL. Use
@@ -231,7 +236,7 @@ export function smilesToMol(smiles) {
     ) === identity);
   });
   if (!mb) return null;
-  return parseMolfile(mb);
+  return parseMolfile(mb, { smilesDepiction: true });
 }
 
 // ------------------------------------------------------------------
@@ -273,6 +278,9 @@ export function buildGraph(doc, atomIds = null, opts = {}) {
       atoms.push({ el: '*', dummy: true, alias: a.label || '*', charge: 0, iso: 0, rad: 0, h: 0, x: a.x, y: a.y, docId: id });
       warnings.push(a.label || '?');
     }
+    const node = atoms[map.get(id)];
+    if (a.mdlRelative) node.mdlRelative = a.mdlRelative;
+    if (a.mdlChiral) node.mdlChiral = true;
   }
   for (const b of doc.bonds.values()) {
     if (set.has(b.a) !== set.has(b.b)) {
@@ -341,11 +349,34 @@ function addExplicitHydrogens(g) {
   return out;
 }
 
-export function graphSmilesFallback(g) {
+// This writer has no tetrahedral or double-bond stereo notation. A double
+// bond with substituents on both ends can carry E/Z through its coordinates.
+export function graphSmilesFallback(g, doc = null) {
+  if (g.atoms.some((a) => a.mdlRelative) || g.bonds.some((b) => b.stereo === 'wedge' || b.stereo === 'hashw')) return null;
+  const degree = g.atoms.map(() => 0), orderSum = g.atoms.map(() => 0);
+  for (const b of g.bonds) {
+    degree[b.a]++; degree[b.b]++;
+    orderSum[b.a] += b.order; orderSum[b.b] += b.order;
+  }
+  for (const b of g.bonds) {
+    if (b.order !== 2 || b.stereo === 'either' || degree[b.a] < 2 || degree[b.b] < 2) continue;
+    const rings = doc && analyze(doc).rings;
+    const small = rings?.byBond.get(b.docBond)?.some((i) => {
+      const ring = rings.list[i];
+      return ring.size < 8 && ring.atoms.every((id) => g.map.has(id));
+    });
+    if (!small) return null;
+  }
   // (a very long chain that RDKit did not take would overrun the recursive
   // writer: no SMILES then, rather than an error in the panel)
   try {
-    return writeSmiles({ atoms: g.atoms.map((a) => ({ el: a.el, charge: a.charge, iso: a.iso, h: a.h || 0, dummy: a.dummy, rad: a.rad })), bonds: g.bonds });
+    const atoms = g.atoms.map((a, i) => {
+      if (!a.cut) return a;
+      // MOL leaves a cut bond's open valence to the reader.
+      const valence = valenceList(a.el, a.charge || 0)?.find((v) => v >= orderSum[i]);
+      return { ...a, h: valence == null ? 0 : valence - orderSum[i] };
+    });
+    return writeSmiles({ atoms, bonds: g.bonds });
   } catch (e) {
     if (e instanceof RangeError) return null;
     throw e;
@@ -360,6 +391,13 @@ export function identifiers(doc, atomIds = null, opts = {}) {
   let smiles = null, inchi = null, key = null, stereo = null, desc = null, rdkitOk = false;
   // too large for RDKit's recursion (rdkit.js): not handed to it at all
   const large = RDK.rdkitReady() && RDK.tooLarge(molblock);
+  if (graph.atoms.some(a => a.mdlRelative)) {
+    // Plain SMILES, standard InChI and CIP labels would identify one member
+    // of the group. Formula and mass remain meaningful for all members.
+    desc = !opts.lite && RDK.rdkitReady() && !large ? RDK.descriptors(molblock) : null;
+    rdkitOk = opts.lite ? RDK.rdkitReady() && !large && RDK.readableMol(molblock) : !!desc;
+    return { smiles, inchi, key, stereo, desc, molblock, graph, rdkit: RDK.rdkitReady(), rdkitOk, large, relativeStereo: true };
+  }
   if (RDK.rdkitReady() && !large) {
     smiles = RDK.canonicalSmiles(molblock);
     rdkitOk = !!smiles; // false: RDKit rejected the structure (valence/charge it cannot accept)
@@ -372,6 +410,6 @@ export function identifiers(doc, atomIds = null, opts = {}) {
       desc = RDK.descriptors(molblock);
     }
   }
-  if (!smiles) smiles = graphSmilesFallback(graph);
+  if (!smiles) smiles = graphSmilesFallback(graph, doc);
   return { smiles, inchi, key, stereo, desc, molblock, graph, rdkit: RDK.rdkitReady(), rdkitOk, large };
 }

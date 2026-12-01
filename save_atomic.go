@@ -1,6 +1,10 @@
 package main
 
 import (
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sync"
@@ -50,7 +54,7 @@ func reserveSaveTurn(path string) func() {
 
 // The caller holds its target's save turn. Temp creation, data flush and close
 // all finish before the atomic replacement; the old target survives failures.
-func writeSaveTransaction(path string, data []byte) error {
+func writeSaveTransaction(path string, data []byte, expected string) error {
 	f, err := os.CreateTemp(filepath.Dir(path), ".opendraw-save-*.sstmp")
 	if err != nil {
 		return err
@@ -69,5 +73,26 @@ func writeSaveTransaction(path string, data []byte) error {
 	if err != nil {
 		return err
 	}
-	return renameRetry(tmp, path)
+	return replaceChecked(tmp, path, expected)
+}
+
+var errDocumentChanged = errors.New("磁盘上的文档已修改或删除。请另存为保留当前修改，或重新打开磁盘版本")
+
+func checkDocumentRevision(path, expected string) error {
+	f, err := os.Open(path)
+	if os.IsNotExist(err) {
+		return errDocumentChanged
+	}
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return err
+	}
+	if fmt.Sprintf("%x", h.Sum(nil)) != expected {
+		return errDocumentChanged
+	}
+	return nil
 }

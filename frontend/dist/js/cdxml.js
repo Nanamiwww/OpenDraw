@@ -4,7 +4,7 @@
 import { analyze, atomKind, eitherPlainReason } from './chem.js';
 import { atomicNumber } from './elements.js';
 import { ABBR_COORDS } from './abbrcoords.js';
-import { doublePlacement, layoutText, textRuns, labelFacesLeft } from './render.js';
+import { arrowControl, doublePlacement, layoutText, textRuns, labelFacesLeft } from './render.js';
 import { reverseLabel } from './abbrev.js';
 import { escapeXml, v } from './util.js';
 
@@ -21,14 +21,25 @@ export function docToCdxml(doc, only = null) {
   const nid = () => ++id;
   const atomIds = only ? [...only.atoms] : [...doc.atoms.keys()];
   const atomSet = new Set(atomIds);
+  const stereoGroups = new Map();
   const frags = doc.fragments(atomIds);
   const nodeId = new Map();
   const out = [];
   // translate everything onto the page (ChemDraw expects positive coordinates)
   let bx = Infinity, by = Infinity;
   for (const aid of atomIds) { const a = doc.atoms.get(aid); if (a) { bx = Math.min(bx, a.x); by = Math.min(by, a.y); } }
-  for (const tid of only ? only.texts : doc.texts.keys()) { const t = doc.texts.get(tid); if (t) { bx = Math.min(bx, t.x); by = Math.min(by, t.y); } }
-  for (const rid of only ? only.arrows : doc.arrows.keys()) { const r = doc.arrows.get(rid); if (r) { bx = Math.min(bx, r.x1, r.x2); by = Math.min(by, r.y1, r.y2); } }
+  const texts = only ? doc.outputTextIds(atomSet, only.texts) : [...doc.texts.keys()];
+  for (const tid of texts) { const t = doc.texts.get(tid); if (t) { bx = Math.min(bx, t.x); by = Math.min(by, t.y); } }
+  const arrows = only ? [...only.arrows] : [...doc.arrows.keys()];
+  for (const rid of arrows) {
+    const r = doc.arrows.get(rid);
+    if (!r) continue;
+    bx = Math.min(bx, r.x1, r.x2); by = Math.min(by, r.y1, r.y2);
+    if (r.kind === 'curved' || r.kind === 'fishhook') {
+      const c = arrowControl(r);
+      bx = Math.min(bx, c.x); by = Math.min(by, c.y);
+    }
+  }
   if (!isFinite(bx)) { bx = 0; by = 0; }
   const OX = 60 - bx, OY = 60 - by;
   const X = (x) => f2(x + OX), Y = (y) => f2(y + OY);
@@ -52,8 +63,13 @@ export function docToCdxml(doc, only = null) {
       grow(a.x, a.y);
       const dirs = doc.neighbors(aid).map(({ atom }) => v.norm(v.sub(atom, a)));
       const left = dirs.length > 0 && labelFacesLeft(dirs, 'C');
+      if (a.mdlRelative && k.kind !== 'element') throw new Error('CDXML 无法为缩写或未定义原子保存立体分组，请使用 V3000 MOL 或 SDF');
       if (k.kind === 'element') {
         let attrs = `id="${n}" p="${X(a.x)} ${Y(a.y)}" Z="${n}"`;
+        if (a.mdlRelative) {
+          if (!stereoGroups.has(a.mdlRelative)) stereoGroups.set(a.mdlRelative, stereoGroups.size + 1);
+          attrs += ` ShowAtomEnhancedStereo="yes" EnhancedStereoType="${a.mdlRelative > 0 ? 'And' : 'Or'}" EnhancedStereoGroupNum="${stereoGroups.get(a.mdlRelative)}"`;
+        }
         if (a.el !== 'C') attrs += ` Element="${atomicNumber(a.el)}"`;
         const h = an.info.get(aid)?.h || 0;
         if (a.el !== 'C' || a.cshow || a.hc != null) attrs += ` NumHydrogens="${h}"`;
@@ -114,7 +130,6 @@ export function docToCdxml(doc, only = null) {
     }
     out.push(`<fragment id="${fid}">${parts.join('')}</fragment>`);
   }
-  const texts = only ? [...only.texts] : [...doc.texts.keys()];
   for (const tid of texts) {
     const t = doc.texts.get(tid);
     if (!t) continue;
@@ -139,13 +154,24 @@ export function docToCdxml(doc, only = null) {
     const just = t.align === 'center' ? 'Center' : t.align === 'right' ? 'Right' : 'Left';
     out.push(`<t id="${nid()}" p="${X(t.x)} ${Y(yb)}" BoundingBox="${X(g.box.x1)} ${Y(g.box.y1)} ${X(g.box.x2)} ${Y(g.box.y2)}" Justification="${just}" LineHeight="auto">${runs.join('')}</t>`);
   }
-  const arrows = only ? [...only.arrows] : [...doc.arrows.keys()];
   for (const rid of arrows) {
     const r = doc.arrows.get(rid);
     if (!r) continue;
     grow(r.x1, r.y1); grow(r.x2, r.y2);
-    const type = { arrow: 'FullHead', equil: 'Equilibrium', resonance: 'Resonance', retro: 'RetroSynthetic', curved: 'FullHead', fishhook: 'HalfHead', noreact: 'FullHead', dashed: 'FullHead' }[r.kind] || 'FullHead';
-    out.push(`<graphic id="${nid()}" BoundingBox="${X(r.x2)} ${Y(r.y2)} ${X(r.x1)} ${Y(r.y1)}" GraphicType="Line" ArrowType="${type}" HeadSize="1000"/>`);
+    if (r.kind === 'curved' || r.kind === 'fishhook') {
+      // CDXML uses incoming handle, anchor, outgoing handle triplets. Convert
+      // the editor's quadratic exactly to one editable cubic Bézier segment.
+      const start = { x: r.x1, y: r.y1 }, end = { x: r.x2, y: r.y2 }, c = arrowControl(r);
+      const pts = [start, start, v.lerp(start, c, 2 / 3), v.lerp(end, c, 2 / 3), end, end];
+      const coords = pts.map((p) => { grow(p.x, p.y); return X(p.x) + ' ' + Y(p.y); }).join(' ');
+      const half = r.kind === 'fishhook';
+      const head = !half ? 'Full' : (r.curv || 0) >= 0 ? 'HalfLeft' : 'HalfRight';
+      out.push(`<curve id="${nid()}" CurvePoints="${coords}" CurveType="${half ? 32 : 8}" ArrowheadHead="${head}" HeadSize="1000"/>`);
+      continue;
+    }
+    const type = { equil: 'Equilibrium', resonance: 'Resonance', retro: 'RetroSynthetic', noreact: 'NoGo' }[r.kind] || 'FullHead';
+    const line = r.kind === 'dashed' ? ' LineType="Dashed"' : '';
+    out.push(`<graphic id="${nid()}" BoundingBox="${X(r.x2)} ${Y(r.y2)} ${X(r.x1)} ${Y(r.y1)}" GraphicType="Line" ArrowType="${type}"${line} HeadSize="1000"/>`);
   }
   if (!isFinite(minX)) { minX = minY = 0; maxX = maxY = 10; }
   const bb = `${f2(minX - 10)} ${f2(minY - 10)} ${f2(maxX + 10)} ${f2(maxY + 10)}`;

@@ -243,6 +243,7 @@ export function siFormulaText(counts, isoMass) {
 }
 
 export function formulaHtml(comp) {
+  if (comp.unknown?.length) return '分子式不完整';
   let s = formulaParts(comp).map(({ el, n }) => escapeHtml(el) + (n > 1 ? `<sub>${n}</sub>` : '')).join('');
   if (comp.charge) s += `<sup>${Math.abs(comp.charge) > 1 ? Math.abs(comp.charge) : ''}${comp.charge > 0 ? '+' : '−'}</sup>`;
   return s;
@@ -254,7 +255,7 @@ const SPECIAL_MASS = {
 };
 
 export function masses(comp) {
-  if (comp.isoMissing?.length) return { mw: NaN, exact: NaN };
+  if (comp.unknown?.length || comp.isoMissing?.length) return { mw: NaN, exact: NaN };
   let avg = 0, mono = 0;
   for (const [el, n] of Object.entries(comp.counts)) {
     const e = SPECIAL_MASS[el] || ELEMENTS[el];

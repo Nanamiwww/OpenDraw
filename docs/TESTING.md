@@ -9,6 +9,7 @@ Node.js 24；普通命名测试不需要安装额外 npm 包：
 ```text
 node tools/test_naming.mjs
 node tools/test_masses.mjs
+node --test tools/test_export_integrity.mjs
 node tools/test_molfile_v3000.mjs
 node tools/test_template_atoms.mjs
 node tools/test_aromatic_nh.mjs
@@ -18,6 +19,8 @@ node tools/repair129/test-reference-metadata.mjs
 真实前端测试需要 Playwright 1.62.1 和 Windows 上已安装的 Edge。`npm install --ignore-scripts` 安装开发依赖；`package.json` 的 `private` 只用于避免误发到 npm，不限制 GitHub 上的 MIT 源码使用。
 
 ```text
+node tools/test_startup_file.cjs
+node tools/test_save_revision.cjs
 node tools/repair139/test-layout.cjs . .test-output/layout-1
 node tools/repair137/test-tabs.cjs . .test-output/tabs-1
 node tools/test_naming_native_payload.cjs capture .test-output/payload-1
@@ -45,3 +48,5 @@ go test -count=1 -run 'TestPreview(Conversion|Cache)Proof' .
 Go内存对象载荷测试校验当前前端模块哈希。修改前端后，必须通过实际页面重新capture，不能只改旧JSON里的版本号/哈希来让测试通过。可用 `OPENDRAW_NAMING_PAYLOAD_INPUT` 指向capture结果，`OPENDRAW_NAMING_PAYLOAD_OUTPUT` 指向新的Go返回JSON；之后用载荷脚本的reload模式验证回读。
 
 Go文件关联单元测试使用专用临时测试子键并清理，不应指向真实Classes键。真实Word/PPT诊断、系统关联切换和桌面操作不是以上后台测试的替代品；应使用独立测试文档，且不要把产生的用户路径、窗口信息或截图提交到公开仓库。
+
+Windows 的 TestDocumentRevisionProcesses 使用两个测试进程打开同一份临时文档，检查第二次保存会报告版本冲突。前端文件保留仓库原始字节，可在开启 core.autocrlf 的新检出目录中重复运行 TestNamingFrontendPayloadInMemory，核对实际 JS 与捕获记录。

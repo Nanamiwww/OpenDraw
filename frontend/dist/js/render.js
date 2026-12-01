@@ -42,8 +42,9 @@ export function buildScene(doc, opts = {}) {
     if (opts.hideLabel === aid) continue;
     for (const it of L.items) { it.ref = 'a' + aid; items.push(it); }
   }
+  const textIds = only && doc.outputTextIds(only.atoms, only.texts);
   for (const t of doc.texts.values()) {
-    if (only && !only.texts.has(t.id)) continue;
+    if (textIds && !textIds.has(t.id)) continue;
     const g = layoutText(doc, t);
     textGeom.set(t.id, g);
     if (opts.hideText === t.id) continue;

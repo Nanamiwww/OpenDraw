@@ -20,6 +20,8 @@
 // the structure's own signature, so undo, redo and thousands of records stay
 // quick.
 
+import { isIdentityField } from './model.js';
+export { isIdentityField, normFieldName } from './model.js';
 import { identifiers } from './io.js';
 import * as RDK from './rdkit.js';
 import { stereoUnitCount, namingInputGroup } from './namer.js';
@@ -29,14 +31,6 @@ import { nameStructure, legacySaltNameIssue, legacySaltOrderIssue, legacy128Form
 // not compared, but made anew while the structure is still as tracked
 const SCHEME = 'id2';
 const rdTag = () => `${SCHEME}/${RDK.rdkitVersion() || '?'}`;
-
-// fields that state what the structure is (or numbers computed from it).
-// Names are compared in capitals, without dots, '#' and a unit in brackets,
-// with spaces and hyphens read as "_": "CAS No.", "M.W.", "Molecular Weight
-// (g/mol)" count.
-const IDENTITY_RE = /^(PUBCHEM_.+|(STANDARD_)?INCHI(_?KEY|_IDENTIFIER)?|(CANONICAL_|ISOMERIC_)?SMILES|CAS(_?RN|_?NO|_?NUMBER|_REGISTRY_NUMBER)?|IUPAC(_?NAME)?|MW|FW|MOL_?WT|MOL(ECULAR)?_?WEIGHT|FORMULA_?WEIGHT|EXACT_?MASS|MONOISOTOPIC_?MASS|((MOL(ECULAR)?|CHEMICAL)_?)?FORMULA|CHEMBL(_?ID)?|DRUGBANK(_?ID)?|CHEMSPIDER(_?ID)?|CSID|ZINC(_?ID)?|CID|COMPOUND_?CID)$/;
-export const normFieldName = (k) => String(k).toUpperCase().replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/[.#:]/g, '').trim().replace(/[\s\-/]+/g, '_').replace(/^_+|_+$/g, '');
-export const isIdentityField = (k) => IDENTITY_RE.test(normFieldName(k));
 
 export function identityFields(props) {
   return [...new Set((props || []).map(([k]) => k).filter(isIdentityField))];
@@ -69,6 +63,19 @@ function bondsAmong(doc, set) {
 
 const atomLabel = (a) => [a.label || a.el, a.charge || 0, a.iso || 0, a.rad || 0, a.hc == null ? '' : a.hc].join(',');
 
+function stereoGroupSignature(doc, ids, labels) {
+  const groups = new Map();
+  ids.forEach((id, i) => {
+    const group = doc.atoms.get(id)?.mdlRelative;
+    if (!group) return;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(labels[i]);
+  });
+  if (!groups.size) return '';
+  return '|stereo:' + [...groups].map(([group, members]) =>
+    (group > 0 ? 'AND' : 'OR') + '(' + members.sort().join(',') + ')').sort().join('/');
+}
+
 // A key of the graph that does not depend on atom order or positions
 // (Weisfeiler–Lehman refinement, until the classes stop splitting):
 // elements and labels, charges, isotopes, radicals, set hydrogen counts, bond
@@ -99,7 +106,8 @@ export function structureKey(doc, atomIds) {
     if (n === classes) break; // no class split: further rounds change nothing
     classes = n;
   }
-  return hash(`${ids.length}/${nb}/` + lab.sort().join(' '));
+  const stereo = stereoGroupSignature(doc, ids, lab);
+  return hash(`${ids.length}/${nb}/` + lab.sort().join(' ') + stereo);
 }
 
 // the graph as drawn, atom by atom, without positions (a wedge and a hashed
@@ -108,7 +116,7 @@ export function structureKey(doc, atomIds) {
 function topoSig(doc, ids, bonds) {
   const parts = [...ids].sort((x, y) => x - y).map((id) => `${id}:${atomLabel(doc.atoms.get(id))}`);
   for (const b of bonds) parts.push(`${b.a}-${b.b}:${b.order}${b.stereo === 'wedge' || b.stereo === 'hashw' ? 'w' : b.stereo || ''}`);
-  return parts.join(';');
+  return parts.join(';') + stereoGroupSignature(doc, ids, ids);
 }
 
 const sgn = (v) => (v > 1e-9 ? 1 : v < -1e-9 ? -1 : 0);

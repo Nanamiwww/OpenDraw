@@ -145,12 +145,13 @@ const CHECK_SHORT = {
   'rdkit-kekule': 'N–H 位置推断不出',
   '3d': '三维坐标已压平',
   sgroups: 'S-group 没有读入',
-  'stereo-groups': '相对 / 不确定立体没有保留',
+  'stereo-groups': '相对 / 不确定立体分组',
 };
 function checkText(it, nFocus) {
   if (it.kind === 'nh-guess') return `N–H 的位置是推测的${nFocus ? '（相关的 N 已圈出）' : ''}：文件用芳香键表示，没写 H 在哪个 N 上，请核对互变异构体。`;
   if (it.kind === 'rdkit-kekule') return 'N–H 的位置推断不出，按 RDKit 的解释读入：H 可能缺失或位置不对，请核对分子式。';
   if (it.kind === '3d') return '三维坐标已压成平面，可用“整理结构”重新排布。';
+  if (it.kind === 'stereo-groups' && it.retained) return `已保留${it.text || '相对或不确定立体分组'}。这些楔键无法确定唯一立体异构体，普通 SMILES、标准 InChI 和绝对构型名称不可用。`;
   if (it.kind === 'stereo-groups') return `文件里的增强立体分组没有保留${it.text ? `（${it.text}）` : ''}${nFocus ? '，涉及的手性中心已圈出' : ''}：这些中心原是相对构型或构型不确定，这里只剩楔键，导出、查询时会被当作确定的绝对构型，请核对。`;
   return `${it.text ? it.text + ' 类 ' : ''}S-group 没有读入，导出时也不会写出${nFocus ? '（涉及的原子已圈出）' : ''}。`;
 }
@@ -2202,7 +2203,7 @@ export class UI {
       warnLine(body, `导入待核对：${kinds.map((k) => CHECK_SHORT[k]).join('；')}`, [['已核对', () => this.setChecksDone(openChecks.map((c) => c.id), true)], ['详情', () => this.showImportChecks(openChecks.map((c) => c.id))]]);
     }
     if (sum?.errors.length) warnLine(body, `${sum.errors.length} 个原子价态异常（画布上橙色框）`);
-    if (sum?.total.unknown.length) warnLine(body, `含未定义基团 ${[...new Set(sum.total.unknown)].join('、')}，分子式不完整`, [], 'info');
+    if (sum?.total.unknown.length) warnLine(body, `含未定义基团 ${[...new Set(sum.total.unknown)].join('、')}，无法计算总质量和元素分析`, [], 'info');
     if (sum) {
       // the RDKit check runs a moment later; until then the last answer for the
       // same selection stays, so the panel does not jump after every edit
@@ -2933,10 +2934,11 @@ export class UI {
     // (a long InChI is one line until clicked)
     const line = (label, val, one = false) => (val ? `<dt>${label}</dt><dd><div class="copyline"><span class="val${one ? ' oneline' : ''}"${one ? ' title="点击展开 / 收起"' : ''}>${escapeHtml(val)}</span><button class="iconbtn" type="button" data-copy="${escapeHtml(val)}" title="复制 ${label}">${icon('copy')}</button></div></dd>` : '');
     let s = '<h4 class="cg-head">标识符</h4><dl class="kv">';
-    s += line('SMILES', smiles.join('.'));
+    if (smiles.length === nf) s += line('SMILES', smiles.join('.'));
     s += line('InChIKey', key);
     s += line('InChI', inchi, true);
     s += '</dl>';
+    if (smiles.length !== nf) s += '<p class="note">无法生成保留全部结构及其立体信息的 SMILES。</p>';
     if (nf > 1) s += '<p class="note">InChI 和性质估算：选中其中一个结构查看</p>';
     // stereo groups an import could not keep: these identifiers take the
     // wedges as absolute configuration

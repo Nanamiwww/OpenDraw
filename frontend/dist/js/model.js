@@ -34,6 +34,43 @@ const MAX_CHECKS = 20000;
 // eslint-disable-next-line no-control-regex
 const CTRL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
 export const recordName = (s) => (typeof s === 'string' ? s.replace(/[\r\n\t]+/g, ' ').replace(CTRL_RE, '').slice(0, 500) : '');
+// fields that state what the structure is (or numbers computed from it).
+// Names are compared in capitals, without dots, '#' and a unit in brackets,
+// with spaces and hyphens read as "_": "CAS No.", "M.W.", "Molecular Weight
+// (g/mol)" count.
+const IDENTITY_RE = /^(PUBCHEM_.+|(STANDARD_)?INCHI(_?KEY|_IDENTIFIER)?|(CANONICAL_|ISOMERIC_)?SMILES|CAS(_?RN|_?NO|_?NUMBER|_REGISTRY_NUMBER)?|IUPAC(_?NAME)?|MW|FW|MOL_?WT|MOL(ECULAR)?_?WEIGHT|FORMULA_?WEIGHT|EXACT_?MASS|MONOISOTOPIC_?MASS|((MOL(ECULAR)?|CHEMICAL)_?)?FORMULA|CHEMBL(_?ID)?|DRUGBANK(_?ID)?|CHEMSPIDER(_?ID)?|CSID|ZINC(_?ID)?|CID|COMPOUND_?CID)$/;
+export const normFieldName = (k) => String(k).toUpperCase().replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/[.#:]/g, '').trim().replace(/[\s\-/]+/g, '_').replace(/^_+|_+$/g, '');
+export const isIdentityField = (k) => IDENTITY_RE.test(normFieldName(k));
+
+// A free-form SDF name still describes the whole compound even if it was
+// never tracked by a database lookup. Match whole tag names so labels like
+// SAMPLE_ID, Project Name and 实验名称 remain with the selected fragment.
+const EN_NAME_TAG = /^(?:COMPOUND|CHEMICAL|SUBSTANCE|MOLECULE|MOLECULAR|MOL|PRODUCT|DRUG)?(?:COMMON|PREFERRED|PRIMARY|SYSTEMATIC|IUPAC|GENERIC|TRADE|TRIVIAL|ALTERNATE|ALTERNATIVE|OTHER|ENGLISH|CHINESE)?(?:NAMES?|ALIAS(?:ES)?|SYNONYMS?|TITLE)(?:EN|CN|ZH|ENGLISH|CHINESE)?$/;
+const ZH_NAME_TAG = /^(?:化合物|化学品|化学物质|化学|分子|物质|药品|产品)?(?:中文|英文|英语|汉语)?(?:通用|常用|系统|化学|首选|推荐|标准|商品|IUPAC)?(?:名称|名|命名|别名|别称|又名|俗名|俗称|同义名|同义词|同物异名)$/;
+const EXTRA_ID_TAGS = new Set([
+  'ID', 'COMPOUNDID', 'COMPOUNDIDENTIFIER', 'COMPOUNDNUMBER', 'COMPOUNDNO',
+  'MOLECULEID', 'SUBSTANCEID', 'CHEMICALID', 'PUBCHEMCID', 'PUBCHEMSID', 'PUBCHEMID',
+  'CASREGISTRYNO', 'REGISTRYNUMBER', 'CHEBI', 'CHEBIID', 'UNII', 'UNIIID',
+  'KEGG', 'KEGGID', 'KEGGCOMPOUND', 'KEGGCOMPOUNDID', 'HMDB', 'HMDBID', 'ECNUMBER', 'EINECS',
+  '编号', '标识符', '化合物ID', '化合物编号', '化合物标识符', '分子编号', '物质编号',
+  'CAS号', 'CAS编号', 'CAS登记号', 'CAS注册号', '登记号', '注册号', 'PUBCHEM编号',
+  '分子式', '化学式', '分子量', '相对分子质量', '精确质量',
+]);
+
+function fragmentIdentityField(key) {
+  const normalized = normFieldName(String(key).normalize('NFKC'));
+  if (IDENTITY_RE.test(normalized)) return true;
+  const compact = normalized.replace(/_/g, '');
+  return EN_NAME_TAG.test(compact) || ZH_NAME_TAG.test(compact) || EXTRA_ID_TAGS.has(compact);
+}
+
+// Partial records keep annotations but cannot identify the entire molecule.
+export function fragmentMetadata(rec) {
+  const tracked = new Set(rec?.src?.fields || []);
+  const props = (rec?.props || []).filter(([key]) => !fragmentIdentityField(key) && !tracked.has(key));
+  return { name: '', props };
+}
+
 export const fieldKey = (s) => (typeof s === 'string' ? s.replace(/[\r\n\t<>]+/g, ' ').replace(CTRL_RE, '').trim().slice(0, MAX_KEY) : '');
 export const fieldValue = (s) => (s == null ? '' : String(s).replace(/\r\n?/g, '\n').replace(CTRL_RE, '').slice(0, MAX_VALUE));
 function cleanProps(list) {
@@ -92,10 +129,21 @@ export function cleanGen(g) {
   return out;
 }
 
+// Group numbers are local to a molecule/file. A pasted copy gets independent
+// groups, using the first copied member's unique atom ID and the AND/OR sign.
+export function remapStereoGroup(groups, source, atomId) {
+  if (!groups.has(source)) groups.set(source, Math.sign(source) * atomId);
+  return groups.get(source);
+}
+
 function cleanCheck(c) {
   const items = [];
   for (const it of Array.isArray(c.items) ? c.items.slice(0, 8) : []) {
-    if (it && CHECK_KINDS.includes(it.kind) && !items.some((x) => x.kind === it.kind)) items.push({ kind: it.kind, text: typeof it.text === 'string' ? it.text.replace(CTRL_RE, '').slice(0, 300) : '' });
+    if (it && CHECK_KINDS.includes(it.kind) && !items.some((x) => x.kind === it.kind)) {
+      const item = { kind: it.kind, text: typeof it.text === 'string' ? it.text.replace(CTRL_RE, '').slice(0, 300) : '' };
+      if (it.kind === 'stereo-groups' && it.retained === true) item.retained = true;
+      items.push(item);
+    }
   }
   const focus = Array.isArray(c.focus) ? c.focus.filter((v) => Number.isSafeInteger(v) && v > 0).slice(0, 5000) : [];
   const t = typeof c.t === 'number' && Number.isFinite(c.t) && c.t > 0 && c.t < 1e14 ? c.t : 0;
@@ -270,6 +318,9 @@ export class Doc {
     const plainC = (a) => a.el === 'C' && !a.label && !a.iso && !a.charge && !a.rad && a.hc == null;
     if (s.el !== d.el && !plainC(s) && !plainC(d)) return { ok: false, reason: '原子元素冲突，无法合并' };
     const merged = { el: plainC(d) ? s.el : d.el };
+    if (s.mdlRelative && d.mdlRelative && s.mdlRelative !== d.mdlRelative) return { ok: false, reason: '原子立体分组冲突，无法合并' };
+    if (s.mdlRelative || d.mdlRelative) merged.mdlRelative = s.mdlRelative || d.mdlRelative;
+    if (s.mdlChiral || d.mdlChiral) merged.mdlChiral = true;
     for (const [key, absent, text] of [['label', null, '标签'], ['iso', 0, '同位素'], ['charge', 0, '电荷'], ['rad', 0, '自由基'], ['hc', null, '固定氢']]) {
       const a = s[key] ?? absent, b = d[key] ?? absent;
       const missing = (x) => x === absent || (key === 'label' && x === '');
@@ -445,6 +496,12 @@ export class Doc {
     return groups;
   }
 
+  // Effective record membership before a selection can split a connected graph.
+  recordAtomSets(atomIds = null) {
+    return new Map(this.recordGroups(atomIds).filter((g) => g.rec != null)
+      .map((g) => [g.rec, new Set(g.frags.flat())]));
+  }
+
   // the structures (atom id lists) that make up a record
   recordFragments(rec) {
     const out = [];
@@ -584,6 +641,8 @@ export class Doc {
         at.iso = 0;
       }
       if (a.cshow === true) at.cshow = true;
+      if (Number.isSafeInteger(a.mdlRelative) && a.mdlRelative) at.mdlRelative = a.mdlRelative;
+      if (a.mdlChiral === true) at.mdlChiral = true;
       if (Number.isSafeInteger(a.rec) && d.records.has(a.rec)) at.rec = a.rec;
       if (Number.isSafeInteger(a.chk) && d.checks.has(a.chk)) at.chk = a.chk;
       const sid = sidOf(a.sid); if (sid) at.sid = sid;
@@ -621,11 +680,36 @@ export class Doc {
     for (const id of used) maxId = Math.max(maxId, id);
     d.nextId = Math.max(Number.isSafeInteger(o.nextId) ? o.nextId : 1, maxId + 1);
     for (const [map, obj] of later) { obj.id = d.nextId++; map.set(obj.id, obj); }
+    const groups = new Map();
+    for (const a of d.atoms.values()) if (a.mdlRelative) a.mdlRelative = remapStereoGroup(groups, a.mdlRelative, a.id);
     d.touch();
     return d;
   }
 
   clone() { return Doc.fromJSON(deepClone(this.toJSON())); }
+
+  // Generated labels refer to complete structures, including all components
+  // of a salt. A partial selection must not turn a parent name into a caption
+  // for a different molecule. Free text travels with the selection as usual.
+  outputTextIds(atomIds, textIds) {
+    const kept = new Set(textIds);
+    if (!kept.size || (atomIds.size === this.atoms.size && [...this.atoms.keys()].every((id) => atomIds.has(id)))) return kept;
+    const complete = new Map();
+    const includesStructure = (id) => {
+      if (!atomIds.has(id) || !this.atoms.has(id)) return false;
+      if (!complete.has(id)) {
+        const frag = this.fragmentOf(id);
+        const included = frag.every((a) => atomIds.has(a));
+        for (const a of frag) complete.set(a, included);
+      }
+      return complete.get(id);
+    };
+    for (const id of kept) {
+      const gen = this.texts.get(id)?.gen;
+      if (gen && !gen.atoms.every(includesStructure)) kept.delete(id);
+    }
+    return kept;
+  }
 
   // Extract a sub-document (fragment clipboard) for the given item keys.
   extract(sel) {
@@ -635,21 +719,27 @@ export class Doc {
     for (const b of this.bonds.values()) if (atomIds.has(b.a) && atomIds.has(b.b)) bonds.push(deepClone(b));
     const atoms = [...atomIds].map((i) => deepClone(this.atoms.get(i))).filter(Boolean);
     const recIds = new Set(atoms.map((a) => a.rec).filter((r) => r != null));
+    const whole = recIds.size && atomIds.size < this.atoms.size ? this.recordAtomSets() : null;
+    const selected = whole && this.recordAtomSets(atomIds);
+    const records = [...recIds].map((id) => {
+      const rec = this.records.get(id);
+      if (!rec) return null;
+      const members = whole?.get(id);
+      const subset = selected?.get(id);
+      if (whole && (!members || !subset || members.size !== subset.size || ![...subset].every((a) => members.has(a)))) {
+        return deepClone({ id, ...fragmentMetadata(rec) });
+      }
+      return deepClone(rec);
+    }).filter(Boolean);
     const chkIds = new Set(atoms.map((a) => a.chk).filter((c) => c != null));
     const out = {
       format: FORMAT + '.Fragment', version: FORMAT_VERSION,
       style: this.style, styles: this.styles,
       atoms,
       bonds,
-      // (a generated name keeps its link only to the atoms that go along:
-      // copied without them, it is a plain text)
-      texts: (sel.texts || []).map((i) => deepClone(this.texts.get(i))).filter(Boolean).map((t) => {
-        const kept = t.gen && Array.isArray(t.gen.atoms) ? t.gen.atoms.filter((id) => atomIds.has(id)) : [];
-        if (kept.length) t.gen.atoms = kept; else delete t.gen;
-        return t;
-      }),
+      texts: [...this.outputTextIds(atomIds, sel.texts)].map((id) => this.texts.get(id)).filter(Boolean).map(deepClone),
       arrows: (sel.arrows || []).map((i) => deepClone(this.arrows.get(i))).filter(Boolean),
-      records: [...recIds].map((r) => this.records.get(r)).filter(Boolean).map(deepClone),
+      records,
       checks: [...chkIds].map((c) => this.checks.get(c)).filter(Boolean).map(deepClone),
     };
     return out;
@@ -701,8 +791,10 @@ export class Doc {
       }
       return chkMap.get(cid)?.id;
     };
+    const stereoGroups = new Map();
     for (const a of frag.atoms || []) {
       const na = this.addAtom(a.x + dx, a.y + dy, a);
+      if (na.mdlRelative) na.mdlRelative = remapStereoGroup(stereoGroups, na.mdlRelative, na.id);
       const sid = a.sid ? mapSid(a.sid) : fragSid;
       if (sid) na.sid = sid; else delete na.sid;
       const rec = mapRec(a.rec);
@@ -730,15 +822,13 @@ export class Doc {
       }
     }
     for (const t of frag.texts || []) {
+      const gen = cleanGen(t.gen);
+      if (gen && !gen.atoms.every((id) => map.has(id))) continue;
       const nt = this.addText(t.x + dx, t.y + dy, t.text, t);
       const sid = t.sid ? mapSid(t.sid) : fragSid;
       if (sid) nt.sid = sid; else delete nt.sid;
-      // a generated name goes along with the atoms it names (copied without
-      // them, it is a plain text)
       delete nt.gen;
-      const gen = cleanGen(t.gen);
-      const atoms = gen ? gen.atoms.map((id) => map.get(id)).filter((id) => id != null) : [];
-      if (atoms.length) nt.gen = { ...gen, atoms };
+      if (gen) nt.gen = { ...gen, atoms: gen.atoms.map((id) => map.get(id)) };
       res.texts.push(nt.id);
     }
     for (const r of frag.arrows || []) {
