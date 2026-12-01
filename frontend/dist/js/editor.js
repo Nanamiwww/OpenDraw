@@ -914,8 +914,7 @@ export class Editor {
   // atoms onto the other; clickP: where, for a wedge's narrow end)
   modifyBond(b, clickP) {
     const nb = this.bondAfterTool(b, clickP);
-    for (const k of ['a', 'b', 'order', 'stereo', 'dbl']) if (nb[k] !== b[k]) b[k] = nb[k];
-    this.doc.touch();
+    this.doc.editBonds([b], () => Object.assign(b, nb));
   }
 
   // what modifyBond makes of an existing bond, without changing it (also
@@ -1810,8 +1809,7 @@ export class Editor {
         this.begin();
         const bid = this.addBondFromAtom(h.id);
         const b = bid && (typeof bid === 'object' ? bid : doc.bonds.get(bid));
-        if (b) { b.order = +k; b.stereo = ''; }
-        doc.touch();
+        if (b) doc.editBonds([b], () => { b.order = +k; b.stereo = ''; });
         this.commit();
         return true;
       }
@@ -1820,13 +1818,19 @@ export class Editor {
       const b = doc.bonds.get(h.id);
       if (!b) return false;
       const kk = k.toLowerCase();
-      if (/^[1-3]$/.test(k)) { this.begin(); b.order = +k; b.stereo = ''; b.dbl = 'auto'; doc.touch(); this.commit(); return true; }
+      if (/^[1-3]$/.test(k)) {
+        this.begin();
+        doc.editBonds([b], () => { b.order = +k; b.stereo = ''; b.dbl = 'auto'; });
+        this.commit(); return true;
+      }
       const st = { w: 'wedge', h: 'hashw', y: 'wavy', d: 'hash', b: 'bold' }[kk];
       if (st && !e.ctrlKey && !e.metaKey) {
         this.begin();
-        if (b.stereo === st && (st === 'wedge' || st === 'hashw')) { const x = b.a; b.a = b.b; b.b = x; }
-        else { b.order = 1; b.stereo = st; }
-        doc.touch(); this.commit();
+        doc.editBonds([b], () => {
+          if (b.stereo === st && (st === 'wedge' || st === 'hashw')) { const x = b.a; b.a = b.b; b.b = x; }
+          else { b.order = 1; b.stereo = st; }
+        });
+        this.commit();
         return true;
       }
       if (k === 'Delete' || k === 'Backspace') { this.deleteItem(h); return true; }

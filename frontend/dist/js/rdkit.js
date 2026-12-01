@@ -282,6 +282,10 @@ export function canonicalSmiles(molblock) {
   return withMol(molblock, (m) => m.get_smiles());
 }
 
+export function readableMol(molblock) {
+  return !!withMol(molblock, () => true);
+}
+
 export function inchiInfo(molblock) {
   return withMol(molblock, (m) => {
     const inchi = m.get_inchi();

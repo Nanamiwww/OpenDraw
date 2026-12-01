@@ -5,6 +5,7 @@
 import { ELEMENTS, isElement, MAX_ISO } from './elements.js';
 import { kekulize, valenceList } from './smiles.js';
 import { median } from './util.js';
+import { definiteWedge } from './model.js';
 
 export class MolfileError extends Error {}
 
@@ -116,7 +117,12 @@ export function isV3000(text) {
   return /V3000/.test(lines[countsLineIndex(lines)] || '');
 }
 
-export function parseMolfile(text) {
+export function v2000ChiralFlag(text) {
+  const lines = text.replace(/\r/g, '').split('\n');
+  return intField(lines[countsLineIndex(lines)]?.slice(12, 15), '计数行手性标志', 0, 1);
+}
+
+export function parseMolfile(text, opts = {}) {
   const lines = text.replace(/\r/g, '').split('\n');
   const ci = countsLineIndex(lines);
   if (lines.length < ci + 2) throw new MolfileError('MOL 文件不完整');
@@ -128,7 +134,7 @@ export function parseMolfile(text) {
   const nb = parseInt(counts.slice(3, 6), 10);
   if (!(na >= 0) || !(nb >= 0)) throw new MolfileError('无法读取原子/键数量');
   queryField(intField(counts.slice(6, 9), '计数行原子列表数', 0, 999), '原子列表');
-  intField(counts.slice(12, 15), '计数行手性标志', 0, 1);
+  const chiralFlag = intField(counts.slice(12, 15), '计数行手性标志', 0, 1);
   const L0 = ci + 1; // first atom line
   if (!lines.slice(L0 + na + nb).some(l => /^M {2}END\s*$/.test(l))) throw invalidMol('MOL 文件缺少记录或结束标记');
   const atoms = [], symbolIsotopes = [], rSymbols = new Set();
@@ -284,6 +290,19 @@ export function parseMolfile(text) {
   for (const [ai, val] of properties.RAD) atoms[ai - 1].rad = radicalValue(val, `原子 ${ai} RAD`);
   for (const [ai, val] of properties.ISO) atoms[ai - 1].iso = val;
   const mol = { name, atoms, bonds, props: dataItems(lines) };
+  // RDKit uses a V2000 block as the depiction of a SMILES. Its flag is
+  // incidental there: the SMILES itself already specifies the stereoisomer.
+  if (!opts.smilesDepiction) {
+    const absolute = opts.sourceChiralFlag ?? chiralFlag;
+    const centers = [...new Set(bonds.filter(definiteWedge).map(b => b.a))];
+    if (!absolute && centers.length) {
+      for (const i of centers) atoms[i].mdlRelative = 1;
+      mol.notes = ['stereo-groups'];
+      mol.stereoGroups = [{ kind: 'and', n: 1, size: centers.length }];
+    } else if (absolute && !centers.length) {
+      for (const a of atoms) a.mdlChiral = true;
+    }
+  }
   // what the drawing cannot keep: depth, and S-groups other than abbreviations
   // (polymer brackets, data groups, multiples…)
   if (has3d) mol.notes = [...(mol.notes || []), '3d'];
@@ -362,6 +381,7 @@ export function parseMolfileV3000(text) {
   let declared = null, atomBlocks = 0, bondBlocks = 0;
   const sgroups = new Map();
   const stereoGroups = []; // AND (STERAC) / OR (STEREL) groups: {kind, n, atoms}
+  const groupByName = new Map(), stereoMembers = new Set();
   let mode = null, has3d = false, aromatic = false, seenAtoms = false, ctabs = 0, nBond = 0;
   for (const r of recs) {
     const m = /^(BEGIN|END)\s+(\w+)/.exec(r);
@@ -386,7 +406,7 @@ export function parseMolfileV3000(text) {
       if (declared || blocks.at(-1) !== 'CTAB' || fields.length < 6 || !fields.slice(1, 6).every(integer) || fields.slice(1, 6).some(x => Number(x) < 0) || Number(fields[5]) > 1) throw invalidMol('V3000 COUNTS 记录无效');
       if (Number(fields[4])) throw unsupportedMol('V3000 三维约束');
       if (fields.slice(6).some(x => !/^REGNO=\d+$/.test(x))) throw invalidMol('V3000 COUNTS 附加字段无效');
-      declared = { atoms: Number(fields[1]), bonds: Number(fields[2]), sgroups: Number(fields[3]) };
+      declared = { atoms: Number(fields[1]), bonds: Number(fields[2]), sgroups: Number(fields[3]), chiral: Number(fields[5]) };
       continue;
     }
     if (!mode) {
@@ -468,16 +488,29 @@ export function parseMolfileV3000(text) {
       const g = { type, atoms: [...memberSet], bonds: crossing, parent: kv.PARENT == null ? null : propInt('PARENT', 1, Number.MAX_SAFE_INTEGER), label: kv.LABEL ? v30Str(kv.LABEL) : null };
       sgroups.set(+w[0], g);
     } else if (mode === 'COLLECTION') {
-      // enhanced stereo: STEABS is what wedges mean anyway; STERAC (AND,
-      // relative) and STEREL (OR, unknown) cannot be held: noted
+      // Positive native group IDs denote AND groups, negative IDs denote OR.
       const sm = /^MDLV30\/STE(ABS|RAC|REL)(\d*)$/i.exec(w[0] || '');
       if (!sm || Object.keys(kv).some(k => k !== 'ATOMS')) throw unsupportedMol('V3000 COLLECTION 属性');
       const members = v30List(kv.ATOMS);
       if (!members.length || members.some(n => !index.has(n)) || new Set(members).size !== members.length) throw invalidMol('V3000 COLLECTION 原子编号无效');
-      if (sm && sm[1].toUpperCase() !== 'ABS') {
-        const at = members.map((n) => index.get(n));
-        stereoGroups.push({ kind: sm[1].toUpperCase() === 'RAC' ? 'and' : 'or', n: +sm[2] || 0, atoms: at });
-        for (const i of at) if (atoms[i]) atoms[i].stGroup = true;
+      for (const n of members) {
+        if (stereoMembers.has(n)) throw invalidMol('立体中心属于多个增强立体分组');
+        stereoMembers.add(n);
+      }
+      const type = sm[1].toUpperCase(), n = Number(sm[2] || 0);
+      if (type !== 'ABS') {
+        const name = type + n;
+        let group = groupByName.get(name);
+        if (!group) {
+          group = { kind: type === 'RAC' ? 'and' : 'or', n, atoms: [], id: (type === 'RAC' ? 1 : -1) * (stereoGroups.length + 1) };
+          groupByName.set(name, group);
+          stereoGroups.push(group);
+        }
+        for (const atom of members) {
+          const i = index.get(atom);
+          group.atoms.push(i);
+          atoms[i].mdlRelative = group.id;
+        }
       }
     }
   }
@@ -501,6 +534,7 @@ export function parseMolfileV3000(text) {
     mol.notes = [...(mol.notes || []), 'stereo-groups'];
     mol.stereoGroups = stereoGroups.map((g) => ({ kind: g.kind, n: g.n, size: g.atoms.length }));
   }
+  if (declared.chiral && !stereoGroups.length && !bonds.some(definiteWedge)) for (const a of atoms) a.mdlChiral = true;
   checkIsotopes(atoms);
   if (aromatic) kekulizeMol(mol);
   applyValences(mol);
@@ -557,19 +591,29 @@ function kekulizeMol(mol) {
 }
 
 function collapseSuperatoms(mol, sgroups) {
+  if (!sgroups.size) return;
   const remove = new Set();
+  const owner = new Set(), shared = new Set();
+  for (const g of sgroups.values()) if (g.type === 'SUP') {
+    for (const i of g.atoms) { if (owner.has(i)) shared.add(i); owner.add(i); }
+  }
+  const centers = new Set(mol.bonds.filter(definiteWedge).map(b => b.a));
   for (const g of sgroups.values()) {
     // (atom numbers past the end of the atom block are ignored)
     g.atoms = g.atoms.filter((i) => Number.isInteger(i) && i >= 0 && i < mol.atoms.length);
     if (g.type !== 'SUP' || !g.label || !g.atoms.length) continue;
     const inGroup = new Set(g.atoms);
-    // attachment atom: group atom bonded to the outside
-    let attach = null;
+    // A native abbreviation has one attachment. Keep bridging, overlapping
+    // or stereochemically annotated groups expanded, preserving every bond.
+    if (g.atoms.some(i => shared.has(i) || centers.has(i) || mol.atoms[i].mdlRelative)) continue;
+    const anchors = [];
     for (const b of mol.bonds) {
       const ia = inGroup.has(b.a), ib = inGroup.has(b.b);
-      if (ia !== ib) { attach = ia ? b.a : b.b; break; }
+      if (ia !== ib) anchors.push(ia ? b.a : b.b);
     }
-    if (attach == null) attach = g.atoms[0];
+    const pseudoAlias = inGroup.size === 1 && mol.atoms[g.atoms[0]].label;
+    if (anchors.length > 1 && !pseudoAlias) continue;
+    const attach = anchors[0] ?? g.atoms[0];
     const at = mol.atoms[attach];
     at.label = g.label; at.el = 'C'; at.charge = 0; at.iso = 0;
     for (const ai of g.atoms) if (ai !== attach) remove.add(ai);
@@ -649,11 +693,29 @@ function writtenValences(graph) {
   });
 }
 
+function stereoScope(graph) {
+  const wedged = new Set(graph.bonds.filter(definiteWedge).map(b => b.a));
+  const absolute = [...wedged].filter(i => !graph.atoms[i].mdlRelative);
+  const groups = new Map();
+  let unwedge = false;
+  graph.atoms.forEach((a, i) => {
+    if (!a.mdlRelative) return;
+    if (!wedged.has(i)) unwedge = true;
+    if (!groups.has(a.mdlRelative)) groups.set(a.mdlRelative, []);
+    groups.get(a.mdlRelative).push(i + 1);
+  });
+  // V2000 can encode one global AND group or one absolute configuration.
+  const enhanced = groups.size > 1 || (groups.size && (absolute.length || unwedge || [...groups.keys()][0] < 0));
+  const flag = !groups.size && (absolute.length || graph.atoms.some(a => a.mdlChiral)) ? 1 : 0;
+  return { groups, absolute, enhanced, flag };
+}
+
 export function writeMolfile(graph, opts = {}) {
   validateWriteGraph(graph);
   const version = opts.version || 'auto';
   if (!['auto', 'V2000', 'V3000'].includes(version)) throw new MolfileError('未知的 MOL 版本');
-  const reason = v2000Limit(graph, opts);
+  const stereo = stereoScope(graph);
+  const reason = stereo.enhanced ? '立体分组超出 V2000 手性标志的表示范围' : v2000Limit(graph, opts);
   if (version === 'V2000' && reason) throw new MolfileError(`无法写成 V2000：${reason}。请选择自动或 V3000`);
   if (version === 'V3000' || reason) return writeMolfileV3000(graph, opts);
   const bl = opts.bondLength || 14.4;
@@ -668,7 +730,7 @@ export function writeMolfile(graph, opts = {}) {
   // IIPPPPPPPPMMDDYYHHmmdd: 2-char initials, 8-char program name, date, "2D"
   out.push('  OpenDraw' + dateStamp() + '2D'); // program name: 8 characters
   out.push('');
-  out.push(`${pad(graph.atoms.length, 3)}${pad(graph.bonds.length, 3)}  0  0  0  0  0  0  0  0999 V2000`);
+  out.push(`${pad(graph.atoms.length, 3)}${pad(graph.bonds.length, 3)}  0  0${pad(stereo.flag, 3)}  0  0  0  0  0999 V2000`);
   const vals = writtenValences(graph);
   graph.atoms.forEach((a, i) => {
     let sym = a.dummy ? '*' : a.el;
@@ -744,7 +806,8 @@ export function writeMolfileV3000(graph, opts = {}) {
     if (vals[i]) l += ` VAL=${vals[i]}`;
     return l;
   });
-  out.push(`M  V30 COUNTS ${graph.atoms.length} ${graph.bonds.length} ${sup.length} 0 0`);
+  const stereo = stereoScope(graph);
+  out.push(`M  V30 COUNTS ${graph.atoms.length} ${graph.bonds.length} ${sup.length} 0 ${stereo.flag}`);
   out.push('M  V30 BEGIN ATOM');
   out.push(...atomLines);
   out.push('M  V30 END ATOM');
@@ -765,6 +828,21 @@ export function writeMolfileV3000(graph, opts = {}) {
     out.push('M  V30 BEGIN SGROUP');
     sup.forEach(([n, t], j) => out.push(`M  V30 ${j + 1} SUP 0 ATOMS=(1 ${n}) LABEL="${t.replace(/"/g, '""')}"`));
     out.push('M  V30 END SGROUP');
+  }
+  if (stereo.groups.size) {
+    out.push('M  V30 BEGIN COLLECTION');
+    const collection = (type, members) => {
+      let line = `M  V30 MDLV30/${type} ATOMS=(${members.length}`;
+      for (const n of members) {
+        if (line.length + String(n).length > 74) { out.push(line + ' -'); line = 'M  V30'; }
+        line += ' ' + n;
+      }
+      out.push(line + ')');
+    };
+    let n = 0;
+    for (const [id, members] of stereo.groups) collection((id > 0 ? 'STERAC' : 'STEREL') + ++n, members);
+    if (stereo.absolute.length) collection('STEABS', stereo.absolute.map(i => i + 1));
+    out.push('M  V30 END COLLECTION');
   }
   out.push('M  V30 END CTAB');
   out.push('M  END');

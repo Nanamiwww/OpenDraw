@@ -55,6 +55,10 @@ func TestRepair129ConcurrentSave(t *testing.T) {
 		t.Run(string(rune('A'+trial)), func(t *testing.T) {
 			dir := t.TempDir()
 			path := filepath.Join(dir, "shared.chemdoc")
+			target, err := resolveSaveTarget(path)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if err := os.WriteFile(path, []byte("ORIGINAL"), 0600); err != nil {
 				t.Fatal(err)
 			}
@@ -97,7 +101,7 @@ func TestRepair129ConcurrentSave(t *testing.T) {
 			repair129Wait(t, func() bool {
 				saveTargets.Lock()
 				defer saveTargets.Unlock()
-				q := saveTargets.queues[pathKey(path)]
+				q := saveTargets.queues[target.key]
 				return q != nil && q.users == 2
 			})
 			if got, _ := os.ReadFile(firstTemp); string(got) != `{"marker":"FIRST"}` {

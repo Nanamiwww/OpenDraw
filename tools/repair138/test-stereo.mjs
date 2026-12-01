@@ -51,7 +51,10 @@ for(const c of cases){
 // wedge away from the collinearity is accepted, and ordinary unspecified
 // centres remain allowed. No guessed descriptor is installed in old files.
 for(const mark of ['@','@@'])for(const bridge of ['O','N']){
- const s=`C12C=CC(C3=CC=CC=C13)[C${mark}H](F)${bridge}2`,m=RD.get_mol(s);m.set_new_coords(false);m.straighten_depiction();const raw=m.get_molblock();m.delete();
+ const s=`C12C=CC(C3=CC=CC=C13)[C${mark}H](F)${bridge}2`,m=RD.get_mol(s);m.set_new_coords(false);m.straighten_depiction();
+ // This fixture exercises a known absolute stereoisomer's old, ambiguous depiction.
+ const absolute=m.get_molblock().split('\n');absolute[3]=absolute[3].slice(0,12)+'  1'+absolute[3].slice(15);
+ const raw=absolute.join('\n');m.delete();
  const d=new Doc();io.addMolToDoc(d,parseMolfile(raw));const bad=names(d);check(bad.prepared.code==='unreadable-wedge',`${bridge}/${mark}/old-MOL-guard`,bad);
  for(const lang of ['en','zh']){
   const text=d.addText(0,0,'old automatic text',{gen:{atoms:[...d.atoms.keys()],src:nameSrc(d,[...d.atoms.keys()]),lang,ver:13,eng:'OpenDraw 1.0.37'}});d.touch();

@@ -57,10 +57,17 @@ export const backend = {
   },
 
   // data: string or Uint8Array; returns saved path ('' when cancelled)
-  async saveFile({ title = '保存', defaultName, filters, data, path = '', blockedPaths = [] }) {
+  async saveFile({ title = '保存', defaultName, filters, data, path = '', blockedPaths = [], expectedRevisions = [], onDocumentSaved }) {
     const isBin = data instanceof Uint8Array;
     if (goApp()) {
-      return goApp().SaveFile({ Title: title, DefaultName: defaultName, Filters: filters, Data: isBin ? uint8ToBase64(data) : data, Base64: isBin, Path: path || '', BlockedPaths: blockedPaths });
+      const request = { Title: title, DefaultName: defaultName, Filters: filters, Data: isBin ? uint8ToBase64(data) : data, Base64: isBin,
+        Path: path || '', BlockedPaths: blockedPaths, ExpectedRevisions: expectedRevisions };
+      if (onDocumentSaved && goApp().SaveDocument) {
+        const receipt = await goApp().SaveDocument(request);
+        if (receipt?.Path) onDocumentSaved(receipt);
+        return receipt?.Path || '';
+      }
+      return goApp().SaveFile(request);
     }
     const blob = new Blob([data], { type: 'application/octet-stream' });
     const a = document.createElement('a');

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -39,8 +40,6 @@ type App struct {
 // page could not read or clobber arbitrary files.
 var readableExt = map[string]bool{".chemdoc": true, ".json": true, ".mol": true, ".mdl": true, ".sdf": true, ".sd": true, ".smi": true, ".smiles": true, ".txt": true}
 
-func pathKey(p string) string { return strings.ToLower(filepath.Clean(p)) }
-
 // readUserFile reads a structure or document file. chosen: the user chose
 // this very path (dialog, start-up argument), which lets it be saved back
 // silently; a read the page asks for grants nothing.
@@ -61,20 +60,22 @@ type FileFilter struct {
 }
 
 type FileData struct {
-	Path string
-	Name string
-	Text string
-	Size int64
+	Path     string
+	Name     string
+	Text     string
+	Size     int64
+	Revision string // SHA-256 of the original document bytes, before text decoding.
 }
 
 type SaveRequest struct {
-	BlockedPaths []string // Other open tabs: never overwrite their backing files.
-	Title        string
-	DefaultName  string
-	Filters      []FileFilter
-	Data         string
-	Base64       bool
-	Path         string
+	ExpectedRevisions []DocumentReceipt // Files seen by this tab, most recent successful observation first.
+	BlockedPaths      []string          // Other open tabs: never overwrite their backing files.
+	Title             string
+	DefaultName       string
+	Filters           []FileFilter
+	Data              string
+	Base64            bool
+	Path              string
 }
 
 type ClipPayload struct {
@@ -284,15 +285,25 @@ func (a *App) OpenFiles(title string, filters []FileFilter) ([]string, error) {
 
 func blockedDocumentSave(path string, paths []string) bool {
 	target := grantPath(path)
+	if target == "" || len(paths) == 0 {
+		return false
+	}
+	targetInfo, err := os.Stat(target)
 	for _, p := range paths {
 		other := grantPath(p)
-		if target != "" && other != "" && sameGrantedPath(target, other) {
+		if target == other {
 			return true
 		}
-		// A hard link or alternate spelling must not overwrite another open tab.
-		a, ea := os.Stat(target)
+		if other == "" {
+			continue
+		}
 		b, eb := os.Stat(other)
-		if ea == nil && eb == nil && os.SameFile(a, b) {
+		if err == nil && eb == nil && os.SameFile(targetInfo, b) {
+			return true // includes existing hard links
+		}
+		// A missing or inaccessible file has no usable file ID. Its directory
+		// entry can still be the previously opened document.
+		if (err != nil || eb != nil) && sameSaveEntry(target, other) {
 			return true
 		}
 	}
@@ -335,7 +346,11 @@ func readFileData(p string) (*FileData, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &FileData{Path: p, Name: filepath.Base(p), Text: text, Size: st.Size()}, nil
+	fd := &FileData{Path: p, Name: filepath.Base(p), Text: text, Size: int64(len(b))}
+	if strings.EqualFold(filepath.Ext(p), ".chemdoc") {
+		fd.Revision = fmt.Sprintf("%x", sha256.Sum256(b))
+	}
+	return fd, nil
 }
 
 // decodeText handles UTF-8 (with or without BOM) and UTF-16 with BOM.
@@ -393,6 +408,23 @@ func utf16Decode(b []byte, be bool) string {
 	return string(utf16.Decode(u))
 }
 
+type DocumentReceipt struct {
+	Path     string
+	Revision string
+}
+
+// A tab records this receipt only after the atomic replacement succeeds.
+func (a *App) SaveDocument(req SaveRequest) (DocumentReceipt, error) {
+	if req.Base64 {
+		return DocumentReceipt{}, errors.New("文档必须为文本")
+	}
+	p, err := a.SaveFile(req)
+	if err != nil || p == "" {
+		return DocumentReceipt{}, err
+	}
+	return DocumentReceipt{Path: p, Revision: fmt.Sprintf("%x", sha256.Sum256([]byte(req.Data)))}, nil
+}
+
 func (a *App) SaveFile(req SaveRequest) (string, error) {
 	path := req.Path
 	defaultDir := ""
@@ -407,7 +439,6 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 				}
 				req.DefaultName = filepath.Base(path)
 			}
-			req.Path = ""
 			path = ""
 		}
 	}
@@ -425,9 +456,12 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 		if p == "" {
 			return "", nil
 		}
-		path = p
-		if ext := filepath.Ext(req.DefaultName); ext != "" && !strings.EqualFold(filepath.Ext(path), ext) {
-			path += ext
+		var appended bool
+		path, appended, err = dialogSaveTarget(p, req.DefaultName)
+		if err != nil {
+			return "", err
+		}
+		if appended {
 			// the dialog's overwrite prompt only saw the name without the extension
 			if _, err := os.Stat(path); err == nil {
 				r, _ := runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
@@ -442,11 +476,41 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 			}
 		}
 	}
+	return a.commitSave(path, req)
+}
+
+// The native picker can return an existing 8.3 name whose apparent extension
+// is only three characters. Resolve it before deciding to append a suffix.
+func dialogSaveTarget(path, defaultName string) (string, bool, error) {
+	ext := filepath.Ext(defaultName)
+	if ext == "" || strings.EqualFold(filepath.Ext(path), ext) {
+		return path, false, nil
+	}
+	target, err := resolveSaveTarget(path)
+	if err != nil {
+		return "", false, err
+	}
+	if strings.EqualFold(filepath.Ext(target.path), ext) {
+		return target.path, false, nil
+	}
+	return path + ext, true, nil
+}
+
+// path is the final destination after the native dialog and extension handling.
+func (a *App) commitSave(path string, req SaveRequest) (string, error) {
+	target, err := resolveSaveTarget(path)
+	if err != nil {
+		return "", err
+	}
+	release, err := target.lock()
+	if err != nil {
+		return "", err
+	}
+	defer release()
+	path = target.path
 	if blockedDocumentSave(path, req.BlockedPaths) {
 		return "", errors.New("这个文件已在另一个标签页打开，请切换到该标签页保存，或选择其他文件名")
 	}
-	release := reserveSaveTurn(path)
-	defer release()
 	var data []byte
 	if req.Base64 {
 		d, err := base64.StdEncoding.DecodeString(req.Data)
@@ -457,7 +521,14 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 	} else {
 		data = []byte(req.Data)
 	}
-	if err := writeSaveTransaction(path, data); err != nil {
+	expected := ""
+	for _, seen := range req.ExpectedRevisions {
+		if seen.Revision != "" && blockedDocumentSave(path, []string{seen.Path}) {
+			expected = seen.Revision
+			break
+		}
+	}
+	if err := writeSaveTransaction(path, data, expected); err != nil {
 		return "", err
 	}
 	// chosen in the save dialog, or saved again (moves to the front of the
@@ -469,8 +540,17 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 // renameRetry replaces `to` with `from`, retrying while a virus scanner,
 // the indexer or a cloud-sync client briefly holds one of the files open.
 func renameRetry(from, to string) error {
+	return replaceChecked(from, to, "")
+}
+
+func replaceChecked(from, to, expected string) error {
 	var err error
 	for i := 0; i < 12; i++ {
+		if expected != "" {
+			if err = checkDocumentRevision(to, expected); err != nil {
+				return err
+			}
+		}
 		if err = os.Rename(from, to); err == nil || !isTransientFSError(err) {
 			return err
 		}

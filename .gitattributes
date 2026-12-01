@@ -1,0 +1,2 @@
+# Frontend provenance and the embedded application are checked byte for byte.
+frontend/dist/** -text

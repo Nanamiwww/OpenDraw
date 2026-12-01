@@ -75,7 +75,7 @@ export function namingSnapshot(doc, group) {
   return { snapshot: {
     style: { ...doc.style }, styles, atoms, bonds,
     records: [...recs].filter(id=>doc.records.has(id)).map(id=>({id,name:'',props:[]})),
-    checks: [...checks].map(id=>doc.checks.get(id)).filter(Boolean).map(c=>({id:c.id,done:!!c.done,items:c.items.map(it=>({kind:it.kind}))})),
+    checks: [...checks].map(id=>doc.checks.get(id)).filter(Boolean).map(c=>({id:c.id,done:!!c.done,items:c.items.map(it=>({kind:it.kind,retained:it.retained}))})),
   }, group: { rec: group.rec ?? null, frags } };
 }
 
@@ -97,6 +97,7 @@ export function namingInputGroup(doc, group) {
 // not (valence errors, records of several structures, import checks).
 // opts.record: a component of a record (named with the others).
 export function namingInput(doc, frag, opts = {}) {
+  if (frag.some(id => doc.atoms.get(id)?.mdlRelative)) return { reason: '结构含相对或不确定构型（AND / OR），不能给出确定的绝对构型名称' };
   const an = analyze(doc);
   if (frag.some((id) => an.info.get(id)?.err)) return { reason: '有价态错误的原子，请先修正' };
   if (!opts.record) {
@@ -108,8 +109,9 @@ export function namingInput(doc, frag, opts = {}) {
     const ck = doc.checks.get(c);
     if (!ck) continue;
     // a lost AND / OR grouping is not restored by marking it checked
-    if (ck.items.some((it) => it.kind === 'stereo-groups')) return { reason: '导入时丢失了相对 / 混合立体分组（AND / OR），不能给出确定的名称' };
-    if (!ck.done) return { reason: `导入检查尚未核对（${ck.items.map((it) => CHECK_LABEL[it.kind] || it.kind).join('、')}），请先在“化学信息”中核对` };
+    if (ck.items.some((it) => it.kind === 'stereo-groups' && !it.retained)) return { reason: '导入时丢失了相对 / 混合立体分组（AND / OR），不能给出确定的名称' };
+    const pending = ck.items.filter(it => !it.retained);
+    if (!ck.done && pending.length) return { reason: `导入检查尚未核对（${pending.map((it) => CHECK_LABEL[it.kind] || it.kind).join('、')}），请先在“化学信息”中核对` };
   }
   if (!RDK.rdkitReady()) return { reason: 'RDKit 还在加载，请稍后再试', retry: true };
   const g = buildGraph(doc, frag);

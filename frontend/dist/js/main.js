@@ -113,18 +113,6 @@ export class App {
     this.updateTitle();
     setInterval(() => this.recoveryBeat(), 20 * 1000);
 
-    const desktop = await backend.ready();
-    this.ui.setDesktop(desktop);
-    if (desktop) {
-      backend.on('app:beforeclose', () => this.requestClose());
-      backend.onFileDrop((paths, x, y) => this.openPaths(paths, this.dropPoint(x, y)));
-      const emb = await backend.embedState();
-      if (emb?.Active) this.startEmbedded(emb);
-      else {
-        const f = await backend.startupFile();
-        if (f && f.Text) this.loadFileData(f);
-      }
-    }
     // (also after RDKit had to be loaded again: see rdkit.js)
     RDK.onRDKitReady(() => {
       this.backfillIdentity();
@@ -134,9 +122,36 @@ export class App {
       this.refreshInfo();
       this.ui.refresh();
     });
-    RDK.loadRDKit('lib/').then(() => {
+    const engineLoaded = RDK.loadRDKit('lib/').then(() => {
       this.ui.toastRdkit?.();
     }).catch(() => this.ui.toast('化学引擎 RDKit 未能加载：规范 SMILES、InChI、整理结构等功能不可用', 'err'));
+    const desktop = await backend.ready();
+    this.ui.setDesktop(desktop);
+    if (desktop) {
+      backend.on('app:beforeclose', () => this.requestClose());
+      backend.onFileDrop((paths, x, y) => this.openPaths(paths, this.dropPoint(x, y)));
+      const emb = await backend.embedState();
+      if (emb?.Active) this.startEmbedded(emb);
+      else {
+        const f = await backend.startupFile();
+        if (f && f.Text) {
+          // SMILES and some MOL/SDF records require RDKit. Native documents
+          // can open immediately, including when the engine fails to load.
+          if (!/\.(chemdoc|json)$/i.test(f.Name)) await engineLoaded;
+          // A dialog or a pending tab close may have started while the file
+          // or WASM was loading. Resume after it finishes, keeping later edits.
+          await new Promise(resolve => {
+            const open = () => {
+              if (this.resumeStartupOpen !== open || !this.tabs.available()) return;
+              this.resumeStartupOpen = null;
+              resolve(this.loadFileData(f));
+            };
+            this.resumeStartupOpen = open;
+            open();
+          });
+        }
+      }
+    }
     if (!this.embed) this.offerRecovery(); // not while editing an object of Word / PowerPoint
     if (!this.embed && backend.desktop) setTimeout(() => { this.ui.offerFileStartup(); this.ui.offerOleStartup(); }, 1200);
     // an earlier Word / PPT diagnosis that did not finish was cleaned up: say so
@@ -794,7 +809,15 @@ export class App {
     // The backend also serializes commits by canonical target. This queue
     // preserves this window's issue order before Wails dispatches requests.
     const owner = this.tabs.active;
+    const revisions = payload.documentSave ? (owner.fileRevisions ??= new Map()) : null;
+    // The native dialog may select any previous path or an alias. Its most
+    // recent observation must include receipts from earlier queued saves.
     const run = this.fileSaveQueue.then(() => backend.saveFile({ ...payload,
+      expectedRevisions: revisions ? Array.from(revisions, ([Path, Revision]) => ({ Path, Revision })).reverse() : [],
+      onDocumentSaved: revisions ? ({ Path, Revision }) => {
+        revisions.delete(Path);
+        revisions.set(Path, Revision);
+      } : undefined,
       blockedPaths: this.tabs.items.filter((t) => t !== owner).flatMap((t) => [t.filePath, t.sourcePath]).filter(Boolean) }));
     this.fileSaveQueue = run.catch(() => {});
     return run;
@@ -937,7 +960,9 @@ export class App {
         doc = this.freshDoc();
         if (!this.insertChemText(doc, f.Text, { x: 0, y: 0 }, { source: name })) throw new Error('文件中没有可识别的结构');
       }
-      if (!this.tabs.create({ doc, path, sourcePath: f.Path || '', name: name.replace(/\.[^.]+$/, '') }, true)) return false;
+      const tab = this.tabs.create({ doc, path, sourcePath: f.Path || '', name: name.replace(/\.[^.]+$/, '') }, true);
+      if (!tab) return false;
+      tab.fileRevisions = new Map(path && f.Revision ? [[path, f.Revision]] : []);
       this.rememberRecent(f.Path);
       return true;
     } catch (e) { this.ui.toast(`无法打开 ${name}：${e.message || e}`, 'err'); return false; }
@@ -1017,7 +1042,7 @@ export class App {
       else if (kinds.has('nh-guess')) what.push('N–H 位置是推测的');
       if (kinds.has('3d')) what.push('三维坐标已压平');
       if (kinds.has('sgroups')) what.push('S-group 没有读入');
-      if (kinds.has('stereo-groups')) what.push('相对 / 不确定立体（AND / OR 分组）没有保留');
+      if (kinds.has('stereo-groups')) what.push('已保留相对 / 不确定立体分组，无法确定单一绝对构型');
       const ids = placed.filter((r) => r.check != null).map((r) => r.check);
       const n = noted.length;
       this.ui?.toast(`读入时有 ${n} 个结构待核对：${what.join('；')}${ids.length < n ? '（导入检查已达上限，部分没有保存）' : ''}`,
@@ -1117,7 +1142,7 @@ export class App {
     const owner = this.tabs.active, session = owner.recSession;
     const state = this.documentState(), request = ++owner.fileSaveRequest;
     try {
-      const saved = await this.queueFileSave({ title: '保存', defaultName: defaultName || owner.fileName + '.chemdoc', filters: this.fileFilters('save'), data, path });
+      const saved = await this.queueFileSave({ documentSave: true, title: '保存', defaultName: defaultName || owner.fileName + '.chemdoc', filters: this.fileFilters('save'), data, path });
       if (!saved) return false;
       if (this.tabs.owns(owner) && owner.recSession === session && request === owner.fileSaveRequest) {
         if (backend.desktop) {
@@ -1187,7 +1212,7 @@ export class App {
       return null;
     }
     if (r === 'keep') return only;
-    if (r === 'omit') { const texts = new Set(only.texts); for (const id of stale) texts.delete(id); return { ...only, texts, omitted: stale }; }
+    if (r === 'omit') { const texts = new Set(only.texts); for (const id of stale) texts.delete(id); return { ...only, texts, omitted: [...(only.omitted || []), ...stale] }; }
     if (r === 'regen') this.regenerateNames(stale);
     return null;
   }
@@ -1211,7 +1236,7 @@ export class App {
     this.commitInput();
     const state = this.outputState();
     let only = exportScope(this, opts.selection !== false);
-    if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('画布是空的，没有可导出的内容', 'err'); return; }
+    if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast(only.omitted?.length ? '请连同完整结构一起导出自动名称' : '画布是空的，没有可导出的内容', 'err'); return; }
     // (pictures and CDXML carry the texts; MOL, SDF and SMILES do not)
     if (['png', 'svg', 'emf', 'cdxml'].includes(fmt)) {
       only = await this.staleNamesCheck(only, '导出');
@@ -1241,7 +1266,9 @@ export class App {
       } else if (fmt === 'cdxml') {
         data = makeCdxml(this.doc, only); ext = 'cdxml'; filter = 'ChemDraw XML (*.cdxml)';
       } else if (fmt === 'smi') {
-        data = makeSmilesFile(this.doc, only) + '\n'; ext = 'smi'; filter = 'SMILES (*.smi)';
+        data = makeSmilesFile(this.doc, only);
+        if (data) data += '\n';
+        ext = 'smi'; filter = 'SMILES (*.smi)';
       }
       if (fmt === 'svg' || fmt === 'emf') {
         const sc = buildScene(this.doc, { only, mono });
@@ -1267,7 +1294,10 @@ export class App {
     const all = !ed.hasSelection();
     if (cut && this._cutting) return false; // (one cut at a time: Ctrl+X held down)
     let only = exportScope(this, true);
-    if (!only.atoms.size && !only.texts.size && !only.arrows.size) return;
+    if (!only.atoms.size && !only.texts.size && !only.arrows.size) {
+      if (only.omitted?.length) this.ui.toast('请连同完整结构一起复制自动名称', 'info');
+      return;
+    }
     if (cut) this._cutting = true;
     try { return await this.copyNow(cut, all, only); } finally { if (cut) this._cutting = false; }
   }
@@ -1279,7 +1309,7 @@ export class App {
     if (!only || !this.outputCurrent(state)) return false;
     if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('除去过期的名称后没有可复制的内容', 'info'); return false; }
     // (a cut leaves the names it did not take on the canvas)
-    if (cut && only.omitted) { for (const id of only.omitted) ed.sel.texts.delete(id); ed.selectionChanged(); }
+    if (cut && only.omitted?.length) { for (const id of only.omitted) ed.sel.texts.delete(id); ed.selectionChanged(); }
     // what a cut deletes once the clipboard has it: this document, as it is
     // now, and exactly this selection (the picture and the clipboard take a
     // while; another document, a change or another selection meanwhile, and
@@ -1316,7 +1346,7 @@ export class App {
     this.commitInput();
     const state = this.outputState();
     let only = exportScope(this, true);
-    if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('画布是空的，没有可复制的内容', 'err'); return false; }
+    if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast(only.omitted?.length ? '请连同完整结构一起复制自动名称' : '画布是空的，没有可复制的内容', 'err'); return false; }
     if (!backend.desktop) {
       this.ui.toast('浏览器版不能复制为可编辑对象，可以用 Ctrl+C 复制图片', 'err', { label: '复制图片', run: () => this.copy(false) }, 8000);
       return false;
@@ -1366,15 +1396,15 @@ export class App {
     if (!only.atoms.size) { this.ui.toast('没有结构可复制', 'err'); return; }
     if (['smiles', 'mol', 'inchi', 'inchikey'].includes(kind) && (!(await this.confirmStereoOutput(only, state)) || !this.outputCurrent(state))) return;
     let text = '';
-    if (kind === 'smiles' && RDK.rdkitReady()) {
-      const id = identifiers(this.doc, [...only.atoms], { lite: true });
-      if (id?.rdkitOk === false) this.ui.toast(id.large ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），未交给 RDKit：复制的是不含立体信息的简化 SMILES` : 'RDKit 无法解析这个结构，复制的是不含立体信息的简化 SMILES', 'info', null, 5000);
+    if (kind === 'smiles') {
+      try { text = makeSmiles(this.doc, only); }
+      catch (e) { this.ui.toast(e.message, 'err'); return; }
     }
-    if (kind === 'smiles') text = makeSmiles(this.doc, only);
     else if (kind === 'mol') text = makeMol(this.doc, only);
     else if (kind === 'inchi' || kind === 'inchikey') {
       const id = identifiers(this.doc, [...only.atoms]);
       text = kind === 'inchi' ? id?.inchi : id?.key;
+      if (id?.relativeStereo) { this.ui.toast('结构含相对或不确定构型，无法给出唯一的标准 InChI', 'err'); return; }
       if (!text) { this.ui.toast(id?.large ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），RDKit 不处理，没有 InChI` : '需要 RDKit 且结构中不能含未定义基团', 'err'); return; }
     } else if (kind === 'svg') {
       const o = await this.staleNamesCheck(only, '复制');
@@ -1407,6 +1437,7 @@ export class App {
     const atoms = doc.recordAtoms(recId);
     if (!RDK.rdkitReady()) { this.ui.toast('按结构查询需要化学引擎 RDKit（仍在加载或加载失败）', 'err'); return; }
     const id = identifiers(doc, atoms, { lite: true });
+    if (id?.relativeStereo) { this.ui.toast('结构含相对或不确定构型，无法按唯一立体异构体查询', 'err'); return; }
     if (!id?.rdkitOk || !id.smiles) { this.ui.toast(id?.large ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），不能按结构查询` : 'RDKit 无法解析这个结构，不能按结构查询', 'err'); return; }
     const version = doc.version;
     let p = null, notFound = false;
@@ -1848,6 +1879,7 @@ export class App {
     const atoms = new Map(), bonds = new Map();
     for (const frag of doc.fragments()) {
       const g = buildGraph(doc, frag);
+      if (g.atoms.some(a => a.mdlRelative)) continue;
       const mb = writeMolfile(g, { bondLength: doc.style.bondLength });
       const st = RDK.stereoTags(mb);
       if (!st) continue;

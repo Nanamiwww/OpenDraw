@@ -55,6 +55,20 @@ for (const smi of ['[500C]', 'C[300Si](C)(C)C', '[2H][99CH3]']) {
   try { sumOf('[2H][99C]'); } catch (e) { rejected = e.integrity === true && /没有导入/.test(e.message); }
   check(rejected, '拒绝会在 MOL 描图中由三个自由基电子变成一个的 [2H][99C]，原反例保留');
 }
+// Unknown substituents invalidate totals but leave independent fragments usable.
+{
+  const d = new Doc();
+  const c = d.addAtom(0, 0), r = d.addAtom(20, 0, { label: 'R' });
+  d.addBond(c.id, r.id);
+  const partial = chem.summarize(d);
+  check(partial.total.unknown.includes('R') && chem.formulaHtml(partial.total) === '分子式不完整' && Number.isNaN(partial.masses.mw) &&
+    Number.isNaN(partial.masses.exact) && !partial.ea.length && !chem.hrmsIons(partial.total).length,
+    '甲基连着未知 R 基时不给分子量、精确质量、元素分析或 HRMS');
+  const oxygen = d.addAtom(100, 0, { el: 'O' });
+  const all = chem.summarize(d), water = chem.summarize(d, [oxygen.id]);
+  check(Number.isNaN(all.masses.exact) && !all.ea.length && water.masses.exact.toFixed(4) === '18.0106' && water.ea.length === 2,
+    '含未知基团的混合图不给总质量，选中独立的水分子仍能计算');
+}
 // elemental analysis text
 {
   const s = sumOf('CC(=O)Oc1ccccc1C(=O)O');

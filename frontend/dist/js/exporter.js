@@ -6,7 +6,7 @@ import { svgDocument } from './svgout.js';
 import { itemsToEmf } from './emf.js';
 import { docToCdxml } from './cdxml.js';
 import { docToMolfile, identifiers } from './io.js';
-import { fieldKey, fieldValue } from './model.js';
+import { fieldKey, fieldValue, fragmentMetadata } from './model.js';
 import { crc32 } from './util.js';
 
 // which objects to export: the selection or everything
@@ -16,7 +16,9 @@ export function exportScope(app, useSelection = true) {
   if (useSelection && ed.hasSelection()) {
     const atoms = ed.selectedAtomIds();
     const bonds = new Set(doc.bondsWithin(atoms).map((b) => b.id));
-    return { atoms, bonds, texts: new Set(ed.sel.texts), arrows: new Set(ed.sel.arrows), partial: true };
+    const texts = doc.outputTextIds(atoms, ed.sel.texts);
+    const omitted = [...ed.sel.texts].filter((id) => !texts.has(id));
+    return { atoms, bonds, texts, arrows: new Set(ed.sel.arrows), partial: true, omitted };
   }
   return { atoms: new Set(doc.atoms.keys()), bonds: new Set(doc.bonds.keys()), texts: new Set(doc.texts.keys()), arrows: new Set(doc.arrows.keys()), partial: false };
 }
@@ -141,7 +143,7 @@ export function openStereoGroupChecks(doc, only, { includeChecked = false } = {}
   }
   let n = 0;
   for (const ck of doc.checks.values()) {
-    if ((!includeChecked && ck.done) || !ck.items.some((it) => it.kind === 'stereo-groups')) continue;
+    if ((!includeChecked && ck.done) || !ck.items.some((it) => it.kind === 'stereo-groups' && !it.retained)) continue;
     if ((ck.focus || []).some((id) => wedged.has(id) && doc.atoms.get(id)?.chk === ck.id && (!inAtoms || inAtoms.has(id)))) n++;
   }
   return n;
@@ -156,7 +158,11 @@ export function singleRecord(doc, atomIds) {
 
 export function makeMol(doc, only, opts = {}) {
   const ids = only ? [...only.atoms] : null;
-  const r = docToMolfile(doc, ids, { name: exportRecord(doc, singleRecord(doc, ids)).name || '', version: opts.version });
+  const rec = singleRecord(doc, ids);
+  const whole = rec && ids && ids.length < doc.atoms.size ? new Set(doc.recordAtoms(rec.id)) : null;
+  const complete = !whole || (ids.length === whole.size && ids.every((id) => whole.has(id)));
+  const name = complete ? exportRecord(doc, rec).name : '';
+  const r = docToMolfile(doc, ids, { name, version: opts.version });
   return r.molblock;
 }
 
@@ -175,18 +181,21 @@ export function staleInExport(doc, only, fmt = 'sdf') {
 
 // SDF entries. by 'record': a molecule record (salt, mixture, named entry read
 // from a file) is one entry with its name and data fields; structures that
-// belong to no record are one entry each. by 'fragment': every connected
-// structure is an entry; pieces of a record keep its name (numbered) and fields.
+// belong to no record are one entry each. Partial records retain annotations.
 export function sdfEntries(doc, only, by = 'record') {
   const ids = only ? [...only.atoms] : null;
+  const whole = ids && ids.length < doc.atoms.size ? doc.recordAtomSets() : null;
   const out = [];
   for (const g of doc.recordGroups(ids)) {
     const rec = g.rec != null ? doc.records.get(g.rec) : null;
-    // an out-of-date name or identity field is not written as current
-    const ex = exportRecord(doc, rec);
-    if (by === 'fragment' && g.frags.length > 1) {
-      g.frags.forEach((f, i) => out.push({ atoms: f, name: ex.name ? `${ex.name} (${i + 1}/${g.frags.length})` : '', props: ex.props, rec }));
-    } else out.push({ atoms: g.frags.flat(), name: ex.name, props: ex.props, rec });
+    const entries = by === 'fragment' ? g.frags : [g.frags.flat()];
+    const members = whole?.get(g.rec);
+    for (const atoms of entries) {
+      const complete = entries.length === 1 && (!whole ||
+        (members && atoms.length === members.size && atoms.every((id) => members.has(id))));
+      const meta = complete ? exportRecord(doc, rec) : fragmentMetadata(rec);
+      out.push({ atoms, name: meta.name, props: meta.props, rec });
+    }
   }
   return out;
 }
@@ -211,16 +220,20 @@ export function makeSdf(doc, only, opts = {}) {
 
 export function makeCdxml(doc, only) { return docToCdxml(doc, only); }
 
+function requiredSmiles(doc, atoms) {
+  const id = identifiers(doc, atoms, { lite: true });
+  if (!id?.smiles) throw new Error('无法生成保留当前结构及其立体信息的 SMILES。请使用 MOL 或 SDF 保存结构。');
+  return id.smiles;
+}
+
 // one line: every structure joined with "." (clipboard)
 export function makeSmiles(doc, only) {
   const frags = doc.fragments(only ? [...only.atoms] : null);
-  return frags.map((f) => identifiers(doc, f)?.smiles).filter(Boolean).join('.');
+  return frags.map((f) => requiredSmiles(doc, f)).join('.');
 }
 
 // SMILES file: one line per molecule record / structure, followed by its name
 export function makeSmilesFile(doc, only) {
-  return sdfEntries(doc, only, 'record').map((e) => {
-    const smi = identifiers(doc, e.atoms)?.smiles;
-    return smi ? smi + (e.name ? ' ' + e.name : '') : null;
-  }).filter(Boolean).join('\n');
+  return sdfEntries(doc, only, 'record').map((e) =>
+    requiredSmiles(doc, e.atoms) + (e.name ? ' ' + e.name : '')).join('\n');
 }
