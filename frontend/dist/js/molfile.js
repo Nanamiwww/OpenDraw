@@ -117,13 +117,20 @@ function applyValences(mol) {
   });
 }
 
-const COUNTS_RE = /^\s*\d+\s+\d+.*V[23]000\s*$/;
+const isCountsLine = line => !!line && /V[23]000\s*$/.test(line) && integer(line.slice(0, 3)) && integer(line.slice(3, 6));
+export const isSdfSeparator = line => /^\$\$\$\$[ \t]*$/.test(line);
 
 // index of the counts line: normally line 4, but files whose empty header
 // lines were stripped (or that carry extra lines) are common
 function countsLineIndex(lines) {
-  for (let k = 0; k < Math.min(lines.length, 12); k++) if (COUNTS_RE.test(lines[k])) return k;
+  if (isCountsLine(lines[3])) return 3;
+  for (let k = 0; k < Math.min(lines.length, 12); k++) if (isCountsLine(lines[k])) return k;
   return 3;
+}
+
+export function molEndIndex(lines) {
+  const ci = countsLineIndex(lines);
+  return lines.findIndex((line, i) => i > ci && /^M {2}END\s*$/.test(line));
 }
 
 export function isV3000(text) {
@@ -234,12 +241,12 @@ export function parseMolfile(text, opts = {}) {
   const sgroups = new Map();
   for (let i = L0 + na + nb; i < lines.length; i++) {
     const l = lines[i];
-    if (/^M {2}END/.test(l) || l.startsWith('$$$$')) break;
+    if (/^M {2}END\s*$/.test(l) || isSdfSeparator(l)) break;
     if (/^[+-]?(?:\d|\.\d)/.test(l.trim())) throw invalidMol('MOL 计数之后仍有未声明的原子或键记录');
     if (l.startsWith('A  ')) {
       const idx = intField(l.slice(3, 6), '原子别名编号', 1, na, false) - 1;
       const txt = (lines[i + 1] || '').trim();
-      if (!atoms[idx] || !txt || /^(M {2}|\$\$\$\$)/.test(txt)) throw invalidMol('原子别名记录无效');
+      if (!atoms[idx] || !txt || /^M {2}/.test(txt) || isSdfSeparator(txt)) throw invalidMol('原子别名记录无效');
       atoms[idx].label = txt;
       i++;
       continue;
@@ -385,7 +392,7 @@ export function parseMolfileV3000(text) {
   for (let i = ci + 1; i < lines.length; i++) {
     const l = lines[i];
     if (/^M {2}END\s*$/.test(l)) { ended = true; break; }
-    if (l.startsWith('$$$$')) break;
+    if (isSdfSeparator(l)) break;
     if (!l.startsWith('M  V30 ')) { if (l.trim()) throw invalidMol('V3000 记录前缀无效'); continue; }
     let body = l.slice(7);
     const more = /-\s*$/.test(body);
@@ -567,18 +574,18 @@ export function parseMolfileV3000(text) {
 // value lines, blank line.
 const ITEM_HEAD = /^>\s*(?:\S+\s+)*?<([^<>]*)>/;
 function dataItems(lines) {
-  let i = lines.findIndex((l) => /^M {2}END/.test(l));
+  let i = molEndIndex(lines);
   const props = [];
   if (i < 0) return props;
   for (i++; i < lines.length; i++) {
     const l = lines[i];
-    if (l.startsWith('$$$$')) break;
+    if (isSdfSeparator(l)) break;
     if (!l.startsWith('>')) continue;
     const m = ITEM_HEAD.exec(l);
     const dt = /\bDT(\d+)\b/.exec(l);
     const key = (m && m[1].trim()) || (dt ? 'DT' + dt[1] : '');
     const vals = [];
-    while (i + 1 < lines.length && lines[i + 1].trim() !== '' && !lines[i + 1].startsWith('$$$$') && !ITEM_HEAD.test(lines[i + 1])) vals.push(lines[++i]);
+    while (i + 1 < lines.length && lines[i + 1].trim() !== '' && !isSdfSeparator(lines[i + 1]) && !ITEM_HEAD.test(lines[i + 1])) vals.push(lines[++i]);
     if (key) props.push([key, vals.join('\n').replace(/\s+$/, '')]);
   }
   return props;
@@ -664,7 +671,7 @@ export function splitSdfNumbered(text) {
   const recs = [];
   let cur = [];
   for (const line of text.replace(/\r/g, '').split('\n')) {
-    if (line.startsWith('$$$$')) { recs.push(cur.join('\n')); cur = []; } else cur.push(line);
+    if (isSdfSeparator(line)) { recs.push(cur.join('\n')); cur = []; } else cur.push(line);
   }
   recs.push(cur.join('\n'));
   return recs.map((s, i) => ({ text: s.trimEnd(), n: i + 1 })).filter((r) => r.text.trim());
@@ -754,7 +761,7 @@ export function writeMolfile(graph, opts = {}) {
   const out = [];
   // name line: one line, and never read as the SDF record separator
   const name = String(opts.name || '').replace(/[\r\n]+/g, ' ');
-  out.push(name.startsWith('$$$$') ? ' ' + name : name);
+  out.push(isSdfSeparator(name) ? ' ' + name : name);
   // IIPPPPPPPPMMDDYYHHmmdd: 2-char initials, 8-char program name, date, "2D"
   out.push('  OpenDraw' + dateStamp() + '2D'); // program name: 8 characters
   out.push('');
@@ -827,7 +834,7 @@ export function writeMolfileV3000(graph, opts = {}) {
   cx /= graph.atoms.length || 1; cy /= graph.atoms.length || 1;
   const out = [];
   const name = String(opts.name || '').replace(/[\r\n]+/g, ' ');
-  out.push(name.startsWith('$$$$') ? ' ' + name : name);
+  out.push(isSdfSeparator(name) ? ' ' + name : name);
   out.push('  OpenDraw' + dateStamp() + '2D');
   out.push('');
   out.push('  0  0  0     0  0            999 V3000');
@@ -916,7 +923,7 @@ function validateWriteGraph(graph) {
 }
 
 function v2000Limit(graph, opts) {
-  if (graph.atoms.some(a => a.alias && /^(M {2}|\$\$\$\$)/.test(a.alias.trim()))) return '此原子别名需要 V3000';
+  if (graph.atoms.some(a => a.alias && (/^M {2}/.test(a.alias.trim()) || isSdfSeparator(a.alias.trim())))) return '此原子别名需要 V3000';
   if (graph.bonds.some(b => b.order === 9)) return '有向配位键需要 V3000';
   if (graph.atoms.length > 999 || graph.bonds.length > 999) return '原子或键超过 999 个';
   if (graph.atoms.some(a => a.iso > 999)) return '同位素质量数超出 V2000 字段宽度';

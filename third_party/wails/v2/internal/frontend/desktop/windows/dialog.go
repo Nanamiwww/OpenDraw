@@ -121,9 +121,8 @@ func (f *Frontend) SaveFileDialog(options frontend.SaveDialogOptions) (string, e
 		Folder:      defaultFolder,
 	}
 
-	if len(options.Filters) > 0 {
-		config.DefaultExtension = strings.TrimPrefix(strings.Split(options.Filters[0].Pattern, ";")[0], "*")
-	}
+	// OpenDraw validates the user's explicit suffix and confirms overwriting
+	// the final path if it has to append one. Return the name as entered.
 
 	result, err := f.showCfdDialog(
 		func() (cfd.Dialog, error) {

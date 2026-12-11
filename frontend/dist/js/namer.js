@@ -9,7 +9,9 @@ import { analyze, unlocatedAnchorReason } from './chem.js';
 import { isNeutralBoronAdductBond } from './bond-valence.js';
 import * as RDK from './rdkit.js';
 import { NAMING_MAX_ATOMS } from './naming.js';
+import { nucleosideComposition } from './naming-nucleosides.js';
 import { halometalateElements } from './naming-halometalates.js';
+import { checkCoordinationHydrogenStereo } from './naming-coordination.js';
 import { isSolvateField, recordSolvate, conflictingSolvateRecord, solvateConflictReason, MAX_SOLVATE_COMPONENTS } from './solvate.js';
 import { isPtGeometryField, recordPtGeometry, ptGeometryAt, touchesPtGeometry, geometryOwnershipReason } from './pt-geometry.js';
 import { declaredScopes, isDeclarationField, recordDeclaration, declarationOwnershipReason } from './record-declarations.js';
@@ -67,7 +69,7 @@ export function namingSnapshot(doc, group) {
     for (const id of frag) {
       const a = doc.atoms.get(id);
       if (!a || ids.has(id)) return { reason: '名称对应的结构已改变，请重新生成' };
-      if (a.el !== 'H' && ++heavy > NAMING_MAX_ATOMS) return { reason: `结构过大（超过 ${NAMING_MAX_ATOMS} 个非氢原子）：本阶段最多命名 ${NAMING_MAX_ATOMS} 个` };
+      if (a.el !== 'H' && ++heavy > NAMING_MAX_ATOMS) return { reason: `单个结构最多支持 ${NAMING_MAX_ATOMS} 个非氢原子` };
       ids.add(id); copy.push(id); atoms.push({ ...a });
       if (a.chk != null) checks.add(a.chk);
       if (a.rec != null) recs.add(a.rec);
@@ -107,7 +109,7 @@ export function namingInputGroup(doc, group, { biochemical = false } = {}) {
     return {reason:'共晶声明需要含多个组分的整条记录；轴向或自旋声明只适用于单个完整结构。'};
   if (group.frags.some(f => touchesPtGeometry(doc, f, true))) return {reason: geometryOwnershipReason};
   if (recordPtGeometry(doc.records.get(rec)) && group.frags.filter(f => ptGeometryAt(doc,f[0])).length !== 1)
-    return {reason: '方平面铂的顺反声明须唯一归属完整配合物'};
+    return {reason: '配位几何声明必须对应一个完整配合物'};
   if (solvate === 'invalid') return { reason: '请在一个溶剂合物字段中填写相对每份主体的最简比例，例如 water 1/2 或 water 1; ethanol 1' };
   if (group.frags.length === 1) {
     if (solvate) return {reason:'溶剂合物须包含分别画出的主体和溶剂组分'};
@@ -168,7 +170,7 @@ export function namingInput(doc, frag, opts = {}) {
     // a lost AND / OR grouping is not restored by marking it checked
     if (ck.items.some((it) => it.kind === 'stereo-groups' && !it.retained)) return { reason: '导入时丢失了相对 / 混合立体分组（AND / OR），不能给出确定的名称' };
     const pending = ck.items.filter(it => !it.retained);
-    if (!ck.done && pending.length) return { reason: `导入检查尚未核对（${pending.map((it) => CHECK_LABEL[it.kind] || it.kind).join('、')}），请先在“化学信息”中核对` };
+    if (!ck.done && pending.length) return { code:'pending-import', reason: `导入检查尚未核对（${pending.map((it) => CHECK_LABEL[it.kind] || it.kind).join('、')}），请在“结构 → 导入检查”中查看` };
   }
   if (!RDK.rdkitReady()) return { reason: 'RDKit 还在加载，请稍后再试', retry: true };
   const g = buildGraph(doc, frag);
@@ -192,12 +194,13 @@ export function namingInput(doc, frag, opts = {}) {
   // (the engine's own size limit, before RDKit's CIP labelling: that is the
   // costly part on large structures with many stereocentres)
   const heavy = g.atoms.filter((a) => a.el !== 'H').length;
-  if (heavy > NAMING_MAX_ATOMS) return { reason: `结构过大（${heavy} 个非氢原子）：本阶段最多命名 ${NAMING_MAX_ATOMS} 个` };
+  if (heavy > NAMING_MAX_ATOMS) return { reason: `单个结构含 ${heavy} 个非氢原子，超出 ${NAMING_MAX_ATOMS} 个的命名上限` };
   const cum = cumulene(g);
   if (cum) return { reason: cum };
   const mb = writeMolfile(g, { bondLength: doc.style.bondLength });
   if (RDK.tooLarge(mb)) return { reason: '结构过大' };
-  const st = RDK.stereoTags(mb);
+  const st = checkCoordinationHydrogenStereo(g,RDK.stereoTags(mb),
+    plain => RDK.stereoTags(writeMolfile(plain,{bondLength:doc.style.bondLength})));
   if (!st) return { reason: 'RDKit 无法读取这个结构的立体信息' };
   // A definite wedge at a possible tetrahedral centre must have a readable
   // descriptor. Ordinary unassigned centres and decorative/nonstereogenic
@@ -214,7 +217,7 @@ export function namingInput(doc, frag, opts = {}) {
   const centre = new Set(st.atoms.map(([i]) => i));
   const multi = new Set();
   for (const b of g.bonds) if (b.order === 2 || b.order === 3) { multi.add(b.a); multi.add(b.b); }
-  if (g.bonds.some((b) => (b.stereo === 'wedge' || b.stereo === 'hashw') && !centre.has(b.a) && multi.has(b.a))) return { reason: '含画在双键或芳环原子上的楔形键（如联芳基的轴手性），这类立体信息本阶段无法表示，不命名' };
+  if (g.bonds.some((b) => (b.stereo === 'wedge' || b.stereo === 'hashw') && !centre.has(b.a) && multi.has(b.a))) return { reason: '含画在双键或芳环原子上的楔形键（如联芳基的轴手性），这类立体信息当前规则无法表示，不命名' };
   const units0 = unitCount(doc, g, st);
   if (units0 == null) return { reason: 'RDKit 无法读取这个结构的立体信息' };
   // (an allene with two different groups at each end is axially chiral:
@@ -234,7 +237,7 @@ export function namingInput(doc, frag, opts = {}) {
     if (!first || !second || first === second) return { reason: groupReason };
   }
   return {
-    ...(opts.biochemical ? { smiles: RDK.canonicalSmiles(mb) } : {}),
+    ...(opts.biochemical || nucleosideComposition(g.atoms) ? { smiles: RDK.canonicalSmiles(mb) } : {}),
     input: {
       atoms: g.atoms.map((a) => ({ el: a.el, h: a.h || 0, charge: a.charge || 0, iso: a.iso || 0, rad: a.rad || 0, origin: { docId: a.docId ?? null } })),
       bonds: g.bonds.map((b) => ({ a: b.a, b: b.b, order: b.order })),
@@ -300,9 +303,9 @@ function cumulene(g) {
     // an end with something other than two hydrogens on it
     const subst = ([e, inner]) => nbrs[e].filter((b) => (b.a === e ? b.b : b.a) !== inner).length + (g.atoms[e].h || 0) === 2 && (g.atoms[e].h || 0) < 2;
     if (!ends.every(subst)) continue;
-    if (k % 2 === 1) return '含三个及以上相连的累积双键（顺反由画法决定），本阶段暂不支持';
+    if (k % 2 === 1) return '含三个及以上相连的累积双键（顺反由画法决定），当前命名规则暂不支持';
     const wedged = ends.some(([e]) => nbrs[e].some((b) => b.stereo === 'wedge' || b.stereo === 'hashw'));
-    if (wedged) return '含用楔形键表示轴手性的累积二烯，本阶段暂不支持';
+    if (wedged) return '含用楔形键表示轴手性的累积二烯，当前命名规则暂不支持';
   }
   return null;
 }

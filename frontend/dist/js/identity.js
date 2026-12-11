@@ -237,7 +237,7 @@ function geoSig(doc, bonds) {
 function canonKey(doc, atomIds) {
   if (!RDK.rdkitReady()) return null;
   try {
-    const id = identifiers(doc, [...atomIds], { lite: true });
+    const id = identifiers(doc, [...atomIds], { lite: true, forIdentity: true });
     return id?.rdkitOk && !id.graph.atoms.some(a => a.dummy) ? id.smiles : null;
   } catch { return null; }
 }

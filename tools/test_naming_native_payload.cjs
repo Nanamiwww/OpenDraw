@@ -11,6 +11,9 @@ const extraOraclePath=path.resolve(__dirname,'../testdata/ole/naming-major-extra
 assert.equal(extraOracle.schema,1);
 assert.deepEqual(extraOracle.rows.map(c=>c.id),['P3-central-monoester','diphosphate-explicit31P','mixed-two-P-retained-PH1']);
 const cases=[
+ {id:'19-organomagnesium',smiles:'Cl[Mg]c1ccccc1',en:'phenylmagnesium chloride',zh:'苯基氯化镁'},
+ {id:'19-selenium-ring',smiles:'N=1[Se]N=C2C1C=CC=C2',en:'2,1,3-benzoselenadiazole',zh:'2,1,3-苯并硒二唑'},
+ {id:'19-cyanidoferrate',smiles:'[Fe+2]123456.N#[C-]->1.N#[C-]->2.N#[C-]->3.N#[C-]->4.N#[C-]->5.N#[C-]->6.[K+].[K+].[K+].[K+]',en:'tetrapotassium hexacyanidoferrate(II)',zh:'六氰合铁(II)酸钾'},
  {id:'141-sulfoximide',smiles:'CS(=N)(=O)c1ccccc1',en:'S-methyl-S-phenylsulfoximide',zh:'S-甲基-S-苯基亚砜亚胺'},
  {id:'141-fused-sulfone',smiles:'O=S1(=O)c2ccccc2-c2ccccc21',en:'dibenzo[b,d]thiophene 5,5-dioxide',zh:'二苯并[b,d]噻吩 5,5-二氧化物'},
  {id:'17-PROXYL',smiles:'CC1(C)CCC(C)(C)N1[O]',en:'2,2,5,5-tetramethylpyrrolidin-1-oxyl',zh:'(2,2,5,5-四甲基吡咯烷-1-基)氧基自由基'},
@@ -101,7 +104,7 @@ function assertChemicalFields(d, c) {
 // preparation, including the newly split ion/PB/ring rules. A six-file
 // subset would let a changed imported naming module reuse stale evidence.
 const sourceHashes=()=>Object.fromEntries(fs.readdirSync(path.join(root,'js')).filter(f=>f.endsWith('.js')).sort().map(f=>[f,sha(fs.readFileSync(path.join(root,'js',f)))]));
-const result={scope:'B + Windows Go in-memory OLE, not a native EXE or Office acceptance. Inputs captured from actual App.generateNames and App.embedPayload. All nonlocal browser requests blocked.',mode,expectedProduct:{version:'1.0.41',rule:18},bridgeScope:'Session/EditSeq transport encoding is intercepted separately; no host activation or native clipboard.',independentExtraGold:{file:'testdata/ole/naming-major-extra-independent-gold.json',sha256:sha(extraOracleBytes),cases:extraOracle.rows},sourceHashes:sourceHashes(),rows:[],errors:[]};
+const result={scope:'B + Windows Go in-memory OLE, not a native EXE or Office acceptance. Inputs captured from actual App.generateNames and App.embedPayload. All nonlocal browser requests blocked.',mode,expectedProduct:{version:'1.0.42',rule:19},bridgeScope:'Session/EditSeq transport encoding is intercepted separately; no host activation or native clipboard.',independentExtraGold:{file:'testdata/ole/naming-major-extra-independent-gold.json',sha256:sha(extraOracleBytes),cases:extraOracle.rows},sourceHashes:sourceHashes(),rows:[],errors:[]};
 let browser,context,server,origin;
 (async()=>{
  server=http.createServer((req,res)=>{const url=new URL(req.url,'http://local'),f=path.resolve(root,decodeURIComponent(url.pathname).replace(/^\/+/, '')||'index.html');if(!f.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.wasm')?'application/wasm':f.endsWith('.css')?'text/css':'text/html');res.end(b);});});
@@ -133,7 +136,7 @@ let browser,context,server,origin;
    assert(row.names.every(n=>n.source?.key&&n.source?.topo&&n.source?.geo&&((c.relative || c.geometry || c.claim) ? !n.source.smi : n.source.smi)));
    assertChemicalFields(JSON.parse(row.json),c);
    if(c.solvate)assert(row.names.every(n=>n.source.solvate===c.solvate));
-   assert(row.names.every(n=>n.version===18&&n.engine==='OpenDraw 1.0.41'));
+   assert(row.names.every(n=>n.version===19&&n.engine==='OpenDraw 1.0.42'));
    assert.equal(row.bridge.length,2);assert(row.bridge.every(b=>b.request.Session==='memory-capture-'+c.id&&Number.isSafeInteger(b.request.EditSeq)&&b.request.Doc===row.json&&b.request.EMF===row.emfBase64));
    row.jsonSHA256=sha(row.json);row.emfSHA256=sha(Buffer.from(row.emfBase64,'base64'));result.rows.push(row);
   }

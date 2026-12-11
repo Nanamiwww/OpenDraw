@@ -122,8 +122,8 @@ function biconnected(g) {
 function heteroCheck(atoms, rnb, el) {
   for (const a of atoms) {
     const e = el(a), d = (rnb.get(a) || []).length;
-    if (!['C', 'N', 'O', 'S'].includes(e)) return `环中含本阶段不支持的元素：${e}`;
-    if ((e === 'O' && d > 2) || (e === 'S' && d > 2) || (e === 'N' && d > 3)) return '桥头或螺原子是非标准键合数的杂原子（λ 标记），本阶段暂不支持';
+    if (!['C', 'N', 'O', 'S'].includes(e)) return `环中含当前规则不支持的元素：${e}`;
+    if ((e === 'O' && d > 2) || (e === 'S' && d > 2) || (e === 'N' && d > 3)) return '桥头或螺原子是非标准键合数的杂原子（λ 标记），当前命名规则暂不支持';
   }
   return null;
 }
@@ -442,7 +442,7 @@ function vonBaeyerIn(atoms, rnb, el) {
   if (!biconnected(g)) return null; // (a spiro atom: polySpiro / spiroComponents)
   const bad = heteroCheck(atoms, rnb, el);
   if (bad) return { refuse: bad };
-  if (g.n > MAX_ATOMS) return { refuse: `桥环原子过多（${g.n} 个，本阶段最多 ${MAX_ATOMS} 个）` };
+  if (g.n > MAX_ATOMS) return { refuse: `桥环原子过多（${g.n} 个，最多 ${MAX_ATOMS} 个）` };
   const tooBig = { refuse: '桥环结构过于复杂，无法在计算预算内确定主环与主桥' };
   // P-23.2.1 the main ring: as many atoms as possible
   const cycles = longestCycles(g, BUDGET);
@@ -628,7 +628,7 @@ export function polySpiro(atoms, rnb, el) {
   if (spiro.some((a) => ringOf.get(a).length > 2)) return null;
   const bad = heteroCheck(atoms, rnb, el);
   if (bad) return { refuse: bad };
-  if (spiro.some((a) => el(atoms[a]) !== 'C')) return { refuse: '螺原子是杂原子，本阶段暂不支持' };
+  if (spiro.some((a) => el(atoms[a]) !== 'C')) return { refuse: '螺原子是杂原子，当前命名规则暂不支持' };
   const R = rings.length;
   if (R > 30) return { refuse: `螺环中的环过多（${R} 个）` };
   const terminal = rings.map((_, i) => i).filter((i) => rings[i].cyc.filter((a) => ringOf.get(a).length === 2).length === 1);
@@ -839,7 +839,7 @@ export function spiroComponents(atoms, rnb, el, nameComponent) {
   const sp = comps[0].find((a) => comps[1].includes(a));
   const bad = heteroCheck(atoms, rnb, el);
   if (bad) return { refuse: bad };
-  if (el(sp) !== 'C') return { refuse: '螺原子是杂原子，本阶段暂不支持' };
+  if (el(sp) !== 'C') return { refuse: '螺原子是杂原子，当前命名规则暂不支持' };
   const named = [];
   for (const ids of comps) {
     let c = nameComponent ? nameComponent(ids) : undefined;

@@ -117,15 +117,27 @@ export const backend = {
     return null;
   },
 
-  async fetchText(url) {
-    if (goApp()) return goApp().FetchText(url);
+  async fetchText(url, signal) {
+    signal?.throwIfAborted();
+    const host = goApp();
+    if (host) {
+      if (!signal) return host.FetchText(url);
+      const id = await host.BeginNameLookup();
+      const cancel = () => host.CancelNameLookup(id).catch(() => {});
+      if (signal.aborted) { await cancel(); signal.throwIfAborted(); }
+      signal.addEventListener('abort',cancel,{once:true});
+      try { return await host.FetchNameLookup(id,url); }
+      finally { signal.removeEventListener('abort',cancel); }
+    }
     const controller = new AbortController();
+    const abort = () => controller.abort();
+    signal?.addEventListener('abort',abort,{once:true});
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
       const r = await fetch(url, { signal: controller.signal });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r.text();
-    } finally { clearTimeout(timer); }
+    } finally { clearTimeout(timer); signal?.removeEventListener('abort',abort); }
   },
 
   setDirty(d) { try { goApp()?.SetDirty(!!d); } catch { /* ignore */ } },

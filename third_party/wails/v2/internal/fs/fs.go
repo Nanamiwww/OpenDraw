@@ -74,7 +74,7 @@ func CopyFile(source string, target string) error {
 
 // DirExists - Returns true if the given path resolves to a directory on the filesystem
 func DirExists(path string) bool {
-	fi, err := os.Lstat(path)
+	fi, err := os.Stat(path)
 	if err != nil {
 		return false
 	}

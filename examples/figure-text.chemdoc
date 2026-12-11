@@ -1,0 +1,122 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "acs1996",
+    "name": "ACS 1996",
+    "bondLength": 14.4,
+    "lineWidth": 0.6,
+    "boldWidth": 2,
+    "marginWidth": 1.6,
+    "hashSpacing": 2.5,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 6,
+  "atoms": [],
+  "bonds": [],
+  "texts": [
+    {
+      "size": 12,
+      "align": "left",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "runs": [
+        {
+          "start": 0,
+          "end": 2,
+          "bold": true
+        }
+      ],
+      "x": 0,
+      "y": 28,
+      "text": "1a (85%)",
+      "id": 1
+    },
+    {
+      "size": 12,
+      "align": "left",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "runs": [
+        {
+          "start": 0,
+          "end": 2,
+          "bold": true
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "color": "#1d5292"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "italic": true
+        }
+      ],
+      "x": 182,
+      "y": 28,
+      "text": "3b, 92% ee",
+      "id": 2
+    },
+    {
+      "size": 10,
+      "align": "center",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "arrowAnchor": {
+        "id": 3,
+        "side": "above"
+      },
+      "lineHeight": 1.32,
+      "x": 111,
+      "y": 16,
+      "text": "THF, 25 °C",
+      "id": 4
+    },
+    {
+      "size": 13,
+      "align": "left",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "x": 0,
+      "y": 82,
+      "text": "^{13}C　 Fe^{2+}　 SO4^2-",
+      "id": 5
+    }
+  ],
+  "arrows": [
+    {
+      "kind": "arrow",
+      "curv": 0,
+      "x1": 58,
+      "y1": 36,
+      "x2": 164,
+      "y2": 36,
+      "id": 3
+    }
+  ],
+  "records": [],
+  "checks": []
+}

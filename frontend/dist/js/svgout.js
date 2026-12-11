@@ -14,6 +14,17 @@ const cap = (c) => (c === 'butt' || c === 'square' ? c : 'round');
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{1,20}|rgba?\([0-9.,%\s]{1,40}\))$/;
 export function safeColor(c, fallback = '#000') { return typeof c === 'string' && COLOR_RE.test(c) ? c : fallback; }
 
+function textRotation(it) {
+  return it.rotation ? ' transform="rotate(' + f(it.rotation) + ' ' + f(it.originX) + ' ' + f(it.originY) + ')"' : '';
+}
+
+function textAttributes(it, colorMap) {
+  const style = (it.italic ? ' font-style="italic"' : '') + (it.bold ? ' font-weight="bold"' : '');
+  const fill = escapeXml(safeColor(colorMap ? colorMap(it.c) : it.c));
+  return 'x="' + f(it.x) + '" y="' + f(it.y) + '" font-family="' + escapeXml(fontStack(it.font)) +
+    '" font-size="' + f(it.size) + '"' + style + ' fill="' + fill + '"';
+}
+
 export function itemToSvg(it, colorMap = null) {
   const col = (c) => escapeXml(safeColor(colorMap ? colorMap(c) : c));
   switch (it.t) {
@@ -30,10 +41,8 @@ export function itemToSvg(it, colorMap = null) {
       for (let i = 0; i < it.pts.length; i += 2) pts.push(`${f(it.pts[i])},${f(it.pts[i + 1])}`);
       return `<polyline points="${pts.join(' ')}" fill="none" stroke="${col(it.c)}" stroke-width="${f(it.w)}" stroke-linecap="${cap(it.cap)}" stroke-linejoin="round"/>`;
     }
-    case 'text': {
-      const style = `${it.italic ? ' font-style="italic"' : ''}${it.bold ? ' font-weight="bold"' : ''}`;
-      return `<text x="${f(it.x)}" y="${f(it.y)}" font-family="${escapeXml(fontStack(it.font))}" font-size="${f(it.size)}"${style} fill="${col(it.c)}" xml:space="preserve">${escapeXml(it.s)}</text>`;
-    }
+    case 'text':
+      return '<text ' + textAttributes(it, colorMap) + textRotation(it) + ' xml:space="preserve">' + escapeXml(it.s) + '</text>';
     case 'circle': {
       const stroke = it.stroke ? ` stroke="${col(it.stroke)}" stroke-width="${f(it.w || 0.5)}"` : '';
       return `<circle cx="${f(it.cx)}" cy="${f(it.cy)}" r="${f(it.r)}" fill="${it.fill ? col(it.fill) : 'none'}"${stroke}/>`;
@@ -45,7 +54,24 @@ export function itemToSvg(it, colorMap = null) {
 
 export function itemsToSvg(items, colorMap = null) {
   let s = '';
-  for (const it of items) s += itemToSvg(it, colorMap);
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (it.t !== 'text' || it.textLine == null) {
+      s += itemToSvg(it, colorMap);
+      continue;
+    }
+    // Absolute tspan coordinates use the measured origins and script baselines.
+    const rotation = textRotation(it);
+    s += '<text xml:space="preserve"' + rotation + '>';
+    do {
+      const r = items[i];
+      s += '<tspan ' + textAttributes(r, colorMap) + '>' + escapeXml(r.s) + '</tspan>';
+      const next = items[i + 1];
+      if (next?.t !== 'text' || next.textLine !== it.textLine || textRotation(next) !== rotation) break;
+      i++;
+    } while (true);
+    s += '</text>';
+  }
   return s;
 }
 

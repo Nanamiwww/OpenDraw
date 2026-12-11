@@ -37,7 +37,6 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
-	"golang.org/x/sys/windows/registry"
 )
 
 const (
@@ -258,10 +257,7 @@ func finishDiagPreparation(ctx context.Context, err error, run *diagRun) {
 	snap := *st
 	diagCtl.mu.Unlock()
 	if run != nil {
-		_ = os.WriteFile(filepath.Join(run.dir, "summary.txt"), []byte("\ufeff"+diagSummaryText(snap, nil)), 0644)
-		if b, e := json.MarshalIndent(snap, "", "  "); e == nil {
-			_ = os.WriteFile(filepath.Join(run.dir, "summary.json"), b, 0644)
-		}
+		writeDiagSummary(run.dir, snap)
 	}
 }
 
@@ -433,12 +429,6 @@ func cleanupLocked() string {
 	if msg == "" || msg == r.Notice {
 		return ""
 	}
-	if r.Dir != "" {
-		if f, err := os.OpenFile(filepath.Join(r.Dir, "summary.txt"), os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
-			_, _ = f.WriteString("\r\n" + time.Now().Format("2006-01-02 15:04:05") + " 清理：" + msg + "\r\n")
-			f.Close()
-		}
-	}
 	return msg
 }
 
@@ -486,6 +476,7 @@ func reportWindows(ws []winInfo, o *officeOwned) []winInfo {
 
 type diagRun struct {
 	dir, work string
+	scratch   string // private temporary artefacts of this run
 	exe       string
 	job       *killJob
 	logFrom   int64
@@ -547,18 +538,23 @@ func newDiagRun(dir string) (*diagRun, error) {
 		}
 		dir = filepath.Join(base, "StructureStudio", "诊断", name)
 	}
+	// A reused destination may contain raw files from an older version.
+	// Leave them in place and create a separate directory for this report.
+	if entries, err := os.ReadDir(dir); err == nil && len(entries) > 0 {
+		dir = filepath.Join(dir, name)
+	}
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
 	if err := os.WriteFile(filepath.Join(dir, "summary.txt"), []byte("\ufeff"+diagUnfinishedText), 0o600); err != nil {
 		return nil, err
 	}
-	r := &diagRun{dir: dir, exe: exe, work: filepath.Join(os.TempDir(), name), spared: map[uint32]bool{}}
+	r := &diagRun{dir: dir, exe: exe, spared: map[uint32]bool{}}
 	return r, nil
 }
 
 func (r *diagRun) setStage(s string) {
-	_ = os.WriteFile(filepath.Join(r.dir, "stage.txt"), []byte(stageLine(time.Now().UnixMilli(), s)), 0o644)
+	_ = os.WriteFile(filepath.Join(r.privateDir(), "stage.txt"), []byte(stageLine(time.Now().UnixMilli(), s)), 0o644)
 	diagCtl.mu.Lock()
 	diagCtl.st.Stage = s
 	diagCtl.st.StageAt = time.Now().UnixMilli()
@@ -583,13 +579,19 @@ func (r *diagRun) saveRecord() {
 
 func (r *diagRun) run(ctx context.Context) {
 	r.job = newKillJob()
+	defer r.finish()
+	scratch, err := os.MkdirTemp("", "OpenDraw-Office-")
+	if err != nil {
+		r.add(DiagItem{Name: "准备", Status: diagFail, Detail: err.Error()})
+		return
+	}
+	r.scratch, r.work = scratch, filepath.Join(scratch, "documents")
 	r.logFrom = oleLogSize()
-	r.progress, _ = os.OpenFile(filepath.Join(r.dir, "progress.txt"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	r.progress, _ = os.OpenFile(filepath.Join(r.privateDir(), "progress.txt"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	if r.progress != nil {
 		_, _ = r.progress.WriteString("\ufeff")
 	}
-	oleLog("office diagnosis: %s", r.dir)
-	defer r.finish()
+	oleLog("office diagnosis started")
 	defer func() {
 		if p := recover(); p != nil { // reported; the clean-up above still runs
 			oleLog("office diagnosis: panic %v", p)
@@ -676,7 +678,7 @@ func (r *diagRun) initialAssociation(ctx context.Context, st OleState, probe fun
 	}{RunID: diagSnapshot().RunID, Version: AppVersion, Phase: "before-selftest-registration", CapturedUTC: time.Now().UTC().Format(time.RFC3339Nano), State: st, Notice: "配置为本进程只读视图；启动实测只创建和释放测试对象，不是 Office 鼠标双击。之后自检可按开始前说明启用本程序；不能用其成功回推原始关联。"}
 	write := func() error {
 		if b, e := json.MarshalIndent(record, "", "  "); e == nil {
-			return os.WriteFile(filepath.Join(r.dir, "initial-association.json"), b, 0644)
+			return os.WriteFile(filepath.Join(r.privateDir(), "initial-association.json"), b, 0644)
 		} else {
 			return e
 		}
@@ -735,7 +737,7 @@ func waitServersCtx(ctx context.Context, since int64, max time.Duration) bool {
 // closeTest closes test mode when the run opened it (and checks it), or
 // when a self-test that was ended left it on.
 func (r *diagRun) closeTest() {
-	if !r.rec.TestMode && !testModeFileExists() {
+	if !r.rec.TestMode {
 		return
 	}
 	r.setStage("关闭测试模式")
@@ -779,26 +781,8 @@ func (r *diagRun) officeGone() {
 func (r *diagRun) finish() {
 	r.closeTest()
 	r.officeGone()
-	r.setStage("写报告")
-	// the test documents: from the local work folder into the report
-	if ents, err := os.ReadDir(r.work); err == nil {
-		docs := filepath.Join(r.dir, "docs")
-		_ = os.MkdirAll(docs, 0o755)
-		for _, e := range ents {
-			if e.IsDir() {
-				continue
-			}
-			src, dst := filepath.Join(r.work, e.Name()), filepath.Join(docs, e.Name())
-			if os.Rename(src, dst) != nil {
-				if b, err := os.ReadFile(src); err == nil && os.WriteFile(dst, b, 0o644) == nil {
-					_ = os.Remove(src)
-				}
-			}
-		}
-		_ = os.Remove(r.work) // empty now: the diagnosis's own temporary folder
-	}
-	if s := oleLogTail(r.logFrom); s != "" {
-		_ = os.WriteFile(filepath.Join(r.dir, "ole.log"), []byte(s), 0o644)
+	if r.scratch != "" {
+		r.setStage("写报告")
 	}
 	// (still running until the record is settled below: a new run can only
 	// start after that)
@@ -812,22 +796,14 @@ func (r *diagRun) finish() {
 	snap.Running, snap.Stopping, snap.Done, snap.Stage, snap.StageAt = false, false, true, "", 0
 	snap.Items = append(make([]DiagItem, 0, len(st.Items)), st.Items...)
 	diagCtl.mu.Unlock()
-	env := diagEnv()
-	_ = os.WriteFile(filepath.Join(r.dir, "summary.txt"), []byte("\ufeff"+diagSummaryText(snap, env)), 0o644)
-	if b, err := json.MarshalIndent(struct {
-		Env []string
-		DiagState
-	}{env, snap}, "", "  "); err == nil {
-		_ = os.WriteFile(filepath.Join(r.dir, "summary.json"), b, 0o644)
-	}
-	_ = os.Remove(filepath.Join(r.dir, "stage.txt"))
+	writeDiagSummary(r.dir, snap)
 	if r.progress != nil {
 		r.progress.Close()
 	}
 	// what is left (test mode, an Office process of the run) is cleaned up
 	// by the next run or the next start of OpenDraw; the record is this run's
 	// own only while nobody else has written one
-	left := r.rec.TestMode || testModeFileExists()
+	left := r.rec.TestMode
 	for _, o := range append(append([]officeOwned{}, r.rec.Office...), r.rec.Earlier...) {
 		if !o.Shared && !o.Keep && strings.EqualFold(o.Name, "WINWORD.EXE") && procAlive(o.Pid, o.Created) {
 			left = true
@@ -850,38 +826,35 @@ func (r *diagRun) finish() {
 		}
 	}()
 	r.job.close() // helpers a killed worker left behind end with it
+	if r.scratch != "" {
+		_ = os.RemoveAll(r.scratch) // unique directory returned by MkdirTemp for this run
+	}
 	diagCtl.mu.Lock()
 	diagCtl.st.Running, diagCtl.st.Stopping, diagCtl.st.Done, diagCtl.st.Stage, diagCtl.st.StageAt = false, false, true, "", 0
 	diagCtl.mu.Unlock()
 	oleLog("office diagnosis done: %s", snap.Result)
 }
 
-// diagEnv: how this run was made, for the report (it decides nothing).
-func diagEnv() []string {
-	exe, _ := os.Executable()
-	st := oleStatus()
-	out := []string{fmt.Sprintf("本程序：%s（%s）", exe, AppVersion)}
-	out = append(out, fmt.Sprintf("以管理员权限运行：%v；只有本程序以管理员身份运行：%v", st.Elevated, st.AdminSelf))
-	if k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`, registry.QUERY_VALUE); err == nil {
-		lua, _, e1 := k.GetIntegerValue("EnableLUA")
-		fat, _, e2 := k.GetIntegerValue("FilterAdministratorToken")
-		k.Close()
-		v := func(n uint64, e error) string {
-			if e != nil {
-				return "未设置"
-			}
-			return fmt.Sprint(n)
-		}
-		out = append(out, fmt.Sprintf("UAC（EnableLUA）：%s；内置管理员的批准模式（FilterAdministratorToken）：%s", v(lua, e1), v(fat, e2)))
+// The live window can display detailed local errors. The shareable files
+// contain only diagnostic step names and statuses, never native Office files,
+// process logs, arbitrary error strings, or environment paths.
+func writeDiagSummary(dir string, live DiagState) {
+	st := DiagState{RunID: live.RunID, Started: live.Started, Ended: live.Ended, Done: live.Done,
+		Result: live.Result, Counts: live.Counts}
+	for _, item := range live.Items {
+		st.Items = append(st.Items, DiagItem{Part: item.Part, Name: item.Name, Status: item.Status})
 	}
-	if u, err := windows.GetCurrentProcessToken().GetTokenUser(); err == nil {
-		builtin := strings.HasSuffix(u.User.Sid.String(), "-500")
-		out = append(out, "账户："+map[bool]string{true: "内置 Administrator", false: "不是内置 Administrator"}[builtin])
+	_ = os.WriteFile(filepath.Join(dir, "summary.txt"), []byte("\ufeff"+diagSummaryText(st, []string{"OpenDraw " + AppVersion})), 0600)
+	if b, err := json.MarshalIndent(st, "", "  "); err == nil {
+		_ = os.WriteFile(filepath.Join(dir, "summary.json"), b, 0600)
 	}
-	if m, ok := screenInfo(); ok {
-		out = append(out, m.String())
+}
+
+func (r *diagRun) privateDir() string {
+	if r.scratch != "" {
+		return r.scratch
 	}
-	return out
+	return r.dir
 }
 
 // runChild starts OpenDraw.exe with a switch (in the job), waits up to
@@ -927,7 +900,7 @@ func (r *diagRun) runChild(ctx context.Context, timeout time.Duration, args ...s
 const diagSelftestLimit = 240 * time.Second
 
 func (r *diagRun) selftest(ctx context.Context) {
-	rep := filepath.Join(r.dir, "selftest.json")
+	rep := filepath.Join(r.privateDir(), "selftest.json")
 	_, timedOut, err := r.runChild(ctx, diagSelftestLimit, "--ole-selftest", rep)
 	b, rerr := os.ReadFile(rep)
 	var tr struct {
@@ -1052,8 +1025,8 @@ func (r *diagRun) runProbe32(ctx context.Context, ps32 string) {
 		add(diagSkipped, "找不到 32 位 PowerShell，无法实测")
 		return
 	}
-	report := filepath.Join(r.dir, "probe32.json")
-	release := filepath.Join(r.dir, "probe32.release")
+	report := filepath.Join(r.privateDir(), "probe32.json")
+	release := filepath.Join(r.privateDir(), "probe32.release")
 	for _, previous := range []string{report, release} {
 		if err := os.Remove(previous); err != nil && !os.IsNotExist(err) {
 			add(probeUnconfirmed, "无法准备诊断结果文件："+err.Error())
@@ -1216,9 +1189,9 @@ func (r *diagRun) worker(ctx context.Context, key string) {
 	}
 	r.setStage(part + "：启动检查进程")
 	for _, f := range []string{"-results.jsonl", "-stage.txt", "-office.json", "-plan.json", "-done", "-stop"} {
-		_ = os.Remove(filepath.Join(r.dir, key+f))
+		_ = os.Remove(filepath.Join(r.privateDir(), key+f))
 	}
-	cmd := exec.Command(r.exe, "--office-diag-worker", key, r.dir, r.work)
+	cmd := exec.Command(r.exe, "--office-diag-worker", key, r.privateDir(), r.work)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	since := nowFiletime()
 	if err := cmd.Start(); err != nil {
@@ -1243,7 +1216,7 @@ func (r *diagRun) worker(ctx context.Context, key string) {
 		r.add(DiagItem{Part: part, Name: part + "：检查进程保护", Status: diagFail, Detail: err.Error()})
 		return
 	}
-	results := filepath.Join(r.dir, key+"-results.jsonl")
+	results := filepath.Join(r.privateDir(), key+"-results.jsonl")
 	var off int64
 	var owned *officeOwned
 	var lastOffice []byte
@@ -1256,7 +1229,7 @@ func (r *diagRun) worker(ctx context.Context, key string) {
 		r.add(items...)
 		// the Office process, the worker's documents open now, whether it is
 		// to be kept (saved to the record when that changed)
-		if b, err := os.ReadFile(filepath.Join(r.dir, key+"-office.json")); err == nil && !bytes.Equal(b, lastOffice) {
+		if b, err := os.ReadFile(filepath.Join(r.privateDir(), key+"-office.json")); err == nil && !bytes.Equal(b, lastOffice) {
 			var o officeOwned
 			if json.Unmarshal(b, &o) == nil && o.Pid != 0 && o.Created != 0 && (owned == nil || (owned.Pid == o.Pid && owned.Created == o.Created)) {
 				lastOffice = b
@@ -1270,7 +1243,7 @@ func (r *diagRun) worker(ctx context.Context, key string) {
 				r.saveRecord()
 			}
 		}
-		if b, err := os.ReadFile(filepath.Join(r.dir, key+"-stage.txt")); err == nil {
+		if b, err := os.ReadFile(filepath.Join(r.privateDir(), key+"-stage.txt")); err == nil {
 			if _, s, ok := parseStage(string(b)); ok && s != stage {
 				// A wall-clock change (or malformed future timestamp) must not
 				// defeat the watchdog. Budget with this process's monotonic clock.
@@ -1285,7 +1258,7 @@ func (r *diagRun) worker(ctx context.Context, key string) {
 		select {
 		case <-exited:
 			drain()
-			_, doneErr := os.Stat(filepath.Join(r.dir, key+"-done"))
+			_, doneErr := os.Stat(filepath.Join(r.privateDir(), key+"-done"))
 			if doneErr != nil || cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 0 {
 				code := -1
 				if cmd.ProcessState != nil {
@@ -1299,10 +1272,10 @@ func (r *diagRun) worker(ctx context.Context, key string) {
 		case <-ctx.Done():
 			// let the worker close its documents and quit (a short while), then end it
 			at := orText(stage, "启动")
-			_ = os.WriteFile(filepath.Join(r.dir, key+"-stop"), []byte("stop"), 0o644)
+			_ = os.WriteFile(filepath.Join(r.privateDir(), key+"-stop"), []byte("stop"), 0o644)
 			exitedCleanly := waitDiagExit(exited, diagStopGrace)
 			drain()
-			_, derr := os.Stat(filepath.Join(r.dir, key+"-done"))
+			_, derr := os.Stat(filepath.Join(r.privateDir(), key+"-done"))
 			cleanExit := exitedCleanly && derr == nil && cmd.ProcessState != nil && cmd.ProcessState.ExitCode() == 0
 			var ended string
 			if cleanExit {
@@ -1391,7 +1364,7 @@ func (r *diagRun) stall(key, part, stage, why string, age time.Duration, cmd *ex
 		"OpenDraw": servers, "Log": oleLogTail(r.logFrom),
 	}
 	if b, err := json.MarshalIndent(diag, "", "  "); err == nil {
-		_ = os.WriteFile(filepath.Join(r.dir, key+"-stall.json"), b, 0o644)
+		_ = os.WriteFile(filepath.Join(r.privateDir(), key+"-stall.json"), b, 0o644)
 	}
 	ended := r.endPart(cmd, exited, owned, part, since, true)
 	d := why
@@ -1422,7 +1395,7 @@ func (r *diagRun) stall(key, part, stage, why string, age time.Duration, cmd *ex
 // (quitRan: the last one, quitting, was – after a stop).
 func (r *diagRun) skipRest(key, part, stage, why string, quitRan bool) {
 	var plan []string
-	if b, err := os.ReadFile(filepath.Join(r.dir, key+"-plan.json")); err == nil {
+	if b, err := os.ReadFile(filepath.Join(r.privateDir(), key+"-plan.json")); err == nil {
 		_ = json.Unmarshal(b, &plan)
 	}
 	rest := remainingSteps(plan, stage)

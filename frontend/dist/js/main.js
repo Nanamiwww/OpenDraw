@@ -1,6 +1,6 @@
 // Application controller: document lifecycle, files, clipboard, styles.
 
-import { Doc, History, docBounds, FORMAT, MAX_RECORDS, MAX_KEY, MAX_VALUE, MAX_FIELDS, CHECK_KINDS, mergeRecordData } from './model.js';
+import { Doc, History, docBounds, FORMAT, MAX_RECORDS, MAX_KEY, MAX_VALUE, MAX_FIELDS, CHECK_KINDS, mergeRecordData, recordName, fieldValue } from './model.js';
 import { Editor, BOND_TOOLS } from './editor.js';
 import { UI } from './ui.js';
 import { isSolvateField, recordSolvate, conflictingSolvateRecord } from './solvate.js';
@@ -268,6 +268,7 @@ export class App {
   }
 
   updateTitle() {
+    if (this.embed?.orphaned) this.ui?.renderEmbedBar();
     backend.setTitle(`${this.fileName}${this.dirty ? ' *' : ''} — ${APP_NAME}`);
     this.ui?.setDocName(this.fileName, this.dirty);
     backend.setDirty(this.tabs ? this.tabs.dirty() : this.dirty);
@@ -517,9 +518,9 @@ export class App {
 
   async refreshEmbed() {
     const em = this.embed;
-    if (!em) return;
+    if (!em || em.orphaned || em.ended) return;
     const st = await backend.embedState();
-    if (this.embed !== em || !st) return;
+    if (this.embed !== em || em.orphaned || em.ended || !st) return;
     // A state response for another object cannot reauthorize this drawing.
     // Keep the user's work as an ordinary unsaved document instead.
     if (!st.Session || st.Session !== em.session) {
@@ -615,7 +616,10 @@ export class App {
       const states = stale.map((t) => nameStale(doc, t));
       r = await (closing ? this.ui.askStaleOnClose(stale.length, this.embedDocLabel(), states) : this.ui.askStaleOnUpdate(stale.length, this.embedDocLabel(), states));
     } finally { em.asking = false; }
-    if (!this.embeddedWriteCurrent(state) || this.embeddedOldNameSet(doc) !== names) return false;
+    if (!this.embeddedWriteCurrent(state) || this.embeddedOldNameSet(doc) !== names) {
+      if (r === 'close' || r === 'update' || r === 'regen') this.ui.toast('确认期间绘图或 Office 文档已变化，请核对后重试', 'info');
+      return false;
+    }
     if (r === 'regen') { this.regenerateNames(stale.map((t) => t.id)); return false; }
     return r === (closing ? 'close' : 'update') ? this.embeddedWriteApproval(state, names) : null;
   }
@@ -786,6 +790,7 @@ export class App {
   onOrphaned() {
     const em = this.embed;
     em.orphaned = true;
+    em.orphanSession = this.recSession;
     this.embedSyncSoon.cancel();
     this.fileName = this.embedName();
     this.setDirty(!this.doc.isEmpty());
@@ -990,16 +995,18 @@ export class App {
   importFileData(f, prefer = null) {
     if (this.ui.editLocked) return; // the window is closing
     this.editor.finishEditing(true);
-    this.history.begin();
     let n = 0;
+    let changed;
     try {
-      if (/\.chemdoc$|\.json$/i.test(f.Name)) {
-        const o = JSON.parse(f.Text);
-        const res = this.pasteFragment(o, prefer || this.editor.viewCenterDoc());
-        n = res ? res.atoms.length + res.texts.length : 0;
-      } else n = this.insertChemText(this.doc, f.Text, prefer || this.placementPoint(), { source: f.Name });
-    } catch (e) { this.ui.toast('导入失败：' + (e.message || e), 'err'); }
-    if (this.history.commit()) { this.editor.requestRender(); this.ui.toast(`已导入 ${f.Name}`, 'ok'); }
+      changed = this.history.run(() => {
+        if (/\.chemdoc$|\.json$/i.test(f.Name)) {
+          const o = JSON.parse(f.Text);
+          const res = this.pasteFragment(o, prefer || this.editor.viewCenterDoc());
+          n = res ? res.atoms.length + res.texts.length : 0;
+        } else n = this.insertChemText(this.doc, f.Text, prefer || this.placementPoint(), { source: f.Name });
+      });
+    } catch (e) { this.ui.toast('导入失败：' + (e.message || e), 'err'); return; }
+    if (changed) { this.editor.requestRender(); this.ui.toast(`已导入 ${f.Name}`, 'ok'); }
     else if (!n) this.ui.toast('文件中没有可识别的结构', 'err');
   }
 
@@ -1142,7 +1149,9 @@ export class App {
   async saveAs() {
     this.commitInput();
     if (this.embedLive()) return this.saveCopyAs();
-    const name = (this.fileName || '未命名') + '.chemdoc';
+    const owner = this.tabs.active;
+    const copy = owner.saveConflictSession != null && owner.saveConflictSession === owner.recSession;
+    const name = (this.fileName || '未命名') + (copy ? '-副本' : '') + '.chemdoc';
     return this.writeDoc('', name);
   }
 
@@ -1162,6 +1171,7 @@ export class App {
       // successful receipt can supersede this one for the same tab.
       if (this.tabs.owns(owner) && owner.recSession === session && request > (owner.lastAppliedSave || 0)) {
         owner.lastAppliedSave = request;
+        owner.saveConflictSession = null;
         if (backend.desktop) {
           owner.filePath = saved;
           // After Save As, this tab owns the new file, not the old source.
@@ -1187,7 +1197,16 @@ export class App {
       this.rememberRecent(saved);
       this.ui.toast(`已保存：${saved}`, 'ok');
       return true;
-    } catch (e) { this.ui.toast('保存失败：' + (e.message || e), 'err'); return false; }
+    } catch (e) {
+      const message = String(e.message || e);
+      const conflict = message.includes('磁盘上的文档已修改或删除') &&
+        this.tabs.owns(owner) && owner.recSession === session && request > (owner.lastAppliedSave || 0);
+      if (conflict) owner.saveConflictSession = session;
+      this.ui.toast('保存失败：' + message, 'err', conflict ? { label: '另存为副本', run: () => {
+        if (this.tabs.owns(owner) && owner.recSession === session && this.tabs.activate(owner)) this.saveAs();
+      } } : null);
+      return false;
+    }
     finally { if (owner.pendingFileSave === pending) owner.pendingFileSave = null; }
   }
 
@@ -1437,6 +1456,7 @@ export class App {
     else if (kind === 'inchi' || kind === 'inchikey') {
       const id = identifiers(this.doc, [...only.atoms]);
       text = kind === 'inchi' ? id?.inchi : id?.key;
+      if (id?.reason || id?.inchiReason) { this.ui.toast(id.reason || id.inchiReason, 'info'); return; }
       if (id?.squarePlanar) { this.ui.toast('标准 InChI 无法保留该顺反配位几何', 'err'); return; }
       if (id?.coordination) { this.ui.toast('标准 InChI 会拆分金属配位键。请使用有向 SMILES 或 V3000。', 'err'); return; }
       if (id?.relativeStereo) { this.ui.toast('结构含相对或不确定构型，无法给出唯一的标准 InChI', 'err'); return; }
@@ -1487,13 +1507,14 @@ export class App {
       const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/property/IUPACName/JSON?smiles=${encodeURIComponent(id.smiles)}`;
       const o = JSON.parse(await backend.fetchText(url));
       p = o?.PropertyTable?.Properties?.[0] || null;
-      notFound = !p || !p.CID;
+      notFound = !p || !Number.isSafeInteger(p.CID) || p.CID < 1;
+      if (!notFound) p.IUPACName = fieldValue(recordName(p.IUPACName));
     } catch (e) {
       const m = String(e?.message || e);
       if (/404|NotFound|No CID/i.test(m)) notFound = true;
       else { this.ui.toast('查询失败：' + m + '。请检查网络。', 'err'); return; }
     }
-    if (this.doc !== doc || doc.records.get(recId) !== rec || doc.version !== version) { this.ui.toast('查询期间结构又改过了，请重新查询', 'err'); return; }
+    if (this.doc !== doc || doc.records.get(recId) !== rec || doc.version !== version || this.ui.editLocked || this.history.pending) { this.ui.toast('查询期间画布状态已变化，请重新查询', 'err'); return; }
     if (notFound) {
       // only for this record as it is now (ids are reused across documents)
       const drop = () => {
@@ -2243,6 +2264,7 @@ export class App {
       const [keep, ...extra] = same;
       for (const t of extra) doc.texts.delete(t.id);
       if (!extra.length && keep.text === name && keep.gen.src?.key === gen.src.key && keep.gen.src?.topo === gen.src.topo && keep.gen.src?.geo === gen.src.geo && keep.gen.src?.solvate === gen.src.solvate && keep.gen.atoms.length === frag.length && keep.gen.ver === gen.ver && keep.gen.eng === gen.eng) return null;
+      if (keep.text !== name) delete keep.runs;
       keep.text = name;
       keep.gen = gen;
       return keep.id;
@@ -2252,7 +2274,9 @@ export class App {
     if (!box) return null;
     const a0 = doc.atoms.get(frag[0]);
     const bl = doc.styleOf(a0).bondLength;
-    const props = { align: 'center', chem: false, gen };
+    const singleColumn = doc.styleOf(a0).columns?.[0];
+    const props = { align: 'center', chem: false, gen, lineHeight:1.32,
+      ...(singleColumn ? {maxWidth:singleColumn*72/2.54} : {}) };
     if (a0.sid) props.sid = a0.sid;
     const x = (box.x1 + box.x2) / 2;
     const boxAt = (y) => layoutText(doc, { size: null, bold: false, italic: false, ...props, x, y, text: name }).box;
@@ -2299,15 +2323,15 @@ export class App {
   }
 
   // ------------------------------------------------------------ PubChem
-  async lookupName(name) {
+  async lookupName(name, signal) {
     const q = encodeURIComponent(name.trim());
     const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${q}/property/SMILES,IUPACName/JSON`;
-    const txt = await backend.fetchText(url);
+    const txt = await backend.fetchText(url, signal);
     const o = JSON.parse(txt);
     const p = o?.PropertyTable?.Properties?.[0];
     const smi = p?.SMILES || p?.IsomericSMILES || p?.CanonicalSMILES || p?.ConnectivitySMILES;
     if (!smi) throw new Error(o?.Fault?.Message || '没有找到该名称');
-    return { smiles: smi, iupac: p.IUPACName || '', cid: p.CID };
+    return { smiles: smi, iupac: recordName(p.IUPACName), cid: Number.isSafeInteger(p.CID) && p.CID > 0 ? p.CID : null };
   }
 
   // ------------------------------------------------------------ input

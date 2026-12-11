@@ -1,7 +1,9 @@
 // Document model: atoms, bonds, free text and arrows. Coordinates are in
 // points (pt), y axis pointing down.
 
-import { defaultStyle, makeStyle } from './styles.js';
+import { defaultStyle, makeStyle, safeFontName } from './styles.js';
+import { normalizeTextRuns } from './text-runs.js';
+export { normalizeTextRuns };
 import { median, bboxOfPoints, deepClone } from './util.js';
 import { isElement, MAX_ISO } from './elements.js';
 import { isSolvateField, parseSolvate, conflictingSolvateRecord, solvateConflictReason } from './solvate.js';
@@ -26,6 +28,19 @@ const int = (v, lo, hi, dflt, real = false) => {
   return Math.min(hi, Math.max(lo, x));
 };
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : v == null ? null : null);
+
+function cleanTextFormat(text,t) {
+  const out={};
+  const font=safeFontName(t.font,'');
+  if (font) out.font=font;
+  if (typeof t.color==='string' && COLOR_RE.test(t.color)) out.color=t.color;
+  if (typeof t.lineHeight==='number' && Number.isFinite(t.lineHeight) && t.lineHeight>0) out.lineHeight=int(t.lineHeight,0.5,5,1.22,true);
+  if (typeof t.maxWidth==='number' && Number.isFinite(t.maxWidth) && t.maxWidth>0) out.maxWidth=int(t.maxWidth,1,10000,1,true);
+  if (typeof t.rotation==='number' && Number.isFinite(t.rotation) && t.rotation%360) out.rotation=t.rotation%360;
+  const runs=normalizeTextRuns(text,t.runs);
+  if (runs.length) out.runs=runs;
+  return out;
+}
 
 // molecule records (one SDF entry: name + data fields, possibly several
 // disconnected pieces such as a salt)
@@ -231,6 +246,7 @@ export class Doc {
     this.bonds = new Map();
     this.texts = new Map();
     this.arrows = new Map();
+    this.arrowCaptions = new Set();
     // id -> {id, name, props: [[key, value], ...], src?}; atoms point here via `rec`
     this.records = new Map();
     // import checks: id -> {id, src, t, items: [{kind, text}], focus: [atom ids], done};
@@ -246,8 +262,23 @@ export class Doc {
   }
 
   newId() { return this.nextId++; }
-  touch() { this._adj = null; this.chemVersion = ++this.version; }
-  touchGeometry() { this.version++; }
+  syncArrowCaptions() {
+    for (const id of this.arrowCaptions) {
+      const t=this.texts.get(id), anchor=t?.arrowAnchor, arrow=this.arrows.get(anchor?.id);
+      if (!arrow) {
+        if(t)delete t.arrowAnchor;
+        this.arrowCaptions.delete(id);
+        continue;
+      }
+      const dx=arrow.x2-arrow.x1,dy=arrow.y2-arrow.y1,length=Math.hypot(dx,dy)||1;
+      const side=(anchor.side==='above'?-1:1)*(dx<0?-1:1);
+      const size=t.size||this.styleOf(t).captionSize;
+      t.x=(arrow.x1+arrow.x2)/2-side*dy/length*size*1.5;
+      t.y=(arrow.y1+arrow.y2)/2+side*dx/length*size*1.5-size*0.5;
+    }
+  }
+  touch() { this.syncArrowCaptions(); this._adj = null; this.chemVersion = ++this.version; }
+  touchGeometry() { this.syncArrowCaptions(); this.version++; }
 
   outgoingWedges(id) {
     return this.bondIdsOf(id).map(bid => this.bonds.get(bid)).filter(b => b.a === id && definiteWedge(b));
@@ -499,8 +530,10 @@ export class Doc {
 
   // ---------- texts & arrows ----------
   addText(x, y, text, props = {}) {
-    const { id: _ignored, ...rest } = props;
-    const t = { size: null, align: 'left', chem: true, bold: false, italic: false, ...rest, x, y, text, id: this.newId() };
+    const { id: _ignored, font, color, runs, lineHeight, maxWidth, rotation, ...rest } = props;
+    const t = { size: null, align: 'left', chem: true, bold: false, italic: false, ...rest, ...cleanTextFormat(text,props), x, y, text, id: this.newId() };
+    if (this.arrows.has(t.arrowAnchor?.id) && ['above','below'].includes(t.arrowAnchor.side)) this.arrowCaptions.add(t.id);
+    else delete t.arrowAnchor;
     this.texts.set(t.id, t);
     this.touch();
     return t;
@@ -724,7 +757,8 @@ export class Doc {
       const x = num(t.x), y = num(t.y);
       if (x == null || y == null) continue;
       const tx = { x, y, text: str(t.text, 100000) || '', size: t.size == null ? null : int(t.size, 2, 400, null, true), align: ['left', 'center', 'right'].includes(t.align) ? t.align : 'left', chem: t.chem !== false, bold: t.bold === true, italic: t.italic === true };
-      if (typeof t.color === 'string' && COLOR_RE.test(t.color)) tx.color = t.color;
+      Object.assign(tx,cleanTextFormat(tx.text,t));
+      if (Number.isSafeInteger(t.arrowAnchor?.id) && ['above','below'].includes(t.arrowAnchor.side)) tx.arrowAnchor={id:t.arrowAnchor.id,side:t.arrowAnchor.side};
       const sid = sidOf(t.sid); if (sid) tx.sid = sid;
       const gen = cleanGen(t.gen); if (gen) tx.gen = gen;
       take(d.texts, t, tx);
@@ -742,6 +776,7 @@ export class Doc {
     for (const id of used) maxId = Math.max(maxId, id);
     d.nextId = Math.max(Number.isSafeInteger(o.nextId) ? o.nextId : 1, maxId + 1);
     for (const [map, obj] of later) { obj.id = d.nextId++; map.set(obj.id, obj); }
+    for (const t of d.texts.values()) if(t.arrowAnchor)d.arrowCaptions.add(t.id);
     const groups = new Map();
     for (const a of d.atoms.values()) if (a.mdlRelative) a.mdlRelative = remapStereoGroup(groups, a.mdlRelative, a.id);
     d.touch();
@@ -753,8 +788,9 @@ export class Doc {
   // Generated labels refer to complete structures, including all components
   // of a salt. A partial selection must not turn a parent name into a caption
   // for a different molecule. Free text travels with the selection as usual.
-  outputTextIds(atomIds, textIds) {
+  outputTextIds(atomIds, textIds, arrowIds) {
     const kept = new Set(textIds);
+    if(arrowIds){const selected=new Set(arrowIds);for(const id of this.arrowCaptions)if(selected.has(this.texts.get(id)?.arrowAnchor?.id))kept.add(id);}
     if (!kept.size || (atomIds.size === this.atoms.size && [...this.atoms.keys()].every((id) => atomIds.has(id)))) return kept;
     const complete = new Map();
     const includesStructure = (id) => {
@@ -806,7 +842,7 @@ export class Doc {
       style: this.style, styles: this.styles,
       atoms,
       bonds,
-      texts: [...this.outputTextIds(atomIds, sel.texts)].map((id) => this.texts.get(id)).filter(Boolean).map(deepClone),
+      texts: [...this.outputTextIds(atomIds, sel.texts, sel.arrows)].map((id) => this.texts.get(id)).filter(Boolean).map(deepClone),
       arrows: (sel.arrows || []).map((i) => deepClone(this.arrows.get(i))).filter(Boolean),
       records,
       checks: [...chkIds].map((c) => this.checks.get(c)).filter(Boolean).map(deepClone),
@@ -890,21 +926,23 @@ export class Doc {
         res.bonds.push(nb.id);
       }
     }
+    const arrowMap = new Map();
+    for (const r of frag.arrows || []) {
+      const nr = this.addArrow(r.x1 + dx, r.y1 + dy, r.x2 + dx, r.y2 + dy, r);
+      const sid = r.sid ? mapSid(r.sid) : fragSid;
+      if (sid) nr.sid = sid; else delete nr.sid;
+      arrowMap.set(r.id,nr.id);
+      res.arrows.push(nr.id);
+    }
     for (const t of frag.texts || []) {
       const gen = cleanGen(t.gen);
       if (gen && !gen.atoms.every((id) => map.has(id))) continue;
-      const nt = this.addText(t.x + dx, t.y + dy, t.text, t);
+      const nt = this.addText(t.x + dx, t.y + dy, t.text, { ...t, arrowAnchor: arrowMap.has(t.arrowAnchor?.id) ? {id:arrowMap.get(t.arrowAnchor.id),side:t.arrowAnchor.side} : undefined });
       const sid = t.sid ? mapSid(t.sid) : fragSid;
       if (sid) nt.sid = sid; else delete nt.sid;
       delete nt.gen;
       if (gen) nt.gen = { ...gen, atoms: gen.atoms.map((id) => map.get(id)) };
       res.texts.push(nt.id);
-    }
-    for (const r of frag.arrows || []) {
-      const nr = this.addArrow(r.x1 + dx, r.y1 + dy, r.x2 + dx, r.y2 + dy, r);
-      const sid = r.sid ? mapSid(r.sid) : fragSid;
-      if (sid) nr.sid = sid; else delete nr.sid;
-      res.arrows.push(nr.id);
     }
     this.touch();
     return res;
@@ -947,7 +985,7 @@ export class History {
   snapshot() { return JSON.stringify(this.app.doc.toJSON()); }
   begin() {
     if (this.pending) return;
-    this.pending = { snap: this.snapshot(), version: this.app.doc.version };
+    this.pending = { snap: this.snapshot(), version: this.app.doc.version, chemVersion: this.app.doc.chemVersion };
   }
   commit() {
     if (!this.pending) return false;
@@ -962,16 +1000,27 @@ export class History {
     this.app.onDocChanged?.('edit');
     return true;
   }
-  cancel() {
+  cancel(checkContents = false) {
     if (!this.pending) return;
     const p = this.pending;
     this.pending = null;
-    if (this.app.doc.version !== p.version) this.app.replaceDoc(Doc.fromJSON(JSON.parse(p.snap)), true);
+    if (this.app.doc.version !== p.version || (checkContents && this.snapshot() !== p.snap)) {
+      const restored = Doc.fromJSON(JSON.parse(p.snap));
+      restored.version = p.version;
+      restored.chemVersion = p.chemVersion;
+      this.app.replaceDoc(restored, true);
+    }
   }
   // convenience wrapper
   run(fn) {
+    const outer = this.pending;
+    this.pending = null;
     this.begin();
-    try { fn(); } finally { this.commit(); }
+    const step = this.pending;
+    try { fn(); }
+    catch (err) { this.cancel(true); throw err; }
+    finally { if (outer) this.pending = outer; }
+    return outer ? this.app.doc.version !== step.version : this.commit();
   }
   canUndo() { return this.undoStack.length > 0; }
   canRedo() { return this.redoStack.length > 0; }

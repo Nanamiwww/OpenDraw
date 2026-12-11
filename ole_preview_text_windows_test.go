@@ -215,3 +215,40 @@ func TestOlePreviewChineseStorageAndCache(t *testing.T) {
 		})
 	}
 }
+
+func TestOlePreviewRetainsNonstandardTextState(t *testing.T) {
+	source, err := os.ReadFile("testdata/ole/quality128-chinese-name.emf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name        string
+		kind, value uint32
+	}{
+		{"right-aligned", 22, 26}, {"alternate-fill", 19, 1}, {"opaque", 18, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src := append([]byte(nil), source...)
+			records, err := previewRecords(src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			found := false
+			for _, r := range records {
+				if binary.LittleEndian.Uint32(r) == tc.kind {
+					binary.LittleEndian.PutUint32(r[8:], tc.value)
+					found = true
+				}
+			}
+			if !found {
+				t.Fatal("fixture missing native rendering state")
+			}
+			if _, _, err := previewSource(src); err == nil {
+				t.Error("wrongly eligible for outlined preview")
+			}
+			if !bytes.Equal(smoothOlePreview(src), src) {
+				t.Error("original text rendering state changed")
+			}
+		})
+	}
+}

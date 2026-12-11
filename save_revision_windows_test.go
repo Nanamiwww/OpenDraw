@@ -23,6 +23,52 @@ func lockDocumentTarget(path string) (func(), error) {
 	return target.lock()
 }
 
+func TestNativeSaveTargetFormat(t *testing.T) {
+	dir := t.TempDir()
+	for _, tc := range []struct {
+		picked, suggested, want string
+		appended                bool
+	}{
+		{"draft", "name.chemdoc", "draft.chemdoc", true},
+		{"draft.CHEMDOC", "name.chemdoc", "draft.CHEMDOC", false},
+		{"draft.sd", "name.sdf", "draft.sd", false},
+		{"draft.smiles", "name.smi", "draft.smiles", false},
+		{"draft.png", "name.chemdoc", "", false},
+		{"draft.mol", "name.sdf", "", false},
+		{"draft.chemdoc:stream", "name.chemdoc", "", false},
+		{"draft", "name.exe", "", false},
+	} {
+		t.Run(tc.picked+"-"+tc.suggested, func(t *testing.T) {
+			path, appended, err := dialogSaveTarget(filepath.Join(dir, tc.picked), tc.suggested)
+			if tc.want == "" {
+				if err == nil || path != "" {
+					t.Fatalf("incompatible name accepted: %q, %v", path, err)
+				}
+				return
+			}
+			if err != nil || filepath.Base(path) != tc.want || appended != tc.appended {
+				t.Fatal(path, appended, err)
+			}
+		})
+	}
+}
+
+func TestDialogBeforeWindowReady(t *testing.T) {
+	app := &App{}
+	_, one := app.OpenFile("打开", nil)
+	_, many := app.OpenFiles("打开", nil)
+	_, native := app.SaveDocument(SaveRequest{})
+	_, export := app.SaveFile(SaveRequest{DefaultName: "draft.svg"})
+	for _, err := range []error{one, many, native, export} {
+		if !errors.Is(err, errWindowNotReady) {
+			t.Fatalf("missing window context: %v", err)
+		}
+	}
+	if _, err := app.SaveDocument(SaveRequest{DefaultName: "draft.mol"}); err == nil || errors.Is(err, errWindowNotReady) {
+		t.Fatalf("wrong native format was sent to dialog: %v", err)
+	}
+}
+
 func TestDocumentRevisions(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("LOCALAPPDATA", dir)

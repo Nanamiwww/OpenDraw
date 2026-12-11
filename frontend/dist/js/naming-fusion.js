@@ -430,10 +430,10 @@ const ELORD = { O: 0, S: 1, N: 2, P: 3, B: 4 };   // F > Cl > Br > I > O > S > �
 function numberSystem(S, el) {
   const ds = drawings(S);
   if (!ds) return refusal('环系含三元、四元环或过大的环，或无法画在六角网格上');
-  if (!ds.length) return refusal('环系无法按规定的环形画出（需要变形的环），本阶段不命名');
+  if (!ds.length) return refusal('环系无法按规定的环形画出（需要变形的环），当前规则无法命名');
   const ov = ds.map((d) => overlaps(S, d));
   const minOv = Math.min(...ov);
-  if (minOv > 0) return refusal('环系画出时有键重叠（如螺旋烃），本阶段不命名');
+  if (minOv > 0) return refusal('环系画出时有键重叠（如螺旋烃），当前规则无法命名');
   const R = S.rings.length;
   const fusedPair = new Set();
   S.edgeRings.forEach((er) => { if (er.length === 2) { fusedPair.add(er[0][0] * 1000 + er[1][0]); fusedPair.add(er[1][0] * 1000 + er[0][0]); } });
@@ -529,7 +529,7 @@ function numberSystem(S, el) {
   // (c) fusion carbon atoms, (d) fusion heteroatoms
   const hetAtoms = [];
   for (let i = 0; i < S.n; i++) if (el(S.ids[i]) !== 'C') hetAtoms.push(i);
-  if (hetAtoms.some((i) => !S.perSet.has(i))) return refusal('环系含内部杂原子，本阶段不命名');
+  if (hetAtoms.some((i) => !S.perSet.has(i))) return refusal('环系含内部杂原子，当前规则无法命名');
   const vec = (nb) => {
     const k = nb.key;
     const a = hetAtoms.map((i) => k[i]).sort((x, y) => x - y);
@@ -1207,7 +1207,7 @@ function fusionName(S, el) {
   const E = (a) => el(S.ids[a]);
   // components found in the system (benzoheterocycles come later, FR-3.5)
   const monos = S.rings.map((_, r) => monoOcc(S, el, r));
-  if (monos.some((m) => !m)) return refusal('含过大的杂环，本阶段不命名');
+  if (monos.some((m) => !m)) return refusal('含过大的杂环，当前规则无法命名');
   const sets = ringSets(S, library().maxRings);
   if (!sets) return refusal('环系过于复杂');
   const polys = [];
@@ -1217,7 +1217,7 @@ function fusionName(S, el) {
   if (R === 2 && monos.every((m) => m.def.hc) && !polys.length) {
     const [a, b] = [...monos].sort(cmpSen);
     if (!a.def.en) return refusal('未知的稠环母体');
-    if (a.def.id === b.def.id) return refusal('两个相同大环稠合（polyalene），本阶段不命名');
+    if (a.def.id === b.def.id) return refusal('两个相同大环稠合（polyalene），当前规则无法命名');
     return { en: b.def.enPre + a.def.enP, zh: a.def.zhP && b.def.zhPre ? b.def.zhPre + a.def.zhP : null };
   }
   // the parent component (P-25.3.2.4)
@@ -1256,7 +1256,7 @@ function fusionName(S, el) {
       cands.push(D);
     }
   }
-  if (!cands.length) return refusal('该稠环需要桥环或其他命名法（三个组分彼此迫位稠合），本阶段不命名');
+  if (!cands.length) return refusal('该稠环需要桥环或其他命名法（三个组分彼此迫位稠合），当前规则无法命名');
   const bestS = cands.reduce((b, d) => (cmpStruct(d, b) < 0 ? d : b));
   cands = cands.filter((d) => cmpStruct(d, bestS) === 0);
   // benzoheterocycles (FR-3.5, P-25.3.5): an isolated benzo ring fused to a
@@ -1322,7 +1322,7 @@ function fusionName(S, el) {
 // first), or null / { refuse } when it is not named here.
 export function fusionTemplate(atoms, rnb, el) {
   const nbrOf = (a) => rnb.get(a) || [];
-  for (const a of atoms) if (!['C', 'N', 'O', 'S', 'P', 'B'].includes(el(a))) return refusal(`环中含本阶段不支持的元素：${el(a)}`);
+  for (const a of atoms) if (!['C', 'N', 'O', 'S', 'P', 'B'].includes(el(a))) return refusal(`环中含当前规则不支持的元素：${el(a)}`);
   // a parent with a retained name or a fixed numbering
   for (const T of [...FUSED, ...MORE_FUSED]) {
     if (T.sat || T.atoms.length !== atoms.length) continue;
@@ -1338,7 +1338,7 @@ export function fusionTemplate(atoms, rnb, el) {
   // would depend on indicated hydrogen, P-25.3.3.1.2 f)
   const ts = N.list.map((nb) => templateOf(S, el, nb, '', null, true));
   const sig = (T) => T.atoms.map((a) => a.el + a.lab).join(' ') + '|' + T.bonds.map(([a, b]) => [T.atoms[a].lab, T.atoms[b].lab].sort().join('-')).sort().join(' ');
-  if (new Set(ts.map(sig)).size > 1) return refusal('稠环的编号取决于指示氢，本阶段不命名');
+  if (new Set(ts.map(sig)).size > 1) return refusal('稠环的编号取决于指示氢，当前规则无法命名');
   const name = fusionName(S, el);
   if (name.refuse) return name;
   const T = ts[0];

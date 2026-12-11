@@ -16,6 +16,8 @@ import { atomsBox, layoutUnits, alignUnits, distributeUnits } from './arrange.js
 import { escapeHtml } from './util.js';
 import { nameStale } from './identity.js';
 import { reflowTransformedNames } from './name-layout.js';
+import { captionEditor } from './caption-editor.js';
+import { normalizeTextRuns } from './text-runs.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const ACCENT = '#1f6fc5';
@@ -116,6 +118,7 @@ export class Editor {
   // ---------------------------------------------------------------- view
   updateTransform() {
     this.viewport.setAttribute('transform', `translate(${this.pan.x} ${this.pan.y}) scale(${this.zpx})`);
+    this.editing?.position?.();
     this.onViewChange?.();
   }
 
@@ -805,7 +808,7 @@ export class Editor {
     this.selectionChanged();
   }
 
-  transformSelection(fn) {
+  transformSelection(fn, rotation = 0) {
     // fn(point) -> point, applied to atoms, texts (anchor) and arrows
     const doc = this.doc;
     const atoms = this.selectedAtomIds();
@@ -814,6 +817,13 @@ export class Editor {
     for (const tid of this.sel.texts) {
       const t = doc.texts.get(tid); const g = this.scene?.textGeom.get(tid);
       if (!t || !g) continue;
+      if (rotation && !t.gen) {
+        const anchor = fn(t);
+        t.x = anchor.x; t.y = anchor.y;
+        const angle = ((t.rotation || 0) + rotation) % 360;
+        if (angle) t.rotation = angle; else delete t.rotation;
+        continue;
+      }
       const c = { x: (g.box.x1 + g.box.x2) / 2, y: (g.box.y1 + g.box.y2) / 2 };
       const q = fn(c);
       t.x += q.x - c.x; t.y += q.y - c.y;
@@ -862,7 +872,7 @@ export class Editor {
     if (!bb) return;
     const c = { x: (bb.x1 + bb.x2) / 2, y: (bb.y1 + bb.y2) / 2 };
     this.begin();
-    this.transformSelection((p) => v.rotAround(p, c, deg * DEG));
+    this.transformSelection((p) => v.rotAround(p, c, deg * DEG), deg);
     reflowTransformedNames(this.doc, this.currentScene(), this.selectedAtomIds());
     this.commit();
     if (all) this.clearSelection();
@@ -1182,7 +1192,7 @@ export class Editor {
   restoreMove(orig, fn) {
     const doc = this.doc;
     for (const [id, p] of orig.atoms) { const a = doc.atoms.get(id); if (!a) continue; const q = fn(p); a.x = q.x; a.y = q.y; }
-    for (const [id, p] of orig.texts) { const t = doc.texts.get(id); if (!t) continue; const q = fn(p, 'text'); t.x = q.x; t.y = q.y; }
+    for (const [id, p] of orig.texts) { const t = doc.texts.get(id); if (!t) continue; if(t.arrowAnchor && !orig.arrows.has(t.arrowAnchor.id)){delete t.arrowAnchor;doc.arrowCaptions.delete(id);} const q = fn(p, 'text'); t.x = q.x; t.y = q.y; }
     for (const [id, p] of orig.arrows) {
       const r = doc.arrows.get(id); if (!r) continue;
       const a = fn({ x: p.x1, y: p.y1 }), b = fn({ x: p.x2, y: p.y2 });
@@ -1772,7 +1782,7 @@ export class Editor {
       if (hit?.type === 'text') { this.editText(hit.id); return; }
       if (hit?.type === 'atom') { this.editAtomLabel(hit.id); return; }
       this.begin();
-      const tx = doc.addText(p.x, p.y - this.doc.style.captionSize * 0.9, '');
+      const tx = doc.addText(p.x, p.y - this.doc.style.captionSize * 0.9, '', {lineHeight:1.32});
       this.history.pending && (this.history.pending.newText = tx.id);
       this.render();
       this.editText(tx.id, true);
@@ -1902,42 +1912,9 @@ export class Editor {
     const t = this.doc.texts.get(tid);
     if (!t) return;
     this.finishEditing(true);
-    const ta = document.createElement('textarea');
-    ta.className = 'inplace-edit text-edit';
-    ta.maxLength = 100000;
-    ta.value = t.text;
-    ta.spellcheck = false;
-    const size = (t.size || this.doc.styleOf(t).captionSize) * this.zpx;
-    ta.style.fontSize = `${Math.max(11, size)}px`;
-    ta.style.fontWeight = t.bold ? '700' : '400';
-    ta.style.fontStyle = t.italic ? 'italic' : 'normal';
-    const sp = this.toScreen(t);
-    ta.style.left = `${sp.x - 3}px`;
-    ta.style.top = `${sp.y - 3}px`;
-    ta.rows = Math.max(1, t.text.split('\n').length);
-    this.host.append(ta);
-    this.editing = { type: 'text', id: tid, input: ta, isNew };
-    const autosize = () => {
-      ta.style.height = 'auto';
-      ta.style.height = `${ta.scrollHeight + 2}px`;
-      ta.style.width = 'auto';
-      ta.style.width = `${Math.max(60, ta.scrollWidth + 12)}px`;
-    };
-    ta.addEventListener('input', autosize);
+    this.editing = captionEditor(this,t,isNew);
     this.render();
-    ta.focus();
-    ta.select();
-    autosize();
-    ta.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && ['s', 'tab', 'w'].includes(e.key.toLowerCase())) {
-        if (e.isComposing) { e.preventDefault(); e.stopPropagation(); }
-        return;
-      }
-      e.stopPropagation();
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); this.finishEditing(true); }
-      else if (e.key === 'Escape') { e.preventDefault(); this.finishEditing(false); }
-    });
-    ta.addEventListener('blur', () => setTimeout(() => this.editing?.input === ta && this.finishEditing(true), 0));
+    this.editing.show();
   }
 
   finishEditing(commit) {
@@ -1945,7 +1922,7 @@ export class Editor {
     if (!ed) return;
     this.editing = null;
     const val = ed.input.value;
-    ed.input.remove();
+    (ed.shell || ed.input).remove();
     const doc = this.doc;
     if (ed.type === 'atom') {
       const a = doc.atoms.get(ed.id);
@@ -1972,7 +1949,15 @@ export class Editor {
         } else {
           if (!pendingNew) this.begin();
           // (a generated name edited by hand is the user's text from then on)
-          if (commit && val.trim()) { if (t.text !== val.replace(/\s+$/, '')) { t.text = val.replace(/\s+$/, ''); delete t.gen; doc.touch(); } }
+          if (commit && val.trim()) {
+            const runs=normalizeTextRuns(val,ed.formattedRuns());
+            if (t.text!==val || JSON.stringify(t.runs || [])!==JSON.stringify(runs)) {
+              if (t.text!==val) delete t.gen;
+              t.text=val;
+              if (runs.length) t.runs=runs; else delete t.runs;
+              doc.touch();
+            }
+          }
           else if (!val.trim()) { doc.texts.delete(ed.id); doc.touch(); }
           this.commit();
         }

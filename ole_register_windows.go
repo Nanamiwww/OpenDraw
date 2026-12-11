@@ -51,12 +51,6 @@ var (
 	}{{registry.CURRENT_USER, false}, {registry.LOCAL_MACHINE, true}}
 )
 
-// registeredPath reads the program registered in one hive and view ("" if none).
-func registeredPath(root registry.Key, view uint32) string {
-	p, _ := registeredPathChecked(root, view)
-	return p
-}
-
 func registeredPathChecked(root registry.Key, view uint32) (string, error) {
 	k, err := registry.OpenKey(root, classesRoot+`CLSID\`+oleCLSID+`\LocalServer32`, registry.QUERY_VALUE|view)
 	if err != nil {
@@ -289,23 +283,11 @@ func oleUnregister() error {
 		return err
 	}
 	defer release()
-	always, _ := adminState()
-	return changeHives(hivesToChange(always && luaEnabled() && machineNamesThis(), removeRegistration))
-}
-
-// machineNamesThis: the registration for all users names this program (in
-// either registry view).
-func machineNamesThis() bool {
-	exe, err := os.Executable()
+	machine, err := machineRegistrationToDisable(oleStatus())
 	if err != nil {
-		return false
+		return err
 	}
-	for _, view := range regViews {
-		if p := registeredPath(registry.LOCAL_MACHINE, view); p != "" && samePath(p, exe) {
-			return true
-		}
-	}
-	return false
+	return changeHives(hivesToChange(machine, removeRegistration))
 }
 
 // hivesToChange: this user's registration and – machine – the one for all

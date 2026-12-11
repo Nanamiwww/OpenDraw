@@ -1,6 +1,8 @@
 // Builds a display list (in pt) from the document. The same list drives the
 // on-screen SVG, SVG/PNG export, EMF export and hit-testing geometry.
 
+import { layoutText, rotatedBox } from './caption-layout.js';
+export { textRuns, layoutText } from './caption-layout.js';
 import { analyze, atomKind, eitherDrawnPlain } from './chem.js';
 import { isGeometryCentre } from './pt-geometry.js';
 import { printableGeometry } from './coordination-display.js';
@@ -14,6 +16,7 @@ export const SUB_SCALE = 0.72;
 export const SUP_SCALE = 0.72;
 const SUB_DY = 0.24;
 const SUP_DY = -0.42;
+const MAX_PATTERN_SEGMENTS = 2048;
 const H_FIRST = new Set(['O', 'S', 'Se', 'Te', 'F', 'Cl', 'Br', 'I']);
 const INK = '#000000';
 
@@ -44,7 +47,7 @@ export function buildScene(doc, opts = {}) {
     if (opts.hideLabel === aid) continue;
     for (const it of L.items) { it.ref = 'a' + aid; items.push(it); }
   }
-  const textIds = only && doc.outputTextIds(only.atoms, only.texts);
+  const textIds = only && doc.outputTextIds(only.atoms, only.texts, only.arrows);
   for (const t of doc.texts.values()) {
     if (textIds && !textIds.has(t.id)) continue;
     const g = layoutText(doc, t);
@@ -215,7 +218,7 @@ function layoutAtom(doc, a, an, colorOn, opts) {
     if (a.charge) placeCharge(doc, a, runs, S, yb, color, font, M);
   }
   for (const r of runs) {
-    items.push({ t: 'text', x: r.x, y: r.y, s: r.s, size: r.size, font, italic: !!r.italic, bold: false, c: r.c });
+    items.push({ t: 'text', x: r.x, y: r.y, s: r.s, size: r.size, font, italic: !!r.italic, bold: false, c: r.c, textLine: 'atom:'+a.id });
     shapes.push(runShape(r, M.margin, r.main || runs.length === 1));
   }
   // radical dots for labelled atoms: above the label
@@ -526,7 +529,7 @@ function bondGeometry(doc, b, an, labels) {
     return geom;
   }
   if (st === 'hashw' || st === 'hash') {
-    const count = Math.max(3, Math.round((len * (t1 - t0)) / M.hash));
+    const count = Math.min(MAX_PATTERN_SEGMENTS, Math.max(3, Math.round((len * (t1 - t0)) / M.hash)));
     for (let i = 0; i <= count; i++) {
       const t = t0 + ((t1 - t0) * i) / count;
       if (st === 'hashw' && i === 0) continue;
@@ -539,7 +542,7 @@ function bondGeometry(doc, b, an, labels) {
   if (st === 'wavy') {
     const p0 = P(t0), p1 = P(t1);
     const L = v.dist(p0, p1);
-    const halfWaves = Math.max(4, Math.round(L / (M.bl * 0.14)));
+    const halfWaves = Math.min(MAX_PATTERN_SEGMENTS / 8, Math.max(4, Math.round(L / (M.bl * 0.14))));
     const amp = M.bl * 0.065;
     const pts = [];
     const steps = halfWaves * 8;
@@ -562,10 +565,11 @@ function bondGeometry(doc, b, an, labels) {
     const p0 = P(t0), p1 = P(t1);
     const L = v.dist(p0, p1);
     const dash = M.bl * 0.11, gap = M.bl * 0.08;
-    const k = Math.max(1, Math.round((L + gap) / (dash + gap)));
+    const k = Math.min(MAX_PATTERN_SEGMENTS, Math.max(1, Math.round((L + gap) / (dash + gap))));
     const unit = (L + gap) / k;
+    const drawnGap = k === MAX_PATTERN_SEGMENTS ? unit * gap / (dash + gap) : gap;
     for (let i = 0; i < k; i++) {
-      const a0 = (i * unit) / L, a1 = Math.min(1, (i * unit + unit - gap) / L);
+      const a0 = (i * unit) / L, a1 = i === k - 1 ? 1 : Math.min(1, (i * unit + unit - drawnGap) / L);
       items.push(lineItem(v.lerp(p0, p1, a0), v.lerp(p0, p1, a1), lw, c, 'butt'));
     }
     return geom;
@@ -576,75 +580,6 @@ function bondGeometry(doc, b, an, labels) {
 
 // ------------------------------------------------------------------
 // free text
-
-export function textRuns(line, chem) {
-  if (chem === false) return line ? [{ s: line }] : [];
-  // ^x superscript, _x subscript (until space); chem: digits after letters → subscript
-  const runs = [];
-  let i = 0;
-  let buf = '';
-  const flush = () => { if (buf) { runs.push({ s: buf }); buf = ''; } };
-  while (i < line.length) {
-    const ch = line[i];
-    if ((ch === '^' || ch === '_') && i + 1 < line.length && line[i + 1] !== ' ') {
-      flush();
-      let j = i + 1;
-      while (j < line.length && line[j] !== ' ' && line[j] !== '^' && line[j] !== '_') j++;
-      runs.push({ s: line.slice(i + 1, j), [ch === '^' ? 'sup' : 'sub']: true });
-      i = j;
-      continue;
-    }
-    if (chem && /\d/.test(ch) && i > 0 && /[A-Za-z)\]]/.test(line[i - 1]) && !/\d/.test(line[i - 1])) {
-      // avoid subscripting numbers that start a word-like token after a space ("Step 2") – handled by the letter check
-      flush();
-      let j = i;
-      while (j < line.length && /\d/.test(line[j])) j++;
-      runs.push({ s: line.slice(i, j), sub: true });
-      i = j;
-      continue;
-    }
-    buf += ch;
-    i++;
-  }
-  flush();
-  return runs;
-}
-
-export function layoutText(doc, t) {
-  const style = doc.styleOf(t);
-  const size = t.size || style.captionSize;
-  const font = style.captionFont;
-  const lines = String(t.text).split('\n');
-  const lineH = size * 1.22;
-  const items = [];
-  const opts = { family: font, bold: !!t.bold, italic: !!t.italic };
-  let maxW = 0;
-  const lineRuns = lines.map((ln) => {
-    const rr = textRuns(ln, t.chem !== false);
-    let w = 0;
-    const out = rr.map((r) => {
-      const sz = r.sub ? size * SUB_SCALE : r.sup ? size * SUP_SCALE : size;
-      const rw = textWidth(r.s, sz, opts);
-      const o = { ...r, size: sz, w: rw, x: w };
-      w += rw;
-      return o;
-    });
-    maxW = Math.max(maxW, w);
-    return { runs: out, w };
-  });
-  lineRuns.forEach((L, i) => {
-    const yb = t.y + ASCENT * size + i * lineH;
-    const x0 = t.align === 'center' ? t.x - L.w / 2 : t.align === 'right' ? t.x - L.w : t.x;
-    for (const r of L.runs) {
-      const y = r.sub ? yb + SUB_DY * size : r.sup ? yb + SUP_DY * size : yb;
-      if (!r.s.trim()) continue; // spaces only move the pen; nothing to draw
-      items.push({ t: 'text', x: x0 + r.x, y, s: r.s, size: r.size, font, italic: !!t.italic, bold: !!t.bold, c: t.color || INK });
-    }
-  });
-  const x1 = t.align === 'center' ? t.x - maxW / 2 : t.align === 'right' ? t.x - maxW : t.x;
-  const h = (lines.length - 1) * lineH + (ASCENT + DESCENT) * size;
-  return { items, box: { x1, y1: t.y, x2: x1 + Math.max(maxW, size * 0.3), y2: t.y + h }, size, lineH };
-}
 
 // ------------------------------------------------------------------
 // arrows
@@ -741,8 +676,10 @@ export function arrowGeometry(doc, r) {
     const end = v.sub(p2, v.mul(u, inset));
     const LL = v.dist(p1, end);
     const dash = M.bl * 0.25, gap = M.bl * 0.15;
-    for (let s = 0; s < LL; s += dash + gap) {
-      items.push(lineItem(v.add(p1, v.mul(u, s)), v.add(p1, v.mul(u, Math.min(LL, s + dash))), lw, c, 'butt'));
+    const step = Math.max(dash + gap, LL / MAX_PATTERN_SEGMENTS);
+    const drawnDash = step > dash + gap ? step * dash / (dash + gap) : dash;
+    for (let s = 0; s < LL; s += step) {
+      items.push(lineItem(v.add(p1, v.mul(u, s)), v.add(p1, v.mul(u, Math.min(LL, s + drawnDash))), lw, c, 'butt'));
     }
     items.push(headPoly(p2, u, M, 0, c));
     return { items, kind: r.kind };
@@ -770,7 +707,7 @@ export function itemBBox(it) {
   }
   if (it.t === 'text') {
     const w = textWidth(it.s, it.size, { family: it.font, bold: it.bold, italic: it.italic });
-    return { x1: it.x, y1: it.y - ASCENT * it.size * 0.92, x2: it.x + w, y2: it.y + DESCENT * it.size };
+    return rotatedBox({ x1: it.x, y1: it.y - ASCENT * it.size * 0.92, x2: it.x + w, y2: it.y + DESCENT * it.size }, it.rotation, it.originX, it.originY);
   }
   if (it.t === 'circle') return { x1: it.cx - it.r, y1: it.cy - it.r, x2: it.cx + it.r, y2: it.cy + it.r };
   return null;

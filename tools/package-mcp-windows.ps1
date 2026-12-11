@@ -1,11 +1,11 @@
 param(
     [Parameter(Mandatory)][string]$Executable,
-    [Parameter(Mandatory)][string]$RuntimeDirectory,
-    [Parameter(Mandatory)][string]$OutputZip
+    [string]$RuntimeDirectory,
+    [Parameter(Mandatory)][string]$OutputZip,
+    [switch]$DesktopOnly
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$runtime = (Resolve-Path -LiteralPath $RuntimeDirectory).Path
 $exe = (Resolve-Path -LiteralPath $Executable).Path
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputZip)
 if (Test-Path -LiteralPath $destination) { throw 'The output ZIP already exists.' }
@@ -20,26 +20,32 @@ $runtimeFiles = @{
     'LICENSE-node.txt' = '64baf6633cdbe45fcb8c0cabcb9c278b325b1ff1f828b51481d4e4e2b4c8c7c6'
 }
 $entries = @{ 'OpenDraw.exe' = $exe }
-foreach ($name in $runtimeFiles.Keys) {
+if (!$DesktopOnly) {
+  if (!$RuntimeDirectory) { throw 'Provide RuntimeDirectory for the MCP edition.' }
+  $runtime = (Resolve-Path -LiteralPath $RuntimeDirectory).Path
+  foreach ($name in $runtimeFiles.Keys) {
     $source = Join-Path $runtime $name
     if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne $runtimeFiles[$name]) {
         throw "Unexpected Node.js distribution file: $name"
     }
     $entries["runtime/$name"] = $source
+  }
+  $modules = & (Join-Path $runtime 'node.exe') (Join-Path $PSScriptRoot 'mcp-package-files.mjs')
+  if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve the MCP module inventory.' }
+  foreach ($name in @($modules) + @('docs/MCP.md','frontend/dist/js/package.json',
+           'frontend/dist/lib/RDKit_minimal.js','frontend/dist/lib/RDKit_minimal.wasm')) {
+    $entries[$name] = Join-Path $root $name
+  }
 }
-foreach ($name in @('LICENSE','THIRD_PARTY_LICENSES.txt','package.json','docs/MCP.md',
-        'mcp/server.mjs','mcp/worker.mjs','mcp/chemistry.mjs','mcp/tools.mjs','mcp/config.mjs',
-        'frontend/dist/lib/RDKit_minimal.js','frontend/dist/lib/RDKit_minimal.wasm')) {
+foreach ($name in @('LICENSE','THIRD_PARTY_LICENSES.txt','third_party/inchi/InChI-1.06-source.zip','QUICKSTART.md',
+        'docs/naming-142.md','docs/materials-r19.md','docs/coordination-rule19.md','docs/nucleosides-r19.md','docs/naming-guide.md','docs/figure-text.md')) {
     $entries[$name] = Join-Path $root $name
 }
-foreach ($name in @('structure-and-naming.chemdoc','rule-17.chemdoc')) {
+foreach ($name in @('structure-and-naming.chemdoc','rule-17.chemdoc','rule-19.chemdoc','figure-text.chemdoc')) {
     $entries[$name] = Join-Path $root "examples/$name"
 }
-$modules = Join-Path $root 'frontend/dist/js'
-foreach ($module in Get-ChildItem -LiteralPath $modules -Filter '*.js' -File -Recurse) {
-    $relative = $module.FullName.Substring($modules.Length + 1).Replace('\','/')
-    $entries["frontend/dist/js/$relative"] = $module.FullName
-}
+$folder = "OpenDraw-$expectedVersion"
+if (!$DesktopOnly) { $folder += '-mcp' }
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $temporary = Join-Path (Split-Path -Parent $destination) ([Guid]::NewGuid().ToString('N') + '.zip')
@@ -49,7 +55,7 @@ try {
         $names = [string[]]$entries.Keys
         [Array]::Sort($names, [StringComparer]::Ordinal)
         foreach ($name in $names) {
-            $entry = $archive.CreateEntry($name, [IO.Compression.CompressionLevel]::Optimal)
+            $entry = $archive.CreateEntry("$folder/$name", [IO.Compression.CompressionLevel]::Optimal)
             $entry.LastWriteTime = [DateTimeOffset]::new(2000,1,1,0,0,0,[TimeSpan]::Zero)
             $inputFile = [IO.File]::OpenRead($entries[$name])
             try {

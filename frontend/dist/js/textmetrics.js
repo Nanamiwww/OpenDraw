@@ -20,6 +20,33 @@ const BOLD = {
   p: 611, q: 611, r: 389, s: 556, t: 333, u: 611, v: 556, w: 778, x: 556, y: 556, z: 500, "'": 238,
 };
 
+// Selected advance widths measured from Windows Arial. When the font lacks a
+// Unicode script glyph, use the equivalent reduced digit/charge width.
+const scriptWidths = {};
+for (const ch of '₀₁₂₃₄₅₆₇₈₉') scriptWidths[ch] = 333;
+for (const ch of '⁺⁻₊₋') scriptWidths[ch] = 350;
+Object.assign(REG, scriptWidths, { '℃':1000,
+  "⁰":333, "¹":333, "²":333, "³":333, "⁴":333, "⁵":333, "⁶":333, "⁷":333,
+  "⁸":333, "⁹":333, "′":188, "″":354, "‴":354, "κ":500, "η":556, "Λ":668,
+  "Å":667, "≤":549, "≥":549, "τ":395, "φ":648, "ω":781, "α":578, "β":575,
+  "γ":500, "δ":557, "Δ":668, "λ":500, "π":690, "σ":617, "ν":500, "Ω":748,
+  "→":1000, "±":549, "μ":576, "·":333, "−":584, "°":400, "×":584,
+});
+Object.assign(BOLD, scriptWidths, { '℃':1000,
+  "0":556, "1":556, "2":556, "3":556, "4":556, "5":556, "6":556, "7":556,
+  "8":556, "9":556, "⁰":333, "¹":333, "²":333, "³":333, "⁴":333, "⁵":333,
+  "⁶":333, "⁷":333, "⁸":333, "⁹":333, "′":240, "″":479, "‴":479, "κ":558,
+  "η":611, "Λ":667, "Å":722, "≤":549, "≥":549, "τ":446, "φ":715, "ω":845,
+  "α":615, "β":610, "γ":556, "δ":606, "Δ":719, "λ":556, "π":766, "σ":684,
+  "ν":556, "Ω":802, "→":1000, "±":549, "μ":612, "·":333, "−":584, "°":400,
+  "×":584, "!":333, "\"":474, "#":556, "$":556, "%":889, "&":722, "(":333,
+  ")":333, "*":389, "+":584, ",":278, ".":278, "/":278, ":":333, ";":333,
+  "<":584, "=":584, ">":584, "?":611, "@":975, "[":333, "\\":278, "]":333,
+  "^":584, "_":556, "`":333, "{":389, "|":280, "}":389, "~":584,
+});
+const KERN = {"AV":-74,"VA":-74,"AW":-37,"AY":-74,"Ta":-111,"To":-111,"Te":-111,"Wa":-37,"Yo":-92};
+const BOLD_KERN = {"AV":-74,"VA":-74,"AW":-55,"AY":-92,"Ta":-74,"To":-74,"Te":-74,"Wa":-37,"Yo":-74};
+
 export const CAP_HEIGHT = 0.716;
 export const X_HEIGHT = 0.519;
 export const ASCENT = 0.905;
@@ -53,7 +80,11 @@ export function textWidth(str, size, opts = {}) {
     if (/^(arial|helvetica)/i.test(family) || !ctx()) {
       const tbl = opts.bold ? BOLD : REG;
       w1000 = 0;
+      let prev = '';
+      const kern = opts.bold ? BOLD_KERN : KERN;
       for (const ch of str) {
+        w1000 += kern[prev + ch] || 0;
+        prev = ch;
         if (tbl[ch] != null) w1000 += tbl[ch];
         else if (REG[ch] != null) w1000 += REG[ch];
         else if (isWide(ch)) w1000 += 1000;
@@ -72,7 +103,13 @@ export function textWidth(str, size, opts = {}) {
 
 // widths of each character (for EMF dx arrays)
 export function charAdvances(str, size, opts = {}) {
-  const out = [];
-  for (const ch of str) out.push(textWidth(ch, size, opts));
+  const chars = [...str], out = chars.map(ch => textWidth(ch, size, opts));
+  const tableFont = /^(arial|helvetica)/i.test(opts.family || 'Arial') || !ctx();
+  const kern = opts.bold ? BOLD_KERN : KERN;
+  for (let i = 0; i + 1 < chars.length; i++) {
+    const pair = chars[i] + chars[i + 1];
+    out[i] += tableFont ? (kern[pair] || 0) * size / 1000
+      : textWidth(pair,size,opts) - textWidth(chars[i],size,opts) - textWidth(chars[i + 1],size,opts);
+  }
   return out;
 }

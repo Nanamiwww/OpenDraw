@@ -2,12 +2,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Doc } from '../frontend/dist/js/model.js';
-import { addMolToDoc, identifiers, smilesToMol } from '../frontend/dist/js/io.js';
+import { addMolToDoc, identifiers, parseChemText, smilesToMol } from '../frontend/dist/js/io.js';
 import { exportScope, makeCdxml, makeMol, makeSdf, makeSmiles, makeSmilesFile, makeSvg, sceneFor } from '../frontend/dist/js/exporter.js';
 import { nameSrc, nameStale } from '../frontend/dist/js/identity.js';
 import { sdfMeta, parseMolfile } from '../frontend/dist/js/molfile.js';
 import * as RDK from '../frontend/dist/js/rdkit.js';
 import { createRuntime } from './naming-major-acceptance/runtime.mjs';
+import { findFreeSpot } from '../frontend/dist/js/arrange.js';
+import { chainCount } from '../frontend/dist/js/layout.js';
 
 const runtime = await createRuntime();
 const rdkit = RDK.rdkit();
@@ -20,6 +22,45 @@ const add = (doc, smiles, name = '', props = []) => {
   mol.props = props;
   return addMolToDoc(doc, mol);
 };
+
+test('CDXML mixes CJK and Latin fonts within editable atom labels', () => {
+  const doc = new Doc();
+  doc.addAtom(0, 0, {label:'A苯基2'});
+  const xml = makeCdxml(doc);
+  assert.match(xml, /<font id="4" charset="gb2312" name="Microsoft YaHei"/);
+  assert.match(xml, /<s font="3"[^>]*>A<\/s><s font="4"[^>]*>苯基<\/s><s font="3"[^>]*>2<\/s>/);
+});
+
+test('pasted blocks avoid a spanning obstacle and chain drags retain their ordinary length', () => {
+  const block = {x1:-4, y1:-4, x2:4, y2:4};
+  const obstacle = {x1:-50, y1:-50, x2:50, y2:50};
+  const view = {x1:-100, y1:-100, x2:100, y2:100};
+  const placement = findFreeSpot(block, [obstacle], {x:0,y:0}, view, 2);
+  assert.ok(Math.abs(placement.x) >= 56 || Math.abs(placement.y) >= 56);
+  assert.equal(chainCount(50, 14.4), 4);
+});
+
+test('MOL titles and SDF field values survive exact record framing in desktop and MCP', async () => {
+  const { callTool } = await import('../mcp/chemistry.mjs');
+  const props = [['Batch', '$$$$ sample\n$$$$-2']];
+  for (const name of ['123  0  0  0  0  0            999 V3000', 'M  END', '$$$$ compound']) {
+    const doc = new Doc();
+    add(doc, 'CO', name, props);
+    const mol = makeMol(doc), sdf = makeSdf(doc);
+    assert.equal(parseMolfile(mol).name, name);
+    assert.deepEqual(sdfMeta(sdf), {name, props});
+    const records = parseChemText(sdf + sdf);
+    assert.equal(records.mols.length, 2);
+    assert.ok(records.mols.every(record => record.name === name && record.atoms.length === 2));
+    for (const [format, structure] of [['mol', mol], ['sdf', sdf]]) {
+      const result = await callTool('opendraw_create_document', {format, structure});
+      assert.ok(!result.isError, JSON.stringify(result.structuredContent));
+      const record = result.structuredContent.document.records[0];
+      assert.equal(record.name, name);
+      if (format === 'sdf') assert.deepEqual(record.props, props);
+    }
+  }
+});
 
 test('chemical exports and native clipboard retain identity only for a complete record', () => {
   const doc = new Doc();

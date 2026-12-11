@@ -1,6 +1,8 @@
 // Background EMF writer checks; no UI, Office, clipboard or registration.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {charAdvances} from '../frontend/dist/js/textmetrics.js';
+import {documentFontFace} from '../frontend/dist/js/styles.js';
 import {itemsToEmf} from '../frontend/dist/js/emf.js';
 const dir = new URL('../testdata/ole/', import.meta.url);
 const read = name => fs.readFileSync(new URL(name, dir));
@@ -26,18 +28,45 @@ const original=read('quality128-subscript-before.emf');
 const current=Buffer.from(itemsToEmf(fixture.items,fixture.bbox,fixture.opts));
 const oldGlyphs=glyphs(original), newGlyphs=glyphs(current);
 assert.equal(newGlyphs.length,oldGlyphs.length);
-let changed=0;
+// The archive fixes the former glyphs, styles and script positioning.
+// New exports use the shared layout metrics and explicit CJK font faces.
+const positions=[];
+for (const it of fixture.items.filter(it=>it.t==='text')) {
+  const chars=[...it.s], advances=charAdvances(it.s,it.size,{family:it.font,bold:it.bold,italic:it.italic});
+  let accumulated=0, written=0;
+  for (const [j,ch] of chars.entries()) {
+    accumulated+=advances[j]*20;
+    const next=Math.round(accumulated);
+    positions.push({x:Math.round(it.x*20)+written,advance:next-written,name:documentFontFace(it.font,ch)});
+    written=next;
+  }
+}
+let changed=0, superscriptDigits=0;
 for(let i=0;i<oldGlyphs.length;i++) {
-  const old=oldGlyphs[i], want={...old};
+  const old=oldGlyphs[i], want={...old,...positions[i]};
   if(old.code>=0x2080 && old.code<=0x2089) {
     want.code=old.code-0x2080+0x30;
     want.height=-Math.round(-old.height*0.72);
     want.y+=Math.round(-old.height*0.24);
     changed++;
+  } else if ('⁰¹²³⁴⁵⁶⁷⁸⁹'.includes(String.fromCharCode(old.code))) {
+    want.code=48+'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(String.fromCharCode(old.code));
+    want.height=-Math.round(-old.height*0.72);
+    want.y+=Math.round(old.height*0.42);
+    superscriptDigits++;
   }
-  assert.deepEqual(newGlyphs[i],want,`glyph ${i}: original Unicode origin/advance/font/style must be retained`);
+  assert.deepEqual(newGlyphs[i],want,`glyph ${i}: shared Unicode layout, script displacement and style must match`);
 }
 assert.equal(changed,220); // ten digits + one isotope count, 5 fonts x 4 styles
+assert.equal(superscriptDigits,80);
+const charge={t:'text',s:'¹³C Fe²⁺ O²⁻',x:0,y:12,size:10,font:'Arial'};
+const chargeGlyphs = glyphs(itemsToEmf([charge],{x1:0,y1:0,x2:70,y2:20}));
+assert.equal(String.fromCharCode(...chargeGlyphs.map(g=>g.code)),'13C Fe2+ O2-');
+for(const [i, g] of chargeGlyphs.entries()) {
+  const raised='¹³²⁺⁻'.includes(charge.s[i]);
+  assert.equal(g.y,chargeGlyphs[2].y+(raised ? -84 : 0));
+  assert.equal(g.height,raised ? -144 : -200);
+}
 const a=records(original), b=records(current);
 assert.deepEqual(b[0].subarray(8,48),a[0].subarray(8,48),'frame/bounds/reference version');
 assert.deepEqual(b[0].subarray(72),a[0].subarray(72),'reference device/physical size');
@@ -55,4 +84,4 @@ if(process.env.OPENDRAW_SUBSCRIPT_EMF_OUTPUT) {
   if(fs.existsSync(path))throw Error('Existing EMF output protected');
   fs.writeFileSync(path,current);
 }
-console.log(JSON.stringify({scope:'EMF writer background checks',glyphs:oldGlyphs.length,subscriptDigits:changed,fonts:5,styles:4,exactOriginalOriginsAndAdvances:true,unchangedGeometryAndFrame:true,noSubscriptByteIdentical:true}));
+console.log(JSON.stringify({scope:'EMF writer background checks',glyphs:oldGlyphs.length,subscriptDigits:changed,superscriptDigits,fonts:5,styles:4,sharedOriginsAndAdvances:true,unchangedGeometryAndFrame:true,plainTextByteIdentical:true}));

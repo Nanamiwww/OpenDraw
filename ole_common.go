@@ -276,6 +276,14 @@ func oleSummarize(st *OleState) {
 	}
 }
 
+// Machine registration shares ProgID keys across the two Windows views.
+func machineRegistrationToDisable(st OleState) (bool, error) {
+	if st.ReadError != "" {
+		return false, fmt.Errorf("无法核对双击编辑关联，请重新检查后停用：%s", strings.TrimSpace(st.ReadError))
+	}
+	return st.MachineToo && st.MachineSelf, nil
+}
+
 // EmbedInfo is what the page needs when OpenDraw was started by Word or
 // PowerPoint to edit an object.
 type EmbedInfo struct {

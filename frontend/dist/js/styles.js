@@ -157,10 +157,27 @@ export function metrics(style) {
   };
 }
 
+export const cjkGlyph = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u2e80-\u303f\uff00-\uffef]/u;
+
+// Single-face file formats cannot express the CSS font fallback list.
+export function documentFontFace(family, ch) {
+  if (!cjkGlyph.test(ch)) return family;
+  const cp = ch.codePointAt(0);
+  if (cp >= 0x20000 && /^(Arial|Helvetica|Calibri|Aptos|Times New Roman|Times|Georgia|Liberation (Sans|Serif)|sans-serif|serif|Microsoft YaHei|微软雅黑|SimSun|宋体)$/i.test(family)) {
+    if (cp <= 0x2ebe0) return 'SimSun-ExtB';
+    if ((cp >= 0x2ebf0 && cp <= 0x2ee5d) || (cp >= 0x30000 && cp <= 0x323af)) return 'SimSun-ExtG';
+  }
+  if (/^(Arial|Helvetica|Calibri|Aptos|Liberation Sans|sans-serif)$/i.test(family)) return 'Microsoft YaHei';
+  if (/^(Times New Roman|Times|Georgia|Liberation Serif|serif)$/i.test(family)) return 'SimSun';
+  return family;
+}
+
 export function fontStack(name) {
   const n = safeFontName(name);
-  if (/helvetica/i.test(n)) return 'Helvetica, Arial, "Liberation Sans", sans-serif';
-  if (/times/i.test(n)) return '"Times New Roman", Times, "Liberation Serif", serif';
-  const first = n.includes(' ') ? `"${n}"` : n;
-  return [first, 'Arial', 'Helvetica', '"Liberation Sans"', 'sans-serif'].filter((f, i, all) => all.indexOf(f) === i).join(', ');
+  const serif = /times|georgia|serif|simsun|宋体|宋體|明朝|明體|songti|mingliu/i.test(n) && !/sans/i.test(n);
+  const latin = serif ? ['Times New Roman', 'Times', 'Liberation Serif'] : ['Arial', 'Helvetica', 'Liberation Sans'];
+  const cjk = serif ? ['Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'SimSun']
+    : ['Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans SC'];
+  const faces = [...new Set([n, ...latin, ...cjk, 'SimSun-ExtB', 'SimSun-ExtG'])];
+  return faces.map(f => f.includes(' ') ? '"' + f + '"' : f).concat(serif ? 'serif' : 'sans-serif').join(', ');
 }

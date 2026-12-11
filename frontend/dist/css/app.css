@@ -197,8 +197,8 @@ button { cursor: pointer; }
 }
 
 .empty-state {
-  /* Both first-use guidance and the brief text share the full canvas centre. */
-  position: absolute; left: var(--canvas-cx, 50%); top: 50%; transform: translate(-50%, -50%);
+  /* Keep actions in the exposed canvas area when the inspector occupies its centre. */
+  position: absolute; left: var(--empty-cx, var(--canvas-cx, 50%)); top: 50%; transform: translate(-50%, -50%);
   width: min(560px, var(--canvas-empty-w, 90%)); text-align: center; color: var(--muted); pointer-events: none; z-index: 2;
 }
 .empty-state .es-title { font-size: 17px; color: var(--graphite); margin: 0 0 6px; font-weight: 600; }
@@ -228,6 +228,15 @@ button { cursor: pointer; }
 }
 .label-edit { transform: translate(-50%, -50%); min-width: 3.2em; text-align: center; }
 .text-edit { resize: none; overflow: hidden; line-height: 1.22; white-space: pre; min-width: 60px; }
+.caption-editor { position: absolute; z-index: 16; }
+.caption-editor .text-edit { position: relative; display: block; box-sizing: border-box; min-width: 0; max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.caption-tools { position: absolute; display: flex; align-items: center; flex-wrap: wrap; gap: 3px; width: max-content; box-sizing: border-box; padding: 3px; color: var(--graphite); background: var(--paper); border: 1px solid var(--rule); border-radius: 5px; box-shadow: 0 2px 8px #0002; }
+.caption-tools button,.caption-tools select,.caption-tools input { box-sizing: border-box; height: 26px; min-width: 24px; font-size: 12px; background: var(--paper); color: var(--graphite); border: 1px solid var(--rule); border-radius: 3px; }
+.caption-tools select { max-width: 104px; }
+.caption-tools button[aria-pressed="true"] { background: var(--accent); color: white; }
+.caption-tools input[type="color"] { width: 30px; padding: 1px; }
+.caption-preview { position: absolute; box-sizing: border-box; width: max-content; min-width: 70px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.4; padding: 3px 6px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); box-shadow: 0 2px 6px #0002; }
+.caption-preview.no-space,.caption-preview[hidden] { display: none; }
 
 /* ---------- inspector ---------- */
 .ins-float {

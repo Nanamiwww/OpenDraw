@@ -59,7 +59,8 @@ for(const [label,props,attached,smiles] of [
   const cdxml=docToCdxml(doc),inner=cdxml.match(/NodeType="Fragment"[^>]*><fragment[^>]*>(<n [^>]+>)/)[1];
   if(props.iso) {
     assert.ok(inner.includes('Isotope="'+props.iso+'"'),label);
-    assert.ok(makeSvg(doc).includes('>'+props.iso+root.el+'</text>'),label);
+    const drawnSegments = [...makeSvg(doc).matchAll(/<(text|tspan)\b[^>]*>([^<>]+)<\/\1>/g)];
+    assert.ok(drawnSegments.some(([, , value]) => value === props.iso + root.el), label);
   }
   if(props.rad) assert.ok(inner.includes('Radical="'+(props.rad===1?'Doublet':'Triplet')+'"'),label);
   if(props.charge) assert.ok(inner.includes('Charge="'+props.charge+'"'),label);

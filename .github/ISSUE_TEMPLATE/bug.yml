@@ -1,0 +1,32 @@
+name: 软件故障 / Bug report
+description: 报告绘图、导入导出、Office 或 MCP 的异常行为
+title: "[Bug] "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: OpenDraw 版本和运行环境
+      description: 涉及 Office 或 MCP 时，请写明 Office 应用或 MCP 客户端及版本。
+      placeholder: 例如 OpenDraw 1.0.42 桌面版、Windows 11 x64、Word 2021
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从空白画布、随包示例或可公开的最小结构开始，列出触发问题的操作。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 如出现报错，可粘贴提示文字。上传截图或日志前请移除本机路径、个人信息和未公开的研究内容。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true

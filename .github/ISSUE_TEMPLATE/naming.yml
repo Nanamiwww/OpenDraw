@@ -1,0 +1,30 @@
+name: 命名问题 / Naming issue
+description: 提交一个可公开的最小结构和预期名称
+title: "[Naming] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: OpenDraw 版本、规则号和命名模式
+      placeholder: 1.0.42 / 19 / 系统命名
+    validations:
+      required: true
+  - type: textarea
+    id: structure
+    attributes:
+      label: 可公开的最小 SMILES 或结构说明
+      description: 请移除未公开的研究内容、个人资料和本机路径。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际名称或提示
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期名称和依据
+    validations:
+      required: true

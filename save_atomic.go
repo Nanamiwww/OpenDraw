@@ -94,7 +94,7 @@ func writeSaveTransaction(path string, data []byte, expected string) error {
 	return replaceChecked(tmp, path, expected)
 }
 
-var errDocumentChanged = errors.New("磁盘上的文档已修改或删除。请另存为保留当前修改，或重新打开磁盘版本")
+var errDocumentChanged = errors.New("磁盘上的文档已修改或删除。请用新的文件名另存为副本以保留当前修改。如需查看磁盘版本，可先保存副本再重新打开原文件")
 
 func checkDocumentRevision(path, expected string) error {
 	f, err := os.Open(path)

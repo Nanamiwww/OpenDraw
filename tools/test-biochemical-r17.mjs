@@ -9,6 +9,8 @@ import { makeSdf } from '../frontend/dist/js/exporter.js';
 import { parseMolfile } from '../frontend/dist/js/molfile.js';
 import { namingGroups, namingInputGroup, namingSnapshot } from '../frontend/dist/js/namer.js';
 import { biochemicalName } from '../frontend/dist/js/naming-biochemical.js';
+import { extendedSugar } from '../frontend/dist/js/naming-carbohydrates.js';
+import { rdkit, setRDKit } from '../frontend/dist/js/rdkit.js';
 const runtime=await createRuntime(), cases=[];
 function row(s,en,zh){cases.push({s,en,zh});}
 
@@ -55,6 +57,9 @@ row('N[C@@H](CCC(=O)N[C@@H](CS)C(=O)NCC(=O)O)C(=O)O','L-γ-glutamyl-L-cysteinylg
 row('N[C@@H](CCC(=O)O)C(=O)N[C@@H](CS)C(=O)NCC(=O)O','L-α-glutamyl-L-cysteinylglycine','L-α-谷氨酰-L-半胱氨酰甘氨酸');
 row('O=C1NCC(=O)NC1','cyclo(glycylglycyl)','环(甘氨酰甘氨酰)');
 row('C[C@@H]1NC(=O)CNC1=O','cyclo(glycyl-L-alanyl)','环(甘氨酰-L-丙氨酰)');
+row('O=C1CNC(=O)[C@@H](Cc2c[nH]c3ccccc23)N1','cyclo(D-tryptophylglycyl)','环(D-色氨酰甘氨酰)');
+row('O=C1CNC(=O)[C@H](Cc2c[nH]c3ccccc23)N1','cyclo(glycyl-L-tryptophyl)','环(甘氨酰-L-色氨酰)');
+row('O=C1N[C@@H](Cc2c[nH]c3ccccc23)C(=O)N[C@@H]1Cc2c[nH]c3ccccc23','cyclo(D-tryptophyl-L-tryptophyl)','环(D-色氨酰-L-色氨酰)');
 row('N[C@@H](CS1)C(=O)NCC(=O)N[C@@H](CS1)C(=O)O','L-cysteinylglycyl-L-cysteine (1–3 disulfide)','L-半胱氨酰甘氨酰-L-半胱氨酸（1–3位二硫键）');
 row('N[C@@H](CS)C(=O)NCC(=O)N[C@@H](CS)C(=O)O','L-cysteinylglycyl-L-cysteine','L-半胱氨酰甘氨酰-L-半胱氨酸');
 row('N[C@@H](CSSC[C@H](N)C(=O)O)C(=O)O','L-cystine','L-胱氨酸');
@@ -73,6 +78,19 @@ function actual(d) {
   const req=namingInputGroup(Doc.fromJSON(snap.snapshot),snap.group,{biochemical:true});
   return req.input?biochemicalName(req):{ok:false,reason:req.reason};
 }
+// Fail after one reference was built. The next request must rebuild the
+// whole amino-sugar library using the restored engine.
+const first=cases[0], input=runtime.input(first.s).input, target=runtime.canonical(first.s);
+const healthy=rdkit();
+let calls=0;
+const transient=Object.create(healthy);
+transient.get_mol=(...args)=>++calls===3 ? null : healthy.get_mol(...args);
+try {
+  setRDKit(transient);
+  assert.equal(extendedSugar(input,target),null);
+} finally { setRDKit(healthy); }
+assert.ok(calls>=3);
+assert.deepEqual(extendedSugar(input,target),{en:first.en,zh:first.zh});
 const seen=new Set();
 for(const {s,en,zh} of cases){
   const d=from(smilesToMol(s)),json=d.toJSON();
@@ -90,7 +108,7 @@ const guards=[
   'NCC(=O)NC(C)C(=O)NCC(=O)NCC(=O)O','O=C1NCC(=O)NCC(=O)NC1',
   'C1SSCC1','N[C@@H](CC(=O)NCC(=O)O)C(=O)O','[Cl-].[NH3+]CCCC[C@H](N)C(O)=O',
   '[Na+].N[C@@H](CC([O-])=O)C(O)=O','[Na+].NCC(=O)O','[Na+].[Na+].NCC(=O)[O-]',
-  '[37Cl-].[NH3+]CC(=O)O',
+  '[37Cl-].[NH3+]CC(=O)O','O=C1CNC(=O)C(Cc2c[nH]c3ccccc23)N1',
 ];
 for(const s of guards) assert.equal(actual(from(smilesToMol(s))).ok,false,s);
 const stray=from(smilesToMol('[Cl-].[NH3+]CC(=O)O'));

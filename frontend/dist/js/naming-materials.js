@@ -1,11 +1,13 @@
 // Numbered parent matching for material scaffolds and protected intermediates.
 // Every bond leaving a numbered vertex must replace an actual parent H.
 import { materialScaffolds } from './naming-material-scaffolds.js';
+import { optoelectronicScaffolds } from './naming-optoelectronic-scaffolds.js';
+import { chemicalPattern, matchesPattern } from './naming-graph-pattern.js';
 
 function prepare([en, zh, kind, atoms, bonds]) {
   const nodes = atoms.split(' ').map(s => {
     const [el, h, q, loc, pi = 0] = s.split('/');
-    return { el, h: +h, q: +q, loc: loc === '-' ? null : loc, pi: +pi, bonds: [] };
+    return { el, h: +h, q: +q, loc: loc === '-' ? null : loc.replaceAll("'",'′'), pi: +pi, bonds: [] };
   });
   for (const edge of bonds.split(' ')) {
     const [, a, op, b] = /^(\d+)([~=\-#])(\d+)$/.exec(edge);
@@ -13,9 +15,11 @@ function prepare([en, zh, kind, atoms, bonds]) {
     nodes[a].bonds.push({ id:+b, order });
     nodes[b].bonds.push({ id:+a, order });
   }
-  return { en, zh, kind, nodes };
+  const elementCounts = new Map();
+  for (const {el} of nodes) elementCounts.set(el, (elementCounts.get(el) || 0) + 1);
+  return { en, zh, kind, nodes, elementCounts };
 }
-const parents = materialScaffolds.map(prepare).sort((a,b)=>b.nodes.length-a.nodes.length);
+const parents = [...materialScaffolds, ...optoelectronicScaffolds].map(prepare).sort((a,b)=>b.nodes.length-a.nodes.length);
 const num = v => +(/^\d+/.exec(v)?.[0] || 0);
 const byLoc = (a,b) => num(a) - num(b) || (a < b ? -1 : a > b ? 1 : 0);
 const compare = (as,bs) => {
@@ -76,14 +80,53 @@ function match(t,G,accept) {
   return complete;
 }
 
-function externalArm(G, root, owner, api) {
+// The bracketed boron has its third bond to the parent. The two oxygen
+// neighbours, their substituents and the ring closure are all part of the arm.
+const boronArms = [
+  ['[B](O)O','borono','硼酸基',false],
+  ['[B]1OCCO1','1,3,2-dioxaborolan-2-yl','1,3,2-二氧杂硼杂环戊烷-2-基',true],
+  ['[B]1OCCCO1','1,3,2-dioxaborinan-2-yl','1,3,2-二氧杂硼杂环己烷-2-基',true],
+  ['[B]1OC(C)(C)C(C)(C)O1','4,4,5,5-tetramethyl-1,3,2-dioxaborolan-2-yl','4,4,5,5-四甲基-1,3,2-二氧杂硼杂环戊烷-2-基',true],
+  ['[B]1Oc2ccccc2O1','1,3,2-benzodioxaborol-2-yl','1,3,2-苯并二氧杂硼杂环戊烯-2-基',true],
+  ['[B]1OCC(C)(C)CO1','5,5-dimethyl-1,3,2-dioxaborinan-2-yl','5,5-二甲基-1,3,2-二氧杂硼杂环己烷-2-基',true]
+].map(([smiles,en,zh,compound])=>({pattern:chemicalPattern(smiles),nm:{...word(en,zh),compound}}));
+
+function couplingArm(G,root,owner,ids,api) {
+  const atom=G.at[root];
+  if (atom.el==='B') {
+    const found=boronArms.find(arm=>matchesPattern(G.at,ids,arm.pattern));
+    return found ? {...found.nm,atoms:ids} : null;
+  }
+  if (atom.h || atom.charge || atom.nb.length!==4) return null;
+  const bonds=atom.nb.filter(b=>b.to!==owner);
+  if (bonds.some(b=>b.o!==1 || G.at[b.to].el!=='C')) return null;
+  const groups=bonds.map(b=>api.sub(G,b.to,root));
+  if (!groups.every(g=>g.en===groups[0].en) || 1+groups.reduce((n,g)=>n+g.atoms.length,0)!==ids.length) return null;
+  const grouped=api.mono(groups), tin=atom.el==='Sn';
+  return {...word(grouped.en+(tin?'stannyl':'silyl'),grouped.zh && grouped.zh+(tin?'锡基':'硅基')),compound:true,
+    st:new Set(groups.flatMap(g=>[...g.st])),zv:groups.flatMap(g=>g.zv||[]),atoms:ids};
+}
+
+function externalArm(G, root, owner, api, optoelectronic, ids) {
   const a=G.at[root], h=halo[a.el];
   if (h && !a.h && !a.charge && !a.iso && !Object.keys(a.hiso||{}).length && a.nb.length===1)
     return {...word(...h),atoms:[root]};
   if (a.nb.length===1 && !a.charge && !a.rad && !a.iso && !Object.keys(a.hiso||{}).length) {
-    if (a.el==='N' && a.h===2) return {...word('amino','氨基'),atoms:[root]};
-    if (a.el==='O' && a.h===1) return {...word('hydroxy','羟基'),atoms:[root]};
+    if (a.el==='N' && a.h===2) return {...word('amino','氨基'),suffix:'amine',atoms:[root]};
+    if (a.el==='O' && a.h===1) return {...word('hydroxy','羟基'),suffix:'ol',atoms:[root]};
   }
+  if (optoelectronic && a.el==='O' && !a.h && !a.iso && !a.charge && a.nb.length===2) {
+    const other=a.nb.find(b=>b.to!==owner);
+    if (other.o!==1 || G.at[other.to].el!=='C') return null;
+    const tail=G.at[other.to];
+    if (tail.nb.some(b=>b.o===2 && G.at[b.to].el==='O')) {
+      const acyl=api.sub(G,other.to,root,1,'oxy','acyl');
+      return {...acyl,ester:{carbon:other.to,oxygen:root},atoms:[root,...acyl.atoms]};
+    }
+    const alkyl=api.sub(G,other.to,root);
+    return {...api.alkoxy(alkyl),atoms:[root,...alkyl.atoms]};
+  }
+  if (optoelectronic && ['B','Si','Sn'].includes(a.el)) return couplingArm(G,root,owner,ids,api);
   if (!['C','N'].includes(a.el)) return null;
   const acyl=G.at[owner].el==='N' && a.nb.some(b=>b.o===2 && G.at[b.to].el==='O');
   return acyl ? api.sub(G,root,owner,1,'acyl','acyl') : api.sub(G,root,owner);
@@ -91,25 +134,27 @@ function externalArm(G, root, owner, api) {
 
 function describe(t,map,G,lang,api) {
   const covered=new Set(map), st=new Set(), items=[], stereo=[], isotopes=[];
+  const optical=t.kind==='optoelectronic';
   // A fused neighbour is not a pendant arm. Reject this embedding before
   // naming any substituent; a larger scaffold may match the whole system.
-  const visited=new Set(map);
+  const visited=new Set(map), arms=new Map();
   for (const id of map) for (const b of G.at[id].nb) {
     if (visited.has(b.to)) continue;
     let links=0;
-    const stack=[b.to]; visited.add(b.to);
+    const stack=[b.to], ids=[b.to]; visited.add(b.to);
     while (stack.length) for (const x of G.at[stack.pop()].nb) {
       if (covered.has(x.to)) links++;
-      else if (!visited.has(x.to)) { visited.add(x.to); stack.push(x.to); }
+      else if (!visited.has(x.to)) { visited.add(x.to); stack.push(x.to); ids.push(x.to); }
     }
     if (links!==1) return null;
+    arms.set(b.to,ids);
   }
   if (visited.size!==G.at.length) return null;
   if (t.kind==='bis') return describeBisSulfur(t,map,G,lang,api);
   for (const [k,id] of map.entries()) {
     const n=t.nodes[k], atom=G.at[id];
-    if (Object.keys(atom.hiso||{}).length) return null;
-    if (atom.iso) {
+    if (!optical && Object.keys(atom.hiso||{}).length) return null;
+    if (!optical && atom.iso) {
       if (!['N','O'].includes(atom.el) || !t.en.includes('1-imine') ||
           (atom.el==='N' && atom.iso!==15) || (atom.el==='O' && atom.iso!==18)) return null;
       isotopes.push(atom.el==='N' ? '¹⁵N' : '¹⁸O'); st.add('i'+id);
@@ -124,21 +169,64 @@ function describe(t,map,G,lang,api) {
     for (const b of atom.nb) {
       if (map.includes(b.to)) continue;
       if (!n.loc || b.o!==1) return null;
-      const nm=externalArm(G,b.to,id,api);
+      const nm=externalArm(G,b.to,id,api,optical,arms.get(b.to));
       if (!nm || nm.atoms.some(i=>covered.has(i))) return null;
       nm.atoms.forEach(i=>covered.add(i)); nm.st?.forEach(key=>st.add(key));
-      items.push({nm,loc:n.loc});
+      items.push({nm,loc:n.loc,suffix:n.el==='C' ? nm.suffix : null});
     }
   }
   if (covered.size!==G.at.length) return null;
+  let isotopeText='', isotopeLocants=[];
+  if (optical && map.some(id=>G.at[id].iso || Object.keys(G.at[id].hiso||{}).length)) {
+    const locants=t.nodes.map(n=>n.loc).filter(Boolean).sort(byLoc);
+    const locOf=id=>{
+      const loc=t.nodes[map.indexOf(id)].loc;
+      return loc ? {s:loc,k:locants.indexOf(loc)} : null;
+    };
+    const label=api.isotope(G,map,locOf);
+    if (!label || label.fail) return null;
+    isotopeText=label.text;
+    for (const id of label.atoms) st.add('i'+id);
+    isotopeLocants=label.atoms.map(id=>locOf(id)?.s).filter(Boolean).sort(byLoc);
+  }
   api.validate(G,st);
-  const prefix=api.prefix(items,lang);
   let base=t[lang];
+  let principal=[], ester=null;
+  // Only a ring hydride has a free suffix here. A carbonyl oxygen in
+  // a functional parent such as selenoxanthenone is part of its template.
+  const ringHydride=(t.en.endsWith('e') || t.en.endsWith(']')) && t.nodes.every(n=>n.bonds.length>=2);
+  const esters=items.filter(x=>x.nm.ester);
+  if (ringHydride && (items.some(x=>x.suffix) || esters.length)) {
+    // A more complex side chain may contain a senior characteristic group.
+    // Do not decide its seniority from the generated fragment's spelling.
+    const subordinate=i=>{
+      const a=G.at[i];
+      return a.el==='C' || halo[a.el] || (a.el==='O' && !a.h && !a.charge && a.nb.length===2 &&
+        a.nb.every(b=>b.o===1 && G.at[b.to].el==='C'));
+    };
+    if (items.some(x=>!x.suffix && !x.nm.ester && !x.nm.atoms.every(subordinate))) return null;
+    if (esters.length>1) return null;
+    const suffix=esters.length?'yl':items.some(x=>x.suffix==='ol')?'ol':'amine';
+    principal=esters.length?esters:items.filter(x=>x.suffix===suffix);
+    if (esters.length) {
+      const {carbon,oxygen}=esters[0].nm.ester;
+      ester=api.sub(G,carbon,oxygen,1,'esterAcid','acyl');
+      if (!ester[lang]) return null;
+    }
+    const locs=principal.map(x=>x.loc).sort(byLoc).join(',');
+    const n=principal.length;
+    if (lang==='en' && n===1) base=base.replace(/e$/,'');
+    if (/^\d+,\d+′/.test(t.en)) base='['+base+']'; // ring assembly followed by a suffix
+    base+='-'+locs+'-'+(lang==='en' ? api.enMult(n)+suffix : api.zhMult(n)+({ol:'醇',amine:'胺',yl:'基'}[suffix]));
+  }
+  const prefix=api.prefix(items.filter(x=>!principal.includes(x)),lang);
   if (isotopes.includes('¹⁸O')) base=base.replace(lang==='en'?'1-oxo':'1-氧亚基',lang==='en'?'1-(¹⁸O)oxo':'1-(¹⁸O)氧亚基');
   if (isotopes.includes('¹⁵N')) base=base.replace(lang==='en'?'1-imine':'1-亚胺',lang==='en'?'1-(¹⁵N)imine':'1-(¹⁵N)亚胺');
   const stereoText=stereo.length ? '('+stereo.sort((a,b)=>byLoc(a[0],b[0])).map(([loc,cip])=>loc==='S'?cip:loc+cip).join(',')+')-' : '';
-  const name=stereoText+prefixed(prefix,base);
-  const rank=[...items.map(x=>x.loc).sort(byLoc),...[...items].sort((a,b)=>api.alpha(a.nm,b.nm)||byLoc(a.loc,b.loc)).map(x=>x.loc)];
+  const organyl=stereoText+prefixed(prefix,isotopeText+base);
+  const name=ester ? (lang==='en' ? organyl+' '+ester.en : ester.zh+api.enclose(organyl)+'酯') : organyl;
+  const rank=[...principal.map(x=>x.loc).sort(byLoc),...items.map(x=>x.loc).sort(byLoc),...[...items].sort((a,b)=>api.alpha(a.nm,b.nm)||byLoc(a.loc,b.loc)).map(x=>x.loc),
+    ...isotopeLocants,...(optical ? stereo.map(([loc])=>loc) : [])];
   return {name,rank,zv:new Set(items.flatMap(x=>x.nm.zv||[]))};
 }
 
@@ -189,7 +277,11 @@ export function nameMaterialParent(G,lang,api) {
       nb:a.nb.map(edge=>edge.o===9?{to:edge.to,o:1}:edge)})};
     allowed=parents.filter(t=>t.kind==='mida');
   }
+  const counts=new Map();
+  for (const {el} of G.at) counts.set(el,(counts.get(el)||0)+1);
   for (const t of allowed) {
+    // Thionation can replace a reference oxygen with sulfur in the imide family.
+    if (t.kind!=='thio' && [...t.elementCounts].some(([el,n])=>(counts.get(el)||0)<n)) continue;
     let best=null;
     const complete=match(t,G,map=>{
       let result;

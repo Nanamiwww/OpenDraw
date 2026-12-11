@@ -6,7 +6,8 @@ import { namingInput } from './namer.js';
 import { solventInComponent } from './naming.js';
 import { DECLARATION_FIELDS, declaredScopes, declarationExportReason } from './record-declarations.js';
 import { PT_GEOMETRY_FIELD, COORD_GEOMETRY_FIELD, touchesPtGeometry, geometryExportReason } from './pt-geometry.js';
-import { allStyles, presetById, makeStyle, matchPreset, saveCustomStyle, deleteCustomStyle, STYLE_KEYS, PRESETS } from './styles.js';
+import { allStyles, presetById, makeStyle, matchPreset, saveCustomStyle, deleteCustomStyle, safeFontName, STYLE_KEYS, PRESETS } from './styles.js';
+import { captionFonts } from './caption-editor.js';
 import { Doc, recordName, fieldKey, fieldValue, recordConflicts, mergeRecordData, sourceKey, MAX_FIELDS } from './model.js';
 import { buildScene } from './render.js';
 import { svgDocument, itemsToSvg } from './svgout.js';
@@ -110,8 +111,8 @@ function phrases(list, sep) {
 const DIAG_WORD = { pass: '通过', fail: '未通过', unconfirmed: '未确认', skipped: '未执行', inferred: '推断', info: '参考' };
 const DIAG_RESULT = { pass: '全部通过。', fail: '有未通过的项目。', unconfirmed: '没有失败项，但有项目没能确认或没有执行。', stopped: '诊断被中途停止，结果不完整。' };
 function diagText(st) {
-  const lines = [`OpenDraw Word / PPT 诊断（${st.Started || ''} – ${st.Ended || ''}）`, DIAG_RESULT[st.Result] || st.Result, `报告文件夹：${st.Dir}`, ''];
-  for (const it of st.Items || []) lines.push(`[${DIAG_WORD[it.Status] || it.Status}] ${it.Name}${it.Detail ? '  ' + it.Detail : ''}`);
+  const lines = [`OpenDraw Word / PPT 诊断（${st.Started || ''} – ${st.Ended || ''}）`, DIAG_RESULT[st.Result] || st.Result, ''];
+  for (const it of st.Items || []) lines.push(`[${DIAG_WORD[it.Status] || it.Status}] ${it.Name}`);
   return lines.join('\r\n');
 }
 
@@ -332,7 +333,13 @@ export class UI {
 
   renderEmbedBar() {
     const bar = document.getElementById('embedBar');
-    const em = this.embed;
+    let em = this.embed;
+    if (em?.orphaned) {
+      const visible = em.orphanSession === this.app.recSession && !this.app.filePath && !em.noticeDismissed;
+      if (this.orphanNoticeVisible === visible) return;
+      this.orphanNoticeVisible = visible;
+      if (!visible) em = null;
+    } else this.orphanNoticeVisible = undefined;
     document.getElementById('app').classList.toggle('embedding', !!em);
     bar.hidden = !em;
     bar.innerHTML = '';
@@ -349,7 +356,8 @@ export class UI {
       h('span', { class: 'eb-doc', title: doc }, doc), h('span', { class: 'eb-what' }, ' 中的结构式'), h('span', { class: 'eb-note' }, note));
     bar.classList.toggle('warn', em.orphaned || em.broken);
     if (em.orphaned) {
-      bar.append(h('span', { class: 'eb-text' }, h('span', { class: 'eb-note' }, '连接已断开，无法更新文档。请另存文件。')), b('另存为…', () => app.saveAs(), true));
+      bar.append(h('span', { class: 'eb-text' }, h('span', { class: 'eb-note' }, '连接已断开，无法更新文档。请另存文件。')), b('另存为…', () => app.saveAs(), true),
+        b('关闭提示', () => { em.noticeDismissed = true; this.renderEmbedBar(); }));
       return;
     }
     if (em.broken) {
@@ -746,8 +754,8 @@ export class UI {
       });
     }
     if (st.MachineToo) {
-      body.append(h('p', { class: 'hint' }, '启用、停用对本机所有用户生效。'));
-      notes.push('本程序以完整管理员权限运行，并且开着 UAC：Windows 可能不为这样运行的 Word / PPT 读取当前用户的设置，所以启用、停用同时修改全电脑关联。');
+      body.append(h('p', { class: 'hint' }, `启用会设置当前用户和全电脑关联。${st.MachineSelf ? '停用会清理当前用户的关联，同时移除本版本的全电脑关联。' : '停用只清理当前用户的关联。'}`));
+      notes.push('本程序以完整管理员权限运行，并且开着 UAC。Windows 可能不为这样运行的 Word / PPT 读取当前用户的设置。');
     }
     if (st.OtherUser) body.append(h('p', { class: 'hint warn' }, 'OpenDraw 正以另一个 Windows 账户运行，在这里启用对当前登录的用户无效。请直接双击运行 OpenDraw 再启用。'));
     // a registration for all users (other than the one enabling keeps in step
@@ -878,9 +886,9 @@ export class UI {
         body.replaceChildren(...[
           h('p', {}, '检查用 Ctrl+J 复制的结构式在 Word 和 PowerPoint 里能否粘贴、插入、双击编辑、写回和保存，并核对双击时实际启动的是哪个 OpenDraw。进度会逐项显示，等待较久时显示已用时间。'),
           h('ul', { class: 'hintlist' },
-            h('li', {}, '期间会使用剪贴板，PowerPoint 会短暂打开一个窗口；请不要在 Word / PPT 里双击结构式。'),
+            h('li', {}, '诊断会用测试结构替换当前剪贴板内容。PowerPoint 会短暂打开测试窗口。'),
             h('li', {}, '尚未启用双击编辑，或启用的是另一个版本时，会改为本程序。'),
-            h('li', {}, '某一步 2 分钟没有进展时，会记录并继续。不会强制结束 Word 或 PowerPoint，只操作新建的测试文档。')),
+            h('li', {}, '共享报告只包含检查项目和结果。临时 Office 文档和本机详细日志不随报告导出。')),
           st.Error ? h('p', { class: 'hint warn' }, st.Error) : null,
           st.Notice ? h('p', { class: 'hint warn' }, st.Notice) : null].filter(Boolean));
         setFoot('intro', () => [btn('取消', close), btn('开始诊断', start, true)]);
@@ -1153,14 +1161,14 @@ export class UI {
   nameItems() {
     const app = this.app, none = !this.ed.selectedAtomIds().size;
     return [
-      { label: '生成中文名称', tag: '测试版', disabled: none, run: () => app.generateNames('zh') },
-      { label: '生成英文名称', tag: '测试版', disabled: none, run: () => app.generateNames('en') },
+      { label: '生成中文名称', disabled: none, run: () => app.generateNames('zh') },
+      { label: '生成英文名称', disabled: none, run: () => app.generateNames('en') },
       { label: '查看所选离子的名称…', disabled: none, run: () => app.showSelectedIonName() },
-      { label: '查看糖、氨基酸与短肽专用名…', disabled: none, run: () => app.showBiochemicalName() },
+      { label: '查看糖、氨基酸、短肽与核苷酸专用名…', disabled: none, run: () => app.showBiochemicalName() },
     ];
   }
 
-  showBiochemicalResult(result,title='糖、氨基酸与短肽专用名') {
+  showBiochemicalResult(result,title='糖、氨基酸、短肽与核苷酸专用名') {
     const body = h('div', {}, h('p', {}, result.zh), h('p', { lang: 'en' }, result.en));
     const copy = (label, value) => ({ label, run: async () => {
       try {await backend.copyText(value);} catch(err) {this.toast('复制名称失败：'+(err.message||err),'err');}
@@ -2484,9 +2492,36 @@ export class UI {
       const g = group(host, texts.length > 1 ? `文字（${texts.length} 段）` : mol || parts || arrows.length ? '文字' : '');
       const sz = common(texts, (t) => t.size ?? null);
       const def = common(texts, (t) => doc.styleOf(t).captionSize);
-      const size = stop(h('input', { type: 'number', min: 3, max: 96, step: 0.5, value: sz != null && sz !== MIXED ? sz : '', placeholder: sz === MIXED ? MANY : `样式默认（${def === MIXED ? '各自' : def + ' pt'}）` }));
-      size.addEventListener('change', () => mutate(() => texts.forEach((t) => { t.size = size.value === '' ? null : Math.max(3, +size.value); })));
+      const size = stop(h('input', { type: 'number', min: 2, max: 400, step: 0.5, value: sz != null && sz !== MIXED ? sz : '', placeholder: sz === MIXED ? MANY : `样式默认（${def === MIXED ? '各自' : def + ' pt'}）`, 'aria-label':'段落字号' }));
+      size.addEventListener('change', () => mutate(() => texts.forEach((t) => { t.size = size.value === '' ? null : clamp(+size.value,2,400); })));
       g.append(h('div', { class: 'field' }, h('label', {}, '字号 (pt)'), size));
+      const ff=common(texts,t=>t.font || '');
+      const datalist=h('datalist',{id:'captionFontOptions'},...captionFonts.map(f=>h('option',{value:f})));
+      const font=stop(h('input',{type:'text',list:'captionFontOptions',maxlength:48,value:ff===MIXED?'':ff,placeholder:ff===MIXED?MANY:'跟随文档样式','aria-label':'段落字体'}));
+      font.addEventListener('change',()=>{
+        const value=safeFontName(font.value,'');
+        if (font.value.trim() && !value) { font.value=ff===MIXED?'':ff; return; }
+        mutate(()=>texts.forEach(t=>{if(value) t.font=value; else delete t.font;}));
+      });
+      g.append(h('div',{class:'field'},h('label',{},'字体',mixedTag(ff)),font,datalist));
+      const col=common(texts,t=>t.color||'');
+      const color=h('input',{type:'color','aria-label':'段落颜色',value:typeof col==='string'&&/^#[a-f\d]{6}$/i.test(col)?col:'#222222'});
+      color.addEventListener('change',()=>mutate(()=>texts.forEach(t=>{t.color=color.value;})));
+      const resetColor=h('button',{type:'button',class:'btn small'},'默认');
+      resetColor.addEventListener('click',()=>mutate(()=>texts.forEach(t=>{delete t.color;})));
+      g.append(h('div',{class:'field'},h('label',{},'颜色',mixedTag(col)),h('div',{class:'seg'},color,resetColor)));
+      for (const [key,label,min,max,step,placeholder] of [
+        ['lineHeight','行距（倍）',.5,5,.05,'1.22'],['maxWidth','换行宽度 (pt)',1,10000,.5,'按内容展开'],['rotation','旋转 (°)',-360,360,1,'0'],
+      ]) {
+        const current=common(texts,t=>t[key]??'');
+        const field=stop(h('input',{type:'number',min,max,step,'aria-label':label,value:current===MIXED?'':current,placeholder:current===MIXED?MANY:placeholder}));
+        field.addEventListener('change',()=>mutate(()=>texts.forEach(t=>{
+          const v=clamp(field.valueAsNumber,min,max);
+          if (!field.value||!Number.isFinite(v)||(key==='rotation'&&v%360===0)) delete t[key];
+          else t[key]=key==='rotation'?v%360:v;
+        })));
+        g.append(h('div',{class:'field'},h('label',{},label,mixedTag(current)),field));
+      }
       const fmtSeg = h('div', { class: 'seg' });
       const allBold = texts.every((t) => t.bold), allItalic = texts.every((t) => t.italic);
       const tb = h('button', { type: 'button', class: allBold ? 'on' : '', style: { fontWeight: 700 }, title: '粗体' }, '粗');
@@ -2499,7 +2534,13 @@ export class UI {
         const b = h('button', { type: 'button', class: al === k ? 'on' : '', title: tt }, lb);
         b.addEventListener('click', () => mutate(() => texts.forEach((t) => {
           const gm = this.ed.scene?.textGeom.get(t.id);
-          if (gm) { const w = gm.box.x2 - gm.box.x1; const left = gm.box.x1; t.x = k === 'left' ? left : k === 'center' ? left + w / 2 : left + w; }
+          if (gm) {
+            const fractions = { left: 0, center: 0.5, right: 1 };
+            const width = gm.lines.reduce((n, line) => Math.max(n, line.width), 0);
+            const shift = (fractions[k] - fractions[t.align || 'left']) * width;
+            const angle = (t.rotation || 0) * Math.PI / 180;
+            t.x += shift * Math.cos(angle); t.y += shift * Math.sin(angle);
+          }
           t.align = k;
         })));
         fmtSeg.append(b);
@@ -2510,7 +2551,7 @@ export class UI {
       chem.indeterminate = !chem.checked && texts.some((t) => t.chem !== false);
       chem.addEventListener('change', () => mutate(() => texts.forEach((t) => { t.chem = chem.checked; })));
       g.append(h('label', { class: 'check', title: '字母后的数字自动写成下标' }, chem, '化学式格式'));
-      if (texts.length === 1 && texts[0].gen) g.append(h('p', { class: 'note', title: '规则依据：IUPAC 2013 推荐（Blue Book 在线第 3 版）、中国化学会《有机化合物命名原则 2017》；修订记录见随附的命名说明' }, `由“生成${texts[0].gen.lang === 'zh' ? '中文' : '英文'}名称”生成（测试版${texts[0].gen.eng ? `，${texts[0].gen.eng}` : ''}${texts[0].gen.ver ? `，规则修订 ${texts[0].gen.ver}` : ''}）。结构改动后会标为过期；手动修改文字后即为普通文字。`));
+      if (texts.length === 1 && texts[0].gen) g.append(h('p', { class: 'note', title: '规则依据：IUPAC 2013 推荐（Blue Book 在线第 3 版）、中国化学会《有机化合物命名原则 2017》；修订记录见随附的命名说明' }, `由“生成${texts[0].gen.lang === 'zh' ? '中文' : '英文'}名称”生成${texts[0].gen.ver ? `（规则 ${texts[0].gen.ver}）` : ''}。结构改动后会标为过期；手动修改文字后即为普通文字。`));
     }
     if (arrows.length) {
       const g = group(host, arrows.length > 1 ? `箭头（${arrows.length} 个）` : mol || parts || texts.length ? '箭头' : '');
@@ -2526,11 +2567,17 @@ export class UI {
         // one undo step per drag, or per run of arrow-key presses (closed when the
         // slider loses focus); the step opens only once the value really changes
         let open = false, viaKeys = false;
-        const done = () => { if (open) { open = false; app.history.commit(); } };
-        cv.addEventListener('keydown', () => { viaKeys = true; });
+        const history = app.history;
+        const done = () => { if (open) { open = false; history.commit(); } };
+        cv._flush = done;
+        cv.addEventListener('keydown', (e) => {
+          viaKeys = true;
+          if ((e.ctrlKey || e.metaKey) && !e.altKey && ['z', 'y'].includes(e.key.toLowerCase())) done();
+        });
         cv.addEventListener('pointerdown', () => { viaKeys = false; });
         cv.addEventListener('input', () => {
-          if (!open) { app.history.begin(); open = true; }
+          if (document.activeElement !== cv) cv.focus({ preventScroll: true });
+          if (!open) { history.begin(); open = true; }
           arrows.forEach((r) => { r.curv = +cv.value; }); doc.touch(); ed.requestRender();
         });
         cv.addEventListener('change', () => { if (!viaKeys) done(); });
@@ -2540,6 +2587,19 @@ export class UI {
         const flip = h('button', { class: 'btn small', type: 'button' }, '反转弯曲方向');
         flip.addEventListener('click', () => mutate(() => arrows.forEach((r) => { r.curv = -(r.curv || 0); })));
         g.append(h('div', { class: 'field' }, h('label', {}, ''), flip));
+      }
+      if (arrows.length===1 && !['curve','fishhook'].includes(one.kind)) {
+        const buttons=h('div',{class:'field'},h('label',{},'反应条件'));
+        for(const [side,label] of [['above','上方条件'],['below','下方条件']]){
+          const button=h('button',{class:'btn small',type:'button'},label);
+          button.addEventListener('click',()=>{
+            let text;
+            app.history.run(()=>{text=doc.addText(0,0,'反应条件',{align:'center',lineHeight:1.32,arrowAnchor:{id:one.id,side}});});
+            ed.requestRender(); ed.editText(text.id);
+          });
+          buttons.append(button);
+        }
+        g.append(buttons);
       }
       const rev = h('button', { class: 'btn small', type: 'button' }, '调转方向');
       rev.addEventListener('click', () => mutate(() => arrows.forEach((r) => { [r.x1, r.x2] = [r.x2, r.x1]; [r.y1, r.y2] = [r.y2, r.y1]; r.curv = -(r.curv || 0); })));
@@ -2989,8 +3049,10 @@ export class UI {
     }
     const smiles = [];
     let key = null, inchi = null, desc = null;
+    const idWarnings = new Set();
     for (const f of sum.frags) {
       const id = identifiers(doc, f, { lite: nf > 1 });
+      if (id?.reason || id?.inchiReason) idWarnings.add(id.reason || id.inchiReason);
       if (id?.smiles) smiles.push(id.smiles);
       if (nf === 1 && id) { key = id.key; inchi = id.inchi; desc = id.desc; }
     }
@@ -3004,6 +3066,7 @@ export class UI {
     s += line('InChIKey', key);
     s += line('InChI', inchi, true);
     s += '</dl>';
+    for (const reason of idWarnings) s += `<p class="note">${escapeHtml(reason)}</p>`;
     if (smiles.length !== nf) s += '<p class="note">无法生成保留全部结构及其立体信息的 SMILES。</p>';
     if (nf > 1) s += '<p class="note">InChI 和性质估算：选中其中一个结构查看</p>';
     // stereo groups an import could not keep: these identifiers take the
@@ -3049,7 +3112,7 @@ export class UI {
     let rejected = false, large = false;
     for (const f of frags) {
       const id = identifiers(doc, f, { lite: true });
-      if (id && id.rdkit && !id.rdkitOk) { rejected = true; large = !!id.large; break; }
+      if (id?.rdkit && !id.rdkitOk && !id.declared && !id.squarePlanar && !id.reason) { rejected = true; large = !!id.large; break; }
     }
     if (this.app._naming || this.doc !== doc || doc.version !== version || seq !== this.rdSeq || !slot.isConnected) return;
     this._rdLast = { key: slot.dataset.key, rejected, large };
@@ -3284,6 +3347,12 @@ export class UI {
   // ---------------------------------------------------------------- templates popover
   tplThumb(tpl) {
     if (tpl._thumb) return tpl._thumb;
+    try { tpl._thumb = this.renderTplThumb(tpl); }
+    catch { return ''; } // Keep the other templates usable if one preview cannot be drawn.
+    return tpl._thumb;
+  }
+
+  renderTplThumb(tpl) {
     const d = new Doc();
     const bl = 14.4;
     const ids = tpl.atoms.map((a) => {
@@ -3295,8 +3364,9 @@ export class UI {
     });
     for (const b of tpl.bonds) { const bd = d.addBond(ids[b.a], ids[b.b], { order: b.order, stereo: b.stereo || '' }); if (bd && b.dbl) bd.dbl = b.dbl; }
     const sc = buildScene(d);
-    tpl._thumb = svgDocument(sc.items, sc.bbox, { margin: 1.5 }).replace(/<\?xml[^>]*>\s*/, '').replace(/width="[^"]*" height="[^"]*"/, 'width="88" height="62" preserveAspectRatio="xMidYMid meet"');
-    return tpl._thumb;
+    const bounds = sc.bbox || d.atomBox();
+    if (!bounds) return '';
+    return svgDocument(sc.items, bounds, { margin: 1.5 }).replace(/<\?xml[^>]*>\s*/, '').replace(/width="[^"]*" height="[^"]*"/, 'width="88" height="62" preserveAspectRatio="xMidYMid meet"');
   }
 
   // every template with a stable key: built-in ("b:" + name) and saved ("u:" + id)
@@ -3545,6 +3615,10 @@ export class UI {
       items.push({ label: '双键', run: () => mut(() => { b.order = 2; b.stereo = ''; }) });
       items.push({ label: '交叉双键（顺反未定）', run: () => mut(() => { b.order = 2; b.stereo = 'either'; b.dbl = 'auto'; }) });
       items.push({ label: '三键', run: () => mut(() => { b.order = 3; b.stereo = ''; }) });
+      items.push({ label: b.order === 9 ? '翻转配位键方向' : '配位键', run: () => mut(() => {
+        if (b.order === 9) [b.a,b.b] = [b.b,b.a];
+        b.order = 9; b.stereo = ''; b.dbl = 'auto';
+      }) });
       const st = ([k, lab]) => ({ label: lab, run: () => mut(() => { b.order = 1; b.stereo = k; }) });
       items.push({ label: '立体键与线型', sub: [...[['wedge', '实楔键'], ['hashw', '虚楔键'], ['hash', '虚键（平行）'], ['wavy', '波浪键（构型不定）']].map(st), '-', ...[['bold', '粗键'], ['dash', '虚线键']].map(st)] });
       if (b.order === 2 && b.stereo !== 'either') items.push({ label: '双键位置', sub: [['auto', '自动'], ['center', '居中'], ['left', '左'], ['right', '右']].map(([k, lab]) => ({ label: lab, run: () => mut(() => { b.dbl = k; }) })) });
@@ -3616,7 +3690,7 @@ export class UI {
       if (b.title) el.title = b.title;
       el.addEventListener('click', async () => {
         const owner = this.modal;
-        if (owner?.back !== back || owner.busy) return;
+        if (owner?.back !== back || (owner.busy && !(opts.cancelWhileBusy && b.cancel))) return;
         owner.busy = true;
         try { if (b.run) { const keep = await b.run(); if (keep === false) return; } }
         catch (e) {
@@ -3644,7 +3718,8 @@ export class UI {
       e.stopPropagation();
       (dlg.querySelector('input:not([disabled]), textarea:not([disabled]), select:not([disabled]), .dfoot button:not([disabled])') || dlg).focus({ preventScroll: true });
     };
-    this.modal = { back, dlg, resolve: resolveFn, cancelValue: opts.cancelValue, opener, blocked, focusInside };
+    this.modal = { back, dlg, resolve: resolveFn, cancelValue: opts.cancelValue, opener, blocked, focusInside,
+      cancelWhileBusy: opts.cancelWhileBusy, onClose: opts.onClose };
     document.addEventListener('focusin', focusInside, true);
     this.pauseToasts(true);
     const first = dlg.querySelector('input, textarea, select');
@@ -3678,7 +3753,7 @@ export class UI {
       if (e.key === 'Escape') {
         e.preventDefault();
         const m = this.modal;
-        if (!m.busy) { this.closeModal(); m.resolve(m.cancelValue); }
+        if (!m.busy || m.cancelWhileBusy) { this.closeModal(); m.resolve(m.cancelValue); }
         return true;
       }
       // Tab and Shift+Tab go round the dialog's own controls
@@ -3877,11 +3952,12 @@ export class UI {
   }
 
   showNameLookup() {
+    const controller = new AbortController();
     const inp = h('input', { type: 'text', placeholder: '例如 caffeine、ibuprofen、50-78-2（英文名称或 CAS 号）', spellcheck: 'false' });
     const err = h('div', { class: 'err' });
     const body = h('div', {}, inp, h('p', { class: 'hint' }, '通过 PubChem 在线查询（需要联网）。中文名称请改用英文名或 CAS 号。'), err);
     this.openModal('按名称查找结构', body, [
-      { label: '取消' },
+      { label: '取消', cancel: true },
       { label: '查找并插入', primary: true, run: async () => {
         const name = inp.value.trim();
         if (!name) { err.textContent = '请输入名称'; return false; }
@@ -3893,7 +3969,7 @@ export class UI {
         const seq = (this._nameSeq = (this._nameSeq || 0) + 1);
         const current = () => this.modal === m && this.app.doc === doc0 && this.app.docEpoch === epoch && this._nameSeq === seq;
         try {
-          const r = await this.app.lookupName(name);
+          const r = await this.app.lookupName(name, controller.signal);
           if (!current()) return false;
           if (this.editLocked) { err.textContent = '窗口正在关闭，没有插入。'; return false; }
           const app = this.app;
@@ -3914,7 +3990,7 @@ export class UI {
           return false;
         }
       } },
-    ]);
+    ], { cancelWhileBusy:true, onClose:() => controller.abort() });
   }
 
   // Records about to be merged differ in name or field values (or would end up
@@ -4299,7 +4375,7 @@ export class UI {
       ['滚轮 / Shift+滚轮', '上下 / 左右平移'],
       ['空格 + 拖动，或中键拖动', '平移画布'],
       ['Ctrl+0 / Ctrl+1', '适合窗口 / 实际大小'],
-      ['命名（测试版）', ''],
+      ['结构命名', ''],
       ['结构 → 生成中文 / 英文名称', '选中结构后选择，系统名作为文字加在结构下方；也在右键菜单中。支持由 C、H、N、O、S、P、B、Si、卤素组成的链、碳环、杂环、部分氢化的环、多个分立的环、环集合、稠环（含模板以外按稠合命名法生成的稠环与迫位稠环、甾体母体）、螺环与多螺环、桥环、大环；常见官能团（羧酸及其衍生物、腈、醛、酮、醇、酚、胺、醚、卤代、硝基、亚胺、肟、脲、胍、含硫基团等），肼、腙、偶氮、羟胺、过氧化物、二硫化物，膦、膦氧化物、磷酸/膦酸及其酯、硼酸及其酯、硅烷与硅氧烷；氘、¹³C、¹⁵N、¹⁸O 等同位素标记；羧酸根、铵盐、杂芳环正离子、两性离子和组分明确的盐（作为一条记录的多个组分一起命名）。超出范围的结构不加名称并说明原因。结构改动后名称标为过期'],
       ['数据', ''],
       ['分子信息与分组', '归组让多个结构共用记录名和数据字段；拆分时各保留一份。清空名称和数据只清除这些记录信息，保留结构和画布上的系统命名文字'],
@@ -4318,7 +4394,7 @@ export class UI {
     const info = await backend.appInfo();
     const body = h('div', {},
       h('p', {}, 'OpenDraw — 化学结构式编辑器'),
-      h('p', { class: 'hint' }, `版本 ${info?.Version || '1.0.41'}${RDK.rdkitVersion() ? `　·　RDKit ${RDK.rdkitVersion()}` : ''}${info?.WebView ? `　·　WebView2 ${info.WebView}` : ''}`),
+      h('p', { class: 'hint' }, `版本 ${info?.Version || '1.0.42'}${RDK.rdkitVersion() ? `　·　RDKit ${RDK.rdkitVersion()}` : ''}${info?.WebView ? `　·　WebView2 ${info.WebView}` : ''}`),
       h('p', { class: 'hint' }, '期刊样式参数来自 ACS、RSC、Wiley、Nature、Thieme 公开的作者指南。化学计算（规范 SMILES、InChI、立体标记、结构整理）由 RDKit 提供。'));
     this.openModal('关于', body, [{ label: '第三方许可', run: () => { this.showLicenses(); return false; } }, { label: '关闭', primary: true }]);
   }
@@ -4350,7 +4426,10 @@ export class UI {
     // Both sides remain symmetric about the full canvas centre. On narrow
     // windows the actions wrap vertically, keeping every click target clear.
     const guideWidth = shown && panel?.width ? Math.min(width - 24, 2 * (panel.left - r.left - width / 2 - 12)) : width - 24;
-    wrap.style.setProperty('--canvas-empty-w', `${Math.max(1, guideWidth)}px`);
+    const freeWidth = panel && shown ? Math.max(1, Math.min(width, panel.left - r.left)) : width;
+    const shiftGuide = guideWidth < 160 && freeWidth > guideWidth;
+    wrap.style.setProperty('--empty-cx', `${shiftGuide ? freeWidth / 2 : width / 2}px`);
+    wrap.style.setProperty('--canvas-empty-w', `${Math.max(1, shiftGuide ? freeWidth - 24 : guideWidth)}px`);
     box.style.setProperty('--toast-cx', `${Math.round(r.left + width / 2)}px`);
     box.style.setProperty('--toast-maxw', `${Math.max(1, Math.floor(width - 24))}px`);
     box.style.setProperty('--toast-maxh', `${Math.max(64, Math.floor(r.height - 24))}px`);

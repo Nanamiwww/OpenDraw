@@ -4,7 +4,11 @@
 
 import { charAdvances } from './textmetrics.js';
 
+import { documentFontFace } from './styles.js';
+
 const TW = 20; // twips per pt
+const superGlyphs = new Map([...'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾'].map((s, i) => [s.charCodeAt(0), '0123456789+-=()'.charCodeAt(i)]));
+const scriptPosition = code => code >= 0x2080 && code <= 0x2089 ? 1 : superGlyphs.has(code) ? -1 : 0;
 
 class Buf {
   constructor() { this.chunks = []; this.len = 0; }
@@ -98,8 +102,8 @@ export function itemsToEmf(items, bbox, opts = {}) {
     if (curBrush !== h) { select(h); curBrush = h; }
   };
 
-  const font = (family, size, bold, italic) => {
-    const key = `${family}|${size.toFixed(3)}|${bold ? 1 : 0}|${italic ? 1 : 0}`;
+  const font = (family, size, bold, italic, angle) => {
+    const key = `${family}|${size.toFixed(3)}|${bold ? 1 : 0}|${italic ? 1 : 0}|${angle}`;
     let h = fonts.get(key);
     if (!h) {
       h = nextHandle++;
@@ -109,8 +113,8 @@ export function itemsToEmf(items, bbox, opts = {}) {
       const o = 12;
       r.dv.setInt32(o, -Math.round(size * TW), true); // lfHeight (em height)
       r.dv.setInt32(o + 4, 0, true);
-      r.dv.setInt32(o + 8, 0, true);
-      r.dv.setInt32(o + 12, 0, true);
+      r.dv.setInt32(o + 8, -angle, true); // GDI escapement is counterclockwise, in tenths of degrees
+      r.dv.setInt32(o + 12, -angle, true);
       r.dv.setInt32(o + 16, bold ? 700 : 400, true);
       r.u8[o + 20] = italic ? 1 : 0;
       r.u8[o + 21] = 0;
@@ -177,7 +181,11 @@ export function itemsToEmf(items, bbox, opts = {}) {
       // measures Unicode code points. Retain both units of a surrogate pair
       // and put its full advance on the first, zero on the second. The total
       // advance and every following character's origin remain unchanged.
-      const u16 = [];
+      const u16 = [], families = [];
+      const angle = Number.isFinite(it.rotation) ? Math.round((it.rotation % 360) * 10) : 0;
+      const rad = angle * Math.PI / 1800, cos = Math.cos(rad), sin = Math.sin(rad);
+      const cx = X(it.originX ?? it.x), cy = Y(it.originY ?? it.y);
+      const turn = (x, y) => angle ? [Math.round(cx + (x-cx)*cos - (y-cy)*sin), Math.round(cy + (x-cx)*sin + (y-cy)*cos)] : [x,y];
       const adv = charAdvances(s, it.size, { family: it.font, bold: it.bold, italic: it.italic });
       // dx in twips with error diffusion
       const dx = [];
@@ -185,37 +193,38 @@ export function itemsToEmf(items, bbox, opts = {}) {
       for (let j = 0; j < chars.length; j++) {
         acc += adv[j] * TW;
         const step = Math.round(acc) - accR; accR += step;
+        const family = documentFontFace(it.font || 'Arial', chars[j]);
         for (let unit = 0; unit < chars[j].length; unit++) {
           u16.push(chars[j].charCodeAt(unit));
+          families.push(family);
           dx.push(unit === 0 ? step : 0);
         }
       }
-      // GDI does not reliably font-fallback U+2080..2089 in a Latin run
-      // (Arial can draw a missing-glyph box). Use the existing chemical
-      // subscript convention from render.js: 0.72 em, baseline +0.24 em.
+      // Some GDI font runs lack chemical subscript/superscript glyphs.
+      // Draw the ordinary glyph with the same script metrics as render.js.
       // Keep each ORIGINAL Unicode character's integer origin and advance;
       // this changes neither caption width nor the following characters.
       // Restrict the conversion to the preview's finite font families.
-      const finiteFont = /^(Arial|Helvetica|Times New Roman|Microsoft YaHei|微软雅黑|SimSun|宋体)$/i.test(it.font || 'Arial');
+      const finiteFont = it.script !== 'sub' && it.script !== 'sup' && /^(Arial|Helvetica|Times New Roman|Microsoft YaHei|微软雅黑|SimSun|宋体)$/i.test(it.font || 'Arial');
       let start = 0, x = X(it.x);
       while (start < u16.length) {
-        const sub = finiteFont && u16[start] >= 0x2080 && u16[start] <= 0x2089;
+        const pos = finiteFont ? scriptPosition(u16[start]) : 0;
         let end = start + 1;
-        while (end < u16.length && (finiteFont && u16[end] >= 0x2080 && u16[end] <= 0x2089) === sub) end++;
-        const codes = u16.slice(start, end).map(c => sub ? c - 0x2080 + 0x30 : c);
+        while (end < u16.length && families[end] === families[start] && (!finiteFont || scriptPosition(u16[end]) === pos)) end++;
+        const codes = u16.slice(start, end).map(c => pos > 0 ? c - 0x2080 + 0x30 : pos < 0 ? superGlyphs.get(c) : c);
         const advances = dx.slice(start, end);
-        const size = it.size * (sub ? 0.72 : 1);
-        const y = Y(it.y) + (sub ? Math.round(it.size * TW * 0.24) : 0);
-        font(it.font || 'Arial', size, it.bold, it.italic);
+        const size = it.size * (pos ? 0.72 : 1);
+        const y = Y(it.y) + Math.round(it.size * TW * (pos > 0 ? 0.24 : pos < 0 ? -0.42 : 0));
+        font(families[start], size, it.bold, it.italic, angle);
         textColor(it.c || '#000000');
-        emitText(codes, advances, x, y, size);
+        emitText(codes, advances, x, y, size, turn);
         x += advances.reduce((p, q) => p + q, 0);
         start = end;
       }
     }
   }
 
-  function emitText(u16, dx, x, y, textSize) {
+  function emitText(u16, dx, x, y, textSize, turn) {
       const n = u16.length;
       const strBytes = u16.length * 2;
       const strPad = (strBytes + 3) & ~3;
@@ -225,7 +234,10 @@ export function itemsToEmf(items, bbox, opts = {}) {
       const r = rec(84, size);
       const tw = dx.reduce((p, q) => p + q, 0);
       const asc = Math.round(textSize * TW * 0.95), desc = Math.round(textSize * TW * 0.25);
-      r.dv.setInt32(8, x, true); r.dv.setInt32(12, y - asc, true); r.dv.setInt32(16, x + tw, true); r.dv.setInt32(20, y + desc, true);
+      const corners = [turn(x,y-asc), turn(x+tw,y-asc), turn(x+tw,y+desc), turn(x,y+desc)].flat();
+      const bounds = boundsOf(corners);
+      bounds.forEach((v,i) => r.dv.setInt32(8+4*i, v, true));
+      [x,y] = turn(x,y);
       r.dv.setUint32(24, 1, true); // GM_COMPATIBLE
       r.dv.setFloat32(28, 0, true);
       r.dv.setFloat32(32, 0, true);

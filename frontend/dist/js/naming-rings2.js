@@ -41,11 +41,11 @@ function extended(sys, ctx) {
   // (a spiro atom joins the blocks: polyspiro of monocycles, P-24.2.2)
   const spiroAtoms = atoms.filter((a) => rnb.get(a).length === 4 && isSpiro(a, rnb));
   if (spiroAtoms.length) {
-    if (spiroAtoms.some((a) => el(a) !== 'C')) return { refuse: '螺原子是杂原子，本阶段暂不支持' };
+    if (spiroAtoms.some((a) => el(a) !== 'C')) return { refuse: '螺原子是杂原子，当前命名规则暂不支持' };
     const composite = compositeSpiro(sys, ctx, describeRing2);
     if (composite) return composite;
     const r = polySpiro(atoms, rnb, el);
-    if (!r) return { refuse: '螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），本阶段暂不支持' };
+    if (!r) return { refuse: '螺环的组分是稠环或桥环（如 spiro[环己烷-1,1′-茚]），当前命名规则暂不支持' };
     if (r.refuse) return r;
     return { ...rs, kind: 'spiro', style: 'ene', repl: hetero, spiro: r.spiro, stem: r.stem, numberings: r.numberings, zv: true };
   }
@@ -70,8 +70,8 @@ function extended(sys, ctx) {
     // (a bridged system with isolated double bonds keeps its von Baeyer name
     // with ene endings – tricyclo[5.2.1.0²,⁶]deca-3,8-diene; one with a
     // benzene ring is a bridged fused system, P-25.4 – not here)
-    if (V.fusedPair && !allSingle && hasBenzene(atoms, rnb, ordR)) return { refuse: '含苯环的桥连稠环（如三蝶烯、吗啡烷骨架，需桥连稠环命名法），本阶段暂不支持' };
-    if (atoms.some((a) => rnb.get(a).some((b) => ordR(a, b) === 3))) return { refuse: '环内含叁键，本阶段暂不支持' };
+    if (V.fusedPair && !allSingle && hasBenzene(atoms, rnb, ordR)) return { refuse: '含苯环的桥连稠环（如三蝶烯、吗啡烷骨架，需桥连稠环命名法），当前命名规则暂不支持' };
+    if (atoms.some((a) => rnb.get(a).some((b) => ordR(a, b) === 3))) return { refuse: '环内含叁键，当前命名规则暂不支持' };
     const retainedStem = V.retained?.en === 'cubane' && allSingle ? { en: 'cub', zh: '立方' } : null;
     return { ...rs, kind: 'vb', style: 'ene', repl: hetero, stem: V.stem, numberings: V.numberings, zv: true, retainedStem };
   }

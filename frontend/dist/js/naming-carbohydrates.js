@@ -1,6 +1,6 @@
 // Sugar-unit templates use Fischer stereochemistry. Every change is checked
 // against the entire isolated isomeric molecule, including each ring centre.
-import { rdkit } from './rdkit.js';
+import { rdkit, canonicalSmiles, withMol } from './rdkit.js';
 
 const parents = [
   ['gluc','葡萄糖','RLRR'], ['galact','半乳糖','RLLR'], ['mann','甘露糖','LLRR'],
@@ -12,12 +12,6 @@ const modifications = {
   methoxy:['OC','O-methyl','O-甲基'], phosphate:['OP(=O)(O)O','phosphate','磷酸酯'],
   deoxy:['','deoxy','脱氧'],
 };
-function canonical(s) {
-  const mol = rdkit().get_mol(s);
-  if (!mol) return null;
-  try { return mol.get_smiles(); } finally { mol.delete(); }
-}
-
 function template(parent, series, ring, anomer, alkyl, type = '', pos = 0) {
   const [stem, chinese, fischer, carbonyl=1] = parent;
   const first = carbonyl+1, end = fischer.length+first;
@@ -90,8 +84,9 @@ function library(type, ring, nCarbon) {
       for(const alkyl of (!type && ring ? [0,1,2] : [0])) for(const pos of positions) {
         if(!anomer && alkyl) continue;
         const entry=template(parent,series,ring,anomer,alkyl,type,pos);
-        const s=canonical(entry.smiles);
-        if(s && !map.has(s)) map.set(s,entry);
+        const s=canonicalSmiles(entry.smiles);
+        if (!s) return null; // retry this library after RDKit recovers
+        if (!map.has(s)) map.set(s,entry);
       }
   }
   libraries.set(key,map);
@@ -125,7 +120,7 @@ function classifyUnit(g, adj, ring, carbons, mol) {
   const anomeric=adj[ringO].filter(i=>adj[i].some(o=>o!==ringO&&z(g.atoms[o])===8));
   if(anomeric.length!==1) return null;
   const s=mol.get_smiles(),n=carbons.size;
-  const entry=library('',ring.length,n).get(s);
+  const entry=library('',ring.length,n)?.get(s);
   if(!entry) return null;
   const anom=anomeric[0];
   let a=anom;
@@ -217,9 +212,7 @@ export function extendedSugar(input,target) {
   if(!input.atoms.every(a=>['C','O','N','P','H'].includes(a.el)&&!a.charge)) return null;
   const nC=input.atoms.filter(a=>a.el==='C').length, nO=input.atoms.filter(a=>a.el==='O').length;
   if(nC<5||nC>20||nO<4) return null;
-  const mol=rdkit().get_mol(target);
-  if(!mol) return null;
-  try {
+  return withMol(target,mol=>{
     const {g,adj,rings}=topology(mol);
     if(rings.length>=2) return glycans(g,adj,rings);
     const ring=rings[0]?.length||0;
@@ -229,9 +222,9 @@ export function extendedSugar(input,target) {
     for(const type of types) {
       const n=nC-(type==='methoxy'?1:type==='acetamido'?2:0);
       if(n<5||n>6) continue;
-      const e=library(type,ring,n).get(target);
+      const e=library(type,ring,n)?.get(target);
       if(e) return {en:e.en,zh:e.zh};
     }
     return null;
-  } finally {mol.delete();}
+  });
 }

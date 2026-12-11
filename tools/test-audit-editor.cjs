@@ -453,6 +453,129 @@ async function verify() {
       },stage);
       assert.deepEqual(result,{kept:true,quit:false,locked:false},stage);
     }
+    await page.reload();
+    await page.waitForFunction(() => window.__app?.tabs?.items);
+    const editing = await page.evaluate(async () => {
+      const app = window.__app, ui = app.ui;
+      const {Doc} = await import('./js/model.js');
+      const {makeSvg, makeCdxml} = await import('./js/exporter.js');
+      ui.closeModal();
+      const doc = new Doc();
+      const atom = doc.addAtom(0,0,{el:'O'});
+      const arrow = doc.addArrow(10,0,30,0,{kind:'curved', curv:0.25});
+      const owner = app.tabs.create({doc:Doc.fromJSON(doc.toJSON()),name:'editor'},true);
+      const h = owner.history, first = h.snapshot();
+      let caught = false;
+      try { h.run(() => { app.doc.atoms.get(atom.id).el = 'N'; throw Error('before touch'); }); }
+      catch { caught = true; }
+      const undoClean = caught && h.snapshot() === first && !h.pending && !h.canUndo() && !owner.dirty;
+      h.begin();
+      app.doc.addAtom(20,20,{el:'F'});
+      const outer = h.snapshot();
+      try { h.run(() => { app.doc.addAtom(30,20,{el:'Cl'}); throw Error('partial edit'); }); } catch {}
+      const outerSurvived = !!h.pending && h.snapshot() === outer && !h.canUndo() && h.commit();
+      h.undo();
+      const nestedUndone = h.snapshot() === first && !owner.dirty;
+      const originalInsert = app.insertChemText;
+      app.insertChemText = () => { app.doc.addAtom(40,20,{el:'N'}); throw Error('partial import'); };
+      try { app.importFileData({Name:'test.mol',Text:'test'}); }
+      finally { app.insertChemText = originalInsert; }
+      const importClean = h.snapshot() === first && !h.pending && !h.canUndo() && h.canRedo() && !owner.dirty;
+      app.editor.sel.arrows.add(arrow.id);
+      ui.renderProps();
+      const slider = ui.pProps.querySelector('input[type=range]');
+      slider.focus();
+      slider.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+      slider.value = 0.6;
+      slider.dispatchEvent(new Event('input',{bubbles:true}));
+      ui.renderProps();
+      const committed = !h.pending && h.canUndo();
+      h.undo();
+      const originalCurve = app.doc.arrows.get(arrow.id).curv;
+      app.editor.sel.arrows.add(arrow.id);
+      ui.renderProps();
+      const nextSlider = ui.pProps.querySelector('input[type=range]');
+      nextSlider.value = 0.7;
+      nextSlider.dispatchEvent(new Event('input',{bubbles:true}));
+      nextSlider.dispatchEvent(new KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true}));
+      const shortcutCurve = app.doc.arrows.get(arrow.id).curv;
+      const broken = ui.tplThumb({atoms:[null],bonds:[]});
+      const coincident = ui.tplThumb({atoms:[{x:0,y:0,el:'C'},{x:0,y:0,el:'C'}],bonds:[{a:0,b:1,order:1}]});
+      const regular = ui.tplThumb({atoms:[{x:0,y:0,el:'N'}],bonds:[]});
+      const drawing = new Doc();
+      const literal = 'A\0\u0005<&>𠮷\ud800B';
+      drawing.addText(0,0,literal,{chem:false});
+      const parse = s => new DOMParser().parseFromString(s,'application/xml');
+      const xmlOutputs = [makeSvg(drawing), makeCdxml(drawing)].map(parse);
+      const xml = xmlOutputs.every(out => !out.querySelector('parsererror') && out.documentElement.textContent.includes('A��<&>𠮷�B'));
+      return {undoClean,outerSurvived,nestedUndone,importClean,committed,originalCurve,shortcutCurve,
+        thumbs:broken === '' && coincident.includes('<svg') && regular.includes('<svg'), xml, textKept:[...drawing.texts.values()][0].text === literal};
+    });
+    assert.deepEqual(editing,{undoClean:true,outerSurvived:true,nestedUndone:true,importClean:true,committed:true,
+      originalCurve:0.25,shortcutCurve:0.25,thumbs:true,xml:true,textKept:true});
+    await page.reload();
+    await page.waitForFunction(() => window.__app?.tabs?.items);
+    const recovery = await page.evaluate(async () => {
+      const app = window.__app;
+      const {Doc} = await import('./js/model.js');
+      const doc = new Doc(); doc.addAtom(0,0,{el:'O'});
+      app.ui.closeModal();
+      const owner = app.tabs.create({doc,path:'original.chemdoc',name:'original'},true);
+      app.history.run(()=>app.doc.addAtom(20,0,{el:'N'}));
+      const requests = [];
+      window.go = {main:{App:{SaveDocument:async req => {
+        requests.push(req);
+        if (requests.length === 1) throw Error('磁盘上的文档已修改或删除。');
+        return {Path:req.DefaultName,Revision:'copy'};
+      }}}};
+      let action;
+      app.ui.toast = (_message,_style,act) => { if (act?.label === '另存为副本') action = act; };
+      const refused = await app.save();
+      const originalKept = owner.filePath === 'original.chemdoc' && owner.dirty;
+      app.tabs.create({doc:new Doc(),name:'other'});
+      action.run();
+      await app.fileSaveQueue;
+      await new Promise(resolve => setTimeout(resolve,0));
+      return {refused,originalKept,suggested:requests[1].DefaultName,copyPath:owner.filePath,atoms:JSON.parse(requests[1].Data).atoms.length};
+    });
+    assert.deepEqual(recovery,{refused:false,originalKept:true,suggested:'original-副本.chemdoc',copyPath:'original-副本.chemdoc',atoms:2});
+    await page.reload();
+    await page.waitForFunction(() => window.__app?.tabs?.items);
+    const orphan = await page.evaluate(async () => {
+      const app = window.__app;
+      const {Doc} = await import('./js/model.js');
+      const {backend} = await import('./js/backend.js');
+      app.ui.closeModal();
+      const doc = new Doc(); doc.addAtom(0,0,{el:'O'});
+      const owner = app.tabs.create({doc,name:'embedded drawing'},true);
+      const em = app.embed = {hostApp:'Word',hostDoc:'original.docx',session:'test-session'};
+      app.embedSyncSoon = { cancel(){} };
+      const label = doc.addText(0,30,'old label');
+      label.gen = {atoms:[999],src:{key:'removed'},lang:'en',ver:19};
+      app.ui.setEmbedded(em);
+      const notices = [];
+      app.ui.toast = msg => notices.push(msg);
+      app.ui.askStaleOnClose = async () => { em.hostDoc='renamed.docx'; return 'close'; };
+      const refused = !await app.confirmEmbeddedNames(em,true);
+      const explained = notices.some(s=>s.includes('重新') || s.includes('重试'));
+      const bar = document.getElementById('embedBar');
+      let finishState;
+      backend.embedState = () => new Promise(resolve=>{ finishState = resolve; });
+      const delayed = app.refreshEmbed();
+      app.onOrphaned();
+      const first = !bar.hidden && bar.textContent.includes('连接已断开');
+      app.tabs.create({doc:new Doc(),name:'other'});
+      const hidden = bar.hidden;
+      finishState({Session:em.session,Ended:'saved'});
+      await delayed;
+      const otherSafe = !em.ended && !app.ui.editLocked;
+      app.tabs.activate(owner);
+      const restored = !bar.hidden;
+      window.go = {main:{App:{SaveDocument:async req=>({Path:req.DefaultName,Revision:'saved'})}}};
+      const saved = await app.saveAs();
+      return {refused,explained,first,hidden,otherSafe,restored,saved,closed:bar.hidden};
+    });
+    assert.deepEqual(orphan,{refused:true,explained:true,first:true,hidden:true,otherSafe:true,restored:true,saved:true,closed:true});
     assert.deepEqual(errors,[]);
     console.log('PASS editor: stereo source and import display, mirror, literal text, touch history, double click, SMILES entry, abbreviation/record SDF, async dialog, queued saves, undo recovery and close');
   } finally { await browser.close(); }

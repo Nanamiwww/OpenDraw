@@ -28,7 +28,8 @@ package main
 
 import (
 	"archive/zip"
-	"bytes"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -36,7 +37,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"sync"
 	"syscall"
 	"time"
 	"unsafe"
@@ -95,13 +95,41 @@ func testModePath() string {
 	return filepath.Join(base, "StructureStudio", "ole-test.json")
 }
 
-func oleTestModeActive() bool {
+type oleTestSession struct {
+	Until int64
+	Token string
+}
+
+func currentTestToken() string {
 	b, err := os.ReadFile(testModePath())
-	if err != nil {
+	var m oleTestSession
+	if err != nil || json.Unmarshal(b, &m) != nil || len(m.Token) != 32 || time.Now().Unix() >= m.Until {
+		return ""
+	}
+	if _, err := hex.DecodeString(m.Token); err != nil {
+		return ""
+	}
+	return m.Token
+}
+
+func oleTestModeActive() bool { return currentTestToken() != "" }
+
+func diagnosticDocument(token, base string) string {
+	return "OpenDraw-Diag-" + token + "-" + base
+}
+
+func isDiagnosticHost(hostDoc, token string) bool {
+	if token == "" || hostDoc == "" {
 		return false
 	}
-	var m struct{ Until int64 }
-	return json.Unmarshal(b, &m) == nil && time.Now().Unix() < m.Until
+	name := filepath.Base(hostDoc)
+	for _, base := range []string{"selftest", "word-insert.docx", "word-paste.docx", "ppt-insert.pptx", "ppt-paste.pptx"} {
+		full := diagnosticDocument(token, base)
+		if strings.EqualFold(name, full) || strings.EqualFold(name, strings.TrimSuffix(full, filepath.Ext(full))) {
+			return true
+		}
+	}
+	return false
 }
 
 func setOleTestMode(on bool) error {
@@ -116,88 +144,87 @@ func setOleTestMode(on bool) error {
 		return nil
 	}
 	_ = os.MkdirAll(filepath.Dir(p), 0o755)
-	b, _ := json.Marshal(map[string]int64{"Until": time.Now().Add(15 * time.Minute).Unix()})
-	return os.WriteFile(p, b, 0o644)
+	var nonce [16]byte
+	if _, err := rand.Read(nonce[:]); err != nil {
+		return err
+	}
+	b, _ := json.Marshal(oleTestSession{Until: time.Now().Add(15 * time.Minute).Unix(), Token: hex.EncodeToString(nonce[:])})
+	return os.WriteFile(p, b, 0600)
 }
 
-// testHost edits the object without a window: as soon as it is shown, the
-// test drawing is written back and the object closes. It only ever touches
-// objects the tests made (empty ones and test drawing A): a real drawing
-// opened while test mode is on is closed unchanged.
-type testHost struct {
-	mu   sync.Mutex
-	doc  []byte
-	done chan struct{}
-	once sync.Once
+// Some Office hosts omit the container name from SetHostNames. Ask for the
+// existing container moniker without creating a moniker or saving the file.
+func diagnosticContainerName(site uintptr) string {
+	if site == 0 {
+		return ""
+	}
+	var mk uintptr
+	hr := comInvoke(comMethod(site, 4), site, 3, 1, uintptr(unsafe.Pointer(&mk)))
+	if failed(hr) || mk == 0 {
+		return ""
+	}
+	defer comRelease(mk)
+	var ctx uintptr
+	hr, _, _ = ole32.NewProc("CreateBindCtx").Call(0, uintptr(unsafe.Pointer(&ctx)))
+	if failed(hr) || ctx == 0 {
+		return ""
+	}
+	defer comRelease(ctx)
+	var name uintptr
+	hr = comInvoke(comMethod(mk, 20), mk, ctx, 0, uintptr(unsafe.Pointer(&name)))
+	if failed(hr) || name == 0 {
+		return ""
+	}
+	defer ole32.NewProc("CoTaskMemFree").Call(name)
+	return utf16At(name)
 }
 
-func (h *testHost) loaded(doc []byte, isNew bool) {
-	h.mu.Lock()
-	h.doc = doc
-	h.mu.Unlock()
-}
-func (h *testHost) names(app, doc string) { oleLog("test: host names set") }
-func (h *testHost) hide()                 {}
-func (h *testHost) closed(reason string)  { h.once.Do(func() { close(h.done) }) }
-func (h *testHost) orphaned()             { h.closed(closeByWindow) }
-
-func (h *testHost) show() {
+// Only the current run's explicitly named document can use the synthetic
+// edit. All other Office objects use the ordinary interactive editor.
+func (h *wailsHost) diagnosticEdit(hostDoc, had string) bool {
+	token := currentTestToken()
+	if token == "" || (had != "" && had != testDocA) {
+		return false
+	}
 	s := oleSrv
-	s.t.do(func() { // after DoVerb has returned, as the window would
-		e := s.current()
-		if e == nil {
-			return
-		}
+	obj := s.current() // show is called on the OLE apartment
+	if obj == nil || (!isDiagnosticHost(hostDoc, token) && !isDiagnosticHost(diagnosticContainerName(obj.site), token)) {
+		return false
+	}
+	s.t.do(func() {
 		h.mu.Lock()
-		had := h.doc
+		stillOurs := h.info.HostDoc == hostDoc && h.info.Doc == had && !h.ended
 		h.mu.Unlock()
-		var doc, emf []byte
-		switch {
-		case len(had) == 0:
-			doc, emf = []byte(testDocA), testEMF("A", 3000, 1500)
-		case bytes.Equal(had, []byte(testDocA)):
-			doc, emf = []byte(testDocB), testEMF("B", 3000, 2500)
-		default:
-			oleLog("test mode: not a test object, left unchanged")
-			e.shutdown(closeByWindow)
+		if !stillOurs || s.current() != obj || currentTestToken() != token {
 			return
 		}
-		_ = e.setWorking(doc, emf)
-		if err := e.writeBack(); err != nil {
-			oleLog("test: %v", err)
+		doc, emf := []byte(testDocA), testEMF("A", 3000, 1500)
+		if had == testDocA {
+			doc, emf = []byte(testDocB), testEMF("B", 3000, 2500)
 		}
-		e.shutdown(closeByWindow)
+		if err := obj.setWorking(doc, emf); err == nil {
+			if err := obj.writeBack(); err != nil {
+				oleLog("test writeback: %v", err)
+			}
+		}
+		obj.shutdown(closeByWindow)
 	})
-}
-
-func runTestServer() int {
-	h := &testHost{done: make(chan struct{})}
-	if err := startOLEServer(h); err != nil {
-		oleLog("test server: %v", err)
-		return 1
-	}
-	oleLog("test server ready")
-	select {
-	case <-h.done:
-	case <-time.After(90 * time.Second):
-		oleLog("test server: nothing happened for 90 s")
-	}
-	time.Sleep(300 * time.Millisecond) // let the last calls return
-	return 0
+	return true
 }
 
 // ---------------------------------------------------------------- reports
 
 type testReport struct {
-	Program string
-	Version string
-	Exe     string
-	Time    string
-	Checks  []checkResult
-	Passed  bool     // Result is "pass"
-	Result  string   // reportVerdict
-	Extra   any      `json:",omitempty"`
-	live    *os.File // checks as they come (the self-test: see selftestProgressExt)
+	ClipboardSequence uint32 `json:",omitempty"`
+	Program           string
+	Version           string
+	Exe               string
+	Time              string
+	Checks            []checkResult
+	Passed            bool     // Result is "pass"
+	Result            string   // reportVerdict
+	Extra             any      `json:",omitempty"`
+	live              *os.File // checks as they come (the self-test: see selftestProgressExt)
 }
 
 // selftestProgressExt: beside the self-test's report, its checks one JSON
@@ -335,10 +362,15 @@ func runOleCommand(args []string) (int, bool) {
 		t, err := sta()
 		if err == nil {
 			err = t.call(func() error {
+				doc, emf := []byte(testDocA), testEMF("A", 3000, 1500)
 				if real {
-					return copyOleOnSTA(sampleDoc, sampleEMF, sampleDoc)
+					doc, emf = sampleDoc, sampleEMF
 				}
-				return copyOleOnSTA([]byte(testDocA), testEMF("A", 3000, 1500), []byte(testDocA))
+				if err := copyOleOnSTA(doc, emf, doc); err != nil {
+					return err
+				}
+				r.ClipboardSequence, err = diagnosticSampleSequence(doc)
+				return err
 			})
 		}
 		r.add(map[bool]string{true: "复制正式渲染样本（吡啶）到剪贴板", false: "复制测试结构式 A 到剪贴板"}[real], err == nil, errText(err))
@@ -563,7 +595,7 @@ func storedSummary(stg uintptr) string {
 func openAndEdit(r *testReport, step string, obj uintptr, s *testSite) bool {
 	s.obj = obj
 	app, _ := syscall.UTF16PtrFromString("OpenDraw 自检")
-	docName, _ := syscall.UTF16PtrFromString("自检文档")
+	docName, _ := syscall.UTF16PtrFromString(diagnosticDocument(currentTestToken(), "selftest"))
 	comInvoke(comMethod(obj, 5), obj, uintptr(unsafe.Pointer(app)), uintptr(unsafe.Pointer(docName))) // SetHostNames
 	var conn uint32
 	if hr := comInvoke(comMethod(obj, 19), obj, s.sink(), uintptr(unsafe.Pointer(&conn))); failed(hr) { // Advise
@@ -738,12 +770,19 @@ func selftestOnSTA(r *testReport) {
 	if !r.add("Ctrl+J：放到剪贴板", err == nil, errText(err)) {
 		return
 	}
+	seq, err := diagnosticSampleSequence([]byte(testDocA))
+	if !r.add("确认自检剪贴板样本", err == nil, errText(err)) {
+		return
+	}
 	var dobj uintptr
 	hr, _, _ = procOleGetClipboard.Call(uintptr(unsafe.Pointer(&dobj)))
 	if !r.add("读取剪贴板（OleGetClipboard）", !failed(hr), hrText(hr)) {
 		return
 	}
 	defer comRelease(dobj)
+	if !r.add("核对读取期间剪贴板未变", clipboardSequenceMatches(seq), "") {
+		return
+	}
 	hr, _, _ = procOleQueryCreateFromData.Call(dobj)
 	r.add("剪贴板内容可以粘贴为对象", uint32(hr) == sOK, hrText(hr))
 	stg3, err := memStorage()
@@ -760,7 +799,9 @@ func selftestOnSTA(r *testReport) {
 	defer comRelease(obj3)
 	var cls windows.GUID
 	comInvoke(comMethod(obj3, 15), obj3, uintptr(unsafe.Pointer(&cls))) // GetUserClassID
-	r.add("粘贴出的是 OpenDraw 对象", cls == clsidOpenDraw, cls.String())
+	if !r.add("粘贴出的是 OpenDraw 对象", cls == clsidOpenDraw, cls.String()) {
+		return
+	}
 	if dx, dy, ok := clipboardDescriptorSize(dobj); ok {
 		r.add("粘贴：剪贴板上声明的尺寸（Object Descriptor）", near(dx, 3000) && near(dy, 1500), "%s（0.01 mm）", sizeText(dx, dy))
 	} else {

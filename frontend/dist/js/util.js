@@ -102,7 +102,9 @@ export function debounce(fn, ms) {
 export function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-export const escapeXml = escapeHtml;
+// Keep valid surrogate pairs, TAB, LF and CR. Other non-XML characters in
+// pasted labels/text are replaced only in the export, preserving the drawing.
+export const escapeXml = s => escapeHtml(String(s).replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '\ufffd'));
 
 export function fmt(x, d = 2) {
   if (!isFinite(x)) return '—';

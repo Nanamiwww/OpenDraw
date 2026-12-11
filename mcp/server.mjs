@@ -7,7 +7,7 @@ const modernVersion = '2026-07-28';
 const legacyVersions = ['2025-11-25', '2025-06-18'];
 const versions = [modernVersion, ...legacyVersions];
 const prefix = 'io.modelcontextprotocol/';
-const serverInfo = { name:'opendraw', version:'1.0.41' };
+const serverInfo = { name:'opendraw', version:'1.0.42' };
 const capabilities = { tools:{} };
 // Discovery and schemas are static product metadata. Chemistry results are
 // caller-specific and never inherit these public caching hints.
@@ -68,9 +68,9 @@ function startWorker() {
   // Native diagnostics can contain the input structure.
   worker.stdout.resume();
   worker.stderr.resume();
-  worker.on('message', value => {
+  worker.on('message', ({result, reusable}) => {
     if (!slot.job || slot.retiring) return;
-    finish(slot.job, value, !value.isError);
+    finish(slot.job, result, reusable === true);
     runQueued();
   });
   worker.once('error', () => {

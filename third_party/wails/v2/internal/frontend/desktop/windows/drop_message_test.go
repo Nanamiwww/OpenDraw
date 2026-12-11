@@ -19,7 +19,7 @@ func TestDropDispatchMessage(t *testing.T) {
 		msg   string
 		files []string
 	}{
-		{"file:drop:0:0:C:\\Users\\v\\thesis.chemdoc\n", []string{""}}, // paths in the coordinates
+		{"file:drop:0:0:C:\\Samples\\Archive\\drawing.chemdoc\n", []string{""}}, // paths in the coordinates
 		{"file:drop:0:0:C:\\x", []string{"C:\\a.chemdoc"}},
 		{"file:drop", []string{"C:\\a.chemdoc"}}, // used to panic (message[10:])
 		{"file:drop:", []string{"C:\\a.chemdoc"}},

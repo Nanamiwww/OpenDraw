@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { callTool, toolDefinitions } from '../mcp/chemistry.mjs';
+import { setRDKit } from '../frontend/dist/js/rdkit.js';
+import { callTool, runTool, toolDefinitions } from '../mcp/chemistry.mjs';
 import { Doc } from '../frontend/dist/js/model.js';
 import { addMolToDoc, docToMolfile, smilesToMol } from '../frontend/dist/js/io.js';
 import { makeSdf } from '../frontend/dist/js/exporter.js';
@@ -24,10 +25,25 @@ function sdf(structure, props, name = '') {
   return {format:'sdf',structure:makeSdf(d)};
 }
 const ethanol = smiles('CCO');
+const unsupported = await runTool(NAME, {...ethanol, mode:'unknown'});
+assert.equal(unsupported.result.isError,true);
+assert.equal(unsupported.reusable,true);
+await call(NAME,ethanol);
+setRDKit(null);
+assert.equal((await call(ANALYZE,ethanol)).formula,'C2H6O');
+for (const [structure,en,zh] of [
+  ['Cl[Mg]c1ccccc1','phenylmagnesium chloride','苯基氯化镁'],
+  ['N=1[Se]N=C2C1C=CC=C2','2,1,3-benzoselenadiazole','2,1,3-苯并硒二唑'],
+  ['[Fe+2]123456.N#[C-]->1.N#[C-]->2.N#[C-]->3.N#[C-]->4.N#[C-]->5.N#[C-]->6.[K+].[K+].[K+].[K+]','tetrapotassium hexacyanidoferrate(II)','六氰合铁(II)酸钾'],
+]) assert.deepEqual((await call(NAME,smiles(structure))).names,{en,zh});
+const atp = smiles('Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]1O');
+assert.deepEqual((await call(NAME,{...atp,mode:'biochemical'})).names,{
+  en:'adenosine 5′-(tetrahydrogen triphosphate)',zh:'腺苷-5′-(三磷酸四氢酯)'});
+assert.match((await call(NAME,atp)).names.en,/tetrahydrogen triphosphate$/);
 const names = await call(NAME,ethanol);
 assert.deepEqual(names.names,{en:'ethanol',zh:'乙醇'});
-assert.equal(names.ruleVersion,18);
-assert.equal(names.engine,'OpenDraw 1.0.41');
+assert.equal(names.ruleVersion,19);
+assert.equal(names.engine,'OpenDraw 1.0.42');
 const analysis = await call(ANALYZE,ethanol);
 assert.equal(analysis.formula,'C2H6O');
 assert.equal(analysis.charge,0);

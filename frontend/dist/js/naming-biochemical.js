@@ -1,9 +1,10 @@
 // Optional retained names. Candidate structures are assembled from the named
 // residues or the Fischer configuration, then checked against the complete
 // isomeric structure from the drawing. A substructure hit alone never names it.
-import { rdkit } from './rdkit.js';
+import { rdkit, canonicalSmiles as canonical, withMol } from './rdkit.js';
 import { symbolOf } from './elements.js';
 import { extendedSugar } from './naming-carbohydrates.js';
+import { nucleosideName } from './naming-nucleosides.js';
 
 // The OH side in the Fischer projection, beginning just after the carbonyl.
 // The L series has the opposite configuration at every centre.
@@ -12,12 +13,6 @@ const sugars = [
   ['rib', '核糖', 'RRR'], ['arabin', '阿拉伯糖', 'LRR'], ['xyl', '木糖', 'RLR'],
   ['fruct', '果糖', 'LRR', 2],
 ];
-
-function canonical(smiles) {
-  const mol = rdkit().get_mol(smiles);
-  if (!mol) return null;
-  try { return mol.get_smiles(); } finally { mol.delete(); }
-}
 
 function sugarName(input, target) {
   const carbons = input.atoms.filter(a => a.el === 'C').length;
@@ -248,18 +243,23 @@ function peptideName(input, target, sulfurPositions=null, structure=target) {
   const zwitterion = charged.length > 0;
   if (zwitterion && (charged.length !== 2 || !charged.some(a => a.el === 'N' && a.charge === 1) ||
       !charged.some(a => a.el === 'O' && a.charge === -1))) return null;
-  const mol = rdkit().get_mol(structure);
-  if (!mol) return null;
-  let sequence;
-  try { sequence = residueSequence(mol); } finally { mol.delete(); }
+  const sequence=withMol(target,mol=>{
+    if (structure===target) return residueSequence(mol);
+    // The scratch disulfide fragment uses the atom indices of its RDKit JSON.
+    const fragment=rdkit().get_mol(structure);
+    if (!fragment) return null;
+    try { return residueSequence(fragment); } finally { fragment.delete(); }
+  });
   if (!sequence) return null;
   const remaining = input.atoms.filter(a => a.el !== 'H').length - sequence.reduce((n, u) => n + u.count, 0);
   const series = [];
   const chosen=[];
+  // Side chains use local closures 1 and 2 (including indole in Trp).
+  const peptideClosure = '%99';
   function match(i, smiles, nCap, cCap) {
     if (i === sequence.length) {
       if(sequence.cyclic) {
-        if(canonical(smiles+'2')!==target) return null;
+        if(canonical(smiles+peptideClosure)!==target) return null;
         const rotations=[chosen,chosen.slice().reverse()].map(list=>{
           const prefix=(s,i)=>s?(i?'-':'')+s+'-':'';
           return {en:'cyclo('+list.map(({r,s},i)=>prefix(s,i)+r.yl).join('')+')',
@@ -282,7 +282,7 @@ function peptideName(input, target, sulfurPositions=null, structure=target) {
       series[i] = d;
       chosen[i]={r,s:d};
       let unit = residueSmiles(r, d);
-      if(sequence.cyclic && !i) unit=unit.replace(/^N/,'N2');
+      if(sequence.cyclic && !i) unit=unit.replace(/^N/,'N'+peptideClosure);
       if (i === 0 && zwitterion) unit = unit.replace(/^N/, r.name === 'proline' ? '[NH2+]' : '[NH3+]');
       const hit = match(i + 1, smiles + unit, nCap, cCap);
       if (hit) return hit;
@@ -305,9 +305,7 @@ function peptideName(input, target, sulfurPositions=null, structure=target) {
 // After reducing a single explicitly drawn disulfide in a scratch graph,
 // both sulfur sites must map back to named cysteine residues.
 function disulfideName(target) {
-  const mol=rdkit().get_mol(target);
-  if(!mol) return null;
-  try {
+  return withMol(target,mol=>{
     const json=JSON.parse(mol.get_json()),g=json.molecules[0];
     const bridges=g.bonds.filter(b=>(b.bo||1)===1&&b.atoms.every(i=>g.atoms[i].z===16));
     if(bridges.length!==1) return null;
@@ -350,13 +348,11 @@ function disulfideName(target) {
           zh:a.zh+' / '+b.zh+'（链间二硫键，'+a.bridge[0]+'–'+b.bridge[0]+'位）'};
       } finally {frags.molList.delete();}
     } finally {reduced.delete();}
-  } finally {mol.delete();}
+  });
 }
 
 function peptideSalt(smiles,salt) {
-  const mol=rdkit().get_mol(smiles);
-  if(!mol) return null;
-  try {
+  return withMol(smiles,mol=>{
     const json=JSON.parse(mol.get_json()),g=json.molecules[0], charged=g.atoms.flatMap((a,i)=>a.chg?[i]:[]);
     if(charged.length!==1) return null;
     const index=charged[0],atom=g.atoms[index],sodium=salt==='sodium';
@@ -378,16 +374,19 @@ function peptideSalt(smiles,salt) {
       if(final.r.name.endsWith('ic acid')) return null;
       return {en:'sodium '+result.en.replace(/e$/,'')+'ate',zh:result.zh+'钠'};
     } finally {neutral.delete();}
-  } finally {mol.delete();}
+  });
 }
 
 export function biochemicalName({ input, smiles, biochemicalSalt }) {
+  if (!rdkit()) return {ok:false,reason:'化学引擎暂不可用，请在恢复后重试'};
   if (!smiles || !input?.atoms?.length || input.relativeConfiguration || input.unknownStereo ||
       input.atoms.some(a => a.iso || a.rad)) {
     return { ok: false, reason: '此专用名需要无核素标记且构型可核对的单一结构' };
   }
-  const name = biochemicalSalt ? peptideSalt(smiles,biochemicalSalt) : (input.atoms.some(a => a.el === 'N') ? peptideName(input, smiles) : sugarName(input, smiles))
+  const name = biochemicalSalt ? peptideSalt(smiles,biochemicalSalt) : nucleosideName(input, smiles)
+    || (input.atoms.some(a => a.el === 'N') ? peptideName(input, smiles) : sugarName(input, smiles))
     || extendedSugar(input,smiles)
     || (input.atoms.filter(a=>a.el==='S').length>=2 && disulfideName(smiles));
-  return name ? { ok: true, ...name } : { ok: false, reason: '当前糖、氨基酸与短肽专用规则未覆盖这个结构或其构型' };
+  if (!rdkit()) return {ok:false,reason:'化学引擎暂不可用，请在恢复后重试'};
+  return name ? { ok: true, ...name } : { ok: false, reason: '当前糖、氨基酸、短肽与核苷（酸）专用规则未覆盖所画结构、构型或电荷状态' };
 }

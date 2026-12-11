@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use OpenDraw in your research, please cite this software."
+title: OpenDraw
+type: software
+authors:
+  - name: OpenDraw contributors
+version: 1.0.42
+license: MIT
+repository-code: "https://github.com/Nanamiwww/OpenDraw"
+url: "https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42"

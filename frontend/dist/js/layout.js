@@ -86,7 +86,7 @@ export function chainPoints(start, dirAngle, n, bl, firstSign = -1) {
 }
 
 export function chainCount(dist, bl) {
-  return Math.max(1, Math.round(dist / (bl * Math.cos(30 * DEG))));
+  return Math.min(200, Math.max(1, Math.round(dist / (bl * Math.cos(30 * DEG)))));
 }
 
 // choose the zigzag phase so the chain continues an existing bond nicely

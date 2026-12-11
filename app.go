@@ -21,18 +21,21 @@ import (
 )
 
 // AppVersion is shown in the About dialog and embedded in the exe resources.
-const AppVersion = "1.0.41"
+const AppVersion = "1.0.42"
 
 type App struct {
-	ctx          context.Context
-	mu           sync.Mutex
-	dirty        bool
-	forceQuit    bool
-	closePending bool      // close request sent to the page, not yet acknowledged
-	closeAsked   time.Time // when it was sent
-	startupPath  string
-	approved     map[string]bool // files the user chose in this session (see access.go)
-	embedded     bool            // started by Word / PowerPoint to edit an object
+	nameQueryID     uint32
+	nameQueryCtx    context.Context
+	nameQueryCancel context.CancelFunc
+	ctx             context.Context
+	mu              sync.Mutex
+	dirty           bool
+	forceQuit       bool
+	closePending    bool      // close request sent to the page, not yet acknowledged
+	closeAsked      time.Time // when it was sent
+	startupPath     string
+	approved        map[string]bool // files the user chose in this session (see access.go)
+	embedded        bool            // started by Word / PowerPoint to edit an object
 }
 
 // Page-initiated reads require both a supported type and a native file grant.
@@ -267,7 +270,11 @@ func toWailsFilters(fs []FileFilter) []runtime.FileFilter {
 }
 
 func (a *App) OpenFile(title string, filters []FileFilter) (*FileData, error) {
-	p, err := runtime.OpenFileDialog(a.windowContext(), runtime.OpenDialogOptions{Title: title, Filters: toWailsFilters(filters)})
+	ctx := a.windowContext()
+	if ctx == nil {
+		return nil, errWindowNotReady
+	}
+	p, err := runtime.OpenFileDialog(ctx, runtime.OpenDialogOptions{Title: title, Filters: toWailsFilters(filters)})
 	if err != nil {
 		return nil, err
 	}
@@ -280,7 +287,11 @@ func (a *App) OpenFile(title string, filters []FileFilter) (*FileData, error) {
 // OpenFiles only grants paths actually picked in the native multi-select dialog.
 // The frontend reads them sequentially, isolating an unreadable file from the rest.
 func (a *App) OpenFiles(title string, filters []FileFilter) ([]string, error) {
-	paths, err := runtime.OpenMultipleFilesDialog(a.windowContext(), runtime.OpenDialogOptions{Title: title, Filters: toWailsFilters(filters)})
+	ctx := a.windowContext()
+	if ctx == nil {
+		return nil, errWindowNotReady
+	}
+	paths, err := runtime.OpenMultipleFilesDialog(ctx, runtime.OpenDialogOptions{Title: title, Filters: toWailsFilters(filters)})
 	if err != nil {
 		return nil, err
 	}
@@ -437,6 +448,16 @@ func (a *App) SaveDocument(req SaveRequest) (DocumentReceipt, error) {
 	if req.Base64 {
 		return DocumentReceipt{}, errors.New("文档必须为文本")
 	}
+	if req.DefaultName == "" {
+		req.DefaultName = "未命名.chemdoc"
+		if req.Path != "" {
+			name := filepath.Base(req.Path)
+			req.DefaultName = strings.TrimSuffix(name, filepath.Ext(name)) + ".chemdoc"
+		}
+	}
+	if !strings.EqualFold(filepath.Ext(req.DefaultName), ".chemdoc") {
+		return DocumentReceipt{}, errors.New("原生文档须使用 .chemdoc 扩展名")
+	}
 	p, err := a.SaveFile(req)
 	if err != nil || p == "" {
 		return DocumentReceipt{}, err
@@ -476,15 +497,30 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 		if !strings.EqualFold(filepath.Ext(path), ".chemdoc") || !a.isApproved(path) {
 			if filepath.IsAbs(path) {
 				if a.isApproved(path) {
-					defaultDir = filepath.Dir(path)
+					dir := filepath.Dir(path)
+					if info, err := os.Stat(dir); err == nil && info.IsDir() {
+						defaultDir = dir
+					}
 				}
-				req.DefaultName = filepath.Base(path)
+				if req.DefaultName == "" {
+					req.DefaultName = filepath.Base(path)
+				}
 			}
 			path = ""
 		}
 	}
 	if path == "" {
-		p, err := runtime.SaveFileDialog(a.windowContext(), runtime.SaveDialogOptions{
+		if req.DefaultName == "" {
+			req.DefaultName = "未命名.chemdoc"
+		}
+		if err := validateSaveName(req.DefaultName); err != nil {
+			return "", err
+		}
+		ctx := a.windowContext()
+		if ctx == nil {
+			return "", errWindowNotReady
+		}
+		p, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
 			Title:                req.Title,
 			DefaultDirectory:     defaultDir,
 			DefaultFilename:      req.DefaultName,
@@ -505,36 +541,69 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 		if appended {
 			// the dialog's overwrite prompt only saw the name without the extension
 			if _, err := os.Stat(path); err == nil {
-				r, _ := runtime.MessageDialog(a.windowContext(), runtime.MessageDialogOptions{
+				r, err := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
 					Type:          runtime.QuestionDialog,
 					Title:         "确认另存为",
 					Message:       filepath.Base(path) + " 已存在。\n要替换它吗？",
 					DefaultButton: "No",
 				})
+				if err != nil {
+					return "", err
+				}
 				if r != "Yes" {
 					return "", nil
 				}
+			} else if !os.IsNotExist(err) {
+				return "", err
 			}
 		}
 	}
 	return a.commitSave(path, req)
 }
 
+var errWindowNotReady = errors.New("窗口尚未初始化完成，请稍后重试")
+
+func saveFormat(name string) string {
+	ext := strings.ToLower(filepath.Ext(name))
+	switch ext {
+	case ".chemdoc", ".mol", ".sdf", ".smi", ".cdxml", ".png", ".svg", ".emf":
+		return ext
+	case ".sd":
+		return ".sdf"
+	case ".smiles", ".txt":
+		return ".smi"
+	}
+	return ""
+}
+
+func validateSaveName(name string) error {
+	if strings.ContainsRune(name, ':') || !filepath.IsLocal(name) || saveFormat(name) == "" {
+		return errors.New("请输入有效文件名，并使用所选格式的扩展名")
+	}
+	return nil
+}
+
 // The native picker can return an existing 8.3 name whose apparent extension
 // is only three characters. Resolve it before deciding to append a suffix.
 func dialogSaveTarget(path, defaultName string) (string, bool, error) {
-	ext := filepath.Ext(defaultName)
-	if ext == "" || strings.EqualFold(filepath.Ext(path), ext) {
-		return path, false, nil
+	if err := validateSaveName(defaultName); err != nil {
+		return "", false, err
 	}
+	if strings.ContainsRune(strings.TrimPrefix(path, filepath.VolumeName(path)), ':') {
+		return "", false, errors.New("请选择普通文件名")
+	}
+	ext := filepath.Ext(defaultName)
 	target, err := resolveSaveTarget(path)
 	if err != nil {
 		return "", false, err
 	}
-	if strings.EqualFold(filepath.Ext(target.path), ext) {
+	if saveFormat(target.path) == saveFormat(defaultName) {
 		return target.path, false, nil
 	}
-	return path + ext, true, nil
+	if filepath.Ext(target.path) != "" {
+		return "", false, fmt.Errorf("当前保存格式为 %s，请使用对应扩展名，或在“导出”中选择所需格式", ext)
+	}
+	return target.path + ext, true, nil
 }
 
 // path is the final destination after the native dialog and extension handling.
@@ -635,13 +704,55 @@ func pubchemRedirect(req *http.Request, via []*http.Request) error {
 
 // FetchText is used for PubChem name → structure look-ups only.
 func (a *App) FetchText(url string) (string, error) {
+	return fetchPubChemText(context.Background(), url)
+}
+
+// Reserve the dialog's request before dispatch. A late cancellation of an
+// older dialog must not interrupt its replacement or a record lookup.
+func (a *App) BeginNameLookup() uint32 {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.nameQueryCancel != nil {
+		a.nameQueryCancel()
+	}
+	parent := a.ctx
+	if parent == nil {
+		parent = context.Background()
+	}
+	a.nameQueryCtx, a.nameQueryCancel = context.WithTimeout(parent, 20*time.Second)
+	a.nameQueryID++
+	return a.nameQueryID
+}
+
+func (a *App) CancelNameLookup(id uint32) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if id == a.nameQueryID && a.nameQueryCancel != nil {
+		a.nameQueryCancel()
+		a.nameQueryCancel, a.nameQueryCtx = nil, nil
+	}
+}
+
+func (a *App) FetchNameLookup(id uint32, url string) (string, error) {
+	a.mu.Lock()
+	ctx, current := a.nameQueryCtx, a.nameQueryID
+	a.mu.Unlock()
+	if current != id || ctx == nil {
+		return "", context.Canceled
+	}
+	defer a.CancelNameLookup(id)
+	return fetchPubChemText(ctx, url)
+}
+
+func fetchPubChemText(ctx context.Context, url string) (string, error) {
 	if u, err := neturl.Parse(url); err != nil || !pubchemURLOK(u) {
 		return "", errors.New("不支持的地址")
 	}
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.Proxy = systemProxy
+	defer tr.CloseIdleConnections()
 	client := &http.Client{Timeout: 20 * time.Second, Transport: tr, CheckRedirect: pubchemRedirect}
-	req, err := http.NewRequest("GET", url, nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 	if err != nil {
 		return "", err
 	}
@@ -651,7 +762,7 @@ func (a *App) FetchText(url string) (string, error) {
 		return "", fmt.Errorf("无法连接 PubChem：%v", err)
 	}
 	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, (4<<20)+1))
 	if err != nil {
 		return "", err
 	}
@@ -660,6 +771,9 @@ func (a *App) FetchText(url string) (string, error) {
 	}
 	if resp.StatusCode != 200 {
 		return "", fmt.Errorf("PubChem 返回 HTTP %d", resp.StatusCode)
+	}
+	if len(body) > 4<<20 {
+		return "", errors.New("PubChem 返回的数据过大")
 	}
 	return string(body), nil
 }

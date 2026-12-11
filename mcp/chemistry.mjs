@@ -1,14 +1,14 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { Doc } from '../frontend/dist/js/model.js';
-import { MolfileError } from '../frontend/dist/js/molfile.js';
+import { MolfileError, isSdfSeparator, molEndIndex } from '../frontend/dist/js/molfile.js';
 import { addMolToDoc, identifiers, parseChemText, smilesToMol } from '../frontend/dist/js/io.js';
 import { summarize, siFormulaText } from '../frontend/dist/js/chem.js';
 import { trackRecords } from '../frontend/dist/js/identity.js';
 import { namingGroups, namingInputGroup } from '../frontend/dist/js/namer.js';
-import { nameStructure, NAMING_ENGINE, NAMING_VERSION } from '../frontend/dist/js/naming.js';
+import { namePreparedStructure, NAMING_ENGINE, NAMING_VERSION } from '../frontend/dist/js/naming.js';
 import { biochemicalName } from '../frontend/dist/js/naming-biochemical.js';
-import { setRDKit } from '../frontend/dist/js/rdkit.js';
+import { setRDKit, rdkitReady } from '../frontend/dist/js/rdkit.js';
 import { recordPtGeometry } from '../frontend/dist/js/pt-geometry.js';
 import { recordSolvate } from '../frontend/dist/js/solvate.js';
 import { recordDeclaration } from '../frontend/dist/js/record-declarations.js';
@@ -19,18 +19,14 @@ export { toolDefinitions };
 const require = createRequire(import.meta.url);
 const MAX_ATOMS = 256;
 const MAX_BONDS = 512;
-// Standard InChI may disconnect even a metal drawn with ordinary single
-// bonds. Restrict bonded elements to the molecular main-group subset;
-// a separate monatomic counterion does not lose a connection.
-const inchiBondElements = new Set('H B C N O F Si P S Cl Ge As Se Br Te I'.split(' '));
 let ready;
 function loadEngine() {
+  if (rdkitReady()) return;
   if (!ready) {
     const makeRDKit = require('../frontend/dist/lib/RDKit_minimal.js');
     const wasm = fileURLToPath(new URL('../frontend/dist/lib/RDKit_minimal.wasm', import.meta.url));
-    ready = makeRDKit({ locateFile: () => wasm, print() {}, printErr() {} }).then(setRDKit).catch(err => {
+    ready = makeRDKit({ locateFile: () => wasm, print() {}, printErr() {} }).then(setRDKit).finally(() => {
       ready = undefined;
-      throw err;
     });
   }
   return ready;
@@ -50,12 +46,12 @@ function checkArgs(tool, args) {
 
 function molRecord(text, format) {
   const lines = text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd().split('\n');
-  const delimiters = lines.filter(line => line.startsWith('$$$$'));
+  const delimiters = lines.filter(isSdfSeparator);
   if (format === 'sdf') {
-    if (delimiters.length !== 1 || lines.at(-1).trimEnd() !== '$$$$') refuse('SDF 必须是以 $$$$ 结束的一条完整记录。');
+    if (delimiters.length !== 1 || !isSdfSeparator(lines.at(-1))) refuse('SDF 必须是以 $$$$ 结束的一条完整记录。');
     lines.pop();
   } else if (delimiters.length) refuse('带 $$$$ 分隔符的记录须使用 sdf 格式。');
-  const end = lines.findIndex(line => /^M  END\s*$/.test(line));
+  const end = molEndIndex(lines);
   if (end < 0) refuse('MOL/SDF 缺少结构结束标记 M  END。');
   const tail = lines.slice(end + 1);
   if (format === 'mol' && tail.some(line => line.trim())) refuse('MOL 的 M  END 后有额外内容；含数据字段时请提交完整 SDF。');
@@ -109,7 +105,7 @@ function names(doc, mode, warnings) {
   const groups = namingGroups(doc, [...doc.atoms.keys()]);
   if (groups.length !== 1) refuse('一次只能对一条完整记录命名。');
   const prepared = namingInputGroup(doc,groups[0],{biochemical:mode === 'biochemical'});
-  if (!prepared.input) refuse(prepared.reason);
+  if (!prepared.input) refuse(prepared.code === 'pending-import' ? '导入信息需要核对。请提供带有明确立体标注的二维 MOL/SDF 或异构 SMILES。' : prepared.reason);
   const result = {mode, engine:NAMING_ENGINE, ruleVersion:NAMING_VERSION, names:{}, reasons:{}, warnings};
   if (mode === 'biochemical') {
     const r = biochemicalName(prepared);
@@ -117,7 +113,7 @@ function names(doc, mode, warnings) {
     result.names = {en:r.en, zh:r.zh};
   } else {
     for (const lang of ['en','zh']) {
-      const r = nameStructure(prepared.input,lang);
+      const r = namePreparedStructure(prepared,lang);
       result.names[lang] = r.ok ? r.name : null;
       if (!r.ok) result.reasons[lang] = r.error ? '此结构命名出错。' : r.reason;
       else {
@@ -143,16 +139,8 @@ function properties(doc, rec, warnings) {
   else if (projected3d) warnings.push('导入时已从三维坐标投影到平面，未核对立体构型，省略结构标识符。');
   else if (!ids?.rdkitOk || ids.graph.warnings.length || ids.relativeStereo) warnings.push('无法确认可完整表示此结构的标准标识符。');
   const full = ids?.rdkitOk && !ids.graph.warnings.length && !ids.relativeStereo;
-  const graph = ids?.graph;
-  const metalBond = graph && (graph.bonds.some(({a,b}) =>
-    !inchiBondElements.has(graph.atoms[a].el) || !inchiBondElements.has(graph.atoms[b].el)) ||
-    graph.atoms.some(atom => atom.h > 0 && !inchiBondElements.has(atom.el)));
-  if (full && (ids.coordination || metalBond))
-    warnings.push('标准 InChI 可能断开绘制的金属或配位连接，此处省略 InChI 和 InChIKey。');
-  const explicitSpin = [...doc.atoms.values()].some(atom => atom.rad);
-  const giveInchi = full && !ids.coordination && !metalBond && !comp.isoMissing.length && !explicitSpin;
-  if (full && !ids.coordination && !metalBond && (explicitSpin || comp.isoMissing.length))
-    warnings.push('未核实标准 InChI 是否能保留该电子态或特殊核素，此处省略 InChI 和 InChIKey。');
+  if (full && ids.inchiReason) warnings.push(ids.inchiReason);
+  const giveInchi = full && !ids.inchiReason && !comp.isoMissing.length;
   const isotopes = [...comp.isoMass, ...comp.isoMissing.map(tag => {
     const [,iso,el] = /^(\d+)([A-Za-z]+)$/.exec(tag);
     return {el,iso:Number(iso)};
@@ -166,11 +154,13 @@ function properties(doc, rec, warnings) {
   };
 }
 
-export async function callTool(tool,args) {
+export async function runTool(tool,args) {
   let warnings = [];
+  let started = false;
   try {
     checkArgs(tool,args);
     await loadEngine();
+    started = true;
     const input = readDocument(args);
     warnings = input.warnings;
     let data;
@@ -180,10 +170,16 @@ export async function callTool(tool,args) {
       trackRecords(input.doc);
       data = {document:input.doc.toJSON(), warnings};
     }
-    return {content:[{type:'text',text:JSON.stringify(data)}], structuredContent:data};
+    if (!rdkitReady()) throw new Error('engine unavailable');
+    return {reusable:true, result:{content:[{type:'text',text:JSON.stringify(data)}], structuredContent:data}};
   } catch (e) {
-    const message = e instanceof InputError ? e.message : '本地化学引擎无法处理此请求。';
+    const reusable = e instanceof InputError && (!started || rdkitReady());
+    const message = reusable ? e.message : '本地化学引擎未能完成计算。请重试。';
     const data = {error:message,warnings};
-    return {isError:true,content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data};
+    return {reusable, result:{isError:true,content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data}};
   }
+}
+
+export async function callTool(tool,args) {
+  return (await runTool(tool,args)).result;
 }

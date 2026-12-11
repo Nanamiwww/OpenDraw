@@ -475,17 +475,17 @@ export function describeRing(sys, ctx) {
     }
   }
   for (const a of atoms) {
-    if (!['C', 'N', 'O', 'S', 'P', 'Si', 'B'].includes(el(a))) refuse(`环中含本阶段不支持的元素：${el(a)}`);
+    if (!['C', 'N', 'O', 'S', 'P', 'Si', 'B'].includes(el(a))) refuse(`环中含当前规则不支持的元素：${el(a)}`);
     if (['P', 'Si', 'B'].includes(el(a)) && atoms.some((b) => rnb.get(b).some((c) => ordR(b, c) > 1))) {
       if (!(sys.nRings === 1 && k >= 3 && k <= 7 && atoms.filter((b) => ['P', 'Si', 'B'].includes(el(b))).length === 1 && atoms.every((b) => !at[b].charge)) && !boundedFusedPB(sys,at)) refuse('该磷、硅、硼不饱和环的组合暂不支持');
     }
     // (a ring N⁺ with two ring bonds: a cationic centre of the parent, named
     // by the engine – pyridin-1-ium; others not)
-    if (at[a].charge && !(el(a) === 'N' && at[a].charge === 1 && at[a].nb.filter((x) => set.has(x.to) && ctx.ringBond.has(bk(a, x.to))).length === 2)) refuse('环中含本阶段不支持的带电原子（如稠合位置的氮正离子）');
+    if (at[a].charge && !(el(a) === 'N' && at[a].charge === 1 && at[a].nb.filter((x) => set.has(x.to) && ctx.ringBond.has(bk(a, x.to))).length === 2)) refuse('环中含当前规则不支持的带电原子（如稠合位置的氮正离子）');
   }
   // (a triple bond in a ring: named for a carbocyclic monocycle – cyclooctyne,
   // cyclooct-4-yn-1-ol, as up to 1.0.23 – and refused elsewhere)
-  if (sys.nRings !== 1 || hetero) for (const a of atoms) for (const b of rnb.get(a)) if (ordR(a, b) === 3) refuse('环内含叁键，本阶段暂不支持');
+  if (sys.nRings !== 1 || hetero) for (const a of atoms) for (const b of rnb.get(a)) if (ordR(a, b) === 3) refuse('环内含叁键，当前命名规则暂不支持');
   const rs = { atoms, set, rnb, k, hetero, nRings: sys.nRings };
   const all = (start, dir, cyc) => Array.from({ length: cyc.length }, (_, j) => cyc[(start + dir * j + 2 * cyc.length) % cyc.length]);
   if (sys.nRings === 1) {
@@ -526,7 +526,7 @@ export function describeRing(sys, ctx) {
   const bl = blocks(atoms, rnb);
   if (bl.length > 1) {
     const cyc = bl.every((b) => b.every((a) => rnb.get(a).filter((x) => b.includes(x)).length === 2));
-    if (bl.length !== 2 || !cyc) refuse('含多螺环，或螺环的一部分是稠环、桥环，本阶段暂不支持');
+    if (bl.length !== 2 || !cyc) refuse('含多螺环，或螺环的一部分是稠环、桥环，当前命名规则暂不支持');
     const [A, B] = bl.map((b) => new Set(b));
     const sp = atoms.find((a) => A.has(a) && B.has(a));
     // each ring as a cycle starting after the spiro atom
@@ -546,7 +546,7 @@ export function describeRing(sys, ctx) {
       const order = [...xs, sp, ...ys];
       rs.numberings.push({ order, key: new Map(order.map((a, i) => [a, i + 1])) });
     }
-    if (atoms.filter((a) => el(a) !== 'C').includes(sp)) refuse('螺原子是杂原子，本阶段暂不支持');
+    if (atoms.filter((a) => el(a) !== 'C').includes(sp)) refuse('螺原子是杂原子，当前命名规则暂不支持');
     return { ...rs, kind: 'spiro', style: 'ene', repl: hetero, spiro: sp, stem: { en: `spiro[${ca.length}.${cb.length}]`, zh: `螺[${ca.length}.${cb.length}]` } };
   }
   // a known fused parent (or adamantane)
@@ -556,7 +556,7 @@ export function describeRing(sys, ctx) {
     if (!maps.length) continue;
     const numberings = maps.map((key) => ({ order: [...key.entries()].sort((x, y) => x[1] - y[1]).map(([a]) => a), key }));
     if (T.sat) {
-      if (atoms.some((a) => rnb.get(a).some((b) => ordR(a, b) > 1))) refuse('不饱和的金刚烷骨架，本阶段暂不支持');
+      if (atoms.some((a) => rnb.get(a).some((b) => ordR(a, b) > 1))) refuse('不饱和的金刚烷骨架，当前命名规则暂不支持');
       return { ...rs, kind: 'adamantane', style: 'fixed', numberings, T, base: { en: T.en, zh: T.zh } };
     }
     return { ...rs, kind: 'fused', style: 'mancude', numberings, T, base: { en: T.en, zh: T.zh, zhWeak: T.zhWeak } };
@@ -578,7 +578,7 @@ export function describeRing(sys, ctx) {
     // ortho-fused (a zero bridge) with both rings of five or more atoms:
     // fusion nomenclature is used (decahydronaphthalene), and this one is
     // not among the known fused parents
-    if (z === 0 && y >= 3) refuse(`未知的稠环母体（${x + 2} 元环与 ${y + 2} 元环稠合）：本阶段只支持已列出的稠环`);
+    if (z === 0 && y >= 3) refuse(`未知的稠环母体（${x + 2} 元环与 ${y + 2} 元环稠合）：当前规则只支持已列出的稠环`);
     // numbering: from a main bridgehead along the largest bridge, back along
     // the next, then the smallest bridge from the end nearer to atom 1
     // (P-23.2.3); every choice of bridgehead and of equal bridges
@@ -592,7 +592,7 @@ export function describeRing(sys, ctx) {
     }
     return { ...rs, kind: 'vb', style: 'ene', repl: hetero, stem: { en: `bicyclo[${x}.${y}.${z}]`, zh: `二环[${x}.${y}.${z}]` }, zv: true };
   }
-  refuse('含三个及以上环的桥环或未知稠环，本阶段暂不支持');
+  refuse('含三个及以上环的桥环或未知稠环，当前命名规则暂不支持');
 }
 
 export const cmpArr = (a, b) => {

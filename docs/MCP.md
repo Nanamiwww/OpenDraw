@@ -1,10 +1,10 @@
-# 用 MCP 调用 OpenDraw 1.0.41
+# 用 MCP 调用 OpenDraw 1.0.42
 
-MCP 客户端可以把一条结构记录传给 OpenDraw，取得双语名称、计算结果或可继续编辑的绘图文档。计算使用桌面版命名规则 18 和随包的 RDKit。服务由客户端通过标准输入输出（stdio）启动，桌面绘图窗口可保持关闭。同一服务最多同时运行两个化学任务；正常完成后复用工作线程，取消、超时或退出时回收相应资源。
+MCP 客户端可以把一条结构记录传给 OpenDraw，取得双语名称、计算结果或可继续编辑的绘图文档。计算使用桌面版命名规则 19 和随包的 RDKit。服务由客户端通过标准输入输出（stdio）启动，桌面绘图窗口可保持关闭。同一服务最多同时运行两个化学任务；正常完成后复用工作线程，取消、超时或退出时回收相应资源。
 
 ## 接入客户端
 
-解压完整的 Windows x64 MCP 版，在解压目录打开 PowerShell。运行以下命令，把显示的配置复制到使用 `mcpServers` JSON 配置的客户端。路径会随解压位置生成。命令只向终端打印文本。
+下载并完整解压 `OpenDraw-1.0.42-mcp-windows-x64.zip`，在解压目录打开 PowerShell。运行以下命令，把显示的配置复制到使用 `mcpServers` JSON 配置的客户端。路径会随解压位置生成。命令只向终端打印文本。
 
 ```powershell
 .\runtime\node.exe .\mcp\config.mjs
@@ -22,7 +22,7 @@ codex mcp add opendraw -- (Resolve-Path .\runtime\node.exe).Path (Resolve-Path .
 
 | 工具 | 输入 | 结果 |
 | --- | --- | --- |
-| `opendraw_name_structure` | `format`、`structure`，可选 `mode` | 中英文名称、规则号，以及相应语言的命名边界。默认 `systematic` 为系统命名，`biochemical` 用于糖、氨基酸和短肽专用名。 |
+| `opendraw_name_structure` | `format`、`structure`，可选 `mode` | 中英文名称、规则号，以及相应语言的命名边界。默认 `systematic` 为系统命名，`biochemical` 用于糖、氨基酸、短肽、核苷及核苷酸专用名。 |
 | `opendraw_analyze_structure` | `format`、`structure` | 所画原子的分子式、净电荷、平均摩尔质量、单同位素质量，以及可可靠表示该结构的 SMILES、InChI、InChIKey。 |
 | `opendraw_create_document` | `format`、`structure` | 返回原生 JSON 对象 `document`。将该对象单独保存为 UTF-8 编码的 `.chemdoc`，即可用 OpenDraw 打开编辑。 |
 

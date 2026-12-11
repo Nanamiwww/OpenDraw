@@ -2,18 +2,18 @@
 // are imported dynamically here. The external timer can terminate startup,
 // CIP preparation and naming alike.
 let engineReady = null, prepareReady = null;
-const engine = () => engineReady ||= import('./naming.js');
+const engine = () => engineReady ||= import('./naming.js').catch(error => { engineReady = null; throw error; });
 const preparation = () => prepareReady ||= (async () => {
   importScripts('../lib/RDKit_minimal.js');
   const [rdk,namer,model,identity] = await Promise.all([import('./rdkit.js'),import('./namer.js'),import('./model.js'),import('./identity.js')]);
   await rdk.loadRDKit(new URL('../lib/',globalThis.location.href).href);
   return {namer,model,identity};
-})();
+})().catch(error => { prepareReady = null; throw error; });
 globalThis.onmessage = async (e) => {
   const {id,input,lang,snapshot,group,prepare,biochemical} = e.data || {};
   let res;
   try {
-    const {nameStructure} = await engine();
+    const {nameStructure, namePreparedStructure} = await engine();
     if (prepare) {
       const {namer,model,identity} = await preparation(),doc=model.Doc.fromJSON(snapshot);
       const prepared=namer.namingInputGroup(doc,group,{biochemical});
@@ -22,7 +22,7 @@ globalThis.onmessage = async (e) => {
         const { biochemicalName } = await import('./naming-biochemical.js');
         res=biochemicalName(prepared);
       } else {
-        res=nameStructure(prepared.input,lang);
+        res=namePreparedStructure(prepared,lang);
         if (res.ok) res.source=identity.nameSrc(doc,group.frags.flat());
       }
     } else res=nameStructure(input,lang);

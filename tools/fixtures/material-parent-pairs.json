@@ -355,8 +355,8 @@
     "id": "ter-Se",
     "s": "Cc1ccc(-c2ccc(-c3ccc(Br)[se]3)[se]2)[se]1",
     "equiv": null,
-    "en": "5-bromo-5''-methyl-2,2′:5′,2′′-terselenophene",
-    "zh": "5-溴-5''-甲基-2,2′:5′,2′′-三联硒吩"
+    "en": "5-bromo-5′′-methyl-2,2′:5′,2′′-terselenophene",
+    "zh": "5-溴-5′′-甲基-2,2′:5′,2′′-三联硒吩"
   },
   {
     "id": "ter-Thio",

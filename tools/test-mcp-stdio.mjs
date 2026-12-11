@@ -57,7 +57,7 @@ for (const wanted of ['2025-11-25', '2025-06-18', '2000-01-01']) {
   try {
     const init = await s.ask(request(1, 'initialize', { protocolVersion:wanted, capabilities:{}, clientInfo:info }));
     assert.equal(init.result.protocolVersion, wanted === '2000-01-01' ? '2025-11-25' : wanted);
-    assert.equal(init.result.serverInfo.version, '1.0.41');
+    assert.equal(init.result.serverInfo.version, '1.0.42');
     assert.deepEqual(init.result.capabilities, { tools:{} });
     assert.equal((await s.ask(request(2, 'tools/list', {}))).error.code, -32602);
     s.child.stdin.write(wire({ jsonrpc:'2.0', method:'notifications/initialized' }));
@@ -78,7 +78,7 @@ for (const wanted of ['2025-11-25', '2025-06-18', '2000-01-01']) {
 const s = launch();
 try {
   const { result:discovery } = await s.ask(request('d', 'server/discover', { _meta:meta }));
-  assert.equal(discovery._meta['io.modelcontextprotocol/serverInfo'].version, '1.0.41');
+  assert.equal(discovery._meta['io.modelcontextprotocol/serverInfo'].version, '1.0.42');
   assert.deepEqual(discovery.supportedVersions, [current, '2025-11-25', '2025-06-18']);
   assert.equal(discovery.resultType, 'complete');
   assert(discovery.ttlMs >= 0 && Number.isInteger(discovery.ttlMs));
@@ -146,7 +146,7 @@ const files = ['server.mjs', 'worker.mjs', 'tools.mjs', 'chemistry.mjs'];
 try {
   for (const f of files.slice(0, 3)) await copyFile(path.join(path.dirname(server), f), path.join(dir, f));
   await writeFile(path.join(dir, files[3]),
-    "export async function callTool() { await new Promise(done => setTimeout(done, 60000)); }\n");
+    "export async function runTool() { await new Promise(done => setTimeout(done, 60000)); }\n");
   const slow = launch(path.join(dir, files[0]));
   try {
     const reply = await slow.ask(tool('slow', ids[2], 'CCO'));

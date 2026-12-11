@@ -89,14 +89,24 @@ func previewSource(src []byte) ([][]byte, []uint16, error) {
 		return nil, nil, fmt.Errorf("preview source is outside the frontend EMF subset")
 	}
 	var chars []uint16
+	baselineLeft, winding, transparent := false, false, false
 	for _, r := range records[1 : len(records)-1] {
 		switch le.Uint32(r) {
 		case 18, 22, 19, 17, 24, 37, 40:
 			if len(r) != 12 {
 				return nil, nil, fmt.Errorf("invalid EMF state record")
 			}
-			if le.Uint32(r) == 17 && le.Uint32(r[8:]) != 1 {
-				return nil, nil, fmt.Errorf("unsupported mapping")
+			switch le.Uint32(r) {
+			case 17:
+				if le.Uint32(r[8:]) != 1 {
+					return nil, nil, fmt.Errorf("unsupported mapping")
+				}
+			case 18:
+				transparent = le.Uint32(r[8:]) == 1
+			case 19:
+				winding = le.Uint32(r[8:]) == 2
+			case 22:
+				baselineLeft = le.Uint32(r[8:]) == 24
 			}
 		case 3, 4:
 			if len(r) < 28 || uint64(le.Uint32(r[24:]))*8+28 != uint64(len(r)) {
@@ -122,6 +132,11 @@ func previewSource(src []byte) ([][]byte, []uint16, error) {
 				return nil, nil, fmt.Errorf("font/glyph conversion outside the verified subset")
 			}
 		case 84:
+			// Outlined previews use these native GDI settings. Preserve the
+			// original EMF for other alignments, fill rules or backgrounds.
+			if !baselineLeft || !winding || !transparent {
+				return nil, nil, fmt.Errorf("unsupported text rendering state")
+			}
 			if len(r) < 76 || le.Uint32(r[24:]) != 1 || le.Uint32(r[52:]) != 0 {
 				return nil, nil, fmt.Errorf("unsupported text layout")
 			}

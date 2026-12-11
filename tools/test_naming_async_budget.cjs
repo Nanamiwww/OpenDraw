@@ -50,8 +50,8 @@ async function test(name,fn){try{report.tests.push({name,...await fn(),status:'p
     window.go.main.App.CopyToClipboard = async data => { window.copiedSpecialName = data.Text; };
    });
    await page.locator('#menubar').getByRole('button', {name:'结构', exact:true}).click();
-   await page.getByRole('menuitem', {name:'查看糖、氨基酸与短肽专用名…'}).click();
-   const dialog = page.getByRole('dialog', {name:'糖、氨基酸与短肽专用名'});
+   await page.getByRole('menuitem', {name:'查看糖、氨基酸、短肽与核苷酸专用名…'}).click();
+   const dialog = page.getByRole('dialog', {name:'糖、氨基酸、短肽与核苷酸专用名'});
    await dialog.getByText(zh, {exact:true}).waitFor();
    await dialog.getByText(en, {exact:true}).waitFor();
    await dialog.getByRole('button', {name:'复制英文名'}).click();

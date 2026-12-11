@@ -16,6 +16,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -53,18 +54,19 @@ type wstep struct {
 }
 
 type officeWorker struct {
-	key, part string // word / Word, ppt / PowerPoint
-	dir, work string
-	t         *staThread
-	res       *os.File
-	app       *ole.IDispatch
-	before    map[uint32]string
-	startedAt int64  // FILETIME when the worker asked for Office
-	alerts    int32  // DisplayAlerts while the check runs
-	alertsOld *int64 // the value before (restored when Office stays)
-	owned     *officeOwned
-	docs      []string // names of its documents open now (see addDoc)
-	exe       string
+	clipSequence uint32
+	key, part    string // word / Word, ppt / PowerPoint
+	dir, work    string
+	t            *staThread
+	res          *os.File
+	app          *ole.IDispatch
+	before       map[uint32]string
+	startedAt    int64  // FILETIME when the worker asked for Office
+	alerts       int32  // DisplayAlerts while the check runs
+	alertsOld    *int64 // the value before (restored when Office stays)
+	owned        *officeOwned
+	docs         []string // names of its documents open now (see addDoc)
+	exe          string
 }
 
 // runOfficeWorker is the worker's main: exit code 0 when it got to the end
@@ -652,6 +654,56 @@ func afterEdit(before string) string {
 	return testSummaryA
 }
 
+var procClipboardSequence = user32.NewProc("GetClipboardSequenceNumber")
+
+func clipboardSequenceMatches(want uint32) bool {
+	got, _, _ := procClipboardSequence.Call()
+	return want != 0 && uint32(got) == want
+}
+
+// Only read the exact synthetic fragment format, under the clipboard lock.
+// Capture its sequence in the process that published it after OleFlushClipboard.
+func diagnosticSampleSequence(want []byte) (uint32, error) {
+	if err := openClipboard(); err != nil {
+		return 0, err
+	}
+	defer procCloseClipboard.Call()
+	mismatch := fmt.Errorf("测试剪贴板已变化，本步已停止")
+	h, _, _ := procGetClipboardData.Call(uintptr(cfFragment))
+	if h == 0 {
+		return 0, mismatch
+	}
+	size, _, _ := procGlobalSize.Call(h)
+	if size < uintptr(len(want)+1) || size > uintptr(len(want)+64) {
+		return 0, mismatch
+	}
+	ptr, _, _ := procGlobalLock.Call(h)
+	if ptr == 0 {
+		return 0, mismatch
+	}
+	defer procGlobalUnlock.Call(h)
+	b := make([]byte, len(want)+1)
+	var copied uintptr
+	if err := windows.ReadProcessMemory(windows.CurrentProcess(), ptr, &b[0], uintptr(len(b)), &copied); err != nil || copied != uintptr(len(b)) {
+		return 0, mismatch
+	}
+	if !bytes.Equal(b[:len(want)], want) || b[len(want)] != 0 {
+		return 0, mismatch
+	}
+	seq, _, _ := procClipboardSequence.Call()
+	if uint32(seq) == 0 {
+		return 0, mismatch
+	}
+	return uint32(seq), nil
+}
+
+func (w *officeWorker) checkSample() error {
+	if !clipboardSequenceMatches(w.clipSequence) {
+		return fmt.Errorf("测试剪贴板已变化，本步已停止")
+	}
+	return nil
+}
+
 // copyTest puts a test drawing on the clipboard, as Ctrl+J does: test
 // drawing A (a synthetic picture), or with real the sample the program's own
 // renderer made (pyridine).
@@ -661,9 +713,14 @@ func (w *officeWorker) copyTest(real bool) func() error {
 		if real {
 			name, args = "Ctrl+J 复制（正式渲染样本：吡啶）", []string{"--ole-copy-test", "real"}
 		}
-		_, code, err := w.runSelf(30*time.Second, filepath.Join(w.dir, w.key+map[bool]string{true: "-copy-real.json", false: "-copy.json"}[real]), args...)
+		w.clipSequence = 0
+		r, code, err := w.runSelf(30*time.Second, filepath.Join(w.dir, w.key+map[bool]string{true: "-copy-real.json", false: "-copy.json"}[real]), args...)
 		if err == nil && code != 0 {
 			err = fmt.Errorf("退出码 %d", code)
+		}
+		if err == nil && r != nil {
+			w.clipSequence = r.ClipboardSequence
+			err = w.checkSample()
 		}
 		if err != nil {
 			w.item(name, diagFail, err.Error())
@@ -772,8 +829,8 @@ func (w *officeWorker) geometry(name string, shape, page *ole.IDispatch) {
 func (w *officeWorker) wordSteps() []wstep {
 	const prog = "OpenDraw.Structure.1"
 	var d *ole.IDispatch
-	insertFile := filepath.Join(w.work, "word-insert.docx")
-	pasteFile := filepath.Join(w.work, "word-paste.docx")
+	insertFile := filepath.Join(w.work, diagnosticDocument(currentTestToken(), "word-insert.docx"))
+	pasteFile := filepath.Join(w.work, diagnosticDocument(currentTestToken(), "word-paste.docx"))
 	realFile := filepath.Join(w.work, "word-real-sample.docx")
 	var s1 string
 	first := func(doc *ole.IDispatch) (*ole.IDispatch, error) {
@@ -916,7 +973,7 @@ func (w *officeWorker) wordSteps() []wstep {
 	}
 	return []wstep{
 		{"Word：启动", 0, func() error { return w.start("Word.Application", "WINWORD.EXE", 0) }},
-		{"Word：保存空白文档到报告文件夹（对照）", 1, func() error {
+		{"Word：保存空白文档到临时材料目录（对照）", 1, func() error {
 			if err := newDoc(); err != nil {
 				return err
 			}
@@ -928,7 +985,7 @@ func (w *officeWorker) wordSteps() []wstep {
 			if err := closeDoc(); err != nil {
 				return err
 			}
-			w.item("Word：保存空白文档（对照，报告文件夹）", diagPass, file)
+			w.item("Word：保存空白文档（对照，临时材料目录）", diagPass, file)
 			return nil
 		}},
 		{"Word：插入对象", 2, func() error {
@@ -936,6 +993,9 @@ func (w *officeWorker) wordSteps() []wstep {
 				return err
 			}
 			ownWord(d)
+			if err := saveAs(insertFile)(); err != nil {
+				return err
+			}
 			since := nowFiletime()
 			var p string
 			err := w.com(func() error {
@@ -969,7 +1029,7 @@ func (w *officeWorker) wordSteps() []wstep {
 			}
 			return nil
 		}},
-		{"Word：保存（插入后）", 2, saveAs(insertFile)},
+		{"Word：保存（插入后）", 2, save},
 		{"Word：关闭（插入后）", 2, closeDoc},
 		{"Word：读回文件（插入后）", 2, func() error {
 			s1 = w.inspect(insertFile, "Word：插入后保存", testSummaryA, testSummaryEmpty)
@@ -1001,12 +1061,18 @@ func (w *officeWorker) wordSteps() []wstep {
 			var p string
 			var sh *ole.IDispatch
 			err := w.com(func() error {
-				sel, err := axPath(w.app, "Selection")
+				target, err := axObj(axCall(d, "Range", int32(0), int32(0)))
 				if err != nil {
 					return err
 				}
-				defer sel.Release()
-				if err := axDone(axCall(sel, "Paste")); err != nil {
+				defer target.Release()
+				if err := w.checkSample(); err != nil {
+					return err
+				}
+				if err := axDone(axCall(target, "Paste")); err != nil {
+					return err
+				}
+				if err := w.checkSample(); err != nil {
 					return err
 				}
 				if sh, err = first(d); err != nil {
@@ -1022,6 +1088,10 @@ func (w *officeWorker) wordSteps() []wstep {
 				return err
 			}
 			w.item("Word：粘贴为 OpenDraw 对象", map[bool]string{true: diagPass, false: diagFail}[p == prog], "ProgID = "+p)
+			if p != prog {
+				_ = w.com(func() error { sh.Release(); return nil })
+				return fmt.Errorf("粘贴的对象类型与测试样本不符，本组检查已停止")
+			}
 			w.shownSize("Word：粘贴后的显示尺寸（合成测试图，参考）", sh, 3000, 1500, sizeRef, syntheticNote)
 			w.geometry("Word：粘贴后的显示（尺寸）", sh, nil)
 			_ = w.com(func() error { sh.Release(); return nil })
@@ -1048,7 +1118,7 @@ func (w *officeWorker) wordSteps() []wstep {
 		{"Word：保存（再编辑后）", 3, save},
 		{"Word：关闭（再编辑后）", 3, closeDoc},
 		{"Word：读回文件（再编辑后）", 3, func() error { w.inspect(pasteFile, "Word：粘贴对象编辑后保存", testSummaryB); return nil }},
-		{"Word：另存带对象的文档到报告文件夹（对照）", 3, func() error {
+		{"Word：另存带对象的文档到临时材料目录（对照）", 3, func() error {
 			if err := open(pasteFile)(); err != nil {
 				return err
 			}
@@ -1059,7 +1129,7 @@ func (w *officeWorker) wordSteps() []wstep {
 			if err := closeDoc(); err != nil {
 				return err
 			}
-			w.item("Word：保存带对象的文档（对照，报告文件夹）", diagPass, file)
+			w.item("Word：保存带对象的文档（对照，临时材料目录）", diagPass, file)
 			return nil
 		}},
 		// the size Office shows a drawing made as Ctrl+J makes one
@@ -1072,12 +1142,18 @@ func (w *officeWorker) wordSteps() []wstep {
 			var p string
 			var sh *ole.IDispatch
 			err := w.com(func() error {
-				sel, err := axPath(w.app, "Selection")
+				target, err := axObj(axCall(d, "Range", int32(0), int32(0)))
 				if err != nil {
 					return err
 				}
-				defer sel.Release()
-				if err := axDone(axCall(sel, "Paste")); err != nil {
+				defer target.Release()
+				if err := w.checkSample(); err != nil {
+					return err
+				}
+				if err := axDone(axCall(target, "Paste")); err != nil {
+					return err
+				}
+				if err := w.checkSample(); err != nil {
 					return err
 				}
 				if sh, err = first(d); err != nil {
@@ -1093,6 +1169,10 @@ func (w *officeWorker) wordSteps() []wstep {
 				return err
 			}
 			w.item("Word：正式渲染样本粘贴为 OpenDraw 对象", map[bool]string{true: diagPass, false: diagFail}[p == prog], "ProgID = "+p)
+			if p != prog {
+				_ = w.com(func() error { sh.Release(); return nil })
+				return fmt.Errorf("粘贴的对象类型与测试样本不符，本组检查已停止")
+			}
 			scx, scy, _ := emfFrame(sampleEMF)
 			w.shownSize("Word：正式渲染样本粘贴后的显示尺寸", sh, scx, scy, sizeAssertR, "")
 			w.geometry("Word：正式渲染样本粘贴后的显示（尺寸）", sh, nil)
@@ -1156,8 +1236,8 @@ func (w *officeWorker) pptSteps() []wstep {
 	const msoTrue, msoFalse = int32(-1), int32(0)
 	const ppLayoutBlank, ppSaveAsOpenXML = int32(12), int32(24)
 	var pres *ole.IDispatch
-	insertFile := filepath.Join(w.work, "ppt-insert.pptx")
-	pasteFile := filepath.Join(w.work, "ppt-paste.pptx")
+	insertFile := filepath.Join(w.work, diagnosticDocument(currentTestToken(), "ppt-insert.pptx"))
+	pasteFile := filepath.Join(w.work, diagnosticDocument(currentTestToken(), "ppt-paste.pptx"))
 	realFile := filepath.Join(w.work, "ppt-real-sample.pptx")
 	var s3 string
 	ownPPT := func() {
@@ -1295,7 +1375,7 @@ func (w *officeWorker) pptSteps() []wstep {
 			ownPPT()
 			return nil
 		}},
-		{"PowerPoint：保存空白演示文稿到报告文件夹（对照）", 1, func() error {
+		{"PowerPoint：保存空白演示文稿到临时材料目录（对照）", 1, func() error {
 			if err := newPres(); err != nil {
 				return err
 			}
@@ -1306,11 +1386,14 @@ func (w *officeWorker) pptSteps() []wstep {
 			if err := closePres(); err != nil {
 				return err
 			}
-			w.item("PowerPoint：保存空白演示文稿（对照，报告文件夹）", diagPass, file)
+			w.item("PowerPoint：保存空白演示文稿（对照，临时材料目录）", diagPass, file)
 			return nil
 		}},
 		{"PowerPoint：插入对象", 2, func() error {
 			if err := newPres(); err != nil {
+				return err
+			}
+			if err := saveAs(insertFile)(); err != nil {
 				return err
 			}
 			since := nowFiletime()
@@ -1347,7 +1430,7 @@ func (w *officeWorker) pptSteps() []wstep {
 			}
 			return nil
 		}},
-		{"PowerPoint：保存（插入后）", 2, saveAs(insertFile)},
+		{"PowerPoint：保存（插入后）", 2, save},
 		{"PowerPoint：关闭（插入后）", 2, closePres},
 		{"PowerPoint：读回文件（插入后）", 2, func() error {
 			s3 = w.inspect(insertFile, "PowerPoint：插入后保存", testSummaryA, testSummaryEmpty)
@@ -1383,11 +1466,17 @@ func (w *officeWorker) pptSteps() []wstep {
 					return err
 				}
 				defer shapes.Release()
+				if err := w.checkSample(); err != nil {
+					return err
+				}
 				r, err := axObj(axCall(shapes, "Paste"))
 				if err != nil {
 					return err
 				}
 				defer r.Release()
+				if err := w.checkSample(); err != nil {
+					return err
+				}
 				if sh, err = axObj(axCall(r, "Item", int32(1))); err != nil {
 					return err
 				}
@@ -1401,6 +1490,10 @@ func (w *officeWorker) pptSteps() []wstep {
 				return err
 			}
 			w.item("PowerPoint：粘贴为 OpenDraw 对象", map[bool]string{true: diagPass, false: diagFail}[p == prog], "ProgID = "+p)
+			if p != prog {
+				_ = w.com(func() error { sh.Release(); return nil })
+				return fmt.Errorf("粘贴的对象类型与测试样本不符，本组检查已停止")
+			}
 			w.shownSize("PowerPoint：粘贴后的显示尺寸（合成测试图，参考）", sh, 3000, 1500, sizeRef, syntheticNote)
 			w.geometry("PowerPoint：粘贴后的显示（位置与尺寸）", sh, pres)
 			_ = w.com(func() error { sh.Release(); return nil })
@@ -1430,7 +1523,7 @@ func (w *officeWorker) pptSteps() []wstep {
 			w.inspect(pasteFile, "PowerPoint：粘贴对象编辑后保存", testSummaryB)
 			return nil
 		}},
-		{"PowerPoint：另存带对象的演示文稿到报告文件夹（对照）", 3, func() error {
+		{"PowerPoint：另存带对象的演示文稿到临时材料目录（对照）", 3, func() error {
 			if err := open(pasteFile)(); err != nil {
 				return err
 			}
@@ -1441,7 +1534,7 @@ func (w *officeWorker) pptSteps() []wstep {
 			if err := closePres(); err != nil {
 				return err
 			}
-			w.item("PowerPoint：保存带对象的演示文稿（对照，报告文件夹）", diagPass, file)
+			w.item("PowerPoint：保存带对象的演示文稿（对照，临时材料目录）", diagPass, file)
 			return nil
 		}},
 		// the size Office shows a drawing made as Ctrl+J makes one
@@ -1458,11 +1551,17 @@ func (w *officeWorker) pptSteps() []wstep {
 					return err
 				}
 				defer shapes.Release()
+				if err := w.checkSample(); err != nil {
+					return err
+				}
 				r, err := axObj(axCall(shapes, "Paste"))
 				if err != nil {
 					return err
 				}
 				defer r.Release()
+				if err := w.checkSample(); err != nil {
+					return err
+				}
 				if sh, err = axObj(axCall(r, "Item", int32(1))); err != nil {
 					return err
 				}
@@ -1476,6 +1575,10 @@ func (w *officeWorker) pptSteps() []wstep {
 				return err
 			}
 			w.item("PowerPoint：正式渲染样本粘贴为 OpenDraw 对象", map[bool]string{true: diagPass, false: diagFail}[p == prog], "ProgID = "+p)
+			if p != prog {
+				_ = w.com(func() error { sh.Release(); return nil })
+				return fmt.Errorf("粘贴的对象类型与测试样本不符，本组检查已停止")
+			}
 			scx, scy, _ := emfFrame(sampleEMF)
 			w.shownSize("PowerPoint：正式渲染样本粘贴后的显示尺寸", sh, scx, scy, sizeAssertR, "")
 			w.geometry("PowerPoint：正式渲染样本粘贴后的显示（位置与尺寸）", sh, pres)

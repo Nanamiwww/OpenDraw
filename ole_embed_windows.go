@@ -67,6 +67,12 @@ func (h *wailsHost) show() {
 		h.mu.Unlock()
 		return
 	}
+	hostDoc, doc := h.info.HostDoc, h.info.Doc
+	h.mu.Unlock()
+	if h.diagnosticEdit(hostDoc, doc) {
+		return
+	}
+	h.mu.Lock()
 	h.wantShown = true
 	ready, ctx := h.pageReady, h.ctx
 	h.mu.Unlock()
@@ -164,9 +170,6 @@ func (h *wailsHost) ready() {
 
 func runEmbedded(app *App) int {
 	oleLog("started for an embedded object")
-	if oleTestModeActive() {
-		return runTestServer()
-	}
 	h := &wailsHost{app: app, showCh: make(chan struct{}), exitCh: make(chan struct{})}
 	h.info.Active = true
 	embedHostW = h
@@ -174,6 +177,9 @@ func runEmbedded(app *App) int {
 	if err := startOLEServer(h); err != nil {
 		oleLog("server: %v", err)
 		return 1
+	}
+	if currentTestToken() != "" {
+		oleLog("test server ready")
 	}
 	idle := time.NewTicker(2 * time.Minute)
 	defer idle.Stop()

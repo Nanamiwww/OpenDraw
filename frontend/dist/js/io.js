@@ -7,11 +7,12 @@ import { unlocatedAnchorReason, analyze, atomKind } from './chem.js';
 import { bondValenceSums } from './bond-valence.js';
 import { touchesPtGeometry, geometryExportReason } from './pt-geometry.js';
 import { declaredScopes, declarationExportReason } from './record-declarations.js';
+import { recordSolvate } from './solvate.js';
 import { valenceList, writeSmiles } from './smiles.js';
 import * as RDK from './rdkit.js';
 import { Doc, MAX_KEY, MAX_VALUE, MAX_RECORDS, MAX_FIELDS, CHECK_KINDS, remapStereoGroup } from './model.js';
 import { v } from './util.js';
-import { MAX_ISO } from './elements.js';
+import { MAX_ISO, isotopeMass } from './elements.js';
 import { buildScene } from './render.js';
 
 // ------------------------------------------------------------------
@@ -162,12 +163,13 @@ export function parseChemText(text) {
   // returns {mols:[parsed], kind}
   // Only trim the end: the first line of a molfile is its (often empty) name.
   const t = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trimEnd();
-  if (/M {2}END|V2000|V3000/.test(t) || /^\$\$\$\$/m.test(t)) {
+  const hasSeparator = /^\$\$\$\$[ \t]*$/m.test(t);
+  if (/M {2}END|V2000|V3000/.test(t) || hasSeparator) {
     // an R-group query file (Rgfile) or a reaction (RXN): only its first
     // structure would be read, without saying so
     if (/^\$MDL\b/.test(t) || /^\$RGP\b/m.test(t)) { const e = new MolfileError('文件是 R 基团查询文件（Rgfile），本程序还不能表示 R 基团定义，没有读入'); e.unsupported = true; throw e; }
     if (/^\$RXN\b/.test(t)) { const e = new MolfileError('文件是反应文件（RXN），本程序还不能读入反应，没有读入'); e.unsupported = true; throw e; }
-    const recs = /^\$\$\$\$/m.test(t) ? splitSdfNumbered(t) : [{ text: t, n: 1 }];
+    const recs = hasSeparator ? splitSdfNumbered(t) : [{ text: t, n: 1 }];
     const mols = [];
     // records that cannot be read as they are (a hydrogen bond, a query
     // bond, an R-group definition…) are left out, each with its reason; the
@@ -406,6 +408,16 @@ export function graphSmilesFallback(g, doc = null) {
 
 // SMILES / InChI for a set of atoms (RDKit when available); opts.lite: SMILES
 // and the RDKit check only
+const inchiBondElements = new Set('H B C N O F Si P S Cl Ge As Se Br Te I'.split(' '));
+function inchiOmission(graph) {
+  if (graph.bonds.some(({a,b,order}) => order === 9 || !inchiBondElements.has(graph.atoms[a].el) ||
+      !inchiBondElements.has(graph.atoms[b].el)) || graph.atoms.some(a => a.h > 0 && !inchiBondElements.has(a.el)))
+    return '标准 InChI 可能断开绘制的金属或配位连接，此处省略 InChI 和 InChIKey。';
+  if (graph.atoms.some(a => a.rad || (a.iso && isotopeMass(a.el,a.iso) == null)))
+    return '未核实标准 InChI 是否能保留该电子态或特殊核素，此处省略 InChI 和 InChIKey。';
+  return '';
+}
+
 export function identifiers(doc, atomIds = null, opts = {}) {
   if (atomIds) atomIds = [...atomIds];
   const analysis = analyze(doc);
@@ -415,10 +427,17 @@ export function identifiers(doc, atomIds = null, opts = {}) {
   }
   const squarePlanar = touchesPtGeometry(doc, atomIds);
   const declared = declaredScopes(doc,atomIds).length > 0;
+  const owners = new Set((atomIds || [...doc.atoms.keys()]).map(id => doc.atoms.get(id)?.rec));
+  // Internal name revision checks compare the drawn graph and the solvate
+  // declaration separately. Public identifiers must represent the whole record.
+  if (!opts.forIdentity && [...owners].some(id => recordSolvate(doc.records.get(id))))
+    return {smiles:null,inchi:null,key:null,stereo:null,desc:null,molblock:null,graph:buildGraph(doc,atomIds),
+      rdkit:RDK.rdkitReady(),rdkitOk:false,declared:true,reason:'普通结构标识符无法保留结晶溶剂声明。请使用原生文档或整条记录的 SDF。'};
   const { molblock, graph } = docToMolfile(doc, atomIds, {geometryInRecord: squarePlanar || declared});
   if (!graph.atoms.length) return null;
   if (declared) return {smiles:null,inchi:null,key:null,stereo:null,desc:null,molblock:null,graph,rdkit:RDK.rdkitReady(),rdkitOk:false,declared:true};
   const coordination = graph.bonds.some(b => b.order === 9);
+  const inchiReason = inchiOmission(graph);
   let smiles = null, inchi = null, key = null, stereo = null, desc = null, rdkitOk = false;
   // too large for RDKit's recursion (rdkit.js): not handed to it at all
   const large = RDK.rdkitReady() && RDK.tooLarge(molblock);
@@ -434,7 +453,7 @@ export function identifiers(doc, atomIds = null, opts = {}) {
     smiles = RDK.canonicalSmiles(molblock);
     rdkitOk = !!smiles; // false: RDKit rejected the structure (valence/charge it cannot accept)
     if (!opts.lite) {
-      if (!graph.warnings.length && !coordination) {
+      if (!graph.warnings.length && !inchiReason) {
         const ii = RDK.inchiInfo(molblock);
         if (ii) { inchi = ii.inchi; key = ii.key; }
       }
@@ -443,5 +462,5 @@ export function identifiers(doc, atomIds = null, opts = {}) {
     }
   }
   if (!smiles) smiles = graphSmilesFallback(graph, doc);
-  return { smiles, inchi, key, stereo, desc, molblock, graph, rdkit: RDK.rdkitReady(), rdkitOk, large, coordination };
+  return { smiles, inchi, key, stereo, desc, molblock, graph, rdkit: RDK.rdkitReady(), rdkitOk, large, coordination, inchiReason };
 }

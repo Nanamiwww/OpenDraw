@@ -253,7 +253,7 @@ function checkAlive() {
 // that structure would otherwise break it again on every refresh).
 const outOfMemory = new Set();
 
-function withMol(input, fn, details = null) {
+export function withMol(input, fn, details = null) {
   if (!RD) return null;
   const key = String(input || '');
   if (outOfMemory.has(key)) return null;

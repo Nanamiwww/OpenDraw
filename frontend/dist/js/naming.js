@@ -44,6 +44,8 @@ import { benzoFusionRank } from './naming-rings-major.js';
 import { ChemicalInformationError, atomInformation, foldHydrogenInformation, createAtomOwnership, elementLocant, renderLocant, numericLocantFromRingKey, locantSortKey } from './naming-contract.js';
 import { namePBSIMajor } from './naming-pbsi-major.js';
 import { nameMaterialParent, nameMainGroupReagent } from './naming-materials.js';
+import { nameCovalentReagent } from './naming-organometallic.js';
+import { nucleosideName } from './naming-nucleosides.js';
 import { halometalate } from './naming-halometalates.js';
 import { dativeComplex } from './naming-coordination.js';
 import { inorganicIsotopeInfo, nameOrganicIonMajor } from './naming-ions-major.js';
@@ -75,9 +77,10 @@ import { inorganicIsotopeInfo, nameOrganicIonMajor } from './naming-ions-major.j
 // 16 – 1.0.41: functional families, radical states, adducts and coordination.
 // 17 – OpenDraw 1.0.41 expanded naming revision.
 // 18 – equivalent Kekulé drawings and corrected abbreviation chemistry.
-export const NAMING_VERSION = 18;
+// 19 – covalent reagents, materials, coordination and nucleosides.
+export const NAMING_VERSION = 19;
 // the engine that made a name (recorded with it beside the rule revision)
-export const NAMING_ENGINE = 'OpenDraw 1.0.41';
+export const NAMING_ENGINE = 'OpenDraw 1.0.42';
 
 const MAX_ATOMS = 150; // heavy atoms
 export const NAMING_MAX_ATOMS = MAX_ATOMS;
@@ -519,7 +522,7 @@ function perceive(G, legacyIsotopeProof) {
         ? (a.charge === 0 && s === 3 && !dbl.length) || (a.charge === -1 && s === 4 && !dbl.length)
         : (a.charge === 0 && s === 3 && !dbl.length) || (a.charge === 1 && s === 4 && !dbl.length)
           || (a.charge === 0 && s === 5 && dbl.length === 1 && dbl[0].o === 2 && ['O', 'S'].includes(at[dbl[0].to].el) && at[dbl[0].to].nb.length === 1 && !at[dbl[0].to].charge);
-      if (!ok && !ordinaryRingPB(atomIndex, at, RS)) refuse(a.el === 'P' ? '含本阶段不支持的磷（如磷叶立德 P=C、P=N、五配位磷或带电磷氧化物）' : '含本阶段不支持的硼（如 B=X 双键、带电硼）');
+      if (!ok && !ordinaryRingPB(atomIndex, at, RS)) refuse(a.el === 'P' ? '该磷中心的键级、价态或电荷组合尚未覆盖' : '该硼中心的键级、价态或电荷组合尚未覆盖');
       continue;
     }
     if (a.el === 'S' && a.charge === 0) {
@@ -530,7 +533,7 @@ function perceive(G, legacyIsotopeProof) {
       continue;
     }
     if (a.charge === 0) { if (s !== VALENCE[a.el]) refuse('含价态异常的原子（如碳正离子、卡宾、多余或缺少的氢）'); }
-    else if (!((a.el === 'N' && a.charge === 1 && s === 4) || ((a.el === 'O' || a.el === 'S') && a.charge === -1 && s === 1))) refuse('含本阶段不支持的带电原子（如碳正离子、碳负离子、氧鎓、磷鎓）');
+    else if (!((a.el === 'N' && a.charge === 1 && s === 4) || ((a.el === 'O' || a.el === 'S') && a.charge === -1 && s === 1))) refuse('该带电原子的局部成键环境尚未覆盖');
   }
   if (!at.some((a) => a.el === 'C')) refuse('不含碳原子');
   const role = new Array(n).fill(null); // heteroatoms
@@ -544,7 +547,7 @@ function perceive(G, legacyIsotopeProof) {
     const om = os.find((x) => at[x.to].charge === -1 && x.o === 1 && at[x.to].nb.length === 1);
     const od = os.find((x) => at[x.to].charge === 0 && x.o === 2 && at[x.to].nb.length === 1);
     const cs = a.nb.filter((x) => el(x.to) === 'C' && x.o === 1);
-    if (om && od && a.nb.length === 3 && !a.h && !cs.length) refuse('含连在杂原子上的硝基（如 N-硝基），本阶段暂不支持');
+    if (om && od && a.nb.length === 3 && !a.h && !cs.length) refuse('含连在杂原子上的硝基（如 N-硝基），当前命名规则暂不支持');
     if (!om || !od || cs.length !== 1 || a.nb.length !== 3 || a.h) continue;
     role[i] = 'nitroN'; role[om.to] = 'nitroO'; role[od.to] = 'nitroO';
   }
@@ -594,11 +597,11 @@ function perceive(G, legacyIsotopeProof) {
     if (!a.charge || role[i] || a.el === 'P' || a.el === 'B') continue;
     if (a.el === 'N') {
       if(rings[ringOf[i]]?.encodedCharges?.has(i)){role[i]='ring';continue;}
-      if (a.nb.some((x) => x.o === 3)) refuse('含重氮正离子、腈正离子等，本阶段暂不支持');
-      if (a.nb.some((x) => !(el(x.to) === 'C' || el(x.to) === 'Si'))) refuse('含连有杂原子的氮正离子（如肼正离子、N-氨基吡啶正离子），本阶段暂不支持');
+      if (a.nb.some((x) => x.o === 3)) refuse('含重氮正离子、腈正离子等，当前命名规则暂不支持');
+      if (a.nb.some((x) => !(el(x.to) === 'C' || el(x.to) === 'Si'))) refuse('含连有杂原子的氮正离子（如肼正离子、N-氨基吡啶正离子），当前命名规则暂不支持');
       if (inRing(i)) { role[i] = 'iumN'; ionGrp.ium.push(i); continue; }
       if (a.nb.some((x) => x.o === 2)) continue; // (an iminium: with the imines)
-      if (a.nb.some((x) => at[x.to].nb.some((y) => y.o === 2 && el(y.to) !== 'C'))) refuse('含质子化的酰胺、亚胺等正离子，本阶段暂不支持');
+      if (a.nb.some((x) => at[x.to].nb.some((y) => y.o === 2 && el(y.to) !== 'C'))) refuse('含质子化的酰胺、亚胺等正离子，当前命名规则暂不支持');
       role[i] = 'aminiumN'; ionGrp.aminium.push(i);
       continue;
     }
@@ -615,15 +618,15 @@ function perceive(G, legacyIsotopeProof) {
     }
     if (el(w) === 'C' && a.el === 'O' && !inRing(w)) continue; // (a carboxylate: with the carbonyls)
     if (el(w) === 'S' && a.el === 'O' && !inRing(w)) continue; // (a sulfonate: with the sulfur centres)
-    refuse('含本阶段不支持的负离子（如氮负离子、硫代羧酸根、羟胺负离子）');
+    refuse('该负离子的电荷位置与官能团组合尚未覆盖');
   }
   // halogens: on carbon, or on a sulfonyl group
   for (let i = 0; i < n; i++) {
     if (!HALO[el(i)]) continue;
     if (at[i].nb.length !== 1) refuse('含无法识别的卤素');
     const w = at[i].nb[0].to;
-    if (el(w) === 'S') { if (val(at[w]) !== 6) refuse('含连在硫上的卤素（磺酰卤以外），本阶段暂不支持'); }
-    else if (el(w) !== 'C' && el(w) !== 'Si' && el(w) !== 'P' && el(w) !== 'B') refuse('含连在氮、氧等原子上的卤素，本阶段暂不支持');
+    if (el(w) === 'S') { if (val(at[w]) !== 6) refuse('含连在硫上的卤素（磺酰卤以外），当前命名规则暂不支持'); }
+    else if (el(w) !== 'C' && el(w) !== 'Si' && el(w) !== 'P' && el(w) !== 'B') refuse('含连在氮、氧等原子上的卤素，当前命名规则暂不支持');
     role[i] = 'halo';
   }
   // phosphorus and boron centres outside rings (pb: atom → class): the O
@@ -645,7 +648,7 @@ function perceive(G, legacyIsotopeProof) {
         const rs=rings[ringOf[i]];
         if(rs.oxides?.length)refuse('一个环内的多个高价中心组合暂不支持');
         rs.oxides=[oxide];for(const o of oxide.oxygens)role[o]='ringOxideO';
-      } else if (a.charge || (a.nb.some((x) => x.o !== 1) && !ordinaryRingPB(i, at, RS))) refuse('环中含带电或五价（λ⁵）的磷、硼原子，本阶段暂不支持');
+      } else if (a.charge || (a.nb.some((x) => x.o !== 1) && !ordinaryRingPB(i, at, RS))) refuse('环中含带电或五价（λ⁵）的磷、硼原子，当前命名规则暂不支持');
       continue;
     }
     const oxo = a.nb.find((x) => x.o === 2 && el(x.to) === 'O'), thio = a.nb.find((x) => x.o === 2 && el(x.to) === 'S');
@@ -657,15 +660,15 @@ function perceive(G, legacyIsotopeProof) {
       const w = x.to;
       if (el(w) === 'O' && !inRing(w)) {
         const W = at[w];
-        if (W.charge) refuse('含磷、硼上的氧负离子（磷酸根、硼酸根等），本阶段暂不支持');
+        if (W.charge) refuse('含磷、硼上的氧负离子（磷酸根、硼酸根等），当前命名规则暂不支持');
         if (W.h === 1 && W.nb.length === 1) { role[w] = 'pOH'; nOH++; continue; }
         const r = W.nb.find((y) => y.to !== i)?.to;
         if (W.nb.length === 2 && r != null && el(r) === 'C' && !at[r].nb.some((y) => y.o === 2 && el(y.to) === 'O' && !inRing(y.to))) { role[w] = 'pOR'; nOR++; continue; }
-        refuse('含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，本阶段暂不支持');
+        refuse('含 P–O–P、B–O–B 等酸酐，或与酰基、杂原子相连的磷、硼的酯，当前命名规则暂不支持');
       }
       if (HALO[el(w)]) nX++;
       else if (el(w) === 'N') nN++;
-      else if (el(w) !== 'C') refuse('含 P–P、P–S、B–B 等键，本阶段暂不支持');
+      else if (el(w) !== 'C') refuse('含 P–P、P–S、B–B 等键，当前命名规则暂不支持');
     }
     let kind;
     if (a.charge === 1) kind = 'phosphonium';
@@ -673,11 +676,11 @@ function perceive(G, legacyIsotopeProof) {
     else if (oxo || thio) kind = nOH + nOR ? 'acidlike' : 'pone';
     else kind = nOH + nOR ? 'acidlike' : 'hydride';
     if (kind === 'acidlike') {
-      if (thio) refuse('含硫代磷酸、硫代膦酸及其酯，本阶段暂不支持');
-      if (nX || nN) refuse('含磷、硼含氧酸的酰卤、酰胺（氯替磷酸酯、氨基替膦酸等），本阶段暂不支持');
+      if (thio) refuse('含硫代磷酸、硫代膦酸及其酯，当前命名规则暂不支持');
+      if (nX || nN) refuse('含磷、硼含氧酸的酰卤、酰胺（氯替磷酸酯、氨基替膦酸等），当前命名规则暂不支持');
       kind = nOR ? 'pester' : 'pacid';
     }
-    if ((kind === 'phosphonium' || kind === 'boranuide' || kind === 'pone') && (nOH || nOR || nN || (kind !== 'boranuide' && nX))) refuse('含带杂原子取代基的磷正离子、硼负离子或磷氧化物，本阶段暂不支持');
+    if ((kind === 'phosphonium' || kind === 'boranuide' || kind === 'pone') && (nOH || nOR || nN || (kind !== 'boranuide' && nX))) refuse('含带杂原子取代基的磷正离子、硼负离子或磷氧化物，当前命名规则暂不支持');
     pb.set(i, kind);
   }
   // sulfur centres outside rings: thiol, sulfide, sulfoxide, sulfone and the
@@ -696,9 +699,9 @@ function perceive(G, legacyIsotopeProof) {
     const comp = [i];
     const inC = new Set(comp);
     for (let k = 0; k < comp.length; k++) for (const x of at[comp[k]].nb) if (nFree(x.to) && !inC.has(x.to)) { inC.add(x.to); comp.push(x.to); }
-    if (comp.length > 4) refuse('含四个以上氮原子相连的无环氮链，本阶段暂不支持');
+    if (comp.length > 4) refuse('含四个以上氮原子相连的无环氮链，当前命名规则暂不支持');
     for (const p of comp) {
-      if (at[p].nb.filter((x) => inC.has(x.to)).length > 2) refuse('含带支链的无环氮链，本阶段暂不支持');
+      if (at[p].nb.filter((x) => inC.has(x.to)).length > 2) refuse('含带支链的无环氮链，当前命名规则暂不支持');
       for (const x of at[p].nb) {
         if (inC.has(x.to)) continue;
         const sulfonyl = el(x.to) === 'S' && x.o === 1 && !inRing(x.to) && at[x.to].nb.filter((y) => y.o === 2 && el(y.to) === 'O').length === 2;
@@ -716,8 +719,8 @@ function perceive(G, legacyIsotopeProof) {
     const comp = [i];
     const inC = new Set(comp);
     for (let k = 0; k < comp.length; k++) for (const x of at[comp[k]].nb) if (sFree(x.to) && !inC.has(x.to)) { inC.add(x.to); comp.push(x.to); }
-    if (comp.length > 6) refuse('含六个以上硫原子相连的硫链，本阶段暂不支持');
-    for (const p of comp) for (const x of at[p].nb) if (!inC.has(x.to) && !(el(x.to) === 'C' || el(x.to) === 'Si')) refuse('含连有氧、氮等杂原子的二硫键或多硫链，本阶段暂不支持');
+    if (comp.length > 6) refuse('含六个以上硫原子相连的硫链，当前命名规则暂不支持');
+    for (const p of comp) for (const x of at[p].nb) if (!inC.has(x.to) && !(el(x.to) === 'C' || el(x.to) === 'Si')) refuse('含连有氧、氮等杂原子的二硫键或多硫链，当前命名规则暂不支持');
     // (R–S–SH: two sulfur atoms, one with hydrogen – ethanedithioperoxol)
     // (three or more: a parent hydride, hydrogen allowed – methyltrisulfane)
     if (comp.length === 2 && comp.every((p) => at[p].h)) refuse('含 HS–SH 结构');
@@ -745,7 +748,7 @@ function perceive(G, legacyIsotopeProof) {
       // (=N–O: oximes, with the imines)
       if (at[N].nb.some((y) => y.o === 2)) continue;
       const others = at[N].nb.filter((y) => y.to !== i);
-      if (others.some((y) => el(y.to) === 'O')) refuse('含连有两个氧原子的氮（如 N,O-二取代以外的羟胺衍生物），本阶段暂不支持');
+      if (others.some((y) => el(y.to) === 'O')) refuse('含连有两个氧原子的氮（如 N,O-二取代以外的羟胺衍生物），当前命名规则暂不支持');
       if (at[i].h === 1 && at[i].nb.length === 1) {
         if (!others.length) refuse('羟胺本身（不含碳）不命名');
         role[i] = 'nOH';
@@ -766,13 +769,13 @@ function perceive(G, legacyIsotopeProof) {
     if (el(i) !== 'O' || at[i].charge || inRing(i)) continue;
     const oo = at[i].nb.filter((x) => el(x.to) === 'O');
     if (!oo.length) continue;
-    if (oo.length > 1 || oo[0].o !== 1 || at[oo[0].to].nb.some((y) => el(y.to) === 'O' && y.to !== i)) refuse('含三个以上氧原子相连的链（如三氧烷），本阶段暂不支持');
+    if (oo.length > 1 || oo[0].o !== 1 || at[oo[0].to].nb.some((y) => el(y.to) === 'O' && y.to !== i)) refuse('含三个以上氧原子相连的链（如三氧烷），当前命名规则暂不支持');
     if (at[i].nb.length > 2) refuse('含无法识别的过氧结构');
     if (role[i]) continue;
     const j = oo[0].to;
     const wI = at[i].nb.find((y) => y.to !== j)?.to, wJ = at[j].nb.find((y) => y.to !== i)?.to;
     if (wI == null && wJ == null) refuse('含过氧化氢结构');
-    for (const w of [wI, wJ]) if (w != null && !(el(w) === 'C' || el(w) === 'Si' || ringN(w))) refuse('含连在氮、硫等杂原子上的过氧基，本阶段暂不支持');
+    for (const w of [wI, wJ]) if (w != null && !(el(w) === 'C' || el(w) === 'Si' || ringN(w))) refuse('含连在氮、硫等杂原子上的过氧基，当前命名规则暂不支持');
     if ((wI != null && acylC(wI)) || (wJ != null && acylC(wJ))) continue; // (peroxy acids, esters, anhydrides)
     if (wI == null || wJ == null) {
       const [oh, o] = wI == null ? [i, j] : [j, i];
@@ -795,7 +798,7 @@ function perceive(G, legacyIsotopeProof) {
     const sO = single.filter((x) => el(x.to) === 'O').map((x) => x.to);
     const sX = single.filter((x) => HALO[el(x.to)]).map((x) => x.to);
     const sS = single.filter((x) => el(x.to) === 'S').map((x) => x.to);
-    if (sS.length) refuse('含二硫键或多硫链（S–S），本阶段暂不支持');
+    if (sS.length) refuse('含二硫键或多硫链（S–S），当前命名规则暂不支持');
     if (v === 2) {
       const sSi = single.filter((x) => el(x.to) === 'Si').map((x) => x.to);
       if (sSi.length && !sN.length && !sRN.length && !sO.length && !sX.length) {
@@ -848,7 +851,7 @@ function perceive(G, legacyIsotopeProof) {
       if (ligands.some((l) => at[l.o].charge || (l.r == null ? at[l.o].h !== 1 || at[l.o].nb.length !== 1 : at[l.o].h || at[l.o].nb.length !== 2 || el(l.r) !== 'C'))) refuse('该硫酸酯中心的连接暂不支持');
       fs[s] = 'sulfate'; for (const l of ligands) role[l.o] = 'sulfateO'; grp.sulfate.push({ s, ligands }); continue;
     }
-    if (anchors.length !== 1) refuse('含硫酸酯、磺酰二胺等硫原子上有两个杂原子的结构，本阶段暂不支持');
+    if (anchors.length !== 1) refuse('含硫酸酯、磺酰二胺等硫原子上有两个杂原子的结构，当前命名规则暂不支持');
     const c = anchors[0];
     if (sO.length === 1 && !sN.length && !sX.length) {
       const o = sO[0];
@@ -856,14 +859,14 @@ function perceive(G, legacyIsotopeProof) {
       else if (at[o].charge === -1) { fs[s] = 'sulfonate'; role[o] = 'sOminus'; grp.sulfonate.push({ s, c }); }
       else {
         const r = at[o].nb.find((x) => x.to !== s)?.to;
-        if (r == null || el(r) !== 'C') refuse('含磺酸酐或 S–O–杂原子结构，本阶段暂不支持');
+        if (r == null || el(r) !== 'C') refuse('含磺酸酐或 S–O–杂原子结构，当前命名规则暂不支持');
         fs[s] = 'sester'; role[o] = 'sesterO'; grp.sester.push({ s, o, r, c });
       }
     } else if (sN.length === 1 && !sO.length && !sX.length && role[sN[0]] === 'hydN') {
       // a sulfonohydrazide R–SO2–NH–NH2 (P-66.3: 4-methylbenzene-1-
       // sulfonohydrazide; 磺酰肼)
       const ch = at[sN[0]].nb.filter((y) => role[y.to] === 'hydN');
-      if (ch.length !== 1 || ch[0].o !== 1 || at[ch[0].to].nb.some((y) => role[y.to] === 'hydN' && y.to !== sN[0])) refuse('含连在偶氮或多氮链上的磺酰基，本阶段暂不支持');
+      if (ch.length !== 1 || ch[0].o !== 1 || at[ch[0].to].nb.some((y) => role[y.to] === 'hydN' && y.to !== sN[0])) refuse('含连在偶氮或多氮链上的磺酰基，当前命名规则暂不支持');
       fs[s] = 'shydrazide'; grp.shydrazide.push({ s, n: sN[0], n2: ch[0].to, c });
     } else if (sN.length === 1 && !sO.length && !sX.length) { fs[s] = 'samide'; grp.samide.push({ s, n: sN[0], c }); }
     else if (sX.length === 1 && !sO.length && !sN.length) { fs[s] = 'shalide'; grp.shalide.push({ s, x: sX[0], c }); }
@@ -874,7 +877,7 @@ function perceive(G, legacyIsotopeProof) {
   // to arbitrary S networks, or revoke existing multi-sulfide/sulfone/
   // sulfonic-acid capabilities that do not use any new family.
   const addedSulfur = new Set(['sothiol', 'sfen', 'sfinacid', 'sfinester', 'sfinamide', 'sfaacid', 'sfaester', 'sfadiamide', 'sulfate']);
-  if (fs.some((f) => addedSulfur.has(f)) && fs.filter((f) => f && f !== 'pS' && f !== 'ringOxide').length > 2) refuse('环外含硫功能中心超过本阶段两个的组合范围');
+  if (fs.some((f) => addedSulfur.has(f)) && fs.filter((f) => f && f !== 'pS' && f !== 'ringOxide').length > 2) refuse('环外含硫功能中心超过当前规则两个的组合范围');
   for (let i = 0; i < n; i++) if (el(i) === 'S' && inRing(i) && val(at[i]) !== 2) {
     const rs=rings[ringOf[i]],oxide=ringOxide(i,at,RS,rs);
     if(!oxide||rs.oxides?.length)refuse('该高价硫环的组合暂不支持');
@@ -893,13 +896,13 @@ function perceive(G, legacyIsotopeProof) {
       if (inRing(i) && inRing(j) && (ringBond.has(bk(i, j)) || x.o === 1)) continue; // (a ring bond; two rings joined: 2,2′-bi(1,3,2-dioxaborinane))
       const o2 = ['P', 'B'].includes(el(i)) ? j : i;
       if ((x.o === 1 && ['O', 'N'].includes(el(o2))) || (x.o === 2 && (role[o2] === 'pOx' || role[o2] === 'ringOxideO' || fs[o2] === 'pS'))) continue;
-      refuse('含 P–P、P–S、B–B 等键，本阶段暂不支持');
+      refuse('含 P–P、P–S、B–B 等键，当前命名规则暂不支持');
     }
     // (silicon: Si–O, Si–N, Si–Si single bonds – silyl ethers, silanols,
     // silanamines, polysilanes; Si=X is not named)
     if (el(i) === 'Si' || el(j) === 'Si') {
       if (inRing(i) && inRing(j) && ringBond.has(bk(i, j))) continue;
-      if (x.o !== 1) refuse('含 Si=X 双键，本阶段暂不支持');
+      if (x.o !== 1) refuse('含 Si=X 双键，当前命名规则暂不支持');
       const s = el(i) === 'S' ? i : el(j) === 'S' ? j : null;
       if (s != null && (at.filter((a) => a.el === 'Si').length > 2 || at[s].nb.some((y) => el(y.to) === 'S')))
         refuse('硅硫组合只支持至多两个硅，不含连续硫链');
@@ -930,7 +933,7 @@ function perceive(G, legacyIsotopeProof) {
     if ((el(i) === 'S' && fs[i]) || (el(j) === 'S' && fs[j])) continue;
     if (el(i) === 'N' && el(j) === 'O' && x.o === 1 && at[i].nb.some((y) => y.o === 2 && el(y.to) === 'C') && !inRing(i)) continue;
     if (el(i) === 'O' && el(j) === 'N' && x.o === 1 && at[j].nb.some((y) => y.o === 2 && el(y.to) === 'C') && !inRing(j)) continue;
-    refuse('含 N–N、N–O、O–O 等杂原子之间的键（如肼、腙、羟胺、过氧化物、偶氮、N-氨基或 N-羟基杂环），本阶段暂不支持');
+    refuse('含 N–N、N–O、O–O 等杂原子之间的键（如肼、腙、羟胺、过氧化物、偶氮、N-氨基或 N-羟基杂环），当前命名规则暂不支持');
   }
   // Freeze graph-derived nitrogen-chain membership. Carbonyl/imidic group
   // recognition below may refine role[], but must not erase a fact needed
@@ -953,7 +956,7 @@ function perceive(G, legacyIsotopeProof) {
       fc[c] = 'iso'; role[nn] = dO.length ? 'isoN' : 'isoNS'; role[x] = 'iso';
       continue;
     }
-    if (dO.length + dS.length + dN.length > 1) refuse('含 O=C=O、C=C=O（烯酮）等累积双键结构，本阶段暂不支持');
+    if (dO.length + dS.length + dN.length > 1) refuse('含 O=C=O、C=C=O（烯酮）等累积双键结构，当前命名规则暂不支持');
     if ((dO.length || dS.length || dN.length) && nb.some((x) => el(x.to) === 'C' && x.o >= 2)) {
       // P-64.2.2.4: a ketene is named as an unsaturated ketone. The
       // thione and imine analogues use their normal suffix/ownership paths.
@@ -963,12 +966,12 @@ function perceive(G, legacyIsotopeProof) {
         x.to !== c && (x.o !== 1 || el(x.to) !== 'C')));
       if (alpha == null || unsupportedN || inRing(alpha) || at[alpha].nb.some((x) =>
         x.to !== c && (x.o !== 1 || !(el(x.to) === 'C' || HALO[el(x.to)]))))
-        refuse('含烯酮、烯亚胺等累积双键结构（C=C=O、C=C=N），本阶段暂不支持');
+        refuse('含烯酮、烯亚胺等累积双键结构（C=C=O、C=C=N），当前命名规则暂不支持');
       if (G.cipA.has(c) || nb.some((x) => G.cipA.has(x.to) || G.cipB.has(bk(c, x.to))))
         refuse('该累积双键中心标注的立体构型暂不能命名');
     }
     const hetero = nb.filter((x) => x.o === 1 && el(x.to) !== 'C').map((x) => x.to);
-    if ((dO.length || dS.length || dN.length || tN.length) && nb.some((x) => role[x.to] === 'nitroN' || role[x.to] === 'nitrosoN')) refuse('含连在羰基或氰基碳上的硝基、亚硝基，本阶段暂不支持');
+    if ((dO.length || dS.length || dN.length || tN.length) && nb.some((x) => role[x.to] === 'nitroN' || role[x.to] === 'nitrosoN')) refuse('含连在羰基或氰基碳上的硝基、亚硝基，当前命名规则暂不支持');
     if (tN.length) {
       // (on a nitrogen chain: phenyldiazenecarbonitrile, P-68.3.1.3)
       if (hetero.length === 1 && ['N', 'O', 'S'].includes(el(hetero[0])) && !hydN.has(hetero[0]) && !inRing(c)) {
@@ -982,9 +985,9 @@ function perceive(G, legacyIsotopeProof) {
         if (X.h || X.nb.length !== 2 || r == null || el(r) !== 'C') refuse('该氰酸酯的连接暂不支持');
         fc[c] = 'cester'; role[x] = 'cesterO'; role[tN[0].to] = 'nitrileN'; grp.cester.push({ c, kind: el(x) === 'O' ? 'cyanate' : 'thiocyanate', o: x, r }); continue;
       }
-      if (hetero.length === 1 && HALO[el(hetero[0])]) refuse('含卤化氰，本阶段暂不支持');
+      if (hetero.length === 1 && HALO[el(hetero[0])]) refuse('含卤化氰，当前命名规则暂不支持');
       if (hetero.length && !(hetero.length === 1 && hydN.has(hetero[0]))) refuse('该氰酸衍生物的组合暂不支持');
-      if (at[c].h) refuse('氰化氢本阶段暂不命名');
+      if (at[c].h) refuse('氰化氢当前规则暂不命名');
       fc[c] = 'nitrile'; role[tN[0].to] = 'nitrileN'; grp.nitrile.push(c);
       continue;
     }
@@ -1030,7 +1033,7 @@ function perceive(G, legacyIsotopeProof) {
           }
           fc[c] = 'hydrazide'; role[sAt] = 'thioS'; continue;
         }
-        if (hz.length !== 1 || am.length !== 1 || el(am[0]) !== 'N' || inRing(am[0]) || inRing(c)) refuse('含硫代酰肼等连在肼上的硫代羰基，本阶段暂不支持');
+        if (hz.length !== 1 || am.length !== 1 || el(am[0]) !== 'N' || inRing(am[0]) || inRing(c)) refuse('含硫代酰肼等连在肼上的硫代羰基，当前命名规则暂不支持');
         fc[c] = 'thioamide'; role[sAt] = 'thioS'; grp.thioamide.push({ c, n: am[0], x: sAt });
         continue;
       }
@@ -1038,7 +1041,7 @@ function perceive(G, legacyIsotopeProof) {
       // a thioamide R–C(=S)–N (P-66.1.4); thioesters and thioacids are later
       if (hetero.length === 1 && hN.length === 1 && !inRing(c)) { fc[c] = 'thioamide'; role[sAt] = 'thioS'; grp.thioamide.push({ c, n: hN[0], x: sAt }); continue; }
       if (hetero.length === 2 && hN.length === 2 && !inRing(c)) { fc[c] = 'urea'; role[sAt] = 'ureaS'; grp.urea.push({ c, n1: hN[0], n2: hN[1], S: true }); continue; }
-      if (hetero.some((x) => !(ringN(x) || (inRing(c) && inRing(x))))) refuse('含硫代酰胺、硫代酸及其酯等 C=S 衍生物，本阶段暂不支持');
+      if (hetero.some((x) => !(ringN(x) || (inRing(c) && inRing(x))))) refuse('含硫代酰胺、硫代酸及其酯等 C=S 衍生物，当前命名规则暂不支持');
       fc[c] = 'thione'; role[sAt] = 'thioneS'; grp.thione.push(c);
       continue;
     }
@@ -1061,13 +1064,13 @@ function perceive(G, legacyIsotopeProof) {
         continue;
       }
       if (hydN.has(nn) || at[nn].nb.some((x) => x.to !== c && ringN(x.to))) {
-        if (hetero.length || inRing(nn)) refuse('含脒腙、甲臜等 C=N–N 衍生物，本阶段暂不支持');
+        if (hetero.length || inRing(nn)) refuse('含脒腙、甲臜等 C=N–N 衍生物，当前命名规则暂不支持');
         continue;
       }
       // guanidine (H2N)2C=NH and its hydrocarbyl (and N-acyl) derivatives
       // (P-66.4.1.2.1); amidines, imidic esters and the like later
       if (!inRing(c) && !inRing(nn) && hetero.length === 2 && nb.length === 3 && hetero.every((x) => el(x) === 'N' && !inRing(x))) {
-        if (![nn, ...hetero].every((x) => at[x].nb.every((y) => y.to === c || (el(y.to) === 'C' && y.o === 1)) && !at[x].charge)) refuse('含 N 上带杂原子的胍，本阶段暂不支持');
+        if (![nn, ...hetero].every((x) => at[x].nb.every((y) => y.to === c || (el(y.to) === 'C' && y.o === 1)) && !at[x].charge)) refuse('含 N 上带杂原子的胍，当前命名规则暂不支持');
         fc[c] = 'guanidine';
         for (const x of [nn, ...hetero]) role[x] = 'guanN';
         grp.guanidine.push({ c, nd: nn, n1: hetero[0], n2: hetero[1] });
@@ -1097,7 +1100,7 @@ function perceive(G, legacyIsotopeProof) {
       if (hetero.length) refuse('该异脲或多中心 C=N 组合暂不支持');
       const others = at[nn].nb.filter((x) => x.to !== c);
       if (inRing(nn)) refuse('环上的 C=N 无法识别');
-      if (others.some((x) => x.o !== 1 || !(el(x.to) === 'C' || el(x.to) === 'O'))) refuse('含腙、偶氮等 C=N–N 结构，本阶段暂不支持');
+      if (others.some((x) => x.o !== 1 || !(el(x.to) === 'C' || el(x.to) === 'O'))) refuse('含腙、偶氮等 C=N–N 结构，当前命名规则暂不支持');
       const o = others.find((x) => el(x.to) === 'O')?.to;
       if (o != null) {
         const r = at[o].nb.find((x) => x.to !== nn);
@@ -1105,7 +1108,7 @@ function perceive(G, legacyIsotopeProof) {
         role[o] = 'oximeO';
       }
       // (C=N⁺: an iminium, N-methylethaniminium, P-73.1.2)
-      if (at[nn].charge === 1) { if (o != null) refuse('含 N-羟基亚铵等正离子，本阶段暂不支持'); fc[c] = 'iminium'; role[nn] = 'iminiumN'; grp.iminium.push({ c, n: nn }); continue; }
+      if (at[nn].charge === 1) { if (o != null) refuse('含 N-羟基亚铵等正离子，当前命名规则暂不支持'); fc[c] = 'iminium'; role[nn] = 'iminiumN'; grp.iminium.push({ c, n: nn }); continue; }
       fc[c] = 'imine'; role[nn] = 'imineN'; grp.imine.push({ c, n: nn, oxime: o != null });
       continue;
     }
@@ -1136,7 +1139,7 @@ function perceive(G, legacyIsotopeProof) {
         fc[c] = 'ester'; role[s1] = 'esterO'; grp.ester.push({ c, o: s1, r, thio: true });
         continue;
       }
-      refuse('含硫代酸、硫代酸酐等与硫相连的羰基结构，本阶段暂不支持');
+      refuse('含硫代酸、硫代酸酐等与硫相连的羰基结构，当前命名规则暂不支持');
     }
     // on a nitrogen chain: R–CO–NH–NH2 is a hydrazide (P-66.3; also on a
     // ring N, piperidine-1-carbohydrazide); HO–CO–, RO–CO–, H2N–CO– on the
@@ -1165,7 +1168,7 @@ function perceive(G, legacyIsotopeProof) {
           if (chain.length !== 1 || chain[0].o !== 1 || at[chain[0].to].nb.some((y) => hydN.has(y.to) && y.to !== h)) {
             // (HCO– on a diazene or longer chain: diazenedicarbaldehyde)
             if (!rest.length && !cs0.length && at[c].h === 1) { fc[c] = 'aldehyde'; grp.aldehyde.push(c); continue; }
-            refuse('含连在偶氮或多氮链上的酰基，本阶段暂不支持');
+            refuse('含连在偶氮或多氮链上的酰基，当前命名规则暂不支持');
           }
           if (!rest.length && !cs0.length && !at[c].h) refuse('含无法识别的羰基结构');
           fc[c] = 'hydrazide'; grp.hydrazide.push({ c, n: h, n2: chain[0].to });
@@ -1177,12 +1180,12 @@ function perceive(G, legacyIsotopeProof) {
           if (at[y].h === 1) { fc[c] = 'acid'; role[y] = 'acidOH'; grp.acid.push(c); continue; }
           const r = at[y].nb.find((z) => z.to !== c)?.to;
           if (r == null) refuse('该肼甲酸根的连接暂不支持');
-          if ((el(r) !== 'C' && el(r) !== 'Si') || (carbonylO(r) != null && !inRing(r))) refuse('含肼甲酸的酸酐或 O-杂原子酯，本阶段暂不支持');
+          if ((el(r) !== 'C' && el(r) !== 'Si') || (carbonylO(r) != null && !inRing(r))) refuse('含肼甲酸的酸酐或 O-杂原子酯，当前命名规则暂不支持');
           fc[c] = 'ester'; role[y] = 'esterO'; grp.ester.push({ c, o: y, r });
           continue;
         }
         if (el(y) === 'N' && !inRing(y) && !role[y]) { fc[c] = 'amide'; grp.amide.push({ c, n: y }); continue; }
-        refuse('含肼基上的其他碳酸衍生物（如酰卤、过氧酸），本阶段暂不支持');
+        refuse('含肼基上的其他碳酸衍生物（如酰卤、过氧酸），当前命名规则暂不支持');
       }
     }
     const sO = hetero.filter((x) => el(x) === 'O');
@@ -1213,13 +1216,13 @@ function perceive(G, legacyIsotopeProof) {
           if (r2 != null && carbonylO(r2) != null && !inRing(r2)) {
             // a diacyl peroxide: a peroxyanhydride (acetic peroxyanhydride,
             // P-65.7.4)
-            if (at[r2].nb.some((x) => x.o === 1 && el(x.to) !== 'C' && x.to !== r) || at[c].nb.some((x) => x.o === 1 && el(x.to) !== 'C' && x.to !== o)) refuse('含碳酸衍生物的过氧酸酐，本阶段暂不支持');
+            if (at[r2].nb.some((x) => x.o === 1 && el(x.to) !== 'C' && x.to !== r) || at[c].nb.some((x) => x.o === 1 && el(x.to) !== 'C' && x.to !== o)) refuse('含碳酸衍生物的过氧酸酐，当前命名规则暂不支持');
             role[o] = 'anhO'; role[r] = 'anhO';
             if (!grp.anhydride.some((g) => g.o === r)) grp.anhydride.push({ c1: c, c2: r2, o, oo: r, peroxy: true });
             fc[c] = 'anhydride';
             continue;
           }
-          if (r2 == null || !(el(r2) === 'C' || el(r2) === 'Si')) refuse('含无法识别的过氧酯结构，本阶段暂不支持');
+          if (r2 == null || !(el(r2) === 'C' || el(r2) === 'Si')) refuse('含无法识别的过氧酯结构，当前命名规则暂不支持');
           fc[c] = 'ester'; role[o] = 'esterO'; role[r] = 'perEsterO'; grp.ester.push({ c, o, oo: r, r: r2, peroxy: true });
           continue;
         }
@@ -1228,13 +1231,13 @@ function perceive(G, legacyIsotopeProof) {
         // prefix – 1-[(dimethylamino)oxy]ethan-1-one, P-65.6.3.4)
         if (el(r) === 'N' && !ringN(r)) {
           // (an O-acyl oxime as well: 1-({[(1E)-1-phenylethylidene]amino}oxy)ethan-1-one)
-          if (!cs.length) refuse('含 O-甲酰基羟胺等结构，本阶段暂不支持');
+          if (!cs.length) refuse('含 O-甲酰基羟胺等结构，当前命名规则暂不支持');
           fc[c] = 'ketone'; grp.ketone.push(c);
           continue;
         }
         // (esters of silanols are named as esters: trimethylsilyl acetate,
         // P-65.6.3.1.2)
-        if (el(r) !== 'C' && el(r) !== 'Si' && !ringN(r)) refuse('含 C(=O)–O–杂原子结构，本阶段暂不支持');
+        if (el(r) !== 'C' && el(r) !== 'Si' && !ringN(r)) refuse('含 C(=O)–O–杂原子结构，当前命名规则暂不支持');
         if (carbonylO(r) != null && !inRing(r)) {
           // an anhydride (acyclic; cyclic ones are ring ketones)
           role[o] = 'anhO';
@@ -1265,8 +1268,8 @@ function perceive(G, legacyIsotopeProof) {
         fc[c] = 'cester'; role[sO[0]] = 'acidOH'; grp.cester.push({ c, kind: 'carbamicacid', o: sO[0], n: sN[0] }); continue;
       }
       const rs = sO.map((o) => ({ o, r: at[o].nb.find((x) => x.to !== c)?.to }));
-      if (rs.some((x) => x.r == null || el(x.r) !== 'C' || at[x.o].h)) refuse('含碳酸、氨基甲酸（未成酯）或其酸酐，本阶段暂不支持');
-      if (rs.some((x) => carbonylO(x.r) != null && !inRing(x.r))) refuse('含碳酸衍生物的酸酐，本阶段暂不支持');
+      if (rs.some((x) => x.r == null || el(x.r) !== 'C' || at[x.o].h)) refuse('含碳酸、氨基甲酸（未成酯）或其酸酐，当前命名规则暂不支持');
+      if (rs.some((x) => carbonylO(x.r) != null && !inRing(x.r))) refuse('含碳酸衍生物的酸酐，当前命名规则暂不支持');
       for (const x of rs) role[x.o] = 'cesterO';
       fc[c] = 'cester';
       grp.cester.push(sN.length ? { c, kind: 'carbamate', o: rs[0].o, r: rs[0].r, n: sN[0] } : { c, kind: 'carbonate', o: rs[0].o, r: rs[0].r, o2: rs[1].o, r2: rs[1].r });
@@ -1276,7 +1279,7 @@ function perceive(G, legacyIsotopeProof) {
   }
   // NC–COOH and its esters and amides: a formic acid carrying a cyano group
   for (let c = 0; c < n; c++) {
-    if (['acid', 'ester', 'amide', 'halide'].includes(fc[c]) && at[c].nb.some((x) => fc[x.to] === 'nitrile')) refuse('含氰基甲酸及其酯、酰胺，本阶段暂不支持');
+    if (['acid', 'ester', 'amide', 'halide'].includes(fc[c]) && at[c].nb.some((x) => fc[x.to] === 'nitrile')) refuse('含氰基甲酸及其酯、酰胺，当前命名规则暂不支持');
   }
   // the other oxygens and nitrogens (those of a ring belong to it)
   for (let i = 0; i < n; i++) {
@@ -1491,7 +1494,7 @@ function assemblies(ctx, atoms, scope) {
   const out = [];
   const seenPath = new Set();
   const walk = (path, joints) => {
-    if (out.length > 300) refuse('相同环系连成的环集合过于复杂，本阶段暂不支持');
+    if (out.length > 300) refuse('相同环系连成的环集合过于复杂，当前命名规则暂不支持');
     if (path.length >= 2) {
       const k1 = path.join('>'), k2 = [...path].reverse().join('>');
       if (!seenPath.has(k1) && !seenPath.has(k2)) {
@@ -1569,7 +1572,7 @@ function makeAssembly(ctx, comps, joints, allowHydrogenated=false) {
       const next = [];
       for (const c of combos) for (const x of ch) next.push([...c, x]);
       combos = next;
-      if (combos.length > 4096) refuse('相同环系连成的环集合编号选择过多，本阶段暂不支持');
+      if (combos.length > 4096) refuse('相同环系连成的环集合编号选择过多，当前命名规则暂不支持');
     }
     for (const combo of combos) {
       const key = new Map();
@@ -2061,7 +2064,7 @@ function chooseUnit(ctx, scope) {
       // descriptors and the components (P-25.8.1), which for these retained
       // names do not agree with each other in the sources – not decided
       const fb = new Set(rr.filter((x) => x.rs.kind === 'fused').map((x) => x.rs.base?.en));
-      if (fb.size > 1) refuse('含两种不同的稠环母体，二者谁作母体的次序本阶段只对部分母体对实现（如蒽与菲、喹啉与异喹啉），不命名');
+      if (fb.size > 1) refuse('含两种不同的稠环母体，二者谁作母体的次序当前规则只对部分母体对实现（如蒽与菲、喹啉与异喹啉），不命名');
     }
     if (rr.length > 1) {
       for (const c of rr) bestNumbering(ctx, scope, c);
@@ -2087,7 +2090,7 @@ function chooseUnit(ctx, scope) {
     if (all.length) {
       const longest = Math.max(...all.map((x) => x.len));
       if (ctx.lang === 'zh' && longest > best.len && !best.rs.hetero) best = pickChain(ctx, scope, all);
-      else if (best.pg > 0 ? longest >= best.len : longest > best.len) ctx.zhWhy = '环与链的母体选择（中文命名原则不采用“环优先于链”），本阶段暂不给中文名';
+      else if (best.pg > 0 ? longest >= best.len : longest > best.len) ctx.zhWhy = '环与链的母体选择（中文命名原则不采用“环优先于链”），当前规则暂不给中文名';
     }
   }
   bestNumbering(ctx, scope, best);
@@ -2481,7 +2484,7 @@ function zhWord(part, sfxCount, kindWord, locs, keepAne) {
 }
 
 // why a suffix has no Chinese form
-const zhNoSuffix = (kind) => (kind === 'thioamide' ? '硫代酰胺的中文名称本阶段暂不给出，只给英文名' : '该基团的中文写法');
+const zhNoSuffix = (kind) => (kind === 'thioamide' ? '硫代酰胺的中文名称当前规则暂不给出，只给英文名' : '该基团的中文写法');
 
 // the parent word of a part (with its suffix) in both languages;
 // variant: for acyl parts 'acyl' | 'amido' | 'oxy' | 'acid' | 'halide'
@@ -2506,7 +2509,7 @@ function parentWords(ctx, part, variant = null) {
     // peroxy acids in Chinese: 过氧 before the acid name – 过氧乙酸,
     // 过氧丙酸, 过氧苯甲酸; before 甲酸 of a carbo name – 环己烷过氧甲酸
     // (CCS 2017 pp. 149, 219–220); several peroxy groups later
-    if (part.info.pg > 1) return { ...r, zh: null, zhWhy: '多个过氧羧基的中文写法（单过氧、二过氧），本阶段暂不给中文名' };
+    if (part.info.pg > 1) return { ...r, zh: null, zhWhy: '多个过氧羧基的中文写法（单过氧、二过氧），当前规则暂不给中文名' };
     const zh = part.benzene ? '过氧苯甲酸' : part.carbo && /甲酸$/.test(r.zh) ? r.zh.replace(/甲酸$/, '过氧甲酸') : '过氧' + r.zh;
     return { ...r, zh, zv: [...(r.zv || []), ZV.peroxy] };
   }
@@ -2577,7 +2580,7 @@ function heteroChainWords(ctx, part, kind, count, sufLocs) {
   if (part.elem === 'S') return sChainWords(ctx, part, kind, count, sufLocs);
   const H = HETERO_CHAIN[part.elem];
   const n = part.size, v = part.v;
-  if (v.ene.length || v.yne.length) refuse('含不饱和的硅链等，本阶段暂不支持');
+  if (v.ene.length || v.yne.length) refuse('含不饱和的硅链等，当前命名规则暂不支持');
   // (siloxanes count their Si atoms with plain numerals: 二硅氧烷)
   const nSi = H.alt ? (n + 1) / 2 : n;
   const enBase = H.alt ? enMult(nSi) + H.en : (n > 1 ? enMult(n) : '') + H.en;
@@ -2592,7 +2595,7 @@ function heteroChainWords(ctx, part, kind, count, sufLocs) {
     if (v.suffix[0] === 1) return { en: enBase.replace(/e$/, '') + 'yl', zh: H.ylN(n), zv };
     return { en: `${enBase.replace(/e$/, '')}-${J(sufLocs)}-yl`, zh: `${zhBase}-${J(sufLocs)}-基`, zv };
   }
-  if (kind === 'ylidene') refuse('含硅亚基等取代基，本阶段暂不支持');
+  if (kind === 'ylidene') refuse('含硅亚基等取代基，当前命名规则暂不支持');
   const S = SUFFIX[kind] || null;
   if (!S) return { en: enBase, zh: zhBase, zv };
   const form = TERMINAL.has(kind) || part.carbo ? 1 : 0;
@@ -2619,7 +2622,7 @@ function heteroChainWords(ctx, part, kind, count, sufLocs) {
 // 丙硅烷 (CCS 2017 p. 46: chains of one element like the alkanes).
 function nChainWords(ctx, part, kind, count, sufLocs) {
   const n = part.size, v = part.v;
-  if (v.yne.length || v.ene.length > 1) refuse('含多个 N=N 双键的氮链，本阶段暂不支持');
+  if (v.yne.length || v.ene.length > 1) refuse('含多个 N=N 双键的氮链，当前命名规则暂不支持');
   const zv = [ZV.nchain];
   let en, zh;
   if (n === 2) { en = v.ene.length ? 'diazene' : 'hydrazine'; zh = v.ene.length ? '乙氮烯' : '肼'; }
@@ -2635,7 +2638,7 @@ function nChainWords(ctx, part, kind, count, sufLocs) {
     return { en: `${base}-${J(sufLocs)}-${w}`, zh: n === 2 ? zh + zw : `${zh}-${J(sufLocs)}-${zw}`, zv };
   }
   const S = SUFFIX[kind];
-  if (!S || !(TERMINAL.has(kind) || kind === 'esterAcid')) refuse('氮链上的该后缀，本阶段暂不支持');
+  if (!S || !(TERMINAL.has(kind) || kind === 'esterAcid')) refuse('氮链上的该后缀，当前命名规则暂不支持');
   let mult = enMult(count);
   const w = S.en[1];
   if (mult.endsWith('a') && /^[aeiou]/.test(w)) mult = mult.slice(0, -1);
@@ -2656,7 +2659,7 @@ function sChainWords(ctx, part, kind, count, sufLocs) {
     if (!part.cite) return { en: en.replace(/e$/, '') + 'yl', zh: zh + '基', zv };
     return { en: `${en.replace(/e$/, '')}-${J(sufLocs)}-yl`, zh: `${zh}-${J(sufLocs)}-基`, zv };
   }
-  refuse('硫链上的该后缀或取代基形式，本阶段暂不支持');
+  refuse('硫链上的该后缀或取代基形式，当前命名规则暂不支持');
 }
 
 // A ring unit other than benzene and plain cycloalkanes: Hantzsch–Widman,
@@ -2698,7 +2701,7 @@ function ringWords(ctx, part, kind, count, sufLocs) {
     zv.push(ZV.asm);
     const A = rs.comps[0];
     const nC = rs.comps.length;
-    if (nC > 10) refuse('超过十个相同环系的环集合，本阶段暂不支持');
+    if (nC > 10) refuse('超过十个相同环系的环集合，当前命名规则暂不支持');
     // (the junctions as locant pairs, in order along the assembly: 1,1′:4′,1″)
     junction = v.junctionPairs.map((p) => J(p)).join(':');
     const mEn = ASM_MULT.en[nC], mZh = ASM_MULT.zh[nC];
@@ -2748,7 +2751,7 @@ function ringWords(ctx, part, kind, count, sufLocs) {
   let pe = baseEn;
   const ium = part.iumEn || '';
   // (a cationic centre on an assembly: [4,4′-bipyridine]-1,1′-diium)
-  if (ium && rs.kind === 'assembly') { if (S) refuse('环集合中的环正离子再带后缀，本阶段暂不支持'); bracket = true; }
+  if (ium && rs.kind === 'assembly') { if (S) refuse('环集合中的环正离子再带后缀，当前命名规则暂不支持'); bracket = true; }
   const iumV = ium && vowelStart(ium.replace(/^-[^-]*-/, ''));
   if (ium && rs.kind === 'assembly') { /* bracketed: the parent keeps its e */ }
   else if ((iumV || (!ium && S && vowelStart(sufWord))) && pe.endsWith('e')) pe = pe.slice(0, -1);
@@ -2760,7 +2763,7 @@ function ringWords(ctx, part, kind, count, sufLocs) {
   en = joinH(hydroEn, ih + en);
   // Chinese: the same order (1,2,3,4-四氢萘, 2,3-二氢-1H-吲哚, 喹啉-2(1H)-酮)
   let zh = null, zhWhy = null;
-  if (baseZh == null) zhWhy = '该环系的中文名称本阶段暂不给出';
+  if (baseZh == null) zhWhy = '该环系的中文名称当前规则暂不给出';
   else if (S && zhSufWord == null) zhWhy = zhNoSuffix(kind);
   else {
     let pz = S && baseZs && !part.carbo ? baseZs : baseZh;
@@ -2944,7 +2947,7 @@ function isoPlan(ctx, part, variant) {
     }
     sfx = isoDescriptor(ctx, descriptorAtoms, (a, forH) => !forH && acidOLoc ? acidOLoc(a) : null, false, scope.isoFunctionalO ? new Set(['O']) : new Set());
     if (sfx && !sfx.fail && repeatedSuffix) sfx = { ...sfx, atoms: suf.filter((a) => isIso(ctx, a)) };
-    if (sfx?.fail) { ctx.isoWhy = ctx.isoWhy || '同位素在特性基团中的位置需要元素符号位次（如酯基中的 ¹⁸O），本阶段暂不支持'; sfx = null; }
+    if (sfx?.fail) { ctx.isoWhy = ctx.isoWhy || '同位素在特性基团中的位置需要元素符号位次（如酯基中的 ¹⁸O），当前命名规则暂不支持'; sfx = null; }
   }
   if (!pre && !sfx) return null;
   return { pre, sfx, atoms: [...(pre?.atoms || []), ...(sfx?.atoms || [])], needLoc: !!pre?.needLoc, noRetained, repeatedSuffix };
@@ -3021,7 +3024,7 @@ function partName0(ctx, part, variant, iso) {
   for (const g of gs) g.locs.sort((a,b)=>cmpArr(locKey(a),locKey(b)));
   gs.sort((a, b) => alphaCmp(a.name, b.name) || cmpArr(a.locs.flatMap(locKey), b.locs.flatMap(locKey)));
   let en = '', zh = '';
-  let zhWhy = pw.zh == null ? pw.zhWhy || '本阶段暂不支持该结构的中文命名' : null;
+  let zhWhy = pw.zh == null ? pw.zhWhy || '当前命名规则暂不支持该结构的中文命名' : null;
   const zv = new Set(pw.zv || []);
   if (zv.delete(HYDRO_WITH_PREFIXES) && items.length) zv.add(ZV.hydro);
   const locless = !part.cite && !part.isoPrefixCite && gs.length > 1;
@@ -3039,7 +3042,7 @@ function partName0(ctx, part, variant, iso) {
     // English: di/tri for simple prefixes, bis/tris for compound ones
     // (di-tert-butyl: a hyphen before an italic prefix)
     // (1,2-di[(¹³C)methyl]benzene, P-16.5.4.1.3)
-    let pe = n > 1 ? (nm.compound || nm.aPrefix ? enBis(n) + enclose(nm.en) : enMult(n) + (encl || isoStart(nm.en) ? enclose(nm.en) : (/^tert-/.test(nm.en) ? '-' : '') + nm.en)) : encl ? enclose(nm.en) : nm.en;
+    let pe = englishPrefix(nm, n, encl);
     // without locants, a later prefix is set off in parentheses:
     // trichloro(fluoro)methane
     // (P-16.5.1.3.1: the multiplying prefix stays outside – ethyldi(methyl)-
@@ -3052,7 +3055,7 @@ function partName0(ctx, part, variant, iso) {
     if (later && needsEnclosure) pe = n > 1 && !nm.compound ? enMult(n) + enclose(nm.en) : enclose(pe);
     en += (i > 0 && ls ? '-' : '') + ls + pe;
     // Chinese (several identical compound prefixes: 二(…), CCS 2017)
-    if (nm.zh == null) { zhWhy = zhWhy || nm.zhWhy || '本阶段暂不支持该结构的中文命名'; return; }
+    if (nm.zh == null) { zhWhy = zhWhy || nm.zhWhy || '当前命名规则暂不支持该结构的中文命名'; return; }
     if (n > 1 && nm.compound) zv.add(ZV.mult);
     // (without locants, as in English: the second and later prefixes in
     // parentheses, a multiplying prefix outside – 乙基(甲基)氧烷, CCS 2017
@@ -3078,7 +3081,7 @@ function partName0(ctx, part, variant, iso) {
   if ((mode === 'sub' || mode === 'acyl') && part.v.stereo.length) {
     const sv = part.v.stereo;
     // (one descriptor in a name without locants: [(E)-(hydroxyimino)methyl])
-    if (!part.cite && sv.length > 1 && sv.some((s) => s[0] !== '')) refuse('取代基名称不写位次而其中有立体描述，本阶段暂不支持');
+    if (!part.cite && sv.length > 1 && sv.some((s) => s[0] !== '')) refuse('取代基名称不写位次而其中有立体描述，当前命名规则暂不支持');
     const d = '(' + sv.map((s) => (part.cite ? locStr(s[0]) : '') + s[2]).join(',') + ')-';
     en = d + en;
     if (!zhWhy) zh = d + zh;
@@ -3143,7 +3146,7 @@ function nameSub0(ctx, v, u, k) {
   const at = ctx.at, a = at[v], el = ctx.el;
   // (bonded by a ring atom – piperidin-1-yl as well as pyridin-2-yl)
   if (ctx.ringSet.has(v)) {
-    if (k === 3) refuse('含次基（≡C 连在母体上）的取代基，本阶段暂不支持');
+    if (k === 3) refuse('含次基（≡C 连在母体上）的取代基，当前命名规则暂不支持');
     // benzyl's ring: phenyl; a ring CH2 joined to an unsubstituted benzene
     return subPart(ctx, v, u, k);
   }
@@ -3160,13 +3163,13 @@ function nameSub0(ctx, v, u, k) {
       // 乙基过氧基 – P-63.3.1, CCS 2017 p. 194)
       if (at[w].h === 1 && at[w].nb.length === 1) return simpleName('hydroperoxy', '过羟基', { zv: [ZV.peroxy] });
       const r = at[w].nb.find((x) => x.to !== v)?.to;
-      if (r == null || (el(r) === 'C' && ctx.fc[r] === 'ester')) refuse('含作取代基的过氧酯基，本阶段暂不支持');
+      if (r == null || (el(r) === 'C' && ctx.fc[r] === 'ester')) refuse('含作取代基的过氧酯基，当前命名规则暂不支持');
       const R = nameSub(ctx, r, w, 1);
       const cz = R.compound || R.hasLoc;
       return { en: (cz ? enclose(R.en) : R.en) + 'peroxy', zh: R.zh ? (cz ? enclose(R.zh) : R.zh) + '过氧基' : null, zhWhy: R.zhWhy, hasLoc: R.hasLoc, compound: true, st: R.st, zv: [...(R.zv || []), ZV.peroxy] };
     }
     if (el(w) === 'C' && ctx.fc[w] === 'ester') return acylName(ctx, w, v, 'oxy');
-    if (el(w) === 'C' && ctx.fc[w] === 'anhydride') refuse('酸酐不作取代基，本阶段暂不支持');
+    if (el(w) === 'C' && ctx.fc[w] === 'anhydride') refuse('酸酐不作取代基，当前命名规则暂不支持');
     // RO–SO2–, RO–CO–X: (methanesulfonyl)oxy, [(methoxycarbonyl)oxy]
     return alkoxyName(nameSub(ctx, w, v, 1));
   }
@@ -3219,9 +3222,9 @@ function nameSub0(ctx, v, u, k) {
     return aminoName(others.map((w) => nameSub(ctx, w, v, 1)), a.h, !!ctx.zhFullAmino || ctx.role[v] === 'amidineN');
   }
   // silicon (and the other chain elements): silyl, trimethylsilyl, disilanyl
-  if (HETERO_CHAIN[a.el]) { if (k !== 1) refuse('含以双键相连的硅取代基，本阶段暂不支持'); return subPart(ctx, v, u, k); }
+  if (HETERO_CHAIN[a.el]) { if (k !== 1) refuse('含以双键相连的硅取代基，当前命名规则暂不支持'); return subPart(ctx, v, u, k); }
   // carbon
-  if (k === 3) refuse('含次基（≡C 连在母体上）的取代基，本阶段暂不支持');
+  if (k === 3) refuse('含次基（≡C 连在母体上）的取代基，当前命名规则暂不支持');
   const f = ctx.fc[v];
   if (f && k === 1) {
     if (['thioSacid', 'thioOacid', 'dithioacid'].includes(f)) refuse('该硫代羧基作前缀的组合暂不支持');
@@ -3229,7 +3232,7 @@ function nameSub0(ctx, v, u, k) {
     if (f === 'peracid') return simpleName('carbonoperoxoyl', '过氧羧基', { zv: [ZV.peroxy] });
     // (anionic prefixes, P-72.6; CCS 2017 p. 269: 甲酸根离子基, 磺酸根离子基, 氧根离子基)
     if (f === 'carboxylate') return simpleName('carboxylato', '甲酸根离子基', { zhEncl: true, zv: [ZV.ion] });
-    if (f === 'iminium') refuse('含作取代基的亚铵正离子，本阶段暂不支持');
+    if (f === 'iminium') refuse('含作取代基的亚铵正离子，当前命名规则暂不支持');
     if (f === 'hydrazide') {
       // A carbonyl between two N-N chains has two directional records.
       // Viewed from one N, it is the OTHER chain that the prefix owns.
@@ -3250,7 +3253,7 @@ function nameSub0(ctx, v, u, k) {
       // –CO–NH–NH2: hydrazinecarbonyl, P-66.3.2)
       if (u === g.n) return acylName(ctx, v, u, 'acyl');
       if (at[g.n].nb.length === 2 && at[g.n2].nb.length === 1) return simpleName('hydrazinecarbonyl', '肼基羰基', { zhEncl: true, zv: [ZV.hydrazide] });
-      refuse('含带取代基的肼羰基，本阶段暂不支持');
+      refuse('含带取代基的肼羰基，当前命名规则暂不支持');
     }
     if (f === 'nitrile') return simpleName('cyano', '氰基');
     if (f === 'aldehyde') return simpleName('formyl', '甲酰基');
@@ -3261,7 +3264,7 @@ function nameSub0(ctx, v, u, k) {
     if (f === 'ester') {
       const e = ctx.grp.ester.find((x) => x.c === v);
       // (an S-ester seen from its sulfur: the acyl group, acetylsulfanyl)
-      if (e.thio) { if (u === e.o) return acylName(ctx, v, u, 'acyl'); refuse('含作取代基的硫酯基（如 (甲硫基)羰基），本阶段暂不支持'); }
+      if (e.thio) { if (u === e.o) return acylName(ctx, v, u, 'acyl'); refuse('含作取代基的硫酯基（如 (甲硫基)羰基），当前命名规则暂不支持'); }
       return oxycarbonyl(nameSub(ctx, e.r, e.o, 1));
     }
     if (f === 'amide') {
@@ -3272,15 +3275,15 @@ function nameSub0(ctx, v, u, k) {
     }
     if (f === 'thioamide') {
       const g = ctx.grp.thioamide.find((x) => x.c === v);
-      if (u === g.n) refuse('含硫代酰基（N-硫代酰基）取代基，本阶段暂不支持');
+      if (u === g.n) refuse('含硫代酰基（N-硫代酰基）取代基，当前命名规则暂不支持');
       return carbamoylName(ctx, g.n, v, true);
     }
     if (f === 'guanidine') {
       // H2N–C(=NH)– on an N of the parent (N-carbamimidoylacetamide)
       const g = ctx.grp.guanidine.find((x) => x.c === v);
       const o = u === g.n1 ? g.n2 : u === g.n2 ? g.n1 : null;
-      if (o != null && at[o].nb.length === 1 && at[o].h === 2 && at[g.nd].nb.length === 1 && at[g.nd].h === 1) return { en: 'carbamimidoyl', zh: null, zhWhy: '胍、脒类取代基的中文名称本阶段暂不给出', hasLoc: false, compound: false, st: new Set() };
-      refuse('含带取代基的胍基，本阶段暂不支持');
+      if (o != null && at[o].nb.length === 1 && at[o].h === 2 && at[g.nd].nb.length === 1 && at[g.nd].h === 1) return { en: 'carbamimidoyl', zh: null, zhWhy: '胍、脒类取代基的中文名称当前规则暂不给出', hasLoc: false, compound: false, st: new Set() };
+      refuse('含带取代基的胍基，当前命名规则暂不支持');
     }
     if (f === 'urea') {
       const g = ctx.grp.urea.find((x) => x.c === v);
@@ -3301,7 +3304,7 @@ function nameSub0(ctx, v, u, k) {
       refuse('含无法识别的碳酸衍生物结构');
     }
     if (f === 'ketone') return acylName(ctx, v, u, 'acyl');
-    if (f === 'thione') refuse('含硫代酰基等取代基，本阶段暂不支持');
+    if (f === 'thione') refuse('含硫代酰基等取代基，当前命名规则暂不支持');
     // (an imine carbon: (hydroxyimino)methyl, 1-(methylimino)ethyl)
     if (f === 'imine') return subPart(ctx, v, u, k);
   }
@@ -3452,9 +3455,16 @@ function alkoxyName(R) {
   return { en, zh, zhWhy, hasLoc: R.hasLoc, compound, st: R.st, zv: R.zv || [] };
 }
 
-// substituents on a mononuclear parent (P-16.5.1.3.1): alphanumerical, the
-// first plain, the later ones in parentheses with the multiplier outside –
-// ethyldi(methyl)azaniumyl, 苯甲基(三甲基)铵 (CCS 2017 p. 185)
+function englishPrefix(nm, count, enclosed, compound = nm.compound || nm.aPrefix) {
+  if (count === 1) return enclosed ? enclose(nm.en) : nm.en;
+  if (compound) return enBis(count) + enclose(nm.en);
+  const body = enclosed || isoStart(nm.en) ? enclose(nm.en) :
+    (nm.en.startsWith('tert-') ? '-' : '') + nm.en;
+  return enMult(count) + body;
+}
+
+// Substituents on a mononuclear parent (P-16.5.1.3.1) are alphanumerical.
+// Later prefixes are enclosed: ethyldi(methyl)azaniumyl.
 function mononuclear(subs) {
   const groups = new Map();
   for (const x of subs) { if (!groups.has(x.en)) groups.set(x.en, { nm: x, n: 0 }); groups.get(x.en).n++; }
@@ -3462,11 +3472,10 @@ function mononuclear(subs) {
   let en = '', zh = '', zhWhy = null;
   gl.forEach((g, i) => {
     const nm = g.nm, cz = nm.compound || nm.hasLoc;
-    const body = cz || i > 0 ? enclose(nm.en) : nm.en;
-    en += g.n > 1 ? (nm.compound ? enBis(g.n) + enclose(nm.en) : enMult(g.n) + (i > 0 || cz ? enclose(nm.en) : nm.en)) : body;
+    en += englishPrefix(nm, g.n, cz || i > 0);
     if (nm.zh == null) { zhWhy = zhWhy || nm.zhWhy || '中文写法'; return; }
     // (二(2,2,2-三氟乙氧基): a multiplied compound prefix keeps its own marks)
-    const zb = g.n > 1 && zhNumStart(nm.zh) ? enclose(nm.zh) : nm.zh;
+    const zb = g.n > 1 && (zhNumStart(nm.zh) || isoStart(nm.zh)) ? enclose(nm.zh) : nm.zh;
     zh += cz ? (g.n > 1 ? zhMult(g.n) + enclose(nm.zh) : enclose(nm.zh)) : i > 0 ? enclose(zhMult(g.n) + zb) : zhMult(g.n) + zb;
   });
   return { en, zh: zhWhy ? null : zh, zhWhy, hasLoc: gl.some((g) => g.nm.hasLoc) };
@@ -3482,8 +3491,9 @@ function locantedPrefixes(items, lang) {
     const n = locs.length, ls = locs.sort((a,b)=>String(a).localeCompare(String(b),'en',{numeric:true})).join(',') + '-', word = nm[lang];
     if (word == null) throw new Refusal(nm.zhWhy || '该取代基暂不给中文名', true);
     const complex = nm.compound || nm.hasLoc;
-    const multi = lang === 'en' ? complex ? enBis(n) : enMult(n) : zhMult(n);
-    return ls + (n > 1 ? multi : '') + (complex || (n > 1 && lang === 'zh' && zhNumStart(word)) ? enclose(word) : word);
+    if (lang === 'en') return ls + englishPrefix(nm,n,complex,complex || nm.aPrefix);
+    const enclosed = complex || (!nm.zhPlain && nm.zhEncl) || (n > 1 && (zhNumStart(word) || isoStart(word)));
+    return ls + zhMult(n) + (enclosed ? enclose(word) : word);
   }).join('-');
 }
 
@@ -3585,11 +3595,11 @@ function nameCenter(ctx, lang, X, kind) {
 // 二乙氧基膦酰基 – (二羟基)膦酰基; 硼酸基)
 function pbPrefix(ctx, X, u, k) {
   const kind = ctx.pb.get(X);
-  if (k !== 1) refuse('含以双键相连的磷、硼取代基（如磷叶立德），本阶段暂不支持');
-  if (kind === 'phosphonium' || kind === 'boranuide') refuse('含作取代基的磷正离子、硼负离子，本阶段暂不支持');
+  if (k !== 1) refuse('含以双键相连的磷、硼取代基（如磷叶立德），当前命名规则暂不支持');
+  if (kind === 'phosphonium' || kind === 'boranuide') refuse('含作取代基的磷正离子、硼负离子，当前命名规则暂不支持');
   const A = ctx.at[X], E = ctx.el(X);
   const oxo = A.nb.find((x) => x.o === 2);
-  if (oxo && ctx.el(oxo.to) === 'S') refuse('含硫代膦酰基等取代基，本阶段暂不支持');
+  if (oxo && ctx.el(oxo.to) === 'S') refuse('含硫代膦酰基等取代基，当前命名规则暂不支持');
   const others = A.nb.filter((x) => x.to !== u && x.o === 1);
   const allOH = others.length === 2 && others.every((x) => ctx.role[x.to] === 'pOH');
   if (allOH && (oxo || E === 'B')) return E === 'B' ? simpleName('borono', '硼酸基') : simpleName('phosphono', '膦酸基');
@@ -3677,7 +3687,7 @@ function stereoText(ctx, stereo, cite, lang, oneAtom = false) {
   const alone = stereo.length === 1 && ctx.G.units <= 1;
   if (lang === 'zh' && alone) return `(${stereo[0][2]})-`;
   if (!cite) {
-    if (!alone) refuse('立体描述需要位次，而名称不写位次，本阶段暂不支持');
+    if (!alone) refuse('立体描述需要位次，而名称不写位次，当前命名规则暂不支持');
     // (English: the locant of the unit when it has one – (8aS)-octahydro-
     // pyrrolo[1,2-a]pyrazine, methyl (2S)-…acetate, as the PIN examples)
     return lang === 'en' && !oneAtom && stereo[0][0] !== '' && stereo[0][0] != null && /^[RSrs]$/.test(stereo[0][2]) ? `(${locStr(stereo[0][0])}${stereo[0][2]})-` : `(${stereo[0][2]})-`;
@@ -3691,8 +3701,8 @@ function checkStereo(ctx, st) {
   const all = ctx.G.cipA.size + ctx.G.cipB.size;
   let ns = 0, ni = 0;
   for (const x of st) if (x[0] === 'i') ni++; else ns++;
-  if (ns !== all) refuse('指定了构型的立体单元位于无法写出描述符的位置（如硫、氮原子或稠环内的双键），本阶段暂不支持');
-  if (ni !== (ctx.isoN || 0)) refuse(`含同位素标记，${ctx.isoWhy || '标记位于本阶段无法写出同位素描述符的位置（如酯基氧、连接基团中的杂原子）'}`);
+  if (ns !== all) refuse('指定了构型的立体单元位于无法写出描述符的位置（如硫、氮原子或稠环内的双键），当前命名规则暂不支持');
+  if (ni !== (ctx.isoN || 0)) refuse(`含同位素标记，${ctx.isoWhy || '标记位于当前规则无法写出同位素描述符的位置（如酯基氧、连接基团中的杂原子）'}`);
 }
 
 function finish(ctx, nm, stereo, cite, lang, oneAtom = false) {
@@ -3700,7 +3710,7 @@ function finish(ctx, nm, stereo, cite, lang, oneAtom = false) {
   for (const z of nm.zv || []) ctx.zv.add(z);
   if (lang === 'zh') {
     if (ctx.zhWhy) throw new Refusal(ctx.zhWhy, true);
-    if (nm.zh == null) throw new Refusal(nm.zhWhy || '本阶段暂不支持该结构的中文命名', true);
+    if (nm.zh == null) throw new Refusal(nm.zhWhy || '当前命名规则暂不支持该结构的中文命名', true);
     return stereoText(ctx, stereo, cite, 'zh') + nm.zh;
   }
   return stereoText(ctx, stereo, cite, 'en', oneAtom) + nm.en;
@@ -3744,11 +3754,11 @@ function nameEster(ctx, lang) {
   const cOf = (e) => e.s ?? e.c;
   const thio = es.some((e) => e.thio);
   const thiono = es.some((e) => e.thiono), dithio = thio && thiono;
-  if (thio && (es.length > 1)) refuse('含多个酯基且其中有硫酯，本阶段暂不支持');
+  if (thio && (es.length > 1)) refuse('含多个酯基且其中有硫酯，当前命名规则暂不支持');
   const imidate = P === 'iester';
   if (imidate && es.length > 2) refuse('超过两个亚氨酸酯基暂不支持');
   const peroxy = es.some((e) => e.peroxy);
-  if (peroxy && es.some((e) => !e.peroxy)) refuse('含过氧酯基与普通酯基，本阶段暂不支持');
+  if (peroxy && es.some((e) => !e.peroxy)) refuse('含过氧酯基与普通酯基，当前命名规则暂不支持');
   if (thiono && es.length > 1) refuse('多个硫代酸酯基的该组合暂不支持');
   // the acid components: what is reached from each ester carbon without
   // crossing an O–(alcohol) bond of any ester
@@ -3798,10 +3808,10 @@ function nameEster(ctx, lang) {
       return info.U.type === 'ring' ? [1, ...ringSeniority(ctx, info)] : [0, info.len];
     };
     const ranked = [...groupsOf.values()].map((g) => ({ g, k: rank(g) })).filter((x) => x.k).map((x) => ({ ...x, k: [...x.k, ...orgRank(x.g)] }));
-    if (!ranked.length) refuse('一个酯基位于另一个酯基的醇部分上，本阶段暂不支持');
+    if (!ranked.length) refuse('一个酯基位于另一个酯基的醇部分上，当前命名规则暂不支持');
     let best = [ranked[0]];
     for (const x of ranked.slice(1)) { const c = cmpArr(x.k, best[0].k); if (c > 0) best = [x]; else if (c === 0) best.push(x); }
-    if (best.length > 1) refuse('含多种酸的酯，哪一个作母体酯本阶段无法确定，本阶段暂不支持');
+    if (best.length > 1) refuse('含多种酸的酯，哪一个作母体酯当前规则无法确定，当前命名规则暂不支持');
     chosen = best[0].g;
   }
   // (the esters on the parent of the acid part; others on a side chain are
@@ -3810,7 +3820,7 @@ function nameEster(ctx, lang) {
   for (let round = 0; round < 2; round++) {
     const alkyl = new Set();
     for (const e of chosen) for (const x of alcSide[es.indexOf(e)]) alkyl.add(x);
-    for (const e of chosen) if (alkyl.has(cOf(e)) || alkyl.has(e.o)) refuse('一个酯基位于另一个酯基的醇部分上，本阶段暂不支持');
+    for (const e of chosen) if (alkyl.has(cOf(e)) || alkyl.has(e.o)) refuse('一个酯基位于另一个酯基的醇部分上，当前命名规则暂不支持');
     atoms = new Set([...Array(ctx.n).keys()].filter((i) => !alkyl.has(i)));
     const only = new Set(chosen.map(cOf));
     const carbo = (P === 'ester' || P === 'iester') && !thio ? carboMode(ctx, P, atoms) : false;
@@ -3821,7 +3831,7 @@ function nameEster(ctx, lang) {
     part = buildPart(ctx, { mode: 'esterAcid', atoms, P, carbo, top: true, thio, thiono, dithio, peroxy, only, isoFunctionalO });
     if (part.info.pg === chosen.length) break;
     const on = chosen.filter((e) => part.info.on.some((x) => x.g.c === cOf(e)));
-    if (round || !on.length) refuse('酯基不在同一个母体上，本阶段暂不支持');
+    if (round || !on.length) refuse('酯基不在同一个母体上，当前命名规则暂不支持');
     chosen = on;
   }
   const Rs = chosen.map((e) => (e.peroxy ? nameSub(ctx, e.r, e.oo, 1) : nameSub(ctx, e.r, e.o, 1)));
@@ -3834,7 +3844,7 @@ function nameEster(ctx, lang) {
   const locOf = (e) => { const g = part.info.on.find((x) => x.g.c === cOf(e)); return part.v.pos.get(g.site); };
   let cite = false;
   if (list.length > 1) cite = esterSwapMatters(ctx, atoms, chosen.map((e, i) => ({ o: e.o, lab: Rs[i].en })));
-  if (cite && list.some((g) => g.es.some((e) => !Number.isInteger(locOf(e))))) refuse('酯基的位次带字母或撇号，本阶段暂不支持');
+  if (cite && list.some((g) => g.es.some((e) => !Number.isInteger(locOf(e))))) refuse('酯基的位次带字母或撇号，当前命名规则暂不支持');
   // (with the organyl groups located, every locant of the acid too: 1-ethyl
   // 4-methyl 2-methylidenebutanedioate)
   if (cite) part.cite = true;
@@ -3843,14 +3853,14 @@ function nameEster(ctx, lang) {
   for (const z of [...(acid.zv || []), ...Rs.flatMap((R) => R.zv || [])]) ctx.zv.add(z);
   if (lang === 'zh') {
     if (ctx.zhWhy) throw new Refusal(ctx.zhWhy, true);
-    if (acid.zh == null) throw new Refusal(acid.zhWhy || '本阶段暂不支持该结构的中文命名', true);
-    if (cite) throw new Refusal('混合酯需要位次（中文写法），本阶段暂不给中文名', true);
+    if (acid.zh == null) throw new Refusal(acid.zhWhy || '当前命名规则暂不支持该结构的中文命名', true);
+    if (cite) throw new Refusal('混合酯需要位次（中文写法），当前规则暂不给中文名', true);
     // (a complex organyl group in parentheses with its 基, the others then
     // with 基 too: 丁二酸(2-乙酰氧基乙基)甲基酯, CCS 2017 p. 231)
     const simple = list.every((g) => esterZh(g.R) != null);
     let rz = '';
     for (const g of list) {
-      if (g.R.zh == null) throw new Refusal(g.R.zhWhy || '酯的醇部分（中文写法），本阶段暂不给中文名', true);
+      if (g.R.zh == null) throw new Refusal(g.R.zhWhy || '酯的醇部分（中文写法），当前规则暂不给中文名', true);
       const r = g.es.length > 1 && zhNumStart(g.R.zh) ? enclose(g.R.zh) : simple ? esterZh(g.R) : g.R.compound || g.R.hasLoc || /\d/.test(g.R.zh) ? enclose(g.R.zh) : g.R.zh;
       if (!simple) ctx.zv.add(ZV.acid);
       rz += (g.es.length > 1 && !simple && /^[([{]/.test(r) ? zhMult(g.es.length) : zhMult(g.es.length)) + r;
@@ -3948,10 +3958,10 @@ function polyolEster(ctx, lang, es0, acidComp) {
   checkStereo(ctx, uni(alc, ...anions.map((a) => a.nm)));
   for (const z of [...(alc.zv || []), ...anions.flatMap((a) => a.nm.zv || [])]) ctx.zv.add(z);
   if (lang === 'zh') {
-    if (groups.length > 1 || partial) throw new Refusal('多元醇与不同酸形成的混合酯（中文写法），本阶段暂不给中文名', true);
+    if (groups.length > 1 || partial) throw new Refusal('多元醇与不同酸形成的混合酯（中文写法），当前规则暂不给中文名', true);
     const a = groups[0][0];
     if (a.nm.zh == null) throw new Refusal(a.nm.zhWhy || '中文写法', true);
-    if (a.part.v.stereo.length) throw new Refusal('多元醇酯的酸部分带立体描述（中文写法），本阶段暂不给中文名', true);
+    if (a.part.v.stereo.length) throw new Refusal('多元醇酯的酸部分带立体描述（中文写法），当前规则暂不给中文名', true);
     // the polyol: the ester O atoms with their hydrogen back
     const polyolInput = subInput(ctx.G, atomsAlc, new Map(es.map((e) => [e.o, 1])));
     let r = nameStructure(polyolInput, 'zh', true);
@@ -3966,7 +3976,7 @@ function polyolEster(ctx, lang, es0, acidComp) {
         r = { ok: true, name: polyol.name, zv: polyol.zv };
       }
     }
-    if (!r.ok || !new RegExp(`${zhMult(n)}(醇|酚)$`).test(r.name)) throw new Refusal('多元醇酯的醇部分（中文写法），本阶段暂不给中文名', true);
+    if (!r.ok || !new RegExp(`${zhMult(n)}(醇|酚)$`).test(r.name)) throw new Refusal('多元醇酯的醇部分（中文写法），当前规则暂不给中文名', true);
     for (const z of r.zv || []) ctx.zv.add(z);
     return r.name + zhMult(n) + (a.compound || (n > 1 && zhNumStart(a.nm.zh)) ? enclose(a.nm.zh) : a.nm.zh) + '酯';
   }
@@ -4218,7 +4228,7 @@ function nameAmidrazoneZh(ctx) {
 
 function nameCester(ctx, lang) {
   const gs = ctx.grp.cester;
-  if (gs.length > 1) refuse('含多个碳酸酯或氨基甲酸酯基，本阶段暂不支持');
+  if (gs.length > 1) refuse('含多个碳酸酯或氨基甲酸酯基，当前命名规则暂不支持');
   const g = gs[0];
   ctx.zv.add(ZV.acid);
   if (g.kind === 'carbamicacid' || g.kind === 'carbamoylhalide') {
@@ -4361,7 +4371,7 @@ function zhHydroxylamine(ctx) {
 // O-phenylhydroxylamine; CCS 2017 p. 184: O-…羟胺)
 function nameHydroxylamine(ctx, lang) {
   const gs = ctx.grp.hydroxylamine;
-  if (gs.length > 1) refuse('含多个 O-取代羟胺基，本阶段暂不支持');
+  if (gs.length > 1) refuse('含多个 O-取代羟胺基，当前命名规则暂不支持');
   const g = gs[0];
   const R = nameSub(ctx, g.r, g.o, 1);
   checkStereo(ctx, R.st);
@@ -4389,7 +4399,7 @@ function guanidinoSub(ctx, v, u) {
     const o = v === g.n1 ? g.n2 : g.n1;
     if (v !== g.nd && at[v].h === 1 && plain(o, 2) && plain(g.nd, 1)) return { en: 'carbamimidoylamino', zh: '胍基', zhPlain: true, hasLoc: false, compound: true, st: new Set(), zv: [ZV.acid] };
   }
-  refuse('含带取代基的胍基，本阶段暂不支持');
+  refuse('含带取代基的胍基，当前命名规则暂不支持');
 }
 
 // guanidine as the parent (P-66.4.1.2.1): substituents on N, N′ (the two
@@ -4398,7 +4408,7 @@ function guanidinoSub(ctx, v, u) {
 // N,N′-diphenylguanidine, N,N,N′,N′-tetramethyl-N″-phenylguanidine
 function nameGuanidine(ctx, lang) {
   const gs = ctx.grp.guanidine;
-  if (gs.length > 1) refuse('含多个胍基，本阶段暂不支持');
+  if (gs.length > 1) refuse('含多个胍基，当前命名规则暂不支持');
   const g = gs[0];
   const subsOf = (nn) => ctx.at[nn].nb.filter((x) => x.to !== g.c).map((x) => nameSub(ctx, x.to, nn, 1));
   const s1 = subsOf(g.n1), s2 = subsOf(g.n2), s3 = subsOf(g.nd);
@@ -4439,7 +4449,7 @@ function nameGuanidine(ctx, lang) {
 
 function nameUrea(ctx, lang) {
   const gs = ctx.grp.urea;
-  if (gs.length > 1) refuse('含多个脲基，本阶段暂不支持');
+  if (gs.length > 1) refuse('含多个脲基，当前命名规则暂不支持');
   const g = gs[0];
   const subsOf = (nn) => ctx.at[nn].nb.filter((x) => x.to !== g.c).map((x) => nameSub(ctx, x.to, nn, 1));
   const s1 = subsOf(g.n1), s2 = subsOf(g.n2);
@@ -4483,7 +4493,7 @@ function nameUrea(ctx, lang) {
 // propanoic anhydride, chloroacetic anhydride
 function nameAnhydride(ctx, lang) {
   const gs = ctx.grp.anhydride;
-  if (gs.length > 1) refuse('含多个酸酐基，本阶段暂不支持');
+  if (gs.length > 1) refuse('含多个酸酐基，当前命名规则暂不支持');
   const g = gs[0];
   const A = acylName(ctx, g.c1, g.o, 'acid'), B = acylName(ctx, g.c2, g.peroxy ? g.oo : g.o, 'acid');
   checkStereo(ctx, uni(A, B));
@@ -4491,7 +4501,7 @@ function nameAnhydride(ctx, lang) {
   const strip = (s) => s.replace(/ acid$/, '');
   // (diacyl peroxides: benzoic peroxyanhydride; no form in CCS 2017)
   if (g.peroxy) {
-    if (lang === 'zh') throw new Refusal('二酰基过氧化物（过氧酸酐）在 CCS 2017 中无对应写法，本阶段只给英文名', true);
+    if (lang === 'zh') throw new Refusal('二酰基过氧化物（过氧酸酐）在 CCS 2017 中无对应写法，当前规则只给英文名', true);
     if (A.en === B.en) return strip(A.en) + ' peroxyanhydride';
     return [A, B].sort(alphaCmp).map((x) => strip(x.en)).join(' ') + ' peroxyanhydride';
   }
@@ -4643,6 +4653,19 @@ function nameDeclaredCompound(input,lang,opts) {
 
 export function nameStructure(input, lang = 'en', inner = false) {
   return renderStructure(input, lang, inner, {});
+}
+
+// Only the record preparer supplies the isomeric SMILES of this same graph.
+// Prefer an existing systematic result; try the retained nucleotide name
+// only when no ordinary graph rule can express the complete structure.
+export function namePreparedStructure(prepared, lang) {
+  const result = nameStructure(prepared.input, lang);
+  const g = prepared.input;
+  if (result.ok || result.error || !prepared.smiles || g.components || g.declaration ||
+      g.squarePlanar || g.solvate || g.relativeConfiguration || g.unknownStereo) return result;
+  const name = nucleosideName(g, prepared.smiles)?.[lang];
+  return name ? {ok:true, name, notes:[], meta:{zhUnverified:[]},
+    version:NAMING_VERSION, engine:NAMING_ENGINE} : result;
 }
 
 function renderStructure(input, lang, inner, opts) {
@@ -4821,10 +4844,12 @@ function nameGraph(G, lang, opts = {}) {
     if (opts.force || opts.legacyProof || !(error instanceof Refusal || error?.name === 'Refusal')) throw error;
     const api = {
       sub:attachedFragmentName, prefix:locantedPrefixes, alpha:alphaCmp, mono:mononuclear, ester:esterZh,
+      alkoxy:alkoxyName, enMult, zhMult, enclose, isotope:(graph,atoms,locOf)=>isoDescriptor({at:graph.at},atoms,locOf,true),
       validate:(graph,st)=>checkStereo({G:graph,isoN:graph.at.filter(a=>a.iso||Object.keys(a.hiso||{}).length).length},st),
       refuse, isRefusal:error=>error instanceof Refusal || error?.name==='Refusal'
     };
-    const result = nameMainGroupReagent(G,lang,api,opts.saltComponent) || nameMaterialParent(G,lang,api);
+    const result = nameMainGroupReagent(G,lang,api,opts.saltComponent) || nameMaterialParent(G,lang,api) ||
+      nameCovalentReagent(G,lang,api);
     if (result) return result;
     throw error;
   }
@@ -4914,7 +4939,7 @@ function nameOrdinaryGraph(G, lang, opts = {}) {
   else if (P === 'anhydride') name = nameAnhydride(ctx, lang);
   else if (P === 'hydroxylamine') name = nameHydroxylamine(ctx, lang);
   else if (PB_CLASSES.has(P)) {
-    if (ctx.grp[P].length !== 1) refuse('含多个同类的磷、硼主体（如双膦酸），本阶段暂不支持');
+    if (ctx.grp[P].length !== 1) refuse('含多个同类的磷、硼主体（如双膦酸），当前命名规则暂不支持');
     name = nameCenter(ctx, lang, ctx.grp[P][0], P);
   } else if (!P && pbParent(ctx) != null) name = nameCenter(ctx, lang, pbParent(ctx), 'hydride');
   else {
@@ -4934,7 +4959,7 @@ function nameOrdinaryGraph(G, lang, opts = {}) {
     name = render(ctx, part, lang);
     if (P === 'halide' || P === 'shalide') {
       const xs = (P === 'halide' ? ctx.grp.halide.map((g) => g.x) : ctx.grp.shalide.map((g) => g.x)).map((x) => ctx.el(x));
-      if (new Set(xs).size > 1) refuse('含不同卤素的多酰卤，本阶段暂不支持');
+      if (new Set(xs).size > 1) refuse('含不同卤素的多酰卤，当前命名规则暂不支持');
       const n = xs.length;
       // (丙二酰二氯: the Chinese for several acyl halides of one parent is noted)
       if (lang === 'zh' && n > 1) ctx.zv.add(ZV.acid);
@@ -5036,14 +5061,14 @@ function nameNOxide(G, ox, lang) {
   // what kind: from the neutral structure
   const probe = perceive(G2);
   const kinds = Ns.map((N) => (probe.ringSet.has(N) ? 'ring' : probe.hydN.has(N) ? 'azoxy' : probe.grp.imine.some((g) => g.n === N) ? 'imine' : probe.grp.amine.includes(N) ? 'amine' : null));
-  if (kinds.some((k) => k == null) || new Set(kinds).size > 1) refuse('含无法识别或多种类型的 N-氧化物，本阶段暂不支持');
-  if (ANION.has(probe.P)) refuse('含 N-氧化物的负离子，本阶段暂不支持');
+  if (kinds.some((k) => k == null) || new Set(kinds).size > 1) refuse('含无法识别或多种类型的 N-氧化物，当前命名规则暂不支持');
+  if (ANION.has(probe.P)) refuse('含 N-氧化物的负离子，当前命名规则暂不支持');
   const kind = kinds[0];
   const zv = new Set([ZV.ion]);
   if (kind === 'amine' || kind === 'imine') {
     // (one amine or imine oxide: … N-oxide, P-62.5; CCS 2017 p. 184: 三甲胺
     // 氧化物 – the class name 氧化物 after the amine)
-    if (Ns.length > 1) refuse('含多个胺氧化物，本阶段暂不支持');
+    if (Ns.length > 1) refuse('含多个胺氧化物，当前命名规则暂不支持');
     const r = nameGraph(G2, lang, { force: { P: kind, keep: kind === 'amine' ? (n) => n === Ns[0] : (g) => g.n === Ns[0] } });
     for (const z of r.zv) zv.add(z);
     return { name: lang === 'zh' ? r.name + oid + '氧化物' : r.name + ' N-' + oid + 'oxide', zv, anion: false, P: 'noxide' };
@@ -5062,7 +5087,7 @@ function nameNOxide(G, ox, lang) {
   } });
   for (const z of r.zv) zv.add(z);
   const locs = Ns.map((N) => part.v.pos.get(N)).sort((a, b) => a - b);
-  if (!locs.every(Number.isInteger)) refuse('N-氧化物的位次带字母，本阶段暂不支持');
+  if (!locs.every(Number.isInteger)) refuse('N-氧化物的位次带字母，当前命名规则暂不支持');
   const n = locs.length;
   if (kind === 'azoxy') {
     const sym = !part.cite;
@@ -5306,8 +5331,8 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
     if (labelledInorganic) refuse('暂不支持该同位素无机组分');
     const q = G.at.reduce((t, a) => t + a.charge, 0);
     if (q === 0 && G.at.length === 1 && HALO[G.at[0].el] && G.at[0].h === 1) return { hx: G.at[0].el, charge: 0, key: 'hx:' + G.at[0].el };
-    if (q === 0 && G.at.length === 1 && G.at[0].el === 'O' && G.at[0].h === 2) refuse('含结晶水等加合物，本阶段暂不支持');
-    if (!G.at.some((a) => a.el === 'C')) refuse('含本阶段不认识的无机组分');
+    if (q === 0 && G.at.length === 1 && G.at[0].el === 'O' && G.at[0].h === 2) refuse('记录含水分子。命名水合物需要给出完整主体及结晶水的计量声明');
+    if (!G.at.some((a) => a.el === 'C')) refuse('当前规则尚未覆盖记录中的一种无机组分');
     const saltOpts = { ...opts, saltComponent: true };
     const r = nameGraph(G, lang, saltOpts);
     for (const z of r.zv) zv.add(z);
@@ -5333,14 +5358,14 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
   if (hx.length) {
     if (neutral.some((x) => x.diimine)) refuse('碳二亚胺与中性卤化氢并列不能确定侧链胺的质子化位置');
     // a base with a hydrogen halide: … hydrochloride (P-77.1.3 (3)); 盐酸盐(1/1) (CCS 2017 p. 185)
-    if (hx.length > 1 || neutral.length !== 1 || species.some((x) => x.charge)) refuse('含多种中性组分或酸与离子共存的记录，本阶段暂不支持');
+    if (hx.length > 1 || neutral.length !== 1 || species.some((x) => x.charge)) refuse('含多种中性组分或酸与离子共存的记录，当前命名规则暂不支持');
     const b = neutral[0], h = hx[0];
-    if (b.n !== 1) refuse('碱与氢卤酸之比不是 1 : n，本阶段暂不支持');
+    if (b.n !== 1) refuse('碱与氢卤酸之比不是 1 : n，当前命名规则暂不支持');
     const word = { F: ['hydrofluoride', '氢氟酸盐'], Cl: ['hydrochloride', '盐酸盐'], Br: ['hydrobromide', '氢溴酸盐'], I: ['hydroiodide', '氢碘酸盐'] }[h.hx];
     if (lang === 'zh') return { name: `${b.zh}${word[1]}(${b.n}/${h.n})`, zv };
     return { name: `${b.en} ${h.n > 1 ? enMult(h.n) : ''}${word[0]}`, zv };
   }
-  if (neutral.length) refuse('含中性分子与离子共存的记录（加合物、溶剂合物），本阶段暂不支持');
+  if (neutral.length) refuse('记录同时含有中性分子和离子。请核对各组分及溶剂合物或共晶的计量声明');
   // Keep the historical reconstruction exact; modern composition order
   // ignores isotope descriptors and locants in the primary alphabetic key.
   const componentOrder = legacyCheck || legacySortOnly ? (a, b) => a.en.localeCompare(b.en) : alphaCmp;
@@ -5364,7 +5389,7 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
   }
   if (cations.some(x => x.dativeComplex)) {
     if (cations.length !== 1 || anions.length !== 1 || !anions[0].inorganic ||
-        cations[0].n > 1 && anions[0].n > 1) refuse('配阳离子盐暂支持一种无机反离子的最简配平比');
+        cations[0].n > 1 && anions[0].n > 1) refuse('该配阳离子盐暂支持单一无机反离子，且化学计量中至少一方为一份');
     if (lang === 'zh') {
       const a = anions[0];
       return { name: a.zh + (a.style === 'ide' ? '化' : '') + cations[0].zh, zv, legacyUnsafe };
@@ -5374,10 +5399,10 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
   if (cations.some((x) => x.diimine) && (cations.length !== 1 || anions.length !== 1 ||
       !anions[0].inorganic || anions[0].n !== 1))
     refuse('碳二亚胺盐暂支持单一种类的无机反离子及最简配平比');
-  if (anions.some(x => x.halometalate)) {
+  if (anions.some(x => x.halometalate || x.cyanidometalate)) {
     const [anion] = anions, [cation] = cations;
     if (anions.length !== 1 || cations.length !== 1 || (anion.n > 1 && cation.n > 1))
-      refuse('卤合金属盐暂支持一种配阴离子和一种反离子的简单配平比例');
+      refuse('该配合物盐暂支持一种配阴离子和一种反离子的简单配平比例');
     // In conventional Chinese additive salt names the named charged units
     // determine this ratio, e.g. K2[ZnCl4] 四氯合锌(II)酸钾.
     if (lang === 'zh' && cation.inorganic && !cation.isotope)
@@ -5411,10 +5436,10 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
     return {name:'硫酸铝钾',zv,legacyUnsafe};
   // Chinese: explicit complete component names, not a net-formula shortcut.
   // The old path is retained solely for exact known-error migration checks.
-  if (legacyCheck && anions.length > 1) throw new Refusal('含多种负离子的盐（中文写法），本阶段暂不给中文名', true);
+  if (legacyCheck && anions.length > 1) throw new Refusal('含多种负离子的盐（中文写法），当前规则暂不给中文名', true);
   if (!legacyCheck && (cations.length > 2 || anions.length > 2)) throw new Refusal('中文盐名暂支持至多两种正离子和两种负离子', true);
   const A = anions[0];
-  if (legacyCheck && cations.some((x) => x.organic && x.n > 1)) throw new Refusal('两个以上有机正离子的盐（中文写法），本阶段暂不给中文名', true);
+  if (legacyCheck && cations.some((x) => x.organic && x.n > 1)) throw new Refusal('两个以上有机正离子的盐（中文写法），当前规则暂不给中文名', true);
   const cz = cations.map((x) => { const name = !legacyCheck && x.zhCationSalt || x.zh; return x.n === 1 ? name : zhMult(x.n)
     + (!legacyCheck && (x.organic || x.isotope || zhNumStart(name) || /[\d([{]/.test(name)) ? enclose(name) : name); }).join('');
   // CCS2017 1.3.5.4/6.2.6: connect a following numeral or Western

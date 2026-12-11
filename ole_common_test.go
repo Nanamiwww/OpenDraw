@@ -159,7 +159,7 @@ func TestObjectDescriptor(t *testing.T) {
 }
 
 func TestRegistryEntries(t *testing.T) {
-	exe := `C:\Users\张三\Claude\OpenDraw-1.0.9\OpenDraw.exe`
+	exe := `C:\应用 测试\OpenDraw-1.0.9\OpenDraw.exe`
 	got := map[string]string{}
 	for _, e := range oleRegistryEntries(exe) {
 		got[e.Key+"|"+e.Name] = e.Value
@@ -320,6 +320,24 @@ func TestEffectiveRegistration(t *testing.T) {
 	oleSummarize(&st)
 	if !st.Current || st.MachineOther || !st.MachineSelf || st.MachinePath != me || st.FromMachine {
 		t.Errorf("machine names this program: %+v", st)
+	}
+	// Disabling all-users registration is only valid when both views agree.
+	ownMachine := OleReg{Machine: true, Bits: 64, Path: me, Current: true}
+	for _, views := range [][]OleReg{{ownMachine, mach32}, {mach32, ownMachine}} {
+		st = OleState{Regs: views, MachineToo: true}
+		oleSummarize(&st)
+		if remove, err := machineRegistrationToDisable(st); err != nil || remove {
+			t.Errorf("mixed machine registrations must survive disable: %v, %v", remove, err)
+		}
+	}
+	st = OleState{Regs: []OleReg{ownMachine}, MachineToo: true}
+	oleSummarize(&st)
+	if remove, err := machineRegistrationToDisable(st); err != nil || !remove {
+		t.Errorf("own machine registration should be removed: %v, %v", remove, err)
+	}
+	st.ReadError = "one registry view is unreadable"
+	if remove, err := machineRegistrationToDisable(st); err == nil || remove {
+		t.Errorf("unreadable registration must survive disable: %v, %v", remove, err)
 	}
 	// only one for all users: that is the setting
 	st = OleState{Regs: []OleReg{mach64, mach32}, Elevated: true}

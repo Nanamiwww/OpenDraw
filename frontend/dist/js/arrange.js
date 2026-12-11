@@ -157,10 +157,14 @@ export function findFreeSpot(block, obstacles, prefer, view, gap) {
   // test looks at the few obstacles near the candidate only
   const cell = Math.max(2 * hw, 2 * hh, 1);
   const grid = new Map();
-  const key = (i, j) => i * 1048576 + j;
+  const large = [];
+  const key = (i, j) => i + ',' + j;
   for (const o of all) {
-    for (let i = Math.floor(o.x1 / cell); i <= Math.floor(o.x2 / cell); i++) {
-      for (let j = Math.floor(o.y1 / cell); j <= Math.floor(o.y2 / cell); j++) {
+    const i1 = Math.floor(o.x1 / cell), i2 = Math.floor(o.x2 / cell);
+    const j1 = Math.floor(o.y1 / cell), j2 = Math.floor(o.y2 / cell);
+    if ((i2 - i1 + 1) * (j2 - j1 + 1) > 64) { large.push(o); continue; }
+    for (let i = i1; i <= i2; i++) {
+      for (let j = j1; j <= j2; j++) {
         const k = key(i, j);
         if (!grid.has(k)) grid.set(k, []);
         grid.get(k).push(o);
@@ -169,10 +173,12 @@ export function findFreeSpot(block, obstacles, prefer, view, gap) {
   }
   const free = (cx, cy) => {
     const x1 = cx - hw, x2 = cx + hw, y1 = cy - hh, y2 = cy + hh;
+    const overlaps = o => x1 < o.x2 && x2 > o.x1 && y1 < o.y2 && y2 > o.y1;
+    if (large.some(overlaps)) return false;
     for (let i = Math.floor(x1 / cell); i <= Math.floor(x2 / cell); i++) {
       for (let j = Math.floor(y1 / cell); j <= Math.floor(y2 / cell); j++) {
         const list = grid.get(key(i, j));
-        if (list) for (const o of list) if (x1 < o.x2 && x2 > o.x1 && y1 < o.y2 && y2 > o.y1) return false;
+        if (list?.some(overlaps)) return false;
       }
     }
     return true;
@@ -182,7 +188,8 @@ export function findFreeSpot(block, obstacles, prefer, view, gap) {
   // left side; candidates lie on a grid through the preferred point
   const search = (x1, y1, x2, y2) => {
     if (x2 < x1 || y2 < y1) return null;
-    const step = Math.max(gap / 2, 0.5, Math.sqrt(((x2 - x1) * (y2 - y1)) / 20000)); // at most ~20 000 candidates
+    const w = x2 - x1, h = y2 - y1;
+    const step = Math.max(gap / 2, 0.5, w / 20000, h / 20000, Math.sqrt(w * h / 20000));
     const nx1 = Math.ceil((x1 - prefer.x) / step), nx2 = Math.floor((x2 - prefer.x) / step);
     const ny1 = Math.ceil((y1 - prefer.y) / step), ny2 = Math.floor((y2 - prefer.y) / step);
     if (nx1 > nx2 || ny1 > ny2) return null;

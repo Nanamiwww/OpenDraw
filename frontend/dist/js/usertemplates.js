@@ -2,19 +2,25 @@
 // WebView's local storage next to the other settings.
 
 import { isElement, MAX_ISO } from './elements.js';
+import { recordSolvate, conflictingSolvateRecord } from './solvate.js';
+import { declaredScopes } from './record-declarations.js';
+import { touchesPtGeometry } from './pt-geometry.js';
 import { median } from './util.js';
 import { BOND_STEREO } from './model.js';
 
 const KEY = 'ss.userTemplates';
 const MAX = 200;
+const templateLimit = '每个模板最多可含 2,000 个原子和 4,000 条键。要保留完整结构，请保存为原生文档。';
+const templateStereo = '模板不能保留相对或混合立体分组。请复制为片段，或保存为原生文档。';
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e4 ? v : null);
 
 // rebuild a stored template from known fields only
 function clean(t) {
   if (!t || typeof t !== 'object' || !Array.isArray(t.atoms) || !Array.isArray(t.bonds)) return null;
+  if (t.atoms.length > 2000 || t.bonds.length > 4000 || t.atoms.some(a => a?.mdlRelative)) return null;
   const atoms = [];
-  for (const a of t.atoms.slice(0, 2000)) {
+  for (const a of t.atoms) {
     const x = num(a?.x), y = num(a?.y);
     if (x == null || y == null) return null;
     const o = { el: isElement(a.el) ? a.el : 'C', x, y };
@@ -28,7 +34,7 @@ function clean(t) {
   }
   if (!atoms.length) return null;
   const bonds = [];
-  for (const b of t.bonds.slice(0, 4000)) {
+  for (const b of t.bonds) {
     if (!Number.isInteger(b?.a) || !Number.isInteger(b?.b) || b.a === b.b || !atoms[b.a] || !atoms[b.b]) continue;
     const o = { a: b.a, b: b.b, order: [1, 2, 3, 9].includes(b.order) ? b.order : 1 };
     if (BOND_STEREO.includes(b.stereo) && b.stereo) o.stereo = b.stereo;
@@ -59,6 +65,8 @@ function store(list) {
 }
 
 export function addUserTemplate(tpl) {
+  if (tpl?.atoms?.length > 2000 || tpl?.bonds?.length > 4000) throw new Error(templateLimit);
+  if (tpl?.atoms?.some(a => a?.mdlRelative)) throw new Error(templateStereo);
   const list = loadUserTemplates();
   if (list.length >= MAX) throw new Error(`最多保存 ${MAX} 个模板，请先删除一些`);
   const t = clean({ ...tpl, id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now() });
@@ -89,6 +97,15 @@ export function templateFromAtoms(doc, atomIds, attachId, name) {
   const idx = new Map(ids.map((id, i) => [id, i]));
   const set = new Set(ids);
   const bonds = doc.bondsWithin(set);
+  if (ids.length > 2000 || bonds.length > 4000) throw new Error(templateLimit);
+  if (ids.some(id => doc.atoms.get(id).mdlRelative)) throw new Error(templateStereo);
+  if (ids.some(id => {
+    const ck=doc.checks.get(doc.atoms.get(id).chk);
+    return ck?.items.some(i=>!i.retained && (!ck.done || i.kind==='stereo-groups'));
+  })) throw new Error('所选结构含待核对或未保留的导入信息。请先查看导入检查，再保存模板。');
+  if (touchesPtGeometry(doc,ids) || declaredScopes(doc,ids).length || conflictingSolvateRecord(doc,ids) ||
+      ids.some(id=>recordSolvate(doc.records.get(doc.atoms.get(id).rec))))
+    throw new Error('模板不能保留所选结构的记录声明。请使用原生文档。');
   const ls = bonds.map((b) => { const p = doc.atoms.get(b.a), q = doc.atoms.get(b.b); return Math.hypot(p.x - q.x, p.y - q.y); }).filter((l) => l > 1e-6);
   const bl = ls.length ? median(ls) : doc.style.bondLength;
   let cx = 0, cy = 0;

@@ -162,7 +162,7 @@ func diagSummaryText(st DiagState, env []string) string {
 }
 
 // diagUnfinishedText is what summary.txt says until the run has finished.
-const diagUnfinishedText = "诊断没有完成（仍在进行，或中途停止）：已完成的项目见 progress.txt，最后一步见 stage.txt。\r\n"
+const diagUnfinishedText = "诊断尚未完成。运行期间可在诊断窗口查看进度。\r\n"
 
 // selftestItems turns the lines of an --ole-selftest report into items.
 func selftestItems(checks []checkResult) []DiagItem {

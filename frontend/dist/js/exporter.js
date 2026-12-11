@@ -6,6 +6,7 @@ import { svgDocument } from './svgout.js';
 import { itemsToEmf } from './emf.js';
 import { docToCdxml } from './cdxml.js';
 import { docToMolfile, identifiers } from './io.js';
+import { isSdfSeparator } from './molfile.js';
 import { recordPtGeometry, touchesPtGeometry, geometryExportReason, geometryOwnershipReason } from './pt-geometry.js';
 import { requireFullDeclarations, recordDeclaration, declarationExportReason } from './record-declarations.js';
 import { fieldKey, fieldValue, fragmentMetadata } from './model.js';
@@ -19,7 +20,7 @@ export function exportScope(app, useSelection = true) {
   if (useSelection && ed.hasSelection()) {
     const atoms = ed.selectedAtomIds();
     const bonds = new Set(doc.bondsWithin(atoms).map((b) => b.id));
-    const texts = doc.outputTextIds(atoms, ed.sel.texts);
+    const texts = doc.outputTextIds(atoms, ed.sel.texts, ed.sel.arrows);
     const omitted = [...ed.sel.texts].filter((id) => !texts.has(id));
     return { atoms, bonds, texts, arrows: new Set(ed.sel.arrows), partial: true, omitted };
   }
@@ -216,7 +217,7 @@ function sdfData(props) {
     if (!key) continue;
     // a blank line ends a value, "$$$$" ends the record and "> <…>" starts a
     // new item: keep all three out of value lines
-    const val = fieldValue(v).split('\n').filter((l) => l.trim() !== '').map((l) => (l.startsWith('$$$$') || l.startsWith('>') ? ' ' + l : l)).join('\n');
+    const val = fieldValue(v).split('\n').filter((l) => l.trim() !== '').map((l) => (isSdfSeparator(l) || l.startsWith('>') ? ' ' + l : l)).join('\n');
     s += `> <${key}>\n${val ? val + '\n' : ''}\n`;
   }
   return s;

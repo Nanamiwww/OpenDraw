@@ -11,10 +11,30 @@ const out = outAt >= 0 ? path.resolve(process.argv[outAt + 1]) : null;
 if (out) fs.mkdirSync(out, { recursive: true });
 const R = { scope: 'B: isolated frontend in headless Edge. Backend/clipboard/Office calls intercepted, external network blocked. Not native EXE or Office verification.', tests: [], errors: [] };
 let server, browser, ctx, page, origin;
+function mockNativeApp(startup) {
+  window.go = { main: { App: {
+    GetStartupFile: async () => startup && {Name:'actual124-trialkyl.chemdoc',Path:'',Text:JSON.stringify(startup)},
+    EmbedState: async () => ({Active:false}),
+    OleStatus: async () => ({Supported:true,Registered:true,Current:true,ReadError:''}),
+    CopyOle: async payload => window.outputs.push({kind:'ole', ...payload}),
+    OfficeDiagState: async () => ({}),
+    SetDirty: () => {},
+  } } };
+}
+
+async function exportedLabels() {
+  return page.evaluate(() => {
+    const xml = new DOMParser().parseFromString(outputs[0].data, 'image/svg+xml');
+    if (xml.querySelector('parsererror') || xml.documentElement.localName !== 'svg') throw Error('Invalid SVG output');
+    return Array.from(xml.getElementsByTagNameNS('http://www.w3.org/2000/svg','text'), label => label.textContent);
+  });
+}
+
 async function fresh(data = fixture) {
   if (ctx) await ctx.close();
   ctx = await browser.newContext({ viewport: { width: 1280, height: 850 } });
   await ctx.route('**/*', r => r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
+  await ctx.addInitScript(mockNativeApp, null);
   page = await ctx.newPage();
   page.on('pageerror', e => R.errors.push(e.message));
   await page.goto(origin);
@@ -28,8 +48,6 @@ async function fresh(data = fixture) {
     backend.saveFile = async o => { outputs.push({ kind: 'save', name: o.defaultName, data: o.data }); return o.defaultName; };
     backend.copy = async o => { outputs.push({ kind: 'copy', ...o }); };
     backend.copyText = async text => { outputs.push({ kind: 'text', text }); };
-    backend.copyOle = async o => { outputs.push({ kind: 'ole', ...o }); };
-    backend.oleStatus = async () => ({ Supported: true, Registered: true, Current: true });
     backend.oleCopied = async () => {};
     __app.ui.oleCopied = async () => {};
     Object.defineProperty(backend, 'desktop', { configurable: true, get: () => true });
@@ -45,7 +63,7 @@ async function coldStartup(data = fixture) {
   let release;
   const gate = new Promise(r => release = r);
   await ctx.route('**/RDKit_minimal.wasm', async r => { const action = await gate; if (action === 'fail') await r.abort(); else await r.continue(); });
-  await ctx.addInitScript(data => { window.go = { main: { App: { GetStartupFile: async () => ({ Name: 'actual124-trialkyl.chemdoc', Path: '', Text: JSON.stringify(data) }), EmbedState: async () => ({ Active: false }), OfficeDiagState: async () => ({}), SetDirty: () => {} } } }; }, data);
+  await ctx.addInitScript(mockNativeApp, data);
   page = await ctx.newPage(); page.on('pageerror', e => R.errors.push(e.message));
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__app?.doc?.texts?.size === 1);
@@ -54,8 +72,6 @@ async function coldStartup(data = fixture) {
     backend.saveFile = async o => { outputs.push({ kind: 'save', data: o.data }); return o.defaultName; };
     backend.copy = async o => outputs.push({ kind: 'copy', ...o });
     backend.copyText = async text => outputs.push({ kind: 'text', text });
-    backend.copyOle = async o => outputs.push({ kind: 'ole', ...o });
-    backend.oleStatus = async () => ({ Supported: true, Registered: true, Current: true });
     __app.ui.oleCopied = async () => {};
   });
   await page.waitForTimeout(150);
@@ -90,23 +106,28 @@ async function expectStaleDialog() { await page.locator('.dialog').waitFor(); co
   });
   await test('SVG omission leaves old text in drawing but out of exported picture', async () => {
     await start('export:svg'); await expectStaleDialog(); await choice('不含旧名称');
-    const o = await page.evaluate(() => outputs[0]); assert(!o.data.includes(fixture.texts[0].text)); assert.equal((await current())[0].text, fixture.texts[0].text); if (out) fs.writeFileSync(path.join(out, 'old-name-omitted.svg'), o.data); return { excludesOld: true, drawingUnchanged: true };
+    const o = await page.evaluate(() => outputs[0]); assert(!(await exportedLabels()).includes(fixture.texts[0].text)); assert.equal((await current())[0].text, fixture.texts[0].text); if (out) fs.writeFileSync(path.join(out, 'old-name-omitted.svg'), o.data); return { excludesOld: true, drawingUnchanged: true };
   });
   await test('explicit include keeps old name only after the warning', async () => {
-    await start('export:svg'); await expectStaleDialog(); await choice('包含旧名称'); const o = await page.evaluate(() => outputs[0]); assert(o.data.includes(fixture.texts[0].text)); return { explicitlyIncluded: true };
+    await start('export:svg'); await expectStaleDialog(); await choice('包含旧名称'); assert((await exportedLabels()).includes(fixture.texts[0].text)); return { explicitlyIncluded: true };
   });
   await test('regenerate from warning, undo/redo and save/reload retain rule status', async () => {
     await start('export:svg'); await expectStaleDialog(); await choice('重新生成'); await page.waitForFunction(() => !__app._naming && [...__app.doc.texts.values()][0].text === 'N,N-二(十二基)十二-1-胺');
-    const regenerated = await current(); assert.equal(regenerated[0].stale, null); assert(regenerated[0].gen.ver >= 5); assert.equal(await page.evaluate(() => outputs.length), 0);
+    const regenerated = await current(); assert.equal(regenerated[0].stale, null); assert.equal(regenerated[0].gen.ver, await page.evaluate(async () => (await import('./js/naming.js')).NAMING_VERSION)); assert.equal(await page.evaluate(() => outputs.length), 0);
     await page.getByTitle('撤销 (Ctrl+Z)', { exact: true }).click(); assert.equal((await current())[0].stale, 'rules');
     await page.getByTitle('重做 (Ctrl+Y)', { exact: true }).click(); assert.equal((await current())[0].stale, null);
     const saved = await page.evaluate(() => __app.doc.toJSON()); if (out) fs.writeFileSync(path.join(out, 'actual124-regenerated.chemdoc'), JSON.stringify(saved, null, 2));
-    await fresh(saved); assert.equal((await current())[0].stale, null); await start('export:svg'); await page.waitForFunction(() => window.operationDone); const o = await page.evaluate(() => outputs[0]); assert(o.data.includes('N,N-二(十二基)十二-1-胺')); if (out) fs.writeFileSync(path.join(out, 'regenerated.svg'), o.data); return regenerated;
+    await fresh(saved); assert.equal((await current())[0].stale, null); await start('export:svg'); await page.waitForFunction(() => window.operationDone); const o = await page.evaluate(() => outputs[0]); assert((await exportedLabels()).includes('N,N-二(十二基)十二-1-胺')); if (out) fs.writeFileSync(path.join(out, 'regenerated.svg'), o.data); return regenerated;
   });
   await test('user manually edits a generated name into ordinary text', async () => {
     await page.evaluate(() => __app.editor.editText([...__app.doc.texts.keys()][0]));
-    await page.locator('textarea').filter({ visible: true }).last().fill('用户手写：N,N-二十二基十二-1-胺');
-    await page.evaluate(() => __app.editor.finishEditing(true)); const s = await current(); assert.equal(s[0].gen, undefined); assert.equal(s[0].stale, null); return s;
+    const input = page.locator('.caption-editor').getByRole('textbox', {name:'编辑文字', exact:true});
+    assert.equal(await input.inputValue(), fixture.texts[0].text);
+    assert.ok(await input.evaluate(el => el === window.__app.editor.editing.input));
+    await input.fill('用户手写：N,N-二十二基十二-1-胺');
+    await input.press('Control+Enter');
+    await page.waitForFunction(() => !__app.editor.editing);
+    const s = await current(); assert.equal(s[0].text, '用户手写：N,N-二十二基十二-1-胺'); assert.equal(s[0].gen, undefined); assert.equal(s[0].stale, null); return s;
   });
   await test('plain handwritten text and unrelated generated text are not invalidated', async () => {
     await page.evaluate(() => { const t = [...__app.doc.texts.values()][0]; delete t.gen; __app.doc.touch(); }); assert.equal((await current())[0].stale, null);
@@ -158,7 +179,7 @@ async function expectStaleDialog() { await page.locator('.dialog').waitFor(); co
   await test('cold engine load failure blocks only the unverified output', async () => {
     const release = await coldStartup(); await start('export:svg'); release('fail'); await page.waitForFunction(() => operationDone);
     assert.equal(await page.evaluate(() => outputs.length), 0); assert.equal((await current())[0].stale, null);
-    const toasts = await page.locator('#toasts').textContent(); assert(toasts.includes('无法核对旧名称，本次没有导出')); return { noOutput: true, candidateNotDeclaredStale: true };
+    const toasts = await page.locator('#toasts').textContent(); assert.match(toasts, /无法核对旧名称/); return { noOutput: true, candidateNotDeclaredStale: true };
   });
   for (const change of ['document', 'selection', 'edit']) await test('cold wait cancels output after ' + change + ' changes', async () => {
     const release = await coldStartup(); await start('export:svg');
