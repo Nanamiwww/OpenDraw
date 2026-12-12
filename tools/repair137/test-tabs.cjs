@@ -26,7 +26,7 @@ await record('save-away-back-live-edit-remains-dirty',async()=>{
 });
 await record('pending-import-away-and-back-refuses',async()=>{
  const r=await p.evaluate(async()=>{add('A');const first=a.tabs.active;be.openFile=()=>new Promise(r=>window.finishOpen=r);const task=a.importFile();await new Promise(r=>setTimeout(r,0));await a.newDoc();add('B');const second=a.tabs.active;a.tabs.activate(first);const d=new D();d.addAtom(0,0,{el:'O'});finishOpen({Name:'synthetic.chemdoc',Text:JSON.stringify(d.toJSON())});await task;return{atoms:first.doc.atoms.size,text:[...first.doc.texts.values()][0].text,other:[...second.doc.texts.values()][0].text,toasts:document.getElementById('toasts').textContent}});
- assert.equal(r.atoms,0);assert.equal(r.text,'A');assert.equal(r.other,'B');assert.match(r.toasts,/未导入/);return r;
+ assert.equal(r.atoms,0);assert.equal(r.text,'A');assert.equal(r.other,'B');assert.match(r.toasts,/文档已更改，导入已取消/);return r;
 });
 await record('background-pending-save-keeps-tabs-editable-until-close-retry',async()=>{
  await p.evaluate(async()=>{add('A snapshot');window.first=a.tabs.active;Object.defineProperty(be,'desktop',{get:()=>true});be.saveFile=req=>{window.payload=req;return new Promise(r=>window.finishSave=r)};window.saving=a.saveAs();await new Promise(r=>setTimeout(r,0));await a.newDoc();add('B retained');window.second=a.tabs.active});

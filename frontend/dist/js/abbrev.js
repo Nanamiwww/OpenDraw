@@ -1,6 +1,6 @@
 // Abbreviations (superatoms), atom-label parsing and label token layout.
 
-import { PSEUDO, isElement, atomicNumber, MAX_ISO } from './elements.js';
+import { PSEUDO, isElement, atomicNumber, MAX_ISO, MAX_ATOM_CHARGE, MAX_ATOM_H } from './elements.js';
 import { parseSmiles, composition, valenceList } from './smiles.js';
 
 // key: [smiles from the attachment atom, left-facing form (optional), aliases]
@@ -223,13 +223,14 @@ export function parseLabel(raw) {
     const iso = m[1] ? +m[1] : 0;
     // (a mass number no atom can hold: kept as typed, as a label – not an
     // isotope cut down to another number, see MAX_ISO)
-    if (iso > MAX_ISO) return { kind: 'generic', text };
+    if (iso > MAX_ISO || (m[1] && !iso)) return { kind: 'generic', text };
     const hc = m[3] !== undefined ? (m[3] === '' ? 1 : +m[3]) : null;
     // NH32+ is ambiguous. NH3+2 explicitly separates H count from charge.
     if (hc > 9 && m[5]) return {kind:'generic',text};
     let charge = 0;
     if (m[5]) charge = (m[5] === '+' ? 1 : -1) * (m[4] ? +m[4] : 1);
     else if (m[6]) charge = (m[6] === '+' ? 1 : -1) * (m[7] ? +m[7] : 1);
+    if (hc > MAX_ATOM_H || Math.abs(charge) > MAX_ATOM_CHARGE) return { kind: 'generic', text };
     // "H" alone means hydrogen atom
     return { kind: 'element', el, iso, charge, hc, explicit: el === 'C' };
   }
@@ -238,6 +239,7 @@ export function parseLabel(raw) {
   if (m && isElement(m[2]) && m[2] !== 'H') {
     const hc = m[1] === '' ? 1 : +m[1];
     const charge = m[3] ? (m[3] === '+' ? 1 : -1) * (m[4] ? +m[4] : 1) : 0;
+    if (hc > MAX_ATOM_H || Math.abs(charge) > MAX_ATOM_CHARGE) return { kind: 'generic', text };
     return { kind: 'element', el: m[2], iso: 0, charge, hc, explicit: m[2] === 'C' };
   }
   const ab = resolveAbbr(text);
@@ -248,6 +250,7 @@ export function parseLabel(raw) {
   if (comp && Object.keys(comp).length) {
     const formula = {kind:'formula', text, counts:comp};
     if (ionic) formula.charge = (ionic[1] === '+' ? 1 : -1) * Number(ionic[2] || 1);
+    if (Math.abs(formula.charge || 0) > MAX_ATOM_CHARGE) return { kind: 'generic', text };
     return formula;
   }
   return { kind: 'generic', text };

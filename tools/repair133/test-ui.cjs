@@ -53,7 +53,9 @@ async function test(name,fn){try{await fresh();const detail=await fn();result.te
     const initial=await measure('visible');
     for(const hidden of [true,false]){await page.locator('.ins-toggle').click();const r=await measure(hidden?'hidden':'shown');assert.equal(r.toast,initial.toast);assert.equal(r.empty,initial.empty);}
     const g=await page.locator('.ins-grip').boundingBox();await page.mouse.move(g.x+6,g.y+20);await page.mouse.down();await page.mouse.move(g.x-100,g.y+20);await page.mouse.up();const wide=await measure('wider');assert.equal(wide.toast,initial.toast);assert.equal(wide.empty,initial.empty);
-    const fold=page.locator('#inspector details[data-sec="style"]');assert.equal(await fold.getAttribute('open'),null);const beforeHeight=(await geometry()).panel.h;await fold.locator(':scope > summary').click();assert(await fold.evaluate(e=>e.open));const expanded=await measure('expanded');assert((await geometry()).panel.h>beforeHeight);assert.equal(expanded.toast,initial.toast);assert.equal(expanded.empty,initial.empty);
+    // Empty canvases no longer show selection style. Exercise the same height change using a synthetic section.
+    await page.evaluate(()=>{const d=document.createElement('details');d.id='test-layout-height';d.innerHTML='<summary>Layout</summary><div style="height:56px"></div>';document.querySelector('#pProps').append(d);});await frame();
+    const fold=page.locator('#test-layout-height');assert.equal(await fold.getAttribute('open'),null);const beforeHeight=(await geometry()).panel.h;await fold.locator(':scope > summary').click();assert(await fold.evaluate(e=>e.open));const expanded=await measure('expanded');assert((await geometry()).panel.h>beforeHeight);assert.equal(expanded.toast,initial.toast);assert.equal(expanded.empty,initial.empty);
     await screenshot('06-centred-empty-and-notice-'+(brief?'returning-user':'first-use'));
     for(const width of [960,961,1367]){await page.setViewportSize({width,height:720});await measure('window-'+width);}
     return samples;

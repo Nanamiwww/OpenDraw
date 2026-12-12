@@ -37,8 +37,12 @@ const legacyUpgrades = new Map(legacyReview.rows.filter(x=>x.kind!=='retained-re
 // references: the Chinese acid-oxygen target and the bounded cation refusal.
 const current135=JSON.parse(fs.readFileSync(path.join(here,'repair135/naming-reference-current.json'),'utf8')).cases.find(x=>x.id==='C-acid-O18-carbonyl');
 legacyUpgrades.set(current135.smiles,{id:current135.id,expected:{en:{status:'name',name:current135.en},zh:{status:'name',name:current135.zh}}});
-legacyUpgrades.set('C[C+](C)C',{id:'135-specific-cation-boundary',expected:{en:{status:'refuse',reasonRegex:'^该碳正离子母体本批只支持呫吨9位$'},zh:{status:'refuse',reasonRegex:'^该碳正离子母体本批只支持呫吨9位$'}}});
+legacyUpgrades.set('C[C+](C)C',{id:'135-specific-cation-boundary',expected:{en:{status:'refuse',reasonRegex:'^此类碳正离子仅支持呫吨 9 位带正电荷的结构$'},zh:{status:'refuse',reasonRegex:'^此类碳正离子仅支持呫吨 9 位带正电荷的结构$'}}});
 for(const x of JSON.parse(fs.readFileSync(path.join(here,'repair137/legacy-scope-upgrades.json'),'utf8')).rows)legacyUpgrades.set(x.smiles,{id:'137-explicit-scope',expected:{...(x.en?{en:{status:'name',name:x.en}}:{}),zh:{status:'name',name:x.zh}}});
+for (const [smiles,en,zh] of [
+  ['CC(=O)[O-].CC(=O)[O-].[Fe+2]','iron(II) acetate','乙酸铁(II)'],
+  ['N','ammonia','氨'], ['NN','hydrazine','肼'], ['OO','hydrogen peroxide','过氧化氢'],
+]) legacyUpgrades.set(smiles,{id:'143-inorganic',expected:{en:{status:'name',name:en},zh:{status:'name',name:zh}}});
 const expectedUpgrade = (row,lang,result) => {
   const expected=row.expected[lang];
   return expected.status==='name' ? result.ok&&result.name===expected.name
@@ -575,7 +579,7 @@ for (const [a, b] of [['Cc1ccc2ccccc2c1', 'c1ccc2cc(C)ccc2c1'], ['Clc1ccc2ncccc2
   io.addMolToDoc(d2, io.smilesToMol('CC(=O)[O-]'), { record: false });
   io.addMolToDoc(d2, io.smilesToMol('[Na+]'), { record: false, center: { x: 1, y: 0 } });
   const r2 = nameDoc(d2, 'en');
-  check(r2.length === 2 && r2.some((x) => x.ok && x.name === 'acetate') && r2.some((x) => !x.ok), '不在同一条记录的离子：分别命名，不按位置合并', r2.map(show).join(' | '));
+  check(r2.length === 2 && r2.some((x) => x.ok && x.name === 'acetate') && r2.some((x) => x.ok && x.name === 'sodium ion'), '不在同一条记录的离子：分别命名，不按位置合并', r2.map(show).join(' | '));
   // the components of a record are named as one also when only one of them is selected
   const one = [...d.atoms.values()].find((a) => a.el === 'Na').id;
   const g = namingGroups(d, [one]);

@@ -1,71 +1,92 @@
-// Covalently drawn, neutral molecular reagents. A disconnected counterion,
-// bridging ligand or coordination bond does not specify this connectivity.
+// Only discrete, neutral, explicitly covalent molecules. Mixed organyl
+// groups must be independently nameable and partition the entire graph.
 const metal = {
-  Li: ['lithium', '锂'], Mg: ['magnesium', '镁'], Zn: ['zinc', '锌'],
-  Sn: ['stannane', '锡'],
+  Li:['lithium','锂',1], Na:['sodium','钠',1], K:['potassium','钾',1],
+  Mg:['magnesium','镁',2], Zn:['zinc','锌',2], Cd:['cadmium','镉',2],
+  Al:['aluminium','铝',3], Ga:['gallium','镓',3], In:['indium','铟',3],
+  Ge:['germane','锗',4], Sn:['stannane','锡',4],
 };
 const halide = {
-  F: ['fluoride', '氟化'], Cl: ['chloride', '氯化'],
-  Br: ['bromide', '溴化'], I: ['iodide', '碘化'],
+  F:['fluoride','氟化','fluoro'], Cl:['chloride','氯化','chloro'],
+  Br:['bromide','溴化','bromo'], I:['iodide','碘化','iodo'],
+};
+const chalcogen = {
+  Se:['selenide','硒醚','selenoxide','硒亚砜','selenone','硒砜'],
+  Te:['telluride','碲醚','telluroxide','碲亚砜','tellurone','碲砜'],
 };
 
 export function nameCovalentReagent(G, lang, api) {
   const atoms = G.at;
-  const centres = atoms.flatMap((a, i) => Object.hasOwn(metal, a.el) || a.el === 'Se' ? [i] : []);
-  if (centres.length === 1 && Object.hasOwn(metal, atoms[centres[0]].el)) {
+  const centres = atoms.flatMap((a,i)=>Object.hasOwn(metal,a.el) || Object.hasOwn(chalcogen,a.el) ? [i] : []);
+  if (centres.length===1 && Object.hasOwn(metal,atoms[centres[0]].el)) {
     const centre = atoms[centres[0]];
-    if (!centre.charge && centre.nb.some(b => b.o === 1 && atoms[b.to].el === 'C') &&
-        atoms.some(a => a.charge) && !atoms.some(a => a.nb.some(b => b.o === 9)))
-      api.refuse('该共价有机金属试剂的配体含形式电荷，暂不支持此类结构的命名');
+    if (!centre.charge && centre.nb.some(b => b.o===1 && atoms[b.to].el==='C') &&
+        atoms.some(a=>a.charge) && !atoms.some(a=>a.nb.some(b=>b.o===9)))
+      api.refuse('配体含形式电荷，暂不支持该共价有机金属试剂的命名');
   }
-  if (!centres.length || centres.length > 2 || G.squarePlanar || G.unknownStereo ||
-      G.cipA.size || G.cipB.size || atoms.some(a => a.charge || a.rad || a.iso ||
-        Object.keys(a.hiso || {}).length || a.nb.some(b => b.o === 9))) return null;
-
-  const first = atoms[centres[0]], el = first.el;
-  if (centres.some(i => atoms[i].el !== el || atoms[i].h ||
-      atoms[i].nb.some(b => b.o !== 1))) return null;
-  const selenium = el === 'Se';
-  const count = {Li:1, Mg:2, Zn:2, Sn:4, Se:2}[el];
-  if (centres.some(i => atoms[i].nb.length !== count) ||
-      (centres.length === 2 && (!selenium || !first.nb.some(b => b.to === centres[1])))) return null;
-
-  const covered = new Set(centres), arms = [];
-  let halogen;
+  if (!centres.length || centres.length>2 || G.squarePlanar || G.unknownStereo ||
+      G.cipA.size || G.cipB.size || atoms.some(a=>a.charge || a.rad || a.iso ||
+        Object.keys(a.hiso || {}).length || a.nb.some(b=>b.o===9))) return null;
+  const first = atoms[centres[0]], el = first.el, ch = chalcogen[el];
+  const pair = centres.length===2;
+  if (centres.some(i=>atoms[i].el!==el || atoms[i].h) ||
+      (pair && (!ch || !first.nb.some(b=>b.to===centres[1] && b.o===1)))) return null;
+  const covered = new Set(centres), arms = [], halogens = [];
+  let oxo = 0;
   for (const centre of centres) {
-    for (const {to} of atoms[centre].nb) {
-      if (centres.includes(to)) continue;
+    let n = 0;
+    for (const {to,o} of atoms[centre].nb) {
       const end = atoms[to];
-      if (Object.hasOwn(halide, end.el) && el === 'Mg' && !halogen && end.nb.length === 1 && !end.h) {
-        halogen = halide[end.el];
+      if (o===2 && ch && !pair && end.el==='O' && end.nb.length===1 && !end.h) {
+        if (++oxo>2) return null;
         covered.add(to);
-      } else if (end.el === 'C') {
-        arms.push({root:to, centre});
-      } else return null;
+        continue;
+      }
+      if (o!==1) return null;
+      n++;
+      if (centres.includes(to)) continue;
+      if (!ch && Object.hasOwn(halide,end.el) && end.nb.length===1 && !end.h) {
+        halogens.push(halide[end.el]);
+        covered.add(to);
+      } else if (end.el==='C') arms.push({root:to,centre});
+      else return null;
+    }
+    if (n!==(ch ? 2 : metal[el][2])) return null;
+  }
+  if (!arms.length || new Set(halogens).size>1) return null;
+  // Two attachment points in the same organic fragment imply a ring.
+  // Keep it with ring nomenclature instead of treating it as two ligands.
+  const seen=new Set(centres);
+  for (const {root} of arms) {
+    if (seen.has(root)) return null;
+    const todo=[root]; seen.add(root);
+    while (todo.length) for (const {to} of atoms[todo.pop()].nb) {
+      if (!seen.has(to)) { seen.add(to); todo.push(to); }
     }
   }
-  if (!arms.length) return null;
   const subs = [];
-  for (const {root, centre} of arms) {
-    const sub = api.sub(G, root, centre);
-    if (sub.atoms.some(i => covered.has(i))) return null;
+  for (const {root,centre} of arms) {
+    const sub = api.sub(G,root,centre);
+    if (sub.atoms.some(i=>covered.has(i))) return null;
     for (const i of sub.atoms) covered.add(i);
     subs.push(sub);
   }
-  // Symmetrical divalent and tetravalent derivatives only. Distinct arms
-  // may have distinct names even if their elemental formula is identical.
-  if (covered.size !== atoms.length || subs.some(s => s.en !== subs[0].en)) return null;
-  const prefix = api.mono(subs)[lang];
+  if (covered.size!==atoms.length) return null;
+  const prefix = api.mono(subs,true)[lang];
   if (!prefix) return null;
   let name;
-  if (selenium) {
-    const diselenide = centres.length === 2;
-    name = prefix + (lang === 'en' ? (diselenide ? ' diselenide' : ' selenide') :
-      (diselenide ? '二硒醚' : '硒醚'));
+  if (ch) {
+    const kind = ch[2*oxo+(lang==='zh'?1:0)];
+    const mixed = subs[0].en!==subs[1].en;
+    const groups = mixed ? [...subs].sort(api.alpha).map(s=>api.mono([s])[lang]).join(lang==='en'?' ':'') : prefix;
+    name = groups+(lang==='en' ? (pair?' di':' ') : pair?'二':'')+kind;
   } else {
-    const [en, zh] = metal[el];
-    name = lang === 'en' ? prefix + en + (halogen ? ' ' + halogen[0] : '') :
-      prefix + (halogen ? halogen[1] : '') + zh;
+    const [en,zh] = metal[el], h = halogens[0];
+    if (lang==='zh') name = prefix+(h ? api.zhMult(halogens.length)+h[1] : '')+zh;
+    else if (h && el!=='Mg') {
+      const ligands = halogens.map(x=>({en:x[2],zh:x[1][0]}));
+      name = api.mono([...subs,...ligands],true).en+en;
+    } else name = prefix+en+(h?' '+h[0]:'');
   }
-  return {name, P:'covalentReagent', anion:false, zv:new Set(subs.flatMap(s => [...(s.zv || [])]))};
+  return {name,P:'covalentReagent',anion:false,zv:new Set(subs.flatMap(s=>[...(s.zv||[])]))};
 }

@@ -42,7 +42,7 @@ const manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 
 func main() {
 	root := flag.String("root", ".", "repository root")
-	ver := flag.String("version", "1.0.42.0", "file version")
+	ver := flag.String("version", "1.0.43.0", "file version")
 	flag.Parse()
 	rs := winres.ResourceSet{}
 	var imgs []image.Image

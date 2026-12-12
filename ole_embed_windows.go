@@ -204,12 +204,17 @@ wait:
 		return 0
 	default:
 	}
-	if err := runWails(app, true); err != nil {
+	err := runWails(app, true)
+	if err != nil {
 		oleLog("window: %v", err)
 	}
 	// the window is gone; if the object is still open (the window failed to
 	// start), let the container go without changing the document
 	_ = oleFinish(false)
+	if err == errBrowserExited {
+		notifyBrowserExit(true)
+		return 1
+	}
 	return 0
 }
 

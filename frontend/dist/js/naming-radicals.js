@@ -177,7 +177,7 @@ export function nameRadical(G, lang, { matchGraph, nameParent, refuse }) {
   if (charges.length !== 1 || at[charges[0]].charge !== -1) refuse('该自由基的电荷或连接方式暂未支持');
   const q = charges[0], oxygen = at[q];
   if (oxygen.el !== 'O' || oxygen.h || oxygen.nb.length !== 1 || oxygen.nb[0].o !== 1)
-    refuse('醌及酰亚胺自由基阴离子须明确画出负氧及自由基中心');
+    refuse('该自由基阴离子的负电荷位置尚未覆盖。请核对电荷、自由基和键型');
   const c = oxygen.nb[0].to;
   if (at[c].el !== 'C') refuse('负氧须连接到可还原羰基的碳');
   const parent = { ...G, at:at.map(a => ({ ...a, rad:0, charge:0, nb:a.nb.map(e => ({ ...e })) })) };

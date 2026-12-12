@@ -21,7 +21,7 @@ import (
 )
 
 // AppVersion is shown in the About dialog and embedded in the exe resources.
-const AppVersion = "1.0.42"
+const AppVersion = "1.0.43"
 
 type App struct {
 	nameQueryID     uint32
@@ -348,8 +348,24 @@ func (a *App) MatchOpenFile(path string, paths []string) string {
 // dialog or drop they were first opened with.
 func (a *App) ReadFile(path string) (*FileData, error) { return a.readUserFile(path, false) }
 
+// Native documents must remain readable after a successful save. Limits are
+// measured on the encoded bytes, including non-ASCII text and imported fields.
+const maxDocumentBytes = 64 << 20
+
+var errDocumentTooLarge = errors.New("文档超过 64 MiB，无法保存。请分成多个文档后重试")
+
+func checkDocumentPayload(req SaveRequest) error {
+	if req.Base64 || !utf8.ValidString(req.Data) {
+		return errors.New("OpenDraw 文档必须使用 UTF-8 文本")
+	}
+	if len(req.Data) > maxDocumentBytes {
+		return errDocumentTooLarge
+	}
+	return nil
+}
+
 func readFileData(p string) (*FileData, error) {
-	const limit = 64 << 20
+	const limit = maxDocumentBytes
 	f, err := os.Open(p)
 	if err != nil {
 		return nil, err
@@ -363,14 +379,14 @@ func readFileData(p string) (*FileData, error) {
 		return nil, errors.New("这是一个文件夹")
 	}
 	if st.Size() > limit {
-		return nil, errors.New("文件太大（超过 64 MB）")
+		return nil, errors.New("文件超过 64 MiB，无法打开")
 	}
 	b, err := io.ReadAll(io.LimitReader(f, limit+1))
 	if err != nil {
 		return nil, err
 	}
 	if len(b) > limit {
-		return nil, errors.New("文件太大（超过 64 MB）")
+		return nil, errors.New("文件超过 64 MiB，无法打开")
 	}
 	text, err := decodeText(b)
 	if err != nil {
@@ -466,6 +482,11 @@ func (a *App) SaveDocument(req SaveRequest) (DocumentReceipt, error) {
 }
 
 func (a *App) SaveFile(req SaveRequest) (string, error) {
+	if saveFormat(req.Path) == ".chemdoc" || saveFormat(req.DefaultName) == ".chemdoc" || (req.Path == "" && req.DefaultName == "") {
+		if err := checkDocumentPayload(req); err != nil {
+			return "", err
+		}
+	}
 	// Paths supplied as tab metadata may refer to aliases. Only native
 	// selections may cause metadata access to a network/device namespace.
 	allowsComparison := func(p string) bool {
@@ -566,7 +587,7 @@ var errWindowNotReady = errors.New("窗口尚未初始化完成，请稍后重�
 func saveFormat(name string) string {
 	ext := strings.ToLower(filepath.Ext(name))
 	switch ext {
-	case ".chemdoc", ".mol", ".sdf", ".smi", ".cdxml", ".png", ".svg", ".emf":
+	case ".chemdoc", ".mol", ".sdf", ".smi", ".cdxml", ".png", ".svg", ".emf", ".tsv":
 		return ext
 	case ".sd":
 		return ".sdf"
@@ -608,6 +629,11 @@ func dialogSaveTarget(path, defaultName string) (string, bool, error) {
 
 // path is the final destination after the native dialog and extension handling.
 func (a *App) commitSave(path string, req SaveRequest) (string, error) {
+	if saveFormat(path) == ".chemdoc" {
+		if err := checkDocumentPayload(req); err != nil {
+			return "", err
+		}
+	}
 	target, err := resolveSaveTarget(path)
 	if err != nil {
 		return "", err
@@ -619,7 +645,7 @@ func (a *App) commitSave(path string, req SaveRequest) (string, error) {
 	defer release()
 	path = target.path
 	if blockedDocumentSave(path, req.BlockedPaths) {
-		return "", errors.New("这个文件已在另一个标签页打开，请切换到该标签页保存，或选择其他文件名")
+		return "", errors.New("该文件已在其他标签页打开。请切换到对应标签页保存，或另存为新文件")
 	}
 	var data []byte
 	if req.Base64 {
@@ -767,7 +793,7 @@ func fetchPubChemText(ctx context.Context, url string) (string, error) {
 		return "", err
 	}
 	if resp.StatusCode == 404 {
-		return "", errors.New("PubChem 中没有找到这个名称")
+		return "", errors.New("PubChem 未找到匹配的化合物名称")
 	}
 	if resp.StatusCode != 200 {
 		return "", fmt.Errorf("PubChem 返回 HTTP %d", resp.StatusCode)

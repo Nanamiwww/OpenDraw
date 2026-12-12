@@ -3,17 +3,18 @@
 import { icon } from './icons.js';
 import { SOLVATE_FIELD, SOLVENTS, isSolvateField, parseSolvate, recordSolvate, MAX_SOLVATE_COMPONENTS, conflictingSolvateRecord, solvateConflictReason } from './solvate.js';
 import { namingInput } from './namer.js';
+import { showNamingWorkbench, EXACT_MASS_TIP } from './naming-workbench.js';
 import { solventInComponent } from './naming.js';
 import { DECLARATION_FIELDS, declaredScopes, declarationExportReason } from './record-declarations.js';
 import { PT_GEOMETRY_FIELD, COORD_GEOMETRY_FIELD, touchesPtGeometry, geometryExportReason } from './pt-geometry.js';
 import { allStyles, presetById, makeStyle, matchPreset, saveCustomStyle, deleteCustomStyle, safeFontName, STYLE_KEYS, PRESETS } from './styles.js';
 import { captionFonts } from './caption-editor.js';
-import { Doc, recordName, fieldKey, fieldValue, recordConflicts, mergeRecordData, sourceKey, MAX_FIELDS } from './model.js';
+import { Doc, recordName, fieldKey, fieldValue, recordConflicts, mergeRecordData, sourceKey, MAX_FIELDS, MAX_RECORD_NAME, MAX_ATOM_LABEL } from './model.js';
 import { buildScene } from './render.js';
 import { svgDocument, itemsToSvg } from './svgout.js';
 import { summarize, formulaHtml, formulaText, analyze, atomKind, unsaturation, hrmsIons, hrmsText, eaText, eitherPlainReason } from './chem.js';
 import { identifiers, applyLabel, labelEditText } from './io.js';
-import { exportScope, exportGeometry, sdfEntries, singleRecord, molStyleLosses, styleLossText, openStereoGroupChecks, stereoGroupNote } from './exporter.js';
+import { exportScope, exportGeometry, sdfEntries, checkSdfPreview, makeMol, singleRecord, molStyleLosses, styleLossText, openStereoGroupChecks, stereoGroupNote } from './exporter.js';
 import { TEMPLATE_GROUPS } from './templates.js';
 import { loadUserTemplates, addUserTemplate, removeUserTemplate, restoreUserTemplate, templateFromAtoms, defaultAttach } from './usertemplates.js';
 import { tplFusion } from './layout.js';
@@ -37,7 +38,7 @@ function staleWhy(states) {
   const s = new Set(states);
   if (s.size === 1 && s.has('gone')) return '对应的结构已删除。';
   if (s.size === 1 && s.has('rules')) return '名称受已修订的旧版规则影响，请按当前结构重新生成。';
-  if (!s.has('rules')) return s.has('gone') ? '结构已改动或已删除，名称与结构不再对应。' : '结构改过之后，名称与结构不再对应。';
+  if (!s.has('rules')) return s.has('gone') ? '对应结构已更改或删除，请核对名称。' : '结构已更改，原名称已过期。';
   return '结构已改动、已删除，或名称受已修订的旧版规则影响。';
 }
 
@@ -77,7 +78,12 @@ const FIELD_NAMES = [['Compound_ID', '化合物编号'], ['CAS', 'CAS 号'], ['B
 FIELD_NAMES.push(...Object.entries(DECLARATION_FIELDS));
 FIELD_NAMES.push([SOLVATE_FIELD, '结晶溶剂与主体的比例，如 water 1/2 或 water 1; ethanol 1']);
 FIELD_NAMES.push([PT_GEOMETRY_FIELD, '二氨二卤合铂(II)的方平面几何：cis（顺式）或 trans（反式）']);
-FIELD_NAMES.push([COORD_GEOMETRY_FIELD, '配位构型可填 square-cis、square-trans、oct-cis、oct-trans、fac、mer、delta 或 lambda']);
+FIELD_NAMES.push([COORD_GEOMETRY_FIELD, '单核配位构型，含 delta（Δ）和 lambda（Λ）']);
+const COORD_GEOMETRY_TIP = '按已知构型填一项，程序不从平面图推断。delta（Δ）和 lambda（Λ）仅适用于受支持的单核六配位结构，且须有三个相同的双齿配体。两种单齿配体组成的方平面 MA₂B₂ 用 square-cis 或 square-trans，八面体 MA₄B₂ 用 oct-cis 或 oct-trans，MA₃B₃ 用 fac 或 mer。';
+const RADICAL_OPTIONS = ['无', '1 个未成对电子', '2 个未成对电子'];
+const RADICAL_TIP = '同一原子上标 1 个未成对电子对应 MOL RAD=2（二重态），标 2 个对应 RAD=3（三重态）。请勿用两个点表示孤对电子或单重态。';
+const MR = '<i>M</i><sub>r</sub>';
+const RELATIVE_MASS_TIP = '相对分子质量，无量纲。标记原子按指定同位素计算，其余按平均原子量计算。';
 function fieldNameList() {
   const id = 'sdf-field-names';
   if (!document.getElementById(id)) document.body.append(h('datalist', { id }, ...FIELD_NAMES.map(([v, l]) => h('option', { value: v, label: l }))));
@@ -109,7 +115,7 @@ function phrases(list, sep) {
 
 // the diagnosis's statuses and results, as the dialog words them
 const DIAG_WORD = { pass: '通过', fail: '未通过', unconfirmed: '未确认', skipped: '未执行', inferred: '推断', info: '参考' };
-const DIAG_RESULT = { pass: '全部通过。', fail: '有未通过的项目。', unconfirmed: '没有失败项，但有项目没能确认或没有执行。', stopped: '诊断被中途停止，结果不完整。' };
+const DIAG_RESULT = { pass: '全部通过。', fail: '有未通过的项目。', unconfirmed: '未发现失败项。部分项目未确认或未执行。', stopped: '诊断已停止，结果不完整。' };
 function diagText(st) {
   const lines = [`OpenDraw Word / PPT 诊断（${st.Started || ''} – ${st.Ended || ''}）`, DIAG_RESULT[st.Result] || st.Result, ''];
   for (const it of st.Items || []) lines.push(`[${DIAG_WORD[it.Status] || it.Status}] ${it.Name}`);
@@ -151,10 +157,10 @@ function nameTag(rec, stale) {
 }
 
 const CHECK_SHORT = {
-  'nh-guess': 'N–H 位置是推测的',
-  'rdkit-kekule': 'N–H 位置推断不出',
-  '3d': '三维坐标已压平',
-  sgroups: 'S-group 没有读入',
+  'nh-guess': 'N–H 位置由程序推断',
+  'rdkit-kekule': '无法确定 N–H 位置',
+  '3d': '三维坐标已投影到平面',
+  sgroups: '部分 S-group 信息未保留',
   'stereo-groups': '相对 / 不确定立体分组',
 };
 function checkText(it, nFocus) {
@@ -163,7 +169,7 @@ function checkText(it, nFocus) {
   if (it.kind === '3d') return '三维坐标已压成平面，可用“整理结构”重新排布。';
   if (it.kind === 'stereo-groups' && it.retained) return `已保留${it.text || '相对或不确定立体分组'}。这些楔键无法确定唯一立体异构体，普通 SMILES、标准 InChI 和绝对构型名称不可用。`;
   if (it.kind === 'stereo-groups') return `文件里的增强立体分组没有保留${it.text ? `（${it.text}）` : ''}${nFocus ? '，涉及的手性中心已圈出' : ''}：这些中心原是相对构型或构型不确定，这里只剩楔键，导出、查询时会被当作确定的绝对构型，请核对。`;
-  return `${it.text ? it.text + ' 类 ' : ''}S-group 没有读入，导出时也不会写出${nFocus ? '（涉及的原子已圈出）' : ''}。`;
+  return `${it.text ? it.text + ' 类 ' : ''}S 基团未导入，导出文件将缺少此信息${nFocus ? '（涉及的原子已圈出）' : ''}。`;
 }
 
 // a menu that drops down from the top bar scrolls instead of running past the
@@ -171,6 +177,45 @@ function checkText(it, nFocus) {
 function fitBelow(el) {
   const r = el.getBoundingClientRect();
   if (r.bottom > window.innerHeight - 6) el.style.maxHeight = `${Math.max(120, window.innerHeight - r.top - 6)}px`;
+  if (el.style.left) el.style.left = `${clamp(r.left, 6, Math.max(6, window.innerWidth - el.offsetWidth - 6))}px`;
+}
+
+// A split entry still references its source record. Count its output name
+// and fields after all partial-record and stale-identity filtering.
+function sdfPreview(doc, only, entries, version) {
+  if (!entries.length) return { blocked: true, size: '没有可导出的结构', info: '文字和箭头不写入 SDF。' };
+  const sources = new Set([...only.atoms].map(id => doc.atoms.get(id)?.rec).filter(id => doc.records.has(id)));
+  const loose = entries.filter(e => !e.rec).length;
+  const input = [sources.size && `${sources.size} 条记录`, loose && `${loose} 个未归组结构`].filter(Boolean).join('、');
+  const written = new Set(), dropped = new Set();
+  let names = 0, fields = 0, nameDropped = false;
+  try {
+    if (conflictingSolvateRecord(doc, only.atoms)) throw new Error(solvateConflictReason);
+    checkSdfPreview(doc, entries, version);
+    for (const e of entries) {
+      if (e.name.trim()) names++;
+      else if (e.rec?.name.trim()) nameDropped = true;
+      const keys = new Set(e.props.map(([k]) => fieldKey(k)).filter(Boolean));
+      if (keys.size) fields++;
+      for (const key of keys) written.add(key);
+      for (const [key] of e.rec?.props || []) if (!keys.has(key)) dropped.add(key);
+    }
+  } catch (error) {
+    return { blocked: true, size: `输入 ${input}，当前设置无法导出 SDF`, info: error.message };
+  }
+  const list = keys => {
+    const labels = keys.size <= 3 ? [...keys].join('、') : '';
+    return labels && labels.length <= 24 ? labels : `共 ${keys.size} 种`;
+  };
+  const notes = [];
+  if (nameDropped) notes.push(names ? '部分记录名不写入。' : '原记录名不写入。');
+  if (written.size) notes.push(`写入字段 ${list(written)}。`);
+  if (dropped.size) notes.push(`${[...dropped].some(k => written.has(k)) ? '部分条目' : ''}省略字段 ${list(dropped)}。`);
+  notes.push('文字和箭头不写入 SDF。');
+  return {
+    size: `输入 ${input} → 输出 ${entries.length} 条，${names} 条有记录名，${fields} 条有数据字段`,
+    info: notes.join(''),
+  };
 }
 
 // an icon as an element (for flex rows, where a wrapping span would collapse)
@@ -187,7 +232,7 @@ const TOOL_HINTS = {
   tpl: '单击放置 · 拖动旋转',
   atom: '单击原子替换 · 单击空白处放原子',
   charge: '单击原子改电荷',
-  radical: '单击原子：单电子 → 双电子 → 无',
+  radical: `单击原子：${RADICAL_OPTIONS[1]} → ${RADICAL_OPTIONS[2]} → 无`,
   text: '单击输入文字 · Ctrl+Enter 完成',
   arrow: '拖动画箭头',
 };
@@ -361,7 +406,7 @@ export class UI {
       return;
     }
     if (em.broken) {
-      bar.append(text(' · 原数据读取失败，不会覆盖文档'), b('另存一份…', () => app.saveCopyAs()), b('关闭', () => app.closeEmbedded(false)));
+      bar.append(text(' · 原始数据读取失败，已保留原文档'), b('另存一份…', () => app.saveCopyAs()), b('关闭', () => app.closeEmbedded(false)));
       return;
     }
     bar.append(text(' · 关闭窗口时自动更新 · Ctrl+S 立即更新'),
@@ -375,19 +420,19 @@ export class UI {
   askOleRegister(st) {
     const other = st.Registered && !st.Current && !st.Missing;
     const body = h('div', { class: 'olereg' });
-    const why = st.MachineToo ? `本程序以完整管理员权限运行，并且开着 UAC：Windows 可能不为这样运行的 Word / PPT 读取当前用户的设置，所以同时${other ? '修改' : '设置'}全电脑关联。` : '';
+    const why = st.MachineToo ? `OpenDraw 正以管理员权限运行，用户账户控制 (UAC) 已开启：以管理员权限运行的 Word 或 PowerPoint 可能无法读取当前用户设置，所以同时${other ? '修改' : '设置'}全电脑关联。` : '';
     if (other) {
       body.append(h('p', {}, '改用此版本打开？'),
         h('p', { class: 'hint' }, `已有对象也会改用此版本打开${st.MachineToo ? '，对本机所有用户生效' : ''}。现在使用的是：`), h('p', { class: 'hint path' }, st.Path));
       if (why) body.append(this.oleDetails([why]));
       return this.openModal('复制为可编辑对象', body, [
         { label: '取消', value: 'cancel' },
-        { label: '仍用原来的', value: 'keep' },
+        { label: '保留原设置', value: 'keep' },
         { label: '改用此版本', value: 'register', primary: true },
       ], { cancelValue: 'cancel' });
     }
     body.append(h('p', {}, `启用后，可在 Word / PPT 中双击编辑结构式。${st.MachineToo ? '对本机所有用户生效。' : '仅对当前用户生效。'}`));
-    if (st.Missing) body.append(h('p', { class: 'hint' }, '原来启用的程序已经不在了。'));
+    if (st.Missing) body.append(h('p', { class: 'hint' }, '原关联程序已移除。'));
     body.append(this.oleDetails([
       why || '不需要管理员权限。',
       '可在“文件 → Word / PPT 双击编辑…”中停用。',
@@ -400,19 +445,42 @@ export class UI {
     ], { cancelValue: 'cancel' });
   }
 
-  // One offer per user profile, not per release or Office editing window.
-  async offerFileStartup() {
-    if (this._fileStartupScheduled || this.app.settings.fileAssociationsSeen || !this.desktop || this.app.embed) return;
-    this._fileStartupScheduled = true;
-    try { if (!(await backend.fileAssociationStatus())?.Supported) return; }
-    catch { return; } // manual entry remains available when the startup read failed
-    const present = () => {
-      if (this.app.embed || this.editLocked || this.app.settings.fileAssociationsSeen) return;
+  // Startup is read-only. Show one notice without moving the focus, even
+  // when the two Windows checks finish on opposite sides of a user dialog.
+  async offerStartupSettings() {
+    if (this._startupSettingsChecked || !this.desktop || this.app.embed) return;
+    this._startupSettingsChecked = true;
+    const { settings } = this.app;
+    const unavailable = () => !this.desktop || this.app.embed || this.editLocked;
+    const present = async () => {
+      if (unavailable()) return;
       if (this.modal || this.popup) { setTimeout(present, 500); return; }
-      this.app.settings.fileAssociationsSeen = true; this.app.saveSettings();
-      this.showFileAssociations(true);
+      const [files, ole] = await Promise.all([
+        settings.fileAssociationsSeen ? null : backend.fileAssociationStatus().catch(() => null),
+        this.readStartupOleStatus(),
+      ]);
+      if (unavailable()) return;
+      if (this.modal || this.popup) { setTimeout(present, 500); return; }
+      const showFiles = files?.Supported && !settings.fileAssociationsSeen;
+      const firstOle = ole.Supported && !ole.ReadError && !ole.Current && !ole.Registered && !settings.oleSetupSeen;
+      const showOle = firstOle || (ole.Supported && (ole.ReadError || (!ole.Current && ole.Registered)));
+      if (!showFiles && !showOle) return;
+      const actions = [];
+      let message = '可选择默认用 OpenDraw 打开的文件类型';
+      if (showOle) {
+        message = ole.ReadError ? '无法检查 Word / PPT 双击编辑设置'
+          : !ole.Registered ? 'Word / PPT 双击编辑尚未启用'
+          : ole.Missing ? 'Word / PPT 关联的程序已不存在' : 'Word / PPT 关联与当前版本不一致';
+        actions.push({ label: '双击编辑…', run: () => this.offerOleStartup() });
+      }
+      if (showFiles) actions.push({ label: '默认应用…', run: () => this.showFileAssociations(true) });
+      const notice = this.toast(message, 'info', actions, 12000, { dismiss: '关闭' });
+      notice.classList.add('setup-notice');
+      if (showFiles) settings.fileAssociationsSeen = true;
+      if (firstOle) settings.oleSetupSeen = true;
+      if (showFiles || firstOle) this.app.saveSettings();
     };
-    present();
+    return present();
   }
 
   showFileAssociations(first = false) {
@@ -434,7 +502,7 @@ export class UI {
     });
     const machine = h('input', { type: 'checkbox', disabled: true, 'data-all-users': 'true' });
     const machineHint = h('p', { class: 'hint' }, '正在检查…');
-    body.append(h('details', {}, h('summary', {}, '系统列表里找不到 OpenDraw？'),
+    body.append(h('details', {}, h('summary', {}, '列表中没有 OpenDraw？'),
       h('label', {}, machine, ' 为所有用户登记此应用'), machineHint));
     body.append(h('p', { class: 'hint' }, '需要系统确认时，会直接打开设置页面。'), notice);
     let mine, busy = false, seq = 0, settingsOpened = false, lastState = null;
@@ -455,7 +523,7 @@ export class UI {
         row.status.title = types.map((t,i) => `${row.exts[i]}：${t?.Error || t?.Executable || '没有默认应用'}`).join('\n');
       }
       const exts = selected(), all = exts.length && exts.every(ext => st.Types?.some(t => t.Extension === ext && t.Current && !t.Error));
-      notice.textContent = all ? '所选类型已默认用当前 OpenDraw 打开。' : checked ? '仍有类型未生效，可继续设置或稍后处理。' : '选择后点击“设置默认应用”。';
+      notice.textContent = all ? '所选类型已默认用当前 OpenDraw 打开。' : checked ? '仍有类型未生效，可继续设置或稍后处理。' : '选择后单击“设置默认应用”。';
     };
     const read = async (checked = false) => {
       const ticket = ++seq;
@@ -476,7 +544,7 @@ export class UI {
           update(st);
           if (!exts.every(ext => st?.Types?.some(t => t.Extension === ext && t.Current && !t.Error))) {
             await backend.openFileAssociationSettings(allUsers);
-            if (current()) { settingsOpened = true; notice.textContent = '请在打开的页面选择 OpenDraw，返回后点击“重新检查”。'; }
+            if (current()) { settingsOpened = true; notice.textContent = '请在打开的页面选择 OpenDraw，返回后单击“重新检查”。'; }
           }
         } catch (e) { if (current()) notice.textContent = '未完成：' + (e.message || e); }
         finally { lock(false); }
@@ -494,21 +562,23 @@ export class UI {
     read();
   }
 
-  // Normal main-window startup only. Read both registry views, never write
-  // them until the user chooses this executable. A modal opened meanwhile
-  // keeps its place; the startup offer waits, once per window session.
+  async readStartupOleStatus() {
+    return await backend.oleStatus() || { Supported: true, ReadError: '未收到双击编辑设置。' };
+  }
+
+  // Only a click on the notice opens this dialog. Read both registry views
+  // again before offering to change the current user's association.
   async offerOleStartup() {
     if (this._oleStartupChecked || !this.desktop || this.app.embed) return;
     this._oleStartupChecked = true;
-    const read = async () => await backend.oleStatus() || { Supported: true, ReadError: '没有返回设置检查结果。' };
-    let st = await read(), deferred = false;
-    if (!st?.Supported || (st.Current && !st.ReadError) || this.app.embed || this.editLocked) return;
+    let st = await this.readStartupOleStatus(), deferred = false;
+    if (!st.Supported || this.app.embed || this.editLocked) return;
     const present = async () => {
       if (this.app.embed || this.editLocked) return;
       if (this.modal || this.popup) { deferred = true; setTimeout(present, 500); return; }
       if (deferred) {
-        deferred = false; st = await read();
-        if (!st?.Supported || (st.Current && !st.ReadError) || this.app.embed || this.editLocked) return;
+        deferred = false; st = await this.readStartupOleStatus();
+        if (!st.Supported || this.app.embed || this.editLocked) return;
         if (this.modal || this.popup) { deferred = true; setTimeout(present, 500); return; }
       }
       if (st.ReadError) {
@@ -518,13 +588,17 @@ export class UI {
         ]);
         return;
       }
+      if (st.Current) {
+        this.toast('Word / PPT 已关联当前版本', 'ok');
+        return;
+      }
       const regs = st.Regs || [];
       const active = [32, 64].map(bits => regs.find(r => r.Bits === bits && !r.Machine && r.Path) || regs.find(r => r.Bits === bits && r.Machine && r.Path)).filter(Boolean);
       const differing = new Set(active.map(r => (r.Path || '').toLowerCase())).size > 1;
       const message = !st.Registered ? '尚未启用 Word / PPT 双击编辑。'
         : st.Missing ? 'Word / PPT 关联的程序已不存在。'
         : differing ? '32 位和 64 位的 Word / PPT 关联不一致。' : 'Word / PPT 仍关联另一个版本。';
-      const body = h('div', { class: 'olereg' }, h('p', {}, message), h('p', { class: 'hint' }, '改用当前版本后，已有对象也会用这个 OpenDraw 打开。'));
+      const body = h('div', { class: 'olereg' }, h('p', {}, message), h('p', { class: 'hint' }, '切换后，已有对象也将由当前版本打开。'));
       const details = this.oleDetails([st.Path ? `当前读取的设置：${st.Path}` : '没有读取到关联', '不同启动环境读取的设置可能不同；启用后会实际检查启动的程序。', '仅对当前用户生效。']);
       body.append(details);
       this.openModal('Word / PPT 双击编辑', body, [
@@ -547,7 +621,7 @@ export class UI {
   askStaleNames(n, what, states = ['changed']) {
     const canRegen = states.some((s) => s !== 'gone');
     const body = h('div', {}, h('p', {}, `${staleHead(n, states)}。`),
-      h('p', { class: 'hint' }, canRegen ? `可先重新生成，再重新${what}；或本次${what}不含这些名称。` : `可以本次${what}不含这些名称。`));
+      h('p', { class: 'hint' }, canRegen ? `请重新生成后再${what}，也可在本次${what}时排除过期名称。` : `可在本次${what}时排除过期名称。`));
     if (new Set(states).size > 1) body.append(h('p', { class: 'hint' }, staleWhy(states)));
     return this.openModal('名称已过期', body, [
       { label: '取消', value: null },
@@ -582,7 +656,7 @@ export class UI {
   }
 
   confirmDropEmbed(doc) {
-    const body = h('div', {}, h('p', {}, `放弃这次的修改吗？${doc}里的结构式保持上次更新时的样子。`), h('p', { class: 'hint' }, '放弃的内容仍会留一份备份（文件 → 恢复未保存的绘图）'));
+    const body = h('div', {}, h('p', {}, `放弃未更新的修改？${doc}中的结构式将保留上次更新的内容。`), h('p', { class: 'hint' }, '放弃的内容仍会留一份备份（文件 → 恢复未保存的绘图）'));
     return this.openModal('放弃修改', body, [
       { label: '继续编辑', value: false },
       { label: '放弃修改并关闭', value: true, primary: true },
@@ -609,7 +683,7 @@ export class UI {
   }
 
   oleProbeDetail(p) {
-    if (p.NotRun) return `${p.Bits} 位启动实测：没能检查（${p.Error || '原因不明'}）`;
+    if (p.NotRun) return `${p.Bits} 位启动检查未执行（${p.Error || '原因不明'}）`;
     const what = !p.OK ? p.Error || '没有回应' : !p.Exe ? '有程序回应，但无法确定是哪个程序' : p.Exe + (p.Version ? `（${p.Version}）` : '');
     return this.oleProbeStatus(p) === 'inferred' ? `${p.Bits} 位（按设置推断）：${what}` : `${p.Bits} 位启动实测：${what}`;
   }
@@ -635,7 +709,7 @@ export class UI {
     let v;
     if (s === 'pass') v = { kind: 'pass', line: `启动检查通过：${name}` };
     else if (s === 'unconfirmed') v = { kind: 'unconfirmed', line: p.NotRun || !p.OK ? `启动检查没有完成：${p.Error || '原因不明'}。` : '启动检查未确认：有程序回应，但无法确定是哪个程序。' };
-    else if (s === 'inferred') v = { kind: 'inferred', line: `按设置推断：${!p.OK ? p.Error || '无法打开' : p.Current ? '双击会打开这个 OpenDraw' : '双击会打开另一个程序'}（没有实际启动检查）。` };
+    else if (s === 'inferred') v = { kind: 'inferred', line: `按设置推断：${!p.OK ? p.Error || '无法打开' : p.Current ? '双击将启动当前版本' : '双击将启动其他程序'}（未进行启动测试）。` };
     // the other version set up (kept on purpose) is what opened: said, not a failure
     else if (p.OK && st?.Registered && !st.Current && !st.Missing && configured) v = { kind: 'other', line: `启动检查：双击会打开另一个版本（${name}）。` };
     else v = { kind: 'fail', line: p.OK ? `启动检查未通过：实际启动的是${p.Version ? ` ${name}` : '另一个程序'}。` : `启动检查未通过：${p.Error || '没有回应'}。` };
@@ -666,7 +740,7 @@ export class UI {
     wait?.remove();
     const v = this.oleRemember(this.oleVerdict(chk));
     if (v.kind === 'pass' && !v.warn32) {
-      this.toast(copied ? '已启用并复制：粘贴到 Word / PPT 后，双击结构式即可回到 OpenDraw 编辑' : '已启用：双击 Word / PPT 里的结构式会用这个 OpenDraw 打开', 'ok', null, copied ? 7000 : 5000);
+      this.toast(copied ? '已启用并复制：粘贴到 Word / PPT 后，双击结构式即可回到 OpenDraw 编辑' : '已启用。双击 Word 或 PowerPoint 中的结构式将启动当前版本', 'ok', null, copied ? 7000 : 5000);
       return true;
     }
     if (v.kind !== 'fail' && v.kind !== 'other') { // nothing wrong found, nothing confirmed either
@@ -731,7 +805,7 @@ export class UI {
       h('p', {}, '用 Ctrl+J 复制的结构式粘贴到 Word / PPT 后，双击即可回到 OpenDraw 编辑，关闭窗口时自动更新文档。'));
     const notes = [];
     const more = this.oleDetails([]);
-    if (!st.Registered) body.append(h('p', { class: 'hint' }, '尚未启用：第一次按 Ctrl+J 时会询问，也可以现在启用。'));
+    if (!st.Registered) body.append(h('p', { class: 'hint' }, '尚未启用。可立即启用，或在首次按 Ctrl+J 时设置。'));
     else {
       const tags = [st.FromMachine && '全电脑关联', st.Missing ? '程序已不存在' : !st.Current && '另一个版本'].filter(Boolean);
       body.append(h('p', {}, '当前设置：', h('span', { class: 'path' }, st.Path), tags.length ? `（${tags.join('，')}）` : ''));
@@ -742,7 +816,7 @@ export class UI {
         const v = this.oleRemember(this.oleVerdict(chk, st));
         line.textContent = v.line;
         line.className = 'hint' + (v.kind === 'pass' ? ' good' : v.kind === 'fail' ? ' warn' : '');
-        if (v.warn32) line.after(h('p', { class: 'hint warn' }, '32 位 Office 按设置不会打开这个 OpenDraw，见“详情”。'));
+        if (v.warn32) line.after(h('p', { class: 'hint warn' }, '按当前设置，32 位 Office 将启动其他版本。请查看“详情”。'));
         if (v.mismatch) {
           // enabling again writes the keys anew (which also makes Windows read them again)
           const again = h('button', { class: 'inlinebtn', type: 'button' }, '重新启用');
@@ -755,22 +829,22 @@ export class UI {
     }
     if (st.MachineToo) {
       body.append(h('p', { class: 'hint' }, `启用会设置当前用户和全电脑关联。${st.MachineSelf ? '停用会清理当前用户的关联，同时移除本版本的全电脑关联。' : '停用只清理当前用户的关联。'}`));
-      notes.push('本程序以完整管理员权限运行，并且开着 UAC。Windows 可能不为这样运行的 Word / PPT 读取当前用户的设置。');
+      notes.push('OpenDraw 正以管理员权限运行，用户账户控制 (UAC) 已开启。以管理员权限运行的 Word 或 PowerPoint 可能无法读取当前用户设置。');
     }
-    if (st.OtherUser) body.append(h('p', { class: 'hint warn' }, 'OpenDraw 正以另一个 Windows 账户运行，在这里启用对当前登录的用户无效。请直接双击运行 OpenDraw 再启用。'));
+    if (st.OtherUser) body.append(h('p', { class: 'hint warn' }, 'OpenDraw 正以其他账户运行。请使用当前登录账户启动 OpenDraw 后启用关联。'));
     // a registration for all users (other than the one enabling keeps in step
     // with this user's): this user's own setting comes first
     const machine = st.MachineOther || (st.MachineSelf && !st.MachineToo);
     if (machine) {
       const unsafe = st.MachineSelf && !st.Elevated; // UAC on: see the note
-      if (!st.FromMachine) body.append(h('p', { class: 'hint' + (unsafe ? ' warn' : '') }, st.MachineOther ? '另有全电脑关联，指向另一个程序。' : `另有全电脑关联，也指向本程序${unsafe ? '，建议移除' : ''}。`));
+      if (!st.FromMachine) body.append(h('p', { class: 'hint' + (unsafe ? ' warn' : '') }, st.MachineOther ? '另有全电脑关联，指向另一个程序。' : `所有用户的关联也指向当前版本${unsafe ? '，建议移除' : ''}。`));
       notes.push(`全电脑关联：${st.MachinePath}`);
       if (!st.MachineToo) notes.push('当前用户的设置优先；当前用户没有设置时，Word / PPT 会改用全电脑关联。');
-      if (unsafe) notes.push('开着 UAC 时这样不安全：以管理员身份运行的 Word / PPT 若改用全电脑关联，别的程序替换本程序文件夹里的 OpenDraw.exe 就能获得管理员权限。');
+      if (unsafe) notes.push('存在权限风险。若其他程序能替换此目录中的 OpenDraw.exe，管理员模式下的 Office 可能以管理员权限启动替换后的程序。');
       notes.push('“移除全电脑关联”仅移除 Word / PPT 双击编辑关联，不删除程序或文档；Windows 会请求管理员权限。');
     }
     if (st.Elevated && !st.MachineToo) notes.push('本程序以管理员权限运行（没有拆分令牌，例如关闭了 UAC 或使用内置 Administrator 账户）。');
-    else if (st.AdminSelf && !st.OtherUser) notes.push('本程序是以管理员身份运行的，它实际启动的结果可能与普通方式运行的 Word / PPT 不同，所以只按设置推断。');
+    else if (st.AdminSelf && !st.OtherUser) notes.push('当前进程具有管理员权限，启动结果可能与普通权限下的 Office 不同。此处仅显示关联设置。');
     for (const n of notes) more.append(h('p', { class: 'hint path' }, n));
     if (notes.length) body.append(more); // the check adds its lines (and the fold, if not there yet)
     // enabling may take a while (and the check after it): close this dialog
@@ -791,7 +865,7 @@ export class UI {
         this.oleLast = null;
         const left = (await backend.oleStatus())?.Regs?.find((r) => r.Machine);
         if (left) this.toast('当前用户已停用；全电脑关联仍在，双击仍会打开它指向的程序', 'info', { label: '移除…', run: () => this.removeMachineOle() }, 15000);
-        else this.toast('已停用：双击 Word / PPT 里的结构式不再打开 OpenDraw（图片照常显示）', 'ok', null, 6000);
+        else this.toast('已停用双击编辑。Word 和 PowerPoint 仍可显示结构式图片', 'ok', null, 6000);
       } });
       if (!st.Current || st.Missing) buttons.push(enable('改用此版本'));
     } else buttons.push(enable('启用'));
@@ -837,7 +911,7 @@ export class UI {
     const unread = () => {
       if (!current()) return;
       if (!lastState) body.replaceChildren();
-      note('暂时读不到诊断状态。可以重试或关闭窗口；这不表示诊断已经停止。');
+      note('无法读取诊断状态。诊断可能仍在运行，请重试或关闭窗口。');
       if (!lastState) setFoot('unread', () => [btn('重试', () => poll()), btn('关闭', close, true)]);
       else if (!foot.querySelector('[data-diag-retry]')) {
         const retry = btn('重试读取', () => poll()); retry.dataset.diagRetry = 'true'; foot.prepend(retry);
@@ -845,7 +919,7 @@ export class UI {
     };
     const stop = async (st) => {
       if (!current() || stopPhase) return;
-      if (!st?.RunID) { note('读不到本次诊断，请刷新后重试。'); return; }
+      if (!st?.RunID) { note('无法读取诊断结果，请刷新后重试。'); return; }
       // Buttons persist while the phase stays running, so their st may
       // precede several polls. Pin the request ID but render current data.
       if (lastState?.RunID !== st.RunID || !lastState.Running || lastState.Stopping) return;
@@ -887,7 +961,7 @@ export class UI {
           h('p', {}, '检查用 Ctrl+J 复制的结构式在 Word 和 PowerPoint 里能否粘贴、插入、双击编辑、写回和保存，并核对双击时实际启动的是哪个 OpenDraw。进度会逐项显示，等待较久时显示已用时间。'),
           h('ul', { class: 'hintlist' },
             h('li', {}, '诊断会用测试结构替换当前剪贴板内容。PowerPoint 会短暂打开测试窗口。'),
-            h('li', {}, '尚未启用双击编辑，或启用的是另一个版本时，会改为本程序。'),
+            h('li', {}, '将为当前版本启用双击编辑，并替换已有的版本关联。'),
             h('li', {}, '共享报告只包含检查项目和结果。临时 Office 文档和本机详细日志不随报告导出。')),
           st.Error ? h('p', { class: 'hint warn' }, st.Error) : null,
           st.Notice ? h('p', { class: 'hint warn' }, st.Notice) : null].filter(Boolean));
@@ -929,7 +1003,7 @@ export class UI {
           h('p', { class: 'hint path' }, `报告文件夹：${st.Dir}`));
         setFoot(`${runID}:done`, () => [
           btn('复制结果', async () => {
-            try { await backend.copyText(diagText(st)); if (current()) this.toast('已复制诊断结果', 'ok', null, 3200, { modal: mine }); }
+            try { await backend.copyText(diagText(st),{systemOnly:true}); if (current()) this.toast('已复制诊断结果', 'ok', null, 3200, { modal: mine }); }
             catch (e) { if (current()) note('无法复制结果：' + (e.message || e)); }
           }),
           btn('打开报告文件夹', async () => {
@@ -961,7 +1035,7 @@ export class UI {
         this._diagStarting = pending;
         this._diagWatch = null; // a previous run must not announce this one finished
         pending.promise = Promise.resolve().then(() => backend.officeDiagStart()).then(async (st) => {
-          if (!st?.RunID || (!st.Running && !st.Done)) throw new Error('读不到本次诊断，请重试');
+          if (!st?.RunID || (!st.Running && !st.Done)) throw new Error('无法读取诊断结果，请重试');
           if (pending.stopRequested && st.Running) {
             try { await diagStopRequest(st.RunID); }
             catch (e) { pending.stopError = e.message || String(e); }
@@ -1041,7 +1115,7 @@ export class UI {
     const hasSel = () => ed.hasSelection();
     const S = this.doc.settings;
     const check = (on) => (on ? icon('check') : '');
-    const recent = (app.settings.recent || []).map((p) => ({ label: p.split(/[\\/]/).pop(), title: p, run: () => app.openRecent(p) }));
+    const recent = (app.settings.recent || []).map((p) => ({ label: p.split(/[\\/]/).pop(), title: p, truncate: true, run: () => app.openRecent(p) }));
     const em = this.embed && !this.embed.orphaned ? this.embed : null;
     // editing an object of Word / PowerPoint: no new / open; saving updates the document
     const embedFile = em ? [
@@ -1120,7 +1194,7 @@ export class UI {
         { label: '展开缩写基团', run: () => app.expandAbbreviations() },
         '-',
         ...this.nameItems(),
-        { label: '上次命名结果…', disabled: !app.hasLastNaming(), title: '再看一次上次为多个结构命名时未生成的结构及原因，可定位', run: () => app.showLastNaming() },
+        { label: '上次命名结果…', disabled: !app.hasLastNaming(), title: '查看未命名原因并定位结构', run: () => app.showLastNaming() },
         '-',
         { label: '水平翻转', key: 'Ctrl+Shift+H', icon: 'flipH', run: () => ed.flipSelection('h') },
         { label: '垂直翻转', key: 'Ctrl+Shift+V', icon: 'flipV', run: () => ed.flipSelection('v') },
@@ -1131,9 +1205,10 @@ export class UI {
         { label: '分子信息与分组', disabled: !hasSel(), sub: this.recordItems() },
         { label: '把选中结构存为模板…', disabled: !ed.selectedAtomIds().size, run: () => this.showSaveTemplate() },
         '-',
-        { label: `导入待核对项${this.doc.usedChecks().filter(c => !c.done).length ? `（${this.doc.usedChecks().filter(c => !c.done).length}）` : ''}…`, run: () => this.showImportChecks() },
+        { label: `导入检查${this.doc.usedChecks().filter(c => !c.done).length ? `（${this.doc.usedChecks().filter(c => !c.done).length}）` : ''}…`, run: () => this.showImportChecks() },
       ] },
       { label: '帮助', items: [
+        { label: '图文使用手册…', run: () => this.showManual() },
         { label: '快捷键与操作', key: 'F1', run: () => this.showShortcuts() },
         { label: 'Word / PPT 诊断…', hidden: !this.desktop, run: () => this.showOfficeDiag() },
         { label: '关于 OpenDraw', run: () => this.showAbout() },
@@ -1157,21 +1232,27 @@ export class UI {
     ];
   }
 
-  // structure → systematic name, put under the structure (测试版)
-  nameItems() {
+  showNamingWorkbench() { return showNamingWorkbench(this,h); }
+
+  // Structure names and record-level review.
+  nameItems(compact = false) {
     const app = this.app, none = !this.ed.selectedAtomIds().size;
-    return [
-      { label: '生成中文名称', disabled: none, run: () => app.generateNames('zh') },
-      { label: '生成英文名称', disabled: none, run: () => app.generateNames('en') },
-      { label: '查看所选离子的名称…', disabled: none, run: () => app.showSelectedIonName() },
-      { label: '查看糖、氨基酸、短肽与核苷酸专用名…', disabled: none, run: () => app.showBiochemicalName() },
+    const workbench = { label: '命名工作台…', key: 'Ctrl+K', disabled: !this.doc.atoms.size, run: () => this.showNamingWorkbench() };
+    const chinese = { label: '生成中文名称', disabled: none, run: () => app.generateNames('zh') };
+    const english = { label: '生成英文名称', disabled: none, run: () => app.generateNames('en') };
+    const special = [
+      { label: '查看离子名称…', disabled: none, run: () => app.showSelectedIonName() },
+      { label: '查看生化专用名…', disabled: none, run: () => app.showBiochemicalName() },
     ];
+    return compact
+      ? [chinese, english, { label: '更多命名', sub: [...special, '-', workbench] }]
+      : [workbench, chinese, english, ...special];
   }
 
-  showBiochemicalResult(result,title='糖、氨基酸、短肽与核苷酸专用名') {
+  showBiochemicalResult(result,title='生化专用名') {
     const body = h('div', {}, h('p', {}, result.zh), h('p', { lang: 'en' }, result.en));
     const copy = (label, value) => ({ label, run: async () => {
-      try {await backend.copyText(value);} catch(err) {this.toast('复制名称失败：'+(err.message||err),'err');}
+      try {await backend.copyText(value,{systemOnly:true});} catch(err) {this.toast('复制名称失败：'+(err.message||err),'err');}
       return false;
     } });
     return this.openModal(title, body, [
@@ -1269,7 +1350,7 @@ export class UI {
       // (a setting that is on or off says so to screen readers too)
       const b = h('button', { class: 'mi' + (it.sub ? ' sub' : ''), type: 'button', role: it.checked != null ? 'menuitemcheckbox' : 'menuitem', 'aria-checked': it.checked != null ? String(!!it.checked) : null, disabled: it.disabled || null, title: it.title || null },
         h('span', { class: 'mi-ic', html: it.iconHtml != null ? it.iconHtml : it.icon ? icon(it.icon) : '' }),
-        h('span', { class: 'mi-label' }, it.label, it.tag ? h('span', { class: 'mi-tag' }, it.tag) : null),
+        h('span', { class: it.truncate ? 'mi-label mi-long' : 'mi-label' }, it.label, it.tag ? h('span', { class: 'mi-tag' }, it.tag) : null),
         it.key ? h('span', { class: 'mi-key' }, it.key) : null);
       if (it.sub) {
         b.setAttribute('aria-haspopup', 'menu');
@@ -1283,7 +1364,9 @@ export class UI {
             subEl.style.top = `${r.top - 5}px`;
             document.getElementById('popups').append(subEl);
             const sr = subEl.getBoundingClientRect();
-            if (sr.right > window.innerWidth) subEl.style.left = `${r.left - sr.width - 2}px`;
+            const right = window.innerWidth - r.right - 8, left = r.left - 8;
+            const x = sr.width <= right || right >= left ? r.right + 2 : r.left - sr.width - 2;
+            subEl.style.left = `${clamp(x, 6, Math.max(6, window.innerWidth - sr.width - 6))}px`;
             if (sr.bottom > window.innerHeight) subEl.style.top = `${Math.max(4, window.innerHeight - sr.height - 4)}px`;
             el._sub = subEl;
           }
@@ -1391,6 +1474,10 @@ export class UI {
     this.qbItems.push({ el: this.qCopy, icon: 'copy', label: '复制…', run: () => this.openCopyMenu(this.qMore), drop: 8 });
     this.updateCopyButton();
     q.append(this.qCopy, btn('export', '导出 PNG / SVG / EMF / MOL / CDXML… (Ctrl+E)', '导出…', () => this.showExport(), 7));
+    const names=btn('naming','对照中英文名称并导出表格 (Ctrl+K)','命名工作台…',()=>this.showNamingWorkbench(),8);
+    names.className='textbtn nw-launch';
+    names.append(h('span',{},'命名工作台'));
+    q.append(h('span',{class:'sep'}),names);
     this.qMore = h('button', { class: 'iconbtn qmore', type: 'button', title: '更多按钮', html: icon('more'), hidden: true });
     this.qMore.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -1458,8 +1545,6 @@ export class UI {
     el.style.left = `${r.left}px`;
     el.style.top = `${r.bottom + 2}px`;
     document.getElementById('popups').append(el);
-    const mw = el.getBoundingClientRect().width;
-    if (r.left + mw > window.innerWidth - 4) el.style.left = `${Math.max(4, window.innerWidth - mw - 4)}px`;
     fitBelow(el);
     anchor.classList.add('open');
     anchor.setAttribute('aria-expanded', 'true');
@@ -1573,7 +1658,7 @@ export class UI {
     if (it.el) { b.textContent = it.el; b.style.color = it.el === 'C' || it.el === 'H' ? '' : elementColor(it.el); } else { b.innerHTML = icon(it.icon); b.style.color = ''; }
     // a slot of several tools: the corner mark opens the others, and says so
     // itself (the button's own tooltip is the tool's name and key only)
-    if (b._split) b.append(h('span', { class: 'split-mark', title: `${b._split.title}：点这里、右键或按住`, 'aria-hidden': 'true' }));
+    if (b._split) b.append(h('span', { class: 'split-mark', title: `${b._split.title}：单击、右键单击或长按`, 'aria-hidden': 'true' }));
   }
 
   buildPalette() {
@@ -1940,17 +2025,16 @@ export class UI {
       if (hv.type === 'bond') return pv?.note ? pv.note.hint : '单击：稠合到这根键';
       if (hv.type !== 'atom') return '';
       if (pv?.link) return `单击：用一根键连上${what}`;
-      return k === 'ring' && doc.degree(hv.id) >= 2 ? '单击：以这个原子为螺原子接环' : `单击：在这个原子上接${what}`;
+      return k === 'ring' && doc.degree(hv.id) >= 2 ? '单击：以此原子为螺原子接环' : `单击：在此原子上接${what}`;
     }
     const t = hv.type;
     switch (k) {
       case 'select': return t === 'atom' ? '原子：按元素键替换 · Enter 改标签 · Del 删除' : t === 'bond' ? '键：按 1/2/3 改键级 · Del 删除' : '';
-      case 'erase': return { atom: '单击：删除这个原子', bond: '单击：删除这根键', text: '单击：删除这段文字', arrow: '单击：删除这个箭头' }[t] || '';
-      case 'bond': return t === 'atom' ? '单击：从这个原子画键 · 拖动定方向' : t === 'bond' ? '单击：改键型' : '';
-      case 'chain': return t === 'atom' ? '拖动：从这个原子画碳链' : '';
+      case 'erase': return { atom: '单击：删除原子', bond: '单击：删除这根键', text: '单击：删除这段文字', arrow: '单击：删除箭头' }[t] || '';
+      case 'bond': return t === 'atom' ? '单击：从此原子画键 · 拖动定方向' : t === 'bond' ? '单击：改键型' : '';
+      case 'chain': return t === 'atom' ? '拖动：从此原子画碳链' : '';
       case 'atom': return t === 'atom' ? `单击：换成 ${tool.el}` : '';
       case 'charge': return t === 'atom' ? `单击：电荷 ${tool.delta > 0 ? '+1' : '−1'}` : '';
-      case 'radical': return t === 'atom' ? '单击：单电子 → 双电子 → 无' : '';
       case 'text': return t === 'atom' ? '单击：编辑原子标签' : t === 'text' ? '单击：编辑文字' : '';
       default: return '';
     }
@@ -2172,13 +2256,14 @@ export class UI {
       if (atoms.length === 1 && !bonds.length) headLine('原子', atoms[0].label || atoms[0].el);
       else if (bonds.length === 1 && !atoms.length) headLine('键', '');
       else headLine('选中部分', [atoms.length ? `${atoms.length} 个原子` : '', bonds.length ? `${bonds.length} 根键` : '', ...others]);
-    } else headLine(texts.length && arrows.length ? '对象' : texts.length ? '文字' : '箭头', [`已选 ${others[0]}`, ...others.slice(1)]);
+    } else if (arrows.length === 1 && !texts.length) headLine('箭头');
+    else headLine(texts.length && arrows.length ? '对象' : texts.length ? '文字' : '箭头', [`已选 ${others[0]}`, ...others.slice(1)]);
     // formula · molecular weight (one structure, or one record such as a salt)
     if (sum) {
       const ids = mol ? frags.flat() : null;
       const one = nf === 1 || !!singleRecord(doc, ids);
       head.append(h('div', { class: 'ins-formula', html: one
-        ? `${formulaHtml(sum.total)}${sum.masses.mw > 0 ? `<span class="ins-mw" title="相对分子质量"> · M<sub>r</sub> ${fmt(sum.masses.mw, 2)}</span>` : ''}`
+        ? `${formulaHtml(sum.total)}${sum.masses.mw > 0 ? ` <span class="ins-mw" title="${RELATIVE_MASS_TIP}">· ${MR} ${fmt(sum.masses.mw, 2)}</span>` : ''}`
         : sum.comps.slice(0, 3).map((c) => formulaHtml(c)).join(' <span class="muted">+</span> ') + (nf > 3 ? ` <span class="muted">等 ${nf} 个</span>` : '') }));
     }
     if (none) head.append(h('p', { class: 'ins-hint' }, doc.atoms.size || doc.texts.size || doc.arrows.size ? '选择对象以编辑' : '画布是空的'));
@@ -2189,12 +2274,12 @@ export class UI {
       const { recs, loose } = rs;
       if (recs.length === 1 && !loose) {
         const rec = doc.records.get(recs[0]);
-        const name = h('input', { type: 'text', value: rec.name, placeholder: '可选', maxlength: 500, 'aria-label': '记录名', title: RECORD_NAME_TIP });
+        const name = h('input', { type: 'text', value: rec.name, placeholder: '可选', maxlength: MAX_RECORD_NAME, 'aria-label': '记录名', title: RECORD_NAME_TIP });
         fieldKeys(name, (e) => { if (e.key === 'Enter') { e.preventDefault(); name.blur(); } });
         name.addEventListener('change', () => { const v = recordName(name.value); if (v !== rec.name) mutate(() => { rec.name = v; userEdited(rec, { name: true }); }); });
         head.append(h('div', { class: 'field' }, h('label', {}, '记录名', nameTag(rec, staleRecords(doc, [rec.id]).length > 0)), name));
       } else if (!recs.length && frags.length === 1) {
-        const name = h('input', { type: 'text', value: '', placeholder: '可选', maxlength: 500, 'aria-label': '记录名', title: RECORD_NAME_TIP });
+        const name = h('input', { type: 'text', value: '', placeholder: '可选', maxlength: MAX_RECORD_NAME, 'aria-label': '记录名', title: RECORD_NAME_TIP });
         fieldKeys(name, (e) => { if (e.key === 'Enter') { e.preventDefault(); name.blur(); } });
         name.addEventListener('change', () => {
           const v = recordName(name.value).trim();
@@ -2216,7 +2301,7 @@ export class UI {
       // the record name is never split across lines
       const nm = (r) => { const t = doc.records.get(r).name || '未命名记录'; return h('span', { class: 'wl-name', title: t }, `「${t}」`); };
       const ph = (...kids) => h('span', { class: 'wl-ph' }, ...kids);
-      warnLine(body, rs.mixed.length > 1 ? [ph(`${rs.mixed.length} 个结构连着多条记录，`), ph('导出只写主记录')] : [ph(`连着 ${1 + m.others.length} 条记录，`), ph('导出只写', nm(m.main))], [['合并…', () => app.mergeRecords()]]);
+      warnLine(body, rs.mixed.length > 1 ? [ph(`${rs.mixed.length} 个结构关联多条记录，`), ph('导出仅导出主记录')] : [ph(`连着 ${1 + m.others.length} 条记录，`), ph('导出只写', nm(m.main))], [['合并…', () => app.mergeRecords()]]);
     }
     const openChecks = [];
     if (mol || parts) {
@@ -2267,7 +2352,7 @@ export class UI {
     if (oldNames.length) {
       const states = oldNames.map(([, st]) => st);
       const gone = states.every((st) => st === 'gone');
-      const acts = gone ? [] : [['重新生成', () => app.regenerateNames(oldNames.map(([t]) => t.id)), '按当前结构和当前规则重新生成，替换原来的名称文字']];
+      const acts = gone ? [] : [['重新生成', () => app.regenerateNames(oldNames.map(([t]) => t.id)), '按当前结构重新生成并替换名称']];
       acts.push(['删除名称', () => mutate(() => oldNames.forEach(([t]) => { doc.texts.delete(t.id); ed.sel.texts.delete(t.id); })), '删除这些名称文字（可撤销）']);
       // (short; what the dashed line is and what an export does, on hover)
       const wl = warnLine(body, gone ? '名称对应的结构已删除' : '名称已过期', acts);
@@ -2346,7 +2431,7 @@ export class UI {
       const one = atoms.length === 1 ? atoms[0] : null;
       scopeNote(parent, atoms.length, '个原子');
       const lab = common(atoms, (a) => labelEditText(doc, a));
-      const inp = stop(h('input', { type: 'text', value: lab === MIXED ? '' : lab, placeholder: lab === MIXED ? `${MANY}：输入后回车，应用到全部` : '', 'aria-label': '元素或标签' }));
+      const inp = stop(h('input', { type: 'text', value: lab === MIXED ? '' : lab, maxlength: MAX_ATOM_LABEL, placeholder: lab === MIXED ? `${MANY}：输入后回车，应用到全部` : '', 'aria-label': '元素或标签' }));
       inp.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' || e.isComposing) return;
         e.preventDefault();
@@ -2369,7 +2454,7 @@ export class UI {
       const hcV = common(atoms, (a) => (a.hc == null ? null : a.hc));
       const set = [];
       if (atoms.some((a) => a.iso)) set.push(isoV !== MIXED && isoV ? `同位素 ${isoV}` : '同位素');
-      if (atoms.some((a) => a.rad)) set.push(radV === 2 ? '卡宾' : '自由基');
+      if (atoms.some((a) => a.rad)) set.push(radV === MIXED ? '自由基' : RADICAL_OPTIONS[radV]);
       if (atoms.some((a) => a.hc != null)) set.push(hcV !== MIXED && hcV != null ? `${hcV} 个氢` : '指定氢数');
       if (atoms.some((a) => a.cshow)) set.push('显示 C');
       // opens by itself while something in it is set, and stays open for this
@@ -2378,7 +2463,7 @@ export class UI {
       if (set.length) this._atomMoreFor = selKey;
       const keep = set.length > 0 || this._atomMoreFor === selKey;
       const more = fold ? section('atomMore', '更多原子属性', set.length ? phrases(set, '、') : '默认', { sub: true, parent, open: keep ? true : undefined }) : parent;
-      const iso = stop(h('input', { type: 'number', min: 0, max: MAX_ISO, step: 1, value: isoV === MIXED || !isoV ? '' : isoV, placeholder: isoV === MIXED ? MANY : '天然丰度', title: `质量数 1–${MAX_ISO}；留空为天然丰度` }));
+      const iso = stop(h('input', { type: 'number', min: 0, max: MAX_ISO, step: 1, value: isoV === MIXED || !isoV ? '' : isoV, placeholder: isoV === MIXED ? MANY : '天然丰度', title: `填质量数 1–${MAX_ISO}，留空为天然丰度。未收录该核素的质量时，质量相关结果留空。` }));
       iso.addEventListener('change', () => {
         const n = Math.max(0, parseInt(iso.value, 10) || 0);
         // (as everywhere else a mass number is read: 1–MAX_ISO, see elements.js)
@@ -2386,10 +2471,11 @@ export class UI {
         mutate(() => atoms.forEach((a) => { a.iso = n; }));
       });
       more.append(h('div', { class: 'field' }, h('label', {}, '同位素'), iso));
-      const rad = h('select', {}, h('option', { value: 0 }, '无'), h('option', { value: 1 }, '单电子 •'), h('option', { value: 2 }, '双电子 ••（卡宾）'));
+      const rad = h('select', { title: RADICAL_TIP, 'aria-label': '自由基' }, RADICAL_OPTIONS.map((label, value) => h('option', { value }, label)));
       if (radV === MIXED) { rad.prepend(h('option', { value: '', disabled: true, hidden: true }, MANY)); rad.value = ''; } else rad.value = String(radV);
       rad.addEventListener('change', () => mutate(() => atoms.forEach((a) => { a.rad = +rad.value; })));
-      more.append(h('div', { class: 'field' }, h('label', {}, '自由基'), rad));
+      more.append(h('div', { class: 'field radical-field' }, h('label', {}, '自由基'), rad));
+      if (atoms.some((a) => a.rad === 2)) more.append(h('p', { class: 'note' }, '同一原子上的两个点对应 MOL RAD=3（三重态）。请勿用来表示孤对电子或单重态。'));
       const hc = stop(h('input', { type: 'number', min: 0, max: 6, value: hcV != null && hcV !== MIXED ? hcV : '', placeholder: hcV === MIXED ? MANY : one ? `自动（${analyze(doc).info.get(one.id)?.h ?? 0}）` : '自动' }));
       hc.addEventListener('change', () => mutate(() => atoms.forEach((a) => { a.hc = hc.value === '' ? null : Math.max(0, parseInt(hc.value, 10) || 0); })));
       more.append(h('div', { class: 'field' }, h('label', {}, '氢原子数'), hc));
@@ -2490,6 +2576,7 @@ export class UI {
     // ---- texts and arrows
     if (texts.length) {
       const g = group(host, texts.length > 1 ? `文字（${texts.length} 段）` : mol || parts || arrows.length ? '文字' : '');
+      g.classList.add('caption-props');
       const sz = common(texts, (t) => t.size ?? null);
       const def = common(texts, (t) => doc.styleOf(t).captionSize);
       const size = stop(h('input', { type: 'number', min: 2, max: 400, step: 0.5, value: sz != null && sz !== MIXED ? sz : '', placeholder: sz === MIXED ? MANY : `样式默认（${def === MIXED ? '各自' : def + ' pt'}）`, 'aria-label':'段落字号' }));
@@ -2551,17 +2638,29 @@ export class UI {
       chem.indeterminate = !chem.checked && texts.some((t) => t.chem !== false);
       chem.addEventListener('change', () => mutate(() => texts.forEach((t) => { t.chem = chem.checked; })));
       g.append(h('label', { class: 'check', title: '字母后的数字自动写成下标' }, chem, '化学式格式'));
-      if (texts.length === 1 && texts[0].gen) g.append(h('p', { class: 'note', title: '规则依据：IUPAC 2013 推荐（Blue Book 在线第 3 版）、中国化学会《有机化合物命名原则 2017》；修订记录见随附的命名说明' }, `由“生成${texts[0].gen.lang === 'zh' ? '中文' : '英文'}名称”生成${texts[0].gen.ver ? `（规则 ${texts[0].gen.ver}）` : ''}。结构改动后会标为过期；手动修改文字后即为普通文字。`));
+      if (texts.length === 1 && texts[0].gen) {
+        const {mode,lang,ver}=texts[0].gen;
+        const label=(mode==='biochemical'?'生化专用名':'系统命名')+' · '+(lang==='zh'?'中文':'英文')+(ver?' · 规则 '+ver:'');
+        g.append(h('p',{class:'note'},label+'。修改结构后请重新生成。手动改名会解除关联。'));
+      }
     }
     if (arrows.length) {
-      const g = group(host, arrows.length > 1 ? `箭头（${arrows.length} 个）` : mol || parts || texts.length ? '箭头' : '');
+      const solo = arrows.length === 1 && !mol && !parts && !texts.length;
+      const g = group(host, solo ? '' : arrows.length === 1 ? '箭头' : `箭头（${arrows.length} 个）`);
+      g.classList.add('arrow-props');
+      const heading = solo ? head.querySelector('.ins-title') : g.querySelector('.pg-title');
+      heading.classList.add('arrow-heading');
+      const rev = h('button', { class:'arrow-reverse', type:'button', title:'交换箭头的起点和终点' }, svgIcon('reverseArrow'), '调转方向');
+      rev.addEventListener('click', () => mutate(() => arrows.forEach((r) => { [r.x1, r.x2] = [r.x2, r.x1]; [r.y1, r.y2] = [r.y2, r.y1]; r.curv = -(r.curv || 0); })));
+      heading.append(rev);
       const one = arrows[0];
       const kind = common(arrows, (r) => r.kind);
-      const sel2 = h('select', {});
+      const sel2 = h('select', { 'aria-label':'箭头类型' });
       for (const [k, lb] of [['arrow', '反应箭头'], ['equil', '可逆 / 平衡'], ['resonance', '共振'], ['retro', '逆合成'], ['curved', '弯箭头'], ['fishhook', '鱼钩箭头'], ['noreact', '不反应'], ['dashed', '虚线箭头']]) sel2.append(h('option', { value: k }, lb));
       if (kind === MIXED) { sel2.prepend(h('option', { value: '', disabled: true, hidden: true }, MANY)); sel2.value = ''; } else sel2.value = kind;
       sel2.addEventListener('change', () => mutate(() => arrows.forEach((r) => { r.kind = sel2.value; if ((r.kind === 'curved' || r.kind === 'fishhook') && !r.curv) r.curv = 0.35; })));
-      g.append(h('div', { class: 'field' }, h('label', {}, '类型'), sel2));
+      const kindIcon = kind === MIXED ? '' : kind === 'dashed' ? 'dashedArrow' : kind;
+      g.append(h('div', { class:'arrow-kind' }, kindIcon && svgIcon(kindIcon), sel2, svgIcon('chevron')));
       if (arrows.some((r) => r.kind === 'curved' || r.kind === 'fishhook')) {
         const cv = h('input', { type: 'range', min: -1.2, max: 1.2, step: 0.05, value: one.curv || 0, 'aria-label': '弯曲程度' });
         // one undo step per drag, or per run of arrow-key presses (closed when the
@@ -2583,15 +2682,16 @@ export class UI {
         cv.addEventListener('change', () => { if (!viaKeys) done(); });
         cv.addEventListener('pointerup', done);
         cv.addEventListener('blur', done);
-        g.append(h('div', { class: 'field' }, h('label', {}, '弯曲程度'), cv));
+        g.append(h('label', { class:'arrow-bend' }, '弯曲程度', cv));
         const flip = h('button', { class: 'btn small', type: 'button' }, '反转弯曲方向');
         flip.addEventListener('click', () => mutate(() => arrows.forEach((r) => { r.curv = -(r.curv || 0); })));
-        g.append(h('div', { class: 'field' }, h('label', {}, ''), flip));
+        g.append(flip);
       }
-      if (arrows.length===1 && !['curve','fishhook'].includes(one.kind)) {
-        const buttons=h('div',{class:'field'},h('label',{},'反应条件'));
+      if (arrows.length===1 && one.kind !== 'fishhook') {
+        const buttons=h('div',{class:'arrow-conditions', role:'group', 'aria-label':'反应条件'});
         for(const [side,label] of [['above','上方条件'],['below','下方条件']]){
-          const button=h('button',{class:'btn small',type:'button'},label);
+          const button=h('button',{type:'button',title:side==='above'?'在箭头上方添加反应条件':'在箭头下方添加反应条件'},
+            svgIcon(side==='above'?'conditionAbove':'conditionBelow'),label);
           button.addEventListener('click',()=>{
             let text;
             app.history.run(()=>{text=doc.addText(0,0,'反应条件',{align:'center',lineHeight:1.32,arrowAnchor:{id:one.id,side}});});
@@ -2601,9 +2701,6 @@ export class UI {
         }
         g.append(buttons);
       }
-      const rev = h('button', { class: 'btn small', type: 'button' }, '调转方向');
-      rev.addEventListener('click', () => mutate(() => arrows.forEach((r) => { [r.x1, r.x2] = [r.x2, r.x1]; [r.y1, r.y2] = [r.y2, r.y1]; r.curv = -(r.curv || 0); })));
-      g.append(h('div', { class: 'field' }, h('label', {}, ''), rev));
     }
 
     // (the display options of the drawing are in the 视图 menu, with check
@@ -2639,7 +2736,7 @@ export class UI {
       const key = solventInComponent(input);
       if (key) observed.set(key,(observed.get(key) || 0) + 1);
     }
-    if (!observed.size) return this.toast('这条记录中没有可识别的独立溶剂分子；请核对结构和导入检查。','info');
+    if (!observed.size) return this.toast('未识别到独立溶剂分子。请核对结构和导入检查结果。','info');
     const current = parseSolvate(recordSolvate(rec));
     const body = h('div', {}, h('p',{},'勾选图中属于结晶溶剂的分子；离子盐的一份主体按一个最简配平化学式单元计算。'));
     const choices = [...observed].map(([key,count]) => {
@@ -2720,6 +2817,16 @@ export class UI {
       const pick = h('button', { class: 'combo-arrow', type: 'button', tabindex: -1, title: '常用字段名（Alt+↓）', 'aria-label': '常用字段名', 'aria-haspopup': 'menu', html: icon('chevron') });
       const vIn = h('textarea', { rows: Math.min(5, Math.max(1, value.split('\n').length)), placeholder: '未填写', 'aria-label': name ? `字段 ${name} 的值` : '字段值', title: 'Enter 换行；Ctrl+Enter 完成' });
       vIn.value = value;
+      const geometryHint = h('p', { class: 'note', id: `coord-hint-${i}`, hidden: true });
+      const updateGeometryHint = () => {
+        const show = kIn.value.trim().toUpperCase() === COORD_GEOMETRY_FIELD;
+        geometryHint.hidden = !show;
+        geometryHint.textContent = show ? COORD_GEOMETRY_TIP : '';
+        if (show) vIn.setAttribute('aria-describedby', geometryHint.id);
+        else vIn.removeAttribute('aria-describedby');
+      };
+      kIn.addEventListener('input', updateGeometryHint);
+      updateGeometryHint();
       const clear = h('button', { class: 'clearbtn', type: 'button', tabindex: -1, title: '清空字段值（字段保留）', 'aria-label': '清空字段值', html: icon('close'), hidden: !value || null });
       const del = isNew ? null : h('button', { class: 'linkbtn', type: 'button', title: `删除字段 ${name}（可撤销）` }, '删除字段');
       fieldKeys(kIn, (e) => { if (e.key === 'Enter') { e.preventDefault(); vIn.focus(); } });
@@ -2740,7 +2847,19 @@ export class UI {
         if (isNew && !nk && (toValue || vIn.value)) return; // (a value without a name yet: the row stays)
         done = true;
         // (renamed in place: the row stays and can be renamed again)
-        if (onName(nk, toValue ? 'value' : null) === 'renamed') { done = false; name = nk; kIn.dataset.sig = `字段名|${nk}`; del?.setAttribute('title', `删除字段 ${nk}（可撤销）`); vIn.setAttribute('aria-label', `字段 ${nk} 的值`); }
+        const result = onName(nk, toValue ? 'value' : null);
+        if (result === 'renamed') { done = false; name = nk; kIn.dataset.sig = `字段名|${nk}`; del?.setAttribute('title', `删除字段 ${nk}（可撤销）`); vIn.setAttribute('aria-label', `字段 ${nk} 的值`); }
+        if (isNew && result?.props?.[i]) {
+          // The old textarea can receive input between committing the key
+          // and rebuilding the panel. Bind it to the new field immediately.
+          const saved = result.props[i];
+          vIn.setAttribute('aria-label', `字段 ${nk} 的值`);
+          onValue = nv => {
+            if (doc === this.doc && doc.records.get(result.id) === result && result.props.includes(saved) && saved[1] !== nv)
+              mutate(() => { saved[1] = nv; }, true);
+          };
+          vIn._flush = () => onValue(fieldValue(vIn.value));
+        }
       };
       // (the window losing the focus – another program brought to the front –
       // is not leaving the field: it gets the focus back with the window)
@@ -2778,14 +2897,21 @@ export class UI {
       pick.addEventListener('click', () => {
         this.closePopup();
         let picked = false;
-        const items = FIELD_NAMES.map(([v, l]) => ({ label: v, key: l, iconHtml: v === kIn.value ? icon('check') : '', run: () => { picked = true; kIn.value = v; done = false; commitName(vIn); if (row.isConnected) vIn.focus(); } }));
-        const el = this.renderMenu([{ head: '常用字段名（也可自己输入）' }, ...items]);
+        const items = FIELD_NAMES.map(([v, l]) => ({ label: v, key: l, title: v === COORD_GEOMETRY_FIELD ? COORD_GEOMETRY_TIP : l, iconHtml: v === kIn.value ? icon('check') : '', run: () => { picked = true; kIn.value = v; updateGeometryHint(); done = false; commitName(vIn); if (row.isConnected) vIn.focus(); } }));
+        const el = this.renderMenu([{ head: '选择或输入字段名' }, ...items]);
         const r = kIn.getBoundingClientRect();
-        el.style.left = `${r.left}px`;
-        el.style.top = `${r.bottom + 2}px`;
+        // Long SDF keys and their hints need room to the left of the inspector.
+        el.classList.add('field-names');
+        el.style.right = '12px';
         el.style.minWidth = `${r.width + 32}px`;
         document.getElementById('popups').append(el);
-        fitBelow(el);
+        if (r.top > window.innerHeight - r.bottom) {
+          el.style.bottom = `${window.innerHeight - r.top + 2}px`;
+          el.style.maxHeight = `${r.top - 8}px`;
+        } else {
+          el.style.top = `${r.bottom + 2}px`;
+          fitBelow(el);
+        }
         // closed without a pick: Esc gives the focus back to the name; a click
         // elsewhere leaves the field, and the typed name is taken then
         this.popup = { kind: 'fieldnames', el, anchor: kIn, close: () => setTimeout(() => {
@@ -2797,7 +2923,7 @@ export class UI {
       });
       const row = h('div', { class: 'ditem', 'data-i': String(i) },
         h('div', { class: 'dkeyrow' }, h('div', { class: 'combo' }, kIn, pick), tag, del),
-        h('div', { class: 'dvalwrap' }, vIn, clear));
+        h('div', { class: 'dvalwrap' }, vIn, clear), geometryHint);
       row.addEventListener('focusout', leaveRow);
       for (const x of [pick, clear, del]) x?.addEventListener('mousedown', (e) => e.preventDefault()); // (see button above)
       return row;
@@ -2818,12 +2944,12 @@ export class UI {
       // (a new row started before the structure had a record: this record's)
       if (pending && pending.id == null) pending.id = rec.id;
       const editing = de?.id === rec.id; // (record ids repeat across documents: de is this document's)
-      const meta = [rec.props.length ? `${rec.props.length} 个字段` : '', n > 1 ? `${n} 个结构，导出 SDF 时算一条` : '', extra ? `还连着另外 ${extra} 条记录` : ''].filter(Boolean).join(' · ');
+      const meta = [rec.props.length ? `${rec.props.length} 个字段` : '', n > 1 ? `${n} 个结构，SDF 按分子记录导出时合为一条` : '', extra ? `还连着另外 ${extra} 条记录` : ''].filter(Boolean).join(' · ');
       if (meta) wrap.append(h('p', { class: 'note' + (extra ? ' warntext' : '') }, meta));
       if (rec.props.length || (editing && pending)) {
         const list = h('div', { class: 'datalist' + (editing ? ' editing' : '') });
         rec.props.forEach(([k, val], i) => {
-          const tag = isStale && trackedProp(rec.src, k, val) ? h('span', { class: 'tag-old', title: '结构已修改，这个字段可能不再对应' }, '已过期') : null;
+          const tag = isStale && trackedProp(rec.src, k, val) ? h('span', { class: 'tag-old', title: '结构已更改，请核对此字段' }, '已过期') : null;
           if (!editing) {
             list.append(h('div', { class: 'ditem' }, h('div', { class: 'dkey' }, k, tag), h('div', { class: 'dval' + (val ? '' : ' muted') }, val || '（空）')));
             return;
@@ -2858,6 +2984,7 @@ export class UI {
               this._dataEdit = { epoch: app.docEpoch, id: rec.id };
               mutate(() => { rec.props.push([nk, fieldValue(v)]); });
               if (then === 'value') focusLater(`.ditem[data-i="${rec.props.length - 1}"] textarea`);
+              return rec;
             },
             onValue: (nv) => { pending.value = nv; },
           }));
@@ -2880,7 +3007,7 @@ export class UI {
       const more = [];
       if (n > 1) more.push(button('拆分记录', () => app.splitRecords(), { title: '每个结构各成一条记录（名称和字段各复制一份）' }));
       if (!doc.recordAtoms(rec.id).every((id) => this.ed.sel.atoms.has(id))) more.push(button('选择整条记录', () => app.selectRecord(rec.id)));
-      more.push(button('清除名称与字段', () => app.clearRecords(), { title: '去掉这条记录的名称和全部数据字段，结构保留（可撤销）' }));
+      more.push(button('清除名称与字段', () => app.clearRecords(), { title: '清除记录名称和全部字段，保留结构（可撤销）' }));
       wrap.append(btnrow(...more));
       if (full) wrap.append(h('p', { class: 'note' }, `已到上限：每条记录最多 ${MAX_FIELDS} 个字段`));
     } else if (!recs.length) {
@@ -2898,13 +3025,14 @@ export class UI {
             this._dataEdit = rec ? { epoch: app.docEpoch, id: rec.id } : null;
             this.refreshProps();
             if (rec && then === 'value') focusLater('.ditem[data-i="0"] textarea');
+            return rec;
           },
           onValue: (nv) => { pending.value = nv; },
         }));
         wrap.append(list, btnrow(button('完成', finish, { primary: true, title: '完成（Ctrl+Enter）', keepFocus: true })));
         return;
       }
-      wrap.append(h('p', { class: 'note' }, frags.length > 1 ? `${frags.length} 个结构都还没有记录。盐、混合物等可以归为一条记录，导出 SDF 时写成一条。` : '可添加编号、来源或实验备注。'));
+      wrap.append(h('p', { class: 'note' }, frags.length > 1 ? `${frags.length} 个结构尚未归组。归组后，SDF 选“按分子记录”可导出为一条。` : '可添加编号、来源或实验备注。'));
       wrap.append(btnrow(button(frags.length > 1 ? `把 ${frags.length} 个结构归为一条记录` : '添加字段', () => {
         if (frags.length > 1) { app.mergeRecords(); return; }
         this._dataEdit = { epoch: app.docEpoch, id: null, pending: true, key: fragKey, value: '' };
@@ -2990,23 +3118,25 @@ export class UI {
     const fold = (key, title, tip, body) => `<details class="cg" data-cg="${key}"${(open[key] ?? key !== 'props') ? ' open' : ''}><summary${tip ? ` title="${escapeHtml(tip)}"` : ''}><span class="sec-chev">${icon('chevron')}</span>${title}</summary>${body}</details>`;
     const parts = [];
     // composition: what a characterisation section reports
-    parts.push(`<h4 class="cg-head"${nf > 1 ? ' title="按全部结构合计：用于盐、溶剂合物等写在一起的组成"' : ''}>${nf > 1 ? `组成（${nf} 个结构合计）` : '组成'}</h4><dl class="kv">`);
+    parts.push(`<h4 class="cg-head"${nf > 1 ? ' title="按全部结构合计：用于盐、溶剂合物等写在一起的组成"' : ''}>${nf > 1 ? `组成（${nf} 个结构合计）` : '组成'}</h4><dl class="kv composition">`);
     if (known) parts.push(`<dt>分子式</dt><dd><div class="copyline"><span class="val">${formulaHtml(T)}</span>${copyBtn(formulaText(T), '复制分子式')}</div></dd>`);
-    if (!inner.dataset.noMw) parts.push(`<dt>分子量</dt><dd>${fmt(m.mw, 2)}</dd>`);
-    parts.push(`<dt>精确质量</dt><dd>${fmt(m.exact, 4)}</dd>`);
+    if (!inner.dataset.noMw) parts.push(`<dt title="${RELATIVE_MASS_TIP}">相对分子质量</dt><dd>${MR} ${fmt(m.mw, 2)}</dd>`);
+    parts.push(`<dt title="${EXACT_MASS_TIP}">精确质量</dt><dd title="${EXACT_MASS_TIP}">${Number.isFinite(m.exact) ? fmt(m.exact, 4) + ' Da' : '—'}</dd>`);
     const dbe = nf === 1 && !T.charge ? unsaturation(T) : null; // (per molecule: a sum over pieces would be wrong)
     if (dbe != null) parts.push(`<dt title="按分子式计算的不饱和度（高价 P、S 和自由基不等于环数 + π 键数）">不饱和度</dt><dd>${Number.isInteger(dbe) ? dbe : fmt(dbe, 1)}</dd>`);
     parts.push('</dl>');
+    const isotopeList = (tags) => [...new Set(tags)].map(x => escapeHtml(x).replace(/^(\d+)/, '<sup>$1</sup>')).join('、');
     if (T.isoMissing?.length) {
-      const sup = (x) => x.replace(/^(\d+)/, (d) => d.replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]));
-      parts.push(`<p class="note warntext">没有 ${[...new Set(T.isoMissing)].map(sup).join('、')} 的同位素质量：分子量、精确质量、高分辨质谱和元素分析都不计算。</p>`);
+      parts.push(`<p class="note warntext">未收录 ${isotopeList(T.isoMissing)} 的同位素质量。无法计算相对分子质量、精确质量、HRMS 和元素分析。</p>`);
+    } else if (known && T.isoMass.length) {
+      parts.push(`<p class="note">质量计算已计入 ${isotopeList(T.isoMass.map(({ iso, el }) => iso + el))} 标记。</p>`);
     }
     if (nf > 1) {
       // the pieces one by one (the first 60 of a large drawing)
       const shown = sum.comps.slice(0, 60);
-      parts.push('<h4 class="cg-head">各结构</h4><ul class="fraglist">' + shown.map((c, i) => {
+      parts.push(`<h4 class="cg-head" title="${RELATIVE_MASS_TIP}">各结构的相对分子质量</h4><ul class="fraglist">` + shown.map((c, i) => {
         const mm = summarize(doc, sum.frags[i]).masses;
-        return `<li><span>${formulaHtml(c)}</span><span>${fmt(mm.mw, 2)}</span></li>`;
+        return `<li><span>${formulaHtml(c)}</span><span>${MR} ${fmt(mm.mw, 2)}</span></li>`;
       }).join('') + (nf > shown.length ? `<li class="muted"><span>另有 ${nf - shown.length} 个结构</span><span></span></li>` : '') + '</ul>');
     }
     // identifiers (filled once RDKit has them), then the folding groups
@@ -3027,7 +3157,10 @@ export class UI {
     }
     parts.push('<div class="props-block"></div>');
     inner.innerHTML = parts.join('');
-    const copyNow = async (b) => { await backend.copyText(b.dataset.copy); this.toast('已复制', 'ok'); };
+    const copyNow = async (b) => {
+      try { await backend.copyText(b.dataset.copy,{systemOnly:true}); this.toast('已复制', 'ok'); return true; }
+      catch (err) { this.toast('复制失败：'+(err.message||err),'err'); return false; }
+    };
     inner.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copyNow(b)));
     const remember = (d) => d.addEventListener('toggle', () => {
       const S = this.app.settings, k = d.dataset.cg;
@@ -3060,7 +3193,7 @@ export class UI {
     if (seq !== this.infoSeq || !inner.isConnected) return;
     inner.dataset.filled = fillKey;
     // (a long InChI is one line until clicked)
-    const line = (label, val, one = false) => (val ? `<dt>${label}</dt><dd><div class="copyline"><span class="val${one ? ' oneline' : ''}"${one ? ' title="点击展开 / 收起"' : ''}>${escapeHtml(val)}</span><button class="iconbtn" type="button" data-copy="${escapeHtml(val)}" title="复制 ${label}">${icon('copy')}</button></div></dd>` : '');
+    const line = (label, val, one = false) => (val ? `<dt>${label}</dt><dd><div class="copyline"><span class="val${one ? ' oneline' : ''}"${one ? ' title="单击展开或收起"' : ''}>${escapeHtml(val)}</span><button class="iconbtn" type="button" data-copy="${escapeHtml(val)}" title="复制 ${label}">${icon('copy')}</button></div></dd>` : '');
     let s = '<h4 class="cg-head">标识符</h4><dl class="kv">';
     if (smiles.length === nf) s += line('SMILES', smiles.join('.'));
     s += line('InChIKey', key);
@@ -3077,9 +3210,7 @@ export class UI {
     idb.innerHTML = s;
     idb.querySelectorAll('.val.oneline').forEach((v) => v.addEventListener('click', () => { if (!window.getSelection()?.toString()) v.classList.toggle('oneline'); }));
     idb.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
-      await backend.copyText(b.dataset.copy);
-      this.toast('已复制', 'ok');
-      if (sg) this.toast(stereoGroupNote(sg), 'info', null, 10000);
+      if (await copyNow(b) && sg) this.toast(stereoGroupNote(sg), 'info', null, 10000);
     }));
     if (desc) {
       const pb = inner.querySelector('.props-block');
@@ -3124,7 +3255,7 @@ export class UI {
 
   rdkitWarn(large = false) {
     return h('div', { class: 'warnline' }, svgIcon('warn'), h('span', {}, large
-      ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），未交给 RDKit：InChI、立体标记和规范 SMILES 不可用`
+      ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），无法生成 InChI、立体标记或规范 SMILES`
       : 'RDKit 无法解析（价态或电荷可能有误），InChI 不可用'));
   }
 
@@ -3152,7 +3283,7 @@ export class UI {
     tabOpen.addEventListener('click', () => { showAll = false; render(); });
     tabAll.addEventListener('click', () => { showAll = true; render(); });
     const body = h('div', { class: 'ickdlg' },
-      h('p', { class: 'hint' }, '这里列出导入时推测或未能保留的内容；“已核对”只记录确认，不修改结构。'),
+      h('p', { class: 'hint' }, '请核对导入时推断或丢失的信息。标为“已核对”不会修改结构。'),
       tabs, listEl);
     const thumbOf = (doc, atoms) => {
       const set = new Set(atoms);
@@ -3176,7 +3307,7 @@ export class UI {
       const items = (showAll ? all : open).slice().sort((a, b) => (focusIds?.includes(b.id) ? 1 : 0) - (focusIds?.includes(a.id) ? 1 : 0));
       listEl.replaceChildren();
       if (!items.length) {
-        listEl.append(h('p', { class: 'ick-empty' }, '没有导入待核对项。'));
+        listEl.append(h('p', { class: 'ick-empty' }, '暂无待核对的导入信息。'));
         return;
       }
       const thumbs = [];
@@ -3223,7 +3354,7 @@ export class UI {
       })();
     };
     let drawSeq = 0;
-    this.openModal('导入待核对项', body, [
+    this.openModal('导入检查', body, [
       { label: '全部标记为已核对', run: () => { this.setChecksDone(this.doc.usedChecks().filter((c) => !c.done).map((c) => c.id), true); render(); return false; } },
       { label: '关闭', primary: true },
     ], { wide: true });
@@ -3305,7 +3436,7 @@ export class UI {
     };
     for (const p of items) {
       const row = h('button', { class: 'sp-item' + (p.id === picked ? ' sel' : ''), type: 'button', 'aria-pressed': String(p.id === picked) });
-      row.innerHTML = `<span class="sp-name">${escapeHtml(p.name)}${cur && cur.id === p.id ? '<span class="sp-cur">当前</span>' : ''}</span><span class="sp-nums">${trimNum(p.labelSize, 1)} pt 字号 · ${trimNum(p.lineWidth, 3)} pt 线宽</span>`;
+      row.innerHTML = `<span class="sp-name">${escapeHtml(p.name)}${cur && cur.id === p.id ? '<span class="sp-cur">当前</span>' : ''}</span><span class="sp-nums"><span>${trimNum(p.labelSize, 1)} pt 字号</span> · <span>${trimNum(p.lineWidth, 3)} pt 线宽</span></span>`;
       row.addEventListener('click', () => { picked = p.id; rows.forEach((r) => { r.classList.toggle('sel', r === row); r.setAttribute('aria-pressed', String(r === row)); }); renderComparison(); upd(); });
       row.addEventListener('keydown', (e) => {
         if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
@@ -3428,10 +3559,10 @@ export class UI {
     let all = this.allTemplates();
     const byKey = new Map(all.map((e) => [e.key, e]));
     const tabDefs = [
-      { id: 'recent', name: '最近', list: () => (S.tplRecent || []).map((k) => byKey.get(k)).filter(Boolean), empty: '还没有用过模板。' },
-      { id: 'fav', name: '收藏', list: () => (S.tplFav || []).map((k) => byKey.get(k)).filter(Boolean), empty: '还没有收藏。把鼠标移到模板上，点右上角的 ☆ 即可收藏。' },
+      { id: 'recent', name: '最近', list: () => (S.tplRecent || []).map((k) => byKey.get(k)).filter(Boolean), empty: '暂无使用记录。' },
+      { id: 'fav', name: '收藏', list: () => (S.tplFav || []).map((k) => byKey.get(k)).filter(Boolean), empty: '暂无收藏。单击模板右上角的 ☆ 即可收藏。' },
       ...TEMPLATE_GROUPS.map((g) => ({ id: g.id, name: g.name, list: () => all.filter((e) => e.group === g.name && !e.user) })),
-      { id: 'mine', name: '我的模板', list: () => all.filter((e) => e.user), empty: '还没有自己的模板：选中结构后点“存为模板…”' },
+      { id: 'mine', name: '我的模板', list: () => all.filter((e) => e.user), empty: '暂无自定义模板。选中结构后单击“存为模板…”' },
     ];
     const cell = (e) => {
       const t = e.tpl;
@@ -3453,7 +3584,7 @@ export class UI {
       });
       const c = h('div', { class: 'tp-cell' + (on ? ' on' : ''), 'data-key': e.key }, pick, star);
       if (e.user) {
-        const del = h('button', { class: 'tp-del', type: 'button', title: '删除这个模板', 'aria-label': '删除模板 ' + t.name, html: icon('close') });
+        const del = h('button', { class: 'tp-del', type: 'button', title: '删除模板', 'aria-label': '删除模板 ' + t.name, html: icon('close') });
         del.addEventListener('click', () => {
           const gone = removeUserTemplate(t.id);
           if (!gone) return;
@@ -3604,7 +3735,10 @@ export class UI {
       items.push({ label: a.cshow ? '隐藏碳原子符号' : '显示碳原子符号', hidden: a.el !== 'C' || !!a.label, run: () => mut(() => { if (a.cshow) delete a.cshow; else a.cshow = true; }) });
       items.push({ label: '选择整个结构', run: () => ed.selectFragment(hit.id) });
       const rec = doc.fragmentRecord(doc.fragmentOf(hit.id));
-      if (rec != null) items.push({ label: `选择整条记录（${doc.records.get(rec).name || '未命名'}）`, run: () => app.selectRecord(rec) });
+      if (rec != null) {
+        const label = `选择整条记录（${doc.records.get(rec).name || '未命名'}）`;
+        items.push({ label, title:label, truncate:true, run: () => app.selectRecord(rec) });
+      }
       // (Del deletes the selection: the key goes with whichever item does that)
       const onlyThis = ed.sel.atoms.size === 1 && !ed.sel.texts.size && !ed.sel.arrows.size;
       items.push('-');
@@ -3645,7 +3779,7 @@ export class UI {
       ] });
       if (ed.selectedFragments().length + ed.sel.texts.size + ed.sel.arrows.size >= 2) items.push({ label: '对齐与分布', sub: this.alignItems() });
       if (ed.selectedAtomIds().size) {
-        items.push(...this.nameItems());
+        items.push(...this.nameItems(true));
         items.push({ label: '分子信息与分组', sub: this.recordItems() });
         items.push({ label: '存为模板…', run: () => this.showSaveTemplate() });
       }
@@ -3764,7 +3898,7 @@ export class UI {
           const group = [...dlg.querySelectorAll('input[type="radio"]')].filter((r) => r.name === x.name);
           return !group.some((r) => r.checked) && group[0] === x;
         };
-        const list = [...dlg.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter((x) => !x.disabled && x.offsetParent !== null && reach(x));
+        const list = [...dlg.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]')].filter((x) => x.tabIndex >= 0 && !x.disabled && !x.closest('[inert]') && x.offsetParent !== null && reach(x));
         if (!list.length) { e.preventDefault(); return true; }
         const i = list.indexOf(act);
         if (i < 0 || (!e.shiftKey && i === list.length - 1) || (e.shiftKey && i === 0)) {
@@ -3840,12 +3974,12 @@ export class UI {
     const listEl = h('div', { class: 'rv-list', role: 'list', 'aria-label': '未保存绘图的备份' });
     const body = h('div', { class: 'recov' },
       h('p', { class: 'hint' }, '未保存的绘图会自动备份。保留 30 天，最多 20 份。'),
-      h('details', { class: 'more' }, h('summary', {}, '备份规则'), h('p', { class: 'hint' }, '编辑后很快写入备份，每 10 分钟另起一份。保存后删除这张图的备份；关闭时选“不保存”、程序意外退出，备份都会保留。')),
+      h('details', { class: 'more' }, h('summary', {}, '备份规则'), h('p', { class: 'hint' }, '编辑后自动备份，每 10 分钟创建新副本。保存文档后会清除对应备份。关闭时选择“不保存”或程序意外退出时仍保留备份。')),
       listEl);
     // the drawing being edited here or in another window keeps its copy
     const openHere = (m) => app.tabs.items.some((t) => t.recSession === m.session);
     const inUse = (m) => openHere(m) || app.recoveryLive(m);
-    const stateText = (m) => (openHere(m) ? '正在编辑 · 自动更新' : app.recoveryLive(m) ? '仍在更新（另一个窗口，或刚意外退出）' : m.state === 'discarded' ? '选了“不保存”' : m.state === 'restored' ? '已恢复过' : '程序没有正常关闭');
+    const stateText = (m) => (openHere(m) ? '正在编辑 · 自动更新' : app.recoveryLive(m) ? '其他窗口可能正在编辑' : m.state === 'discarded' ? '关闭时未保存' : m.state === 'restored' ? '已恢复' : m.unindexed ? '备份索引缺失，请核对内容' : '程序异常退出');
     const counts = (m) => [m.atoms ? `${m.atoms} 个原子` : '', m.texts ? `${m.texts} 段文字` : '', m.arrows ? `${m.arrows} 个箭头` : ''].filter(Boolean).join('，') || '空白';
     const imgs = new Map();
     const render = () => {
@@ -3860,7 +3994,7 @@ export class UI {
         restore.addEventListener('click', async () => { this.closeModal(); await app.restoreRecovery(m); });
         let del = null;
         if (!inUse(m)) {
-          del = h('button', { class: 'btn small', type: 'button', title: '删除这份备份' }, '删除');
+          del = h('button', { class: 'btn small', type: 'button', title: '删除备份' }, '删除');
           del.addEventListener('click', async () => {
             await app.deleteRecovery(m.id);
             items = items.filter((x) => x !== m);
@@ -3930,7 +4064,7 @@ export class UI {
     const err = h('div', { class: 'err' });
     ta.dataset.enter = 'submit';
     const body = h('div', {}, ta, h('p', { class: 'hint' }, '回车导入 · Shift+回车换行'),
-      h('details', { class: 'more' }, h('summary', {}, '输入说明'), h('p', { class: 'hint' }, '每行一个 SMILES，支持立体化学（@ / @@、/ \\），自动生成二维坐标。也可以在画布上直接按 Ctrl+V 粘贴。')), err);
+      h('details', { class: 'more' }, h('summary', {}, '输入说明'), h('p', { class: 'hint' }, '每行一个 SMILES，支持立体化学（@ / @@、/ \\），自动生成二维坐标。在画布上按 Ctrl+V 也可粘贴。')), err);
     this.openModal('从 SMILES 导入', body, [
       { label: '取消' },
       { label: '导入', primary: true, run: () => {
@@ -4022,7 +4156,7 @@ export class UI {
       });
       const r = h('input', { type: 'radio', name: uid + 'n', value: 'custom' });
       nameRadios.push(r);
-      custom = h('input', { type: 'text', value: names.join(' + ').slice(0, 500), maxlength: 500, 'aria-label': '自定义记录名称' });
+      custom = h('input', { type: 'text', value: recordName(names.join(' + ')), maxlength: MAX_RECORD_NAME, 'aria-label': '自定义记录名称' });
       custom.addEventListener('focus', () => { r.checked = true; upd(); });
       sec.append(h('label', { class: 'mg-opt mg-custom' }, r, h('span', {}, '自定义'), custom));
       body.append(sec);
@@ -4161,6 +4295,8 @@ export class UI {
     let sc = null;
     let warnFix = null;
     const upd = () => {
+      const submit = body.closest('.dialog')._primary;
+      submit.disabled = false;
       const f = fmtSel.value;
       const only = exportScope(app, scope.value === 'sel');
       const mono = !doc.settings.atomColors;
@@ -4182,10 +4318,10 @@ export class UI {
       const g = exportGeometry(sc?.bbox, { dpi: +dpi.value });
       warn.hidden = true;
       warn.className = 'warnline';
-      if (!g) { size.textContent = '没有可导出的内容'; info.textContent = ''; return; }
-      const cm = `${fmt(g.wCm, 2)} × ${fmt(g.hCm, 2)} cm`;
+      if (!g && f !== 'sdf') { size.textContent = '没有可导出的内容'; info.textContent = ''; return; }
+      const cm = g ? `${fmt(g.wCm, 2)} × ${fmt(g.hCm, 2)} cm` : '';
       const cols = doc.style.columns;
-      const fit = cols ? (g.wCm <= cols[0] ? `，单栏 ${cols[0]} cm 内` : g.wCm <= cols[1] ? `，双栏 ${cols[1]} cm 内` : `，超出双栏 ${cols[1]} cm`) : '';
+      const fit = g && cols ? (g.wCm <= cols[0] ? `，单栏 ${cols[0]} cm 内` : g.wCm <= cols[1] ? `，双栏 ${cols[1]} cm 内` : `，超出双栏 ${cols[1]} cm`) : '';
       const st = doc.style;
       if (f === 'png') {
         size.textContent = `${cm}${fit}　·　${g.pxW} × ${g.pxH} 像素　·　${Math.round(g.dpi)} dpi`;
@@ -4196,12 +4332,26 @@ export class UI {
       } else if (pic) size.textContent = `${cm}${fit}　·　矢量，任意缩放不失真`;
       else size.textContent = '';
       if (f === 'sdf' || f === 'smi' || f === 'mol') {
-        const n = sdfEntries(doc, only, f === 'sdf' ? sdfBy.value : 'record').length;
-        const recs = sdfEntries(doc, only, 'record').filter((e) => e.rec).length;
+        const entries = sdfEntries(doc, only, f === 'sdf' ? sdfBy.value : 'record');
+        const n = entries.length;
         const notes = [];
-        if (f === 'sdf') size.textContent = `${n} 条记录${recs ? `，其中 ${recs} 条带名称 / 数据字段` : ''}`;
+        if (f === 'sdf') {
+          const preview = sdfPreview(doc, only, entries, molVersion.value);
+          submit.disabled = !!preview.blocked;
+          size.textContent = preview.size;
+          info.textContent = preview.info;
+        }
         else if (f === 'smi') size.textContent = `${n} 行`;
-        else if (n > 1) notes.push(`MOL 只能放一个分子：这 ${n} 个结构会写成一条，要分开请选 SDF`);
+        else {
+          try {
+            makeMol(doc, only, {version:molVersion.value});
+            if (n > 1) notes.push(`MOL 将写成一条记录。要分开保存 ${n} 个结构，请选 SDF。`);
+          } catch (error) {
+            submit.disabled = true;
+            size.textContent = '当前设置无法导出 MOL';
+            notes.push(error.message);
+          }
+        }
         // structures joining atoms of several records: only the main record is written
         const mixed = doc.mixedRecords([...only.atoms]);
         const acts = [];
@@ -4209,8 +4359,8 @@ export class UI {
           const nm = (r) => `「${doc.records.get(r).name || '未命名记录'}」`;
           const others = [...new Set(mixed.flatMap((m) => m.others))];
           notes.push(mixed.length > 1
-            ? `${mixed.length} 个结构连着多条记录：各自只写主记录，${others.slice(0, 3).map(nm).join('、')}${others.length > 3 ? ' 等' : ''}的字段不会写出。`
-            : `1 个结构连着多条记录：只写${nm(mixed[0].main)}，${others.map(nm).join('、')}的字段不会写出。`);
+            ? `${mixed.length} 个结构关联多条记录：各自仅导出主记录，${others.slice(0, 3).map(nm).join('、')}${others.length > 3 ? ' 等' : ''}的字段将不导出。`
+            : `1 个结构关联多条记录：只写${nm(mixed[0].main)}，${others.map(nm).join('、')}的字段将不导出。`);
           warnFix = () => { this.closeModal(); app.resolveMixed(mixed[0].atoms); };
           acts.push(['先合并…', warnFix]);
         } else warnFix = null;
@@ -4220,7 +4370,7 @@ export class UI {
         // bond styles the format has no code for
         const lost = f === 'smi' ? '' : styleLossText(molStyleLosses(doc, only));
         if (lost) {
-          notes.push(`MOL / SDF 没有对应的键型：${lost}会写成普通单键（实楔、虚楔、波浪键保留）。.chemdoc 保留全部键型；CDXML 也写出，但本程序目前不能读回 CDXML。`);
+          notes.push(`MOL / SDF 没有对应的键型：${lost}会写成普通单键（实楔、虚楔、波浪键保留）。.chemdoc 保留全部键型；CDXML 也写出，但OpenDraw 暂不支持导入 CDXML。`);
           acts.push(['改为导出 CDXML', () => { fmtSel.value = 'cdxml'; upd(); fmtSel.focus(); }], ['另存为 .chemdoc…', () => { this.closeModal(); app.saveAs(); }]);
         }
         if (notes.length) {
@@ -4245,16 +4395,14 @@ export class UI {
         // unknown cis / trans in a conjugated macrocycle: plain here, crossed in ChemDraw
         let n = 0;
         for (const b of doc.bonds.values()) if (b.stereo === 'either' && b.order === 2 && (!only || only.bonds.has(b.id)) && eitherPlainReason(doc, b) === 'conj') n++;
-        if (n) cdxNote = `；${n} 根顺反未定的共轭大环双键在这里照常画，ChemDraw 打开时会画成交叉双键`;
+        if (n) cdxNote = `；${n} 根顺反未定的共轭大环双键在 ChemDraw 中将显示为交叉双键`;
       }
-      info.textContent = pic
-        ? (f === 'cdxml' ? `含当前期刊样式，可在 ChemDraw 打开后另存 .cdx（本程序目前只能导出 CDXML，不能读回）${cdxNote}` : `按「${matchPreset(st)?.name || st.name}」实际尺寸输出，插入 Word 无需缩放`)
-        : f === 'sdf' ? '写入结构、名称和数据字段（文字、箭头不写入）'
-          : f === 'smi' ? '每行一个记录，名称写在 SMILES 后面'
-            : '只写结构，第一行是名称';
+      if (f !== 'sdf') info.textContent = pic
+        ? (f === 'cdxml' ? `含当前期刊样式，可在 ChemDraw 打开后另存 .cdx（OpenDraw 仅支持导出 CDXML）${cdxNote}` : `按「${matchPreset(st)?.name || st.name}」实际尺寸输出，插入 Word 无需缩放`)
+        : f === 'smi' ? '每行一个记录，名称写在 SMILES 后面'
+          : '只写结构，第一行是名称';
     };
     for (const x of [fmtSel, scope, dpi, bg, sdfBy, molVersion]) x.addEventListener('change', upd);
-    upd();
     const body = h('div', { class: 'xdlg' }, prev, size, warn,
       h('div', { class: 'field' }, h('label', {}, '格式'), fmtSel), h('div', { class: 'field' }, h('label', {}, '范围'), scope), rowDpi, rowBg, rowSdf, rowMolVersion, info);
     this.openModal('导出', body, [
@@ -4269,6 +4417,7 @@ export class UI {
         return true;
       } },
     ]);
+    upd();
   }
 
   // opts.toSel: opened for the selection (its style is the base): applied to
@@ -4354,6 +4503,7 @@ export class UI {
       ['拖动', '画任意方向的键（15° 吸附；Alt 自由角度，Shift 自由长度）'],
       ['单击已有键', '单键 → 双键 → 三键；双键工具点双键切换偏置位置'],
       ['悬停原子 + 按键', 'C N O S P F H 换元素；L = Cl，B = Br，I = I；+ / − 电荷；. 自由基'],
+      ['未成对电子', RADICAL_TIP + '不同原子上各标一个点不能确定整个分子的自旋多重度。'],
       ['悬停原子 + Enter', '编辑标签（如 OMe、CO2Et、NHBoc、R1、CH2OH）'],
       ['悬停键 + 按键', '1 / 2 / 3 键级；W 实楔、H 虚楔、D 虚键、Y 波浪'],
       ['工具切换', 'V 选择 · E 擦除 · 1/2/3 键 · W/H 楔形 · Z 链 · B 苯环 · 4–8 环 · T 文字 · A 箭头'],
@@ -4376,8 +4526,13 @@ export class UI {
       ['空格 + 拖动，或中键拖动', '平移画布'],
       ['Ctrl+0 / Ctrl+1', '适合窗口 / 实际大小'],
       ['结构命名', ''],
-      ['结构 → 生成中文 / 英文名称', '选中结构后选择，系统名作为文字加在结构下方；也在右键菜单中。支持由 C、H、N、O、S、P、B、Si、卤素组成的链、碳环、杂环、部分氢化的环、多个分立的环、环集合、稠环（含模板以外按稠合命名法生成的稠环与迫位稠环、甾体母体）、螺环与多螺环、桥环、大环；常见官能团（羧酸及其衍生物、腈、醛、酮、醇、酚、胺、醚、卤代、硝基、亚胺、肟、脲、胍、含硫基团等），肼、腙、偶氮、羟胺、过氧化物、二硫化物，膦、膦氧化物、磷酸/膦酸及其酯、硼酸及其酯、硅烷与硅氧烷；氘、¹³C、¹⁵N、¹⁸O 等同位素标记；羧酸根、铵盐、杂芳环正离子、两性离子和组分明确的盐（作为一条记录的多个组分一起命名）。超出范围的结构不加名称并说明原因。结构改动后名称标为过期'],
+      ['Ctrl+K　命名工作台', '对照中英文名称，按名称或分子式筛选。可逐项或批量插入名称，也可导出 TSV 表格。未选中结构时检查整个画布。'],
+      ['结构 → 生成中文名称 / 生成英文名称', '将名称放在结构下方。修改结构后，请重新生成已过期的名称。'],
+      ['离子与盐', '单独选中带电组分可查看离子名称。命名盐时，请将配平的组分归为同一条记录。'],
+      ['生化专用名', '支持部分糖、氨基酸、肽、核苷和核苷酸。请标明必要的立体构型及电荷。'],
+      ['命名范围', '支持常见有机物、部分无机物、材料分子和单核配合物。超出范围时显示原因。用于发表前，请核对结构、位次和立体构型。'],
       ['数据', ''],
+      ['配位构型', '从供体向金属画配位键。在完整记录的 OPENDRAW_COORD_GEOMETRY 字段中声明构型。' + COORD_GEOMETRY_TIP],
       ['分子信息与分组', '归组让多个结构共用记录名和数据字段；拆分时各保留一份。清空名称和数据只清除这些记录信息，保留结构和画布上的系统命名文字'],
       ['记录名、数据字段', '记录名写在 MOL / SDF 的第一行，字段写成 SDF 的 > <字段名> 数据项；清空字段名即删除该字段（可撤销）'],
       ['字段值', 'Enter 换行，Ctrl+Enter 完成'],
@@ -4390,11 +4545,30 @@ export class UI {
     this.openModal('快捷键与操作', tbl, [{ label: '知道了', primary: true }], { wide: true });
   }
 
+  async showManual() {
+    const host = h('div', { class: 'od-guide' }, '正在打开手册…');
+    this.openModal('图文使用手册', host, [{ label: '关闭' }], { wide: true });
+    const owner = this.modal;
+    owner.dlg.classList.add('manual-dialog');
+    try {
+      const [{ mountManual }, response] = await Promise.all([
+        import('../guide/reader.js'), fetch('guide/manual.md'),
+      ]);
+      if (!response.ok) throw new Error();
+      const source = await response.text();
+      if (this.modal !== owner) return;
+      mountManual(host, source, name => 'guide/' + name,
+        text => backend.copyText(text, {systemOnly:true}));
+    } catch {
+      if (this.modal === owner) host.textContent = '无法加载手册。请打开程序目录中的 OpenDraw-Manual.html。';
+    }
+  }
+
   async showAbout() {
     const info = await backend.appInfo();
     const body = h('div', {},
       h('p', {}, 'OpenDraw — 化学结构式编辑器'),
-      h('p', { class: 'hint' }, `版本 ${info?.Version || '1.0.42'}${RDK.rdkitVersion() ? `　·　RDKit ${RDK.rdkitVersion()}` : ''}${info?.WebView ? `　·　WebView2 ${info.WebView}` : ''}`),
+      h('p', { class: 'hint' }, `版本 ${info?.Version || '1.0.43'}${RDK.rdkitVersion() ? `　·　RDKit ${RDK.rdkitVersion()}` : ''}${info?.WebView ? `　·　WebView2 ${info.WebView}` : ''}`),
       h('p', { class: 'hint' }, '期刊样式参数来自 ACS、RSC、Wiley、Nature、Thieme 公开的作者指南。化学计算（规范 SMILES、InChI、立体标记、结构整理）由 RDKit 提供。'));
     this.openModal('关于', body, [{ label: '第三方许可', run: () => { this.showLicenses(); return false; } }, { label: '关闭', primary: true }]);
   }
@@ -4423,9 +4597,11 @@ export class UI {
     wrap.style.setProperty('--canvas-cx', `${width / 2}px`);
     const panel = document.getElementById('inspectorFloat')?.getBoundingClientRect();
     const shown = !document.getElementById('app').classList.contains('no-inspector');
-    // Both sides remain symmetric about the full canvas centre. On narrow
-    // windows the actions wrap vertically, keeping every click target clear.
-    const guideWidth = shown && panel?.width ? Math.min(width - 24, 2 * (panel.left - r.left - width / 2 - 12)) : width - 24;
+    // The empty inspector normally ends above the actions. Don't squeeze or
+    // move the guide on account of a panel that can't overlap its contents.
+    const belowPanel = width >= 430 && panel?.bottom <= r.top + r.height / 2 - 58
+      && panel.left >= r.left + width / 2 + 60;
+    const guideWidth = shown && panel?.width && !belowPanel ? Math.min(width - 24, 2 * (panel.left - r.left - width / 2 - 12)) : width - 24;
     const freeWidth = panel && shown ? Math.max(1, Math.min(width, panel.left - r.left)) : width;
     const shiftGuide = guideWidth < 160 && freeWidth > guideWidth;
     wrap.style.setProperty('--empty-cx', `${shiftGuide ? freeWidth / 2 : width / 2}px`);
@@ -4491,7 +4667,9 @@ export class UI {
     t.addEventListener('mouseleave', () => hold('pointer', false));
     t.addEventListener('focusin', () => hold('focus', true));
     t.addEventListener('focusout', (e) => { if (!t.contains(e.relatedTarget)) hold('focus', false); });
-    if (action) btn(action.label, () => { t.remove(); action.run(); });
+    if (action) for (const item of Array.isArray(action) ? action : [action]) {
+      btn(item.label, () => { t.remove(); item.run(); });
+    }
     // detail: text, or rows [{ text, locate }] – 定位 shows what a row is about
     const detailEl = () => {
       if (!Array.isArray(detail)) return h('div', { class: 'toast-detail' }, detail);

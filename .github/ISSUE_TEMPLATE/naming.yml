@@ -17,7 +17,7 @@ body:
     attributes:
       label: OpenDraw 版本、规则号和命名模式
       description: 请注明系统命名（systematic）或生化专用名（biochemical），以及出现问题的语言。
-      placeholder: 1.0.42 / 19 / 系统命名 / 中文
+      placeholder: 1.0.43 / 20 / 系统命名 / 中文
     validations:
       required: true
   - type: textarea
@@ -26,7 +26,7 @@ body:
       label: 脱敏后的最小复现结构与步骤
       description: |
         请提供可公开的最小 SMILES、结构文件或画法，保留复现所需的电荷、键型和构型。
-        桌面版请说明框选范围和菜单命令。MCP 请提供 opendraw_name_structure 的输入格式、结构和 mode 参数。
+        桌面版请注明命名方式和选区。MCP 请给出工具名、格式、结构和 mode。批量命名只需提供能复现问题的行，删除敏感字段。
         提交前请删除未公开的研究内容、个人资料、本机路径和密钥。
     validations:
       required: true

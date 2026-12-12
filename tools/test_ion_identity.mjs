@@ -69,8 +69,10 @@ for (const [id, s] of [
   ['neutral-water-adduct', '[Na+].[Cl-].O'], ['neutral-organic-adduct', '[Na+].[Cl-].C'],
   ['neutral-unknown-inorganic', 'C[N+](C)(C)C.[Cl-].N'],
   ['uncharged-components', 'CN.O=N(=O)O'], ['unbalanced-charge', '[Na+].[Na+].[C-]#N'],
-  ['standalone-cyanide', '[C-]#N'], ['standalone-carbonate', '[O-]C(=O)[O-]'],
+  ['standalone-cyanide-isomer', '[C-]=N'], ['standalone-carbonate-isomer', '[O-]O[C-]=O'],
 ]) add(id, s, null, null);
+add('standalone-cyanide', '[C-]#N','cyanide ion','氰根离子');
+add('standalone-carbonate', '[O-]C(=O)[O-]','carbonate ion','碳酸根离子');
 for (const s of ['[O-]ON=O', '[C-]#[N+][S-]', '[O-]O[C-]=O', '[O-]O[C-]O']) {
   // The carbon peroxide examples have the same formula/net charge as
   // carbonate or hydrogen carbonate, but a different actual graph.

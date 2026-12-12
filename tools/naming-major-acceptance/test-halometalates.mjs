@@ -62,8 +62,11 @@ for (const version of ['V2000', 'V3000']) {
   }
 }
 
+const gallium='[K+].Cl[Ga-](Cl)(Cl)Cl';
+assert.equal(rt.name(gallium,'zh').name,'四氯合镓(III)酸钾');
+assert.equal(rt.name(gallium,'en').name,'potassium tetrachloridogallate(III)');
 for (const s of ['[K+].Cl[Zn-2](Cl)(Cl)Cl', '[K+].[35Cl][Al-](Cl)(Cl)Cl',
-  '[K+].Cl[Ga-](Cl)(Cl)Cl', '[Cu+].[Cl-].[Cl-]', '[Ag+].[Cl-].[Cl-]']) {
+  '[K+].[K+].Cl[Ga-](Cl)(Cl)Cl', '[Cu+].[Cl-].[Cl-]', '[Ag+].[Cl-].[Cl-]']) {
   for (const lang of ['en','zh']) assert.equal(rt.name(s, lang).ok, false, s);
 }
 const atom = rt.input('Cl[Ag-]Cl').input;

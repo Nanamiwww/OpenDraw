@@ -1,4 +1,4 @@
-// Structure → general systematic name, in English or Chinese (测试版).
+// Structure → general systematic name, in English or Chinese.
 //
 // What is named: one connected organic molecule of C, H, N, O, S and the
 // halogens (docs/naming-scope.md has the full scope and what is refused):
@@ -44,8 +44,10 @@ import { benzoFusionRank } from './naming-rings-major.js';
 import { ChemicalInformationError, atomInformation, foldHydrogenInformation, createAtomOwnership, elementLocant, renderLocant, numericLocantFromRingKey, locantSortKey } from './naming-contract.js';
 import { namePBSIMajor } from './naming-pbsi-major.js';
 import { nameMaterialParent, nameMainGroupReagent } from './naming-materials.js';
+import { nameCarbonothio, sulfonicAnhydride } from './naming-carbonothio.js';
 import { nameCovalentReagent } from './naming-organometallic.js';
-import { nucleosideName } from './naming-nucleosides.js';
+import { additionalSpecies, isolatedSpecies } from './naming-inorganic.js';
+import { nucleosideName, nucleotideSaltName } from './naming-nucleosides.js';
 import { halometalate } from './naming-halometalates.js';
 import { dativeComplex } from './naming-coordination.js';
 import { inorganicIsotopeInfo, nameOrganicIonMajor } from './naming-ions-major.js';
@@ -78,9 +80,9 @@ import { inorganicIsotopeInfo, nameOrganicIonMajor } from './naming-ions-major.j
 // 17 – OpenDraw 1.0.41 expanded naming revision.
 // 18 – equivalent Kekulé drawings and corrected abbreviation chemistry.
 // 19 – covalent reagents, materials, coordination and nucleosides.
-export const NAMING_VERSION = 19;
+export const NAMING_VERSION = 20;
 // the engine that made a name (recorded with it beside the rule revision)
-export const NAMING_ENGINE = 'OpenDraw 1.0.42';
+export const NAMING_ENGINE = 'OpenDraw 1.0.43';
 
 const MAX_ATOMS = 150; // heavy atoms
 export const NAMING_MAX_ATOMS = MAX_ATOMS;
@@ -128,11 +130,11 @@ const zhMult = (n) => (n > 1 ? zhNum(n) : '');
 const zhNumStart = (s) => /^[一二三四五六七八九十]/.test(s || '');
 
 const HALO = { F: ['fluoro', '氟', 'fluoride'], Cl: ['chloro', '氯', 'chloride'], Br: ['bromo', '溴', 'bromide'], I: ['iodo', '碘', 'iodide'] };
-const VALENCE = { C: 4, N: 3, O: 2, S: 2, F: 1, Cl: 1, Br: 1, I: 1, Si: 4, P: 3, B: 3 };
+const VALENCE = { C: 4, N: 3, O: 2, S: 2, Se: 2, Te: 2, F: 1, Cl: 1, Br: 1, I: 1, Si: 4, P: 3, B: 3 };
 // parent hydrides of the other elements, as chains (P-21.2, P-68.2): the
 // senior atom decides between rings and chains when no principal group does
 // (P-44.1.2: N > P > … > Si > … > B > O > S > C)
-const ELEM_RANK = { N: 9, P: 8, Si: 6, B: 5, O: 3, S: 2, C: 1 };
+const ELEM_RANK = { N: 10, P: 9, Si: 8, B: 7, O: 6, S: 5, Se: 4, Te: 3, C: 1 };
 const HETERO_CHAIN = {
   Si: { en: 'silane', zh: '硅烷', yl: ['silyl', '硅基'], yl1: '甲硅基', ylN: (n) => zhStemSi(n) + '硅基' },
   // siloxanes: Si–O–Si … alternating, the ends Si (P-21.2.3.1: disiloxane,
@@ -325,7 +327,7 @@ const sup = (s) => String(s).replace(/\d/g, (d) => SUP[d]);
 // mass number (P-82.3). CCS 2017 ch. 9 alike: (1-²H₁)乙醇, (2,2,2-²H₃)乙(²H)醇.
 const SUBD = '₀₁₂₃₄₅₆₇₈₉';
 const subN = (n) => String(n).replace(/\d/g, (d) => SUBD[+d]);
-const ATNO = { H: 1, B: 5, C: 6, N: 7, O: 8, F: 9, Si: 14, P: 15, S: 16, Cl: 17, Br: 35, I: 53 };
+const ATNO = { H: 1, B: 5, C: 6, N: 7, O: 8, F: 9, Si: 14, P: 15, S: 16, Cl: 17, Se: 34, Br: 35, Te: 52, I: 53 };
 // (an isotopic descriptor in a name: not a locant, not an enclosing mark of
 // the prefix, ignored in alphanumerical order – P-14.5)
 const ISO_RE = /\([^()]*[⁰¹²³⁴⁵⁶⁷⁸⁹][A-Z][^()]*\)/g;
@@ -503,7 +505,7 @@ function perceive(G, legacyIsotopeProof) {
   const seen = new Set([0]);
   const stack = [0];
   while (stack.length) { const i = stack.pop(); for (const x of at[i].nb) if (!seen.has(x.to)) { seen.add(x.to); stack.push(x.to); } }
-  if (seen.size !== n) refuse('选中的不是一个相连的分子（多组分）');
+  if (seen.size !== n) refuse('所选结构包含多个未连接的组分');
   // Ring topology is also needed to distinguish an ordinary P=C/B=C ring
   // bond from an unsupported acyclic ylide before valence perception.
   const RS = findRingSystems(at);
@@ -512,6 +514,13 @@ function perceive(G, legacyIsotopeProof) {
   for (const [atomIndex, a] of at.entries()) {
     if (!(a.el in VALENCE)) refuse(`含不支持的元素：${a.el}`);
     const s = val(a);
+    if (a.el === 'Se' || a.el === 'Te') {
+      // Only neutral divalent ring sites enter Hantzsch–Widman and fusion
+      // naming (P-22, CCS 2017 `3.3). Acyclic reagents are handled separately.
+      if (a.h || a.charge || s !== 2 || a.nb.length !== 2 || RS.ringNb[atomIndex]?.length !== 2)
+        refuse('该硒、碲中心的连接方式或价态尚未覆盖');
+      continue;
+    }
     // (phosphorus: P(III) – phosphanes, phosphinous to phosphorous acids and
     // their esters; P(V) with one P=O or P=S – λ⁵-phosphanones, phosphinic to
     // phosphoric acids; P⁺ with four single bonds – phosphanium. Boron: B(III),
@@ -582,7 +591,7 @@ function perceive(G, legacyIsotopeProof) {
     const approved=composite.componentPlan.map(c=>c.parent).join('|')==='2-benzofuran|xanthene';
     const xanthene=composite.componentPlan.find(c=>c.parent==='xanthene');
     if(!approved||charged.length<1||charged.length>2||charged.some(({a})=>a.el!=='O'||a.charge!==-1||a.h!==0||a.nb.length!==1||a.nb[0].o!==1||!xanthene?.atoms.includes(a.nb[0].to)||el(a.nb[0].to)!=='C'||!at[a.nb[0].to].nb.some(b=>b.o===2&&el(b.to)==='C')))
-      refuse('该复合螺环的带电形态本批限单、双酚氧负离子');
+      refuse('此类带电复合螺环仅支持一个或两个酚氧负离子');
   }
   const inRing = (i) => ringOf[i] >= 0;
   const ringN = (i) => inRing(i) && el(i) === 'N';
@@ -1731,7 +1740,7 @@ function unitInfo(ctx, scope, U, groups) {
     info.E = E;
     info.hs = hs;
     info.ways = hydroWays(rs, ctx, hs, [...E]);
-    if (!info.ways.length) refuse('无法用指示氢、加成氢或氢化前缀表示这个环系的氢化状态');
+    if (!info.ways.length) refuse('无法用指示氢、加成氢或氢化前缀表示该环系的氢化状态');
   }
   return info;
 }
@@ -1931,7 +1940,7 @@ function firstCitedKey(ctx, info, vec) {
 function bestNumbering(ctx, scope, info) {
   if (info.best) return info.best;
   let vs = numberings(ctx, scope, info).flatMap((nb) => numVecs(ctx, scope, info, nb));
-  if (!vs.length) refuse('无法为这个结构编号');
+  if (!vs.length) refuse('无法确定该结构的编号');
   tick(ctx, vs.length * info.len);
   // the parent's own numbering first: assembly junctions, heteroatoms (the
   // senior one at 1 in a Hantzsch–Widman ring; as a set, then O, S, N),
@@ -2021,7 +2030,7 @@ function chooseUnit(ctx, scope) {
   const groups = scopeGroups(ctx, scope);
   const infos = candidates(ctx, scope).map((U) => unitInfo(ctx, scope, U, groups))
     .filter(info => ![...info.inU].some(i => ctx.el(i) === 'N' && info.owned.has(i)));
-  if (!infos.length) refuse('找不到可以作母体的链或环');
+  if (!infos.length) refuse('未找到可作为母体的链或环');
   const pmode = scope.mode === 'parent' || scope.mode === 'esterAcid' || scope.mode === 'esterAlc';
   let rings = infos.filter((x) => x.U.type === 'ring');
   let chains = infos.filter((x) => x.U.type === 'chain');
@@ -2098,7 +2107,7 @@ function chooseUnit(ctx, scope) {
 }
 function pickChain(ctx, scope, chains) {
   {
-    if (!chains.length) refuse('找不到可以作母体的链或环');
+    if (!chains.length) refuse('未找到可作为母体的链或环');
     chains = keepMax(chains, (x) => x.len);
     chains = keepMax(chains, (x) => x.nMult);
     chains = keepMax(chains, (x) => x.nDouble);
@@ -2519,11 +2528,11 @@ function parentWords0(ctx, part, variant = null) {
   const kind = part.kind === 'acyl' && variant ? variant : part.kind;
   const v = part.v;
   // (methylene, 1,4-phenylene: P-29.6.2.3)
-  if (kind === 'diyl' && part.info.pg === 2 && part.benzene) return { en: `${J(v.suffix)}-phenylene`, zh: null, zhWhy: '多价取代基（中文写法）' };
+  if (kind === 'diyl' && part.info.pg === 2 && part.benzene) return { en: `${J(v.suffix)}-phenylene`, zh: `苯-${J(v.suffix)}-叉基` };
   if (kind === 'diyl' && part.info.pg === 2 && part.type === 'chain' && part.size === 1 && !v.ene.length) return { en: 'methylene', zh: '甲叉基' };
   // CCS 2017 1.2.3.2, pp. 10–11: two single attachments use 叉基.
-  // Keep this shared boundary limited to a complete, saturated C1–C10 chain.
-  if (kind === 'diyl' && part.info.pg === 2 && part.type === 'chain' && !part.elem && part.size <= 10 && !v.ene.length && !v.yne.length && !part.prefixes.length && !part.nprefixes.length) {
+  // partName checks each numbered prefix separately on the saturated C1–C10 chain.
+  if (kind === 'diyl' && part.info.pg === 2 && part.type === 'chain' && !part.elem && part.size <= 10 && !v.ene.length && !v.yne.length && !part.nprefixes.length) {
     return { en: enWord(part, 2, SUFFIX.diyl.en[0], v.suffix), zh: `${zhStem(part.size)}-${J(v.suffix)}-叉基` };
   }
   // (a chain's own end carbon: butanoic acid, propanoyl – never a locant)
@@ -3465,14 +3474,14 @@ function englishPrefix(nm, count, enclosed, compound = nm.compound || nm.aPrefix
 
 // Substituents on a mononuclear parent (P-16.5.1.3.1) are alphanumerical.
 // Later prefixes are enclosed: ethyldi(methyl)azaniumyl.
-function mononuclear(subs) {
+function mononuclear(subs,compactRepeats=false) {
   const groups = new Map();
   for (const x of subs) { if (!groups.has(x.en)) groups.set(x.en, { nm: x, n: 0 }); groups.get(x.en).n++; }
   const gl = [...groups.values()].sort((a, b) => alphaCmp(a.nm, b.nm));
   let en = '', zh = '', zhWhy = null;
   gl.forEach((g, i) => {
     const nm = g.nm, cz = nm.compound || nm.hasLoc;
-    en += englishPrefix(nm, g.n, cz || i > 0);
+    en += englishPrefix(nm, g.n, cz || (i > 0 && !(compactRepeats && g.n>1)));
     if (nm.zh == null) { zhWhy = zhWhy || nm.zhWhy || '中文写法'; return; }
     // (二(2,2,2-三氟乙氧基): a multiplied compound prefix keeps its own marks)
     const zb = g.n > 1 && (zhNumStart(nm.zh) || isoStart(nm.zh)) ? enclose(nm.zh) : nm.zh;
@@ -4079,7 +4088,7 @@ function directSubName(G, root, from, order = 1) {
 function nameXantheneCation(H, centre, lang) {
   const ctx=perceive(H);ctx.lang=lang;
   const ring=ctx.rings.find(r=>r.kind==='fused'&&r.base.en==='xanthene'&&r.atoms.includes(centre));
-  if(!ring||!ring.numberings.every(n=>n.key.get(centre)===9))refuse('该碳正离子母体本批只支持呫吨9位');
+  if(!ring||!ring.numberings.every(n=>n.key.get(centre)===9))refuse('此类碳正离子仅支持呫吨 9 位带正电荷的结构');
   const part=buildPart(ctx,{mode:'sub',root:centre,from:-1,k:1,atoms:new Set(H.at.keys())});
   if(part.rs!==ring||part.v.pos.get(centre)!==9)refuse('呫吨正离子的母体定位失败');
   const nm=partName(ctx,part);checkStereo(ctx,nm.st);
@@ -4659,6 +4668,11 @@ export function nameStructure(input, lang = 'en', inner = false) {
 // Prefer an existing systematic result; try the retained nucleotide name
 // only when no ordinary graph rule can express the complete structure.
 export function namePreparedStructure(prepared, lang) {
+  if (prepared.nucleotideSalt) {
+    const salt=nucleotideSaltName(prepared.input,prepared.smiles);
+    return salt ? {ok:true,name:salt[lang],notes:[],meta:{zhUnverified:[]},version:NAMING_VERSION,engine:NAMING_ENGINE}
+      : {ok:false,reason:'无法确认核苷酸盐。请核对糖构型、磷酸位置和反离子配比'};
+  }
   const result = nameStructure(prepared.input, lang);
   const g = prepared.input;
   if (result.ok || result.error || !prepared.smiles || g.components || g.declaration ||
@@ -4678,7 +4692,7 @@ function renderStructure(input, lang, inner, opts) {
     // (a record of several structures – a salt: its components together)
     if (Array.isArray(input?.components)) {
       if (input.squarePlanar != null || input.components.filter(c => c?.squarePlanar != null).length > 1)
-        refuse('方平面铂的顺反声明须唯一归属完整配合物');
+        refuse('配位几何声明须唯一对应一个完整配合物');
       const r = input.solvate == null ? nameRecord(input.components, lang, false, false, opts) : nameSolvate(input, lang, opts);
       completeName(r.name);
       if (inner) return { ok: true, name: r.name, zv: r.zv };
@@ -4838,18 +4852,38 @@ function nameSulfoximide(G, lang) {
 // One structure: { name, zv, anion (its Chinese name takes 根离子 when
 // alone), charge, P }. opts.force: { P, keep } – the principal group given
 // from outside (N-oxides: the amine, imine or ring N that carries the oxide)
-function nameGraph(G, lang, opts = {}) {
-  try { return nameOrdinaryGraph(G,lang,opts); }
-  catch (error) {
-    if (opts.force || opts.legacyProof || !(error instanceof Refusal || error?.name === 'Refusal')) throw error;
-    const api = {
+function materialAPI() {
+  return {
       sub:attachedFragmentName, prefix:locantedPrefixes, alpha:alphaCmp, mono:mononuclear, ester:esterZh,
       alkoxy:alkoxyName, enMult, zhMult, enclose, isotope:(graph,atoms,locOf)=>isoDescriptor({at:graph.at},atoms,locOf,true),
       validate:(graph,st)=>checkStereo({G:graph,isoN:graph.at.filter(a=>a.iso||Object.keys(a.hiso||{}).length).length},st),
       refuse, isRefusal:error=>error instanceof Refusal || error?.name==='Refusal'
-    };
-    const result = nameMainGroupReagent(G,lang,api,opts.saltComponent) || nameMaterialParent(G,lang,api) ||
-      nameCovalentReagent(G,lang,api);
+  };
+}
+
+function nameGraph(G, lang, opts = {}) {
+  // Keep the established locants of retained material parents. Only an
+  // unmatched ring is delegated to general fusion / Hantzsch–Widman rules.
+  const retained=!opts.force && !opts.legacyProof && G.at.some(a=>a.el==='Se' || a.el==='Te');
+  if (retained) {
+    const result=nameMaterialParent(G,lang,materialAPI());
+    if (result) return result;
+    if (G.at.some(a=>['B','Si','Sn','Ge','P'].includes(a.el)))
+      refuse('该硒、碲杂环与主族取代基的组合尚未覆盖');
+  }
+  try { return nameOrdinaryGraph(G,lang,opts); }
+  catch (error) {
+    if (opts.force || opts.legacyProof || !(error instanceof Refusal || error?.name === 'Refusal')) throw error;
+    const api = materialAPI();
+    const result = (!opts.saltComponent && isolatedSpecies(G,lang,inorganicIon)) ||
+      nameMainGroupReagent(G,lang,api,opts.saltComponent) || (!retained && nameMaterialParent(G,lang,api)) ||
+      nameCovalentReagent(G,lang,api) || nameCarbonothio(G,lang,api) ||
+      sulfonicAnhydride(G,lang,(ids,oxygen)=>{
+        const input=subInput(G,ids,new Map([[oxygen,1]]));
+        try {
+          return {en:nameOrdinaryGraph(readInput(input),'en').name,zh:nameOrdinaryGraph(readInput(input),'zh').name};
+        } catch (e) { if (api.isRefusal(e)) return null; throw e; }
+      });
     if (result) return result;
     throw error;
   }
@@ -5223,7 +5257,7 @@ function inorganicIon(G, legacyCheck = false) {
   const { key, charge } = formulaKey(G);
   const k2 = key.replace(/^H(\d*)N$/, 'NH$1').replace(/^HO$/, 'OH');
   const row = INORGANIC.find((r) => (r[0] === key || r[0] === k2) && r[1] === charge);
-  if (!row) return null;
+  if (!row) return !legacyCheck ? additionalSpecies(G,true) : null;
   const graphMatches = (INORGANIC_GRAPHS.get(row[0]) || []).some((t) => matchesIonGraph(G, t));
   const labelled = G.at.some((a) => a.iso || Object.keys(a.hiso || {}).length);
   if (!legacyCheck) {
@@ -5301,6 +5335,34 @@ export function solventInComponent(input) {
 // neutral base with HCl, HBr, HI or HF: … hydrochloride. Chinese: 乙酸钠,
 // 二乙酸钙, 丁二酸二钠, 丁二酸钾钠, 氯化甲铵, 溴化-N-甲基苯铵, … 盐酸盐(1/1).
 // The components are kept as given: charges, hydrogens, stoichiometry.
+// A neutral HX component alone is not evidence of a hydrohalide. Support
+// a conservative set of amine and imine sites, not a prediction of pKa or
+// of the protonation site. Count an amidine/guanidine via its imine N only.
+function hydrohalideSites(at) {
+  const hasPi = i => at[i].nb.some(e=>e.o===2);
+  const inFiveRing = (i,j,n) => at[i].nb.some(a=>a.to!==n &&
+    at[j].nb.some(b=>b.to!==n && at[a.to].nb.some(x=>x.to===b.to)));
+  let count = 0;
+  for (const [i,a] of at.entries()) {
+    if (a.el !== 'N' || a.charge || a.rad || !a.nb.length ||
+        a.h + a.nb.reduce((s,e)=>s+e.o,0)!==3 || a.nb.some(e=>at[e.to].el!=='C')) continue;
+    if (a.nb.some(e=>e.o===3)) continue; // nitriles
+    // Exclude N-acyl groups, and amino N conjugated with C=N.
+    if (a.nb.some(e=>e.o===1 && at[e.to].nb.some(b=>b.o>1 && at[b.to].el!=='C'))) continue;
+    const imine = a.nb.find(e=>e.o===2);
+    if (imine) {
+      if (at[imine.to].nb.some(e=>e.to!==i && e.o>1)) continue;
+    } else {
+      // Pyrrole-like N (including N-alkyl pyrroles) contributes its lone
+      // pair to the ring. Kekulé double bonds may extend into a fused ring.
+      const pi = a.nb.map(e=>e.to).filter(hasPi);
+      if (pi.some((j,k)=>pi.slice(k+1).some(l=>inFiveRing(j,l,i)))) continue;
+    }
+    count++;
+  }
+  return count;
+}
+
 function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, opts = {}) {
   if (comps.length < 2) refuse('多组分记录至少要有两个结构');
   if (comps.length > 12) refuse('组分过多：最多命名 12 个组分');
@@ -5341,7 +5403,7 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
     // not locale ordering of the rendered Chinese characters (CCS 6.5.4).
     const orderName = !legacyCheck && lang === 'zh' ? nameGraph(G, 'en', saltOpts).name : r.name;
     // (a zwitterion has no net charge but is not a counter-ion)
-    return { en: orderName, zh: r.zhAnionSalt || r.name, zhSalt: r.zhSalt || null, zhCationSalt: r.zhCationSalt || null, zhSaltUnsupported: !!r.zhSaltUnsupported, boundedCompositeIon: !!r.boundedCompositeIon, diimine: r.P === 'methanediimine', charge: q, organic: true, anion: r.anion, key: 'o:' + orderName };
+    return { en: orderName, zh: r.zhAnionSalt || r.name, zhSalt: r.zhSalt || null, zhCationSalt: r.zhCationSalt || null, zhSaltUnsupported: !!r.zhSaltUnsupported, boundedCompositeIon: !!r.boundedCompositeIon, diimine: r.P === 'methanediimine', hxSites: q === 0 ? hydrohalideSites(G.at) : 0, charge: q, organic: true, anion: r.anion, key: 'o:' + orderName };
   });
   const total = items.reduce((t, x) => t + x.charge, 0);
   if (total !== 0) refuse('各组分的电荷之和不为零，无法作为一个盐命名');
@@ -5361,6 +5423,10 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
     if (hx.length > 1 || neutral.length !== 1 || species.some((x) => x.charge)) refuse('含多种中性组分或酸与离子共存的记录，当前命名规则暂不支持');
     const b = neutral[0], h = hx[0];
     if (b.n !== 1) refuse('碱与氢卤酸之比不是 1 : n，当前命名规则暂不支持');
+    if (!legacyCheck && !opts.legacyHydrohalide) {
+      if (!b.hxSites) refuse('未识别到可成盐的碱性氮。请核对结构，或明确标出离子和电荷');
+      if (h.n > b.hxSites) refuse('卤化氢的数量超过可识别的碱性位点数。请核对成盐比例');
+    }
     const word = { F: ['hydrofluoride', '氢氟酸盐'], Cl: ['hydrochloride', '盐酸盐'], Br: ['hydrobromide', '氢溴酸盐'], I: ['hydroiodide', '氢碘酸盐'] }[h.hx];
     if (lang === 'zh') return { name: `${b.zh}${word[1]}(${b.n}/${h.n})`, zv };
     return { name: `${b.en} ${h.n > 1 ? enMult(h.n) : ''}${word[0]}`, zv };
@@ -5371,6 +5437,7 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
   const componentOrder = legacyCheck || legacySortOnly ? (a, b) => a.en.localeCompare(b.en) : alphaCmp;
   const cations = species.filter((x) => x.charge > 0).sort(componentOrder);
   const anions = species.filter((x) => x.charge < 0).sort(componentOrder);
+  const gcd = (x,y)=>y===0 ? x : gcd(y,x%y);
   if (species.some(x => x.radicalIon)) {
     const [cation] = cations, [anion] = anions;
     const counter = cation?.radicalIon ? anion : cation;
@@ -5387,9 +5454,19 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
     const name = lang === 'en' ? cation.en + '—' + anion.en + ' ' + ratio : ionZh(cation) + '·' + ionZh(anion) + ratio;
     return {name,zv,legacyUnsafe};
   }
+  if (cations.some(x=>x.stock)) {
+    const [c] = cations, [a] = anions;
+    if (cations.length!==1 || anions.length!==1 || a.radicalIon || a.zhSalt || a.boundedCompositeIon ||
+        a.halometalate || a.cyanidometalate || a.isotope || a.dativeComplex) {
+      refuse('该金属盐须含一种金属阳离子和一种可识别的阴离子');
+    }
+    if (gcd(c.n,a.n)!==1) refuse('金属盐请按最简整数比绘制');
+    const name = lang==='en' ? c.en+' '+a.en : a.zh+(a.style==='ide'?'化':'')+c.zh;
+    return {name,zv,legacyUnsafe};
+  }
   if (cations.some(x => x.dativeComplex)) {
     if (cations.length !== 1 || anions.length !== 1 || !anions[0].inorganic ||
-        cations[0].n > 1 && anions[0].n > 1) refuse('该配阳离子盐暂支持单一无机反离子，且化学计量中至少一方为一份');
+        gcd(cations[0].n,anions[0].n)!==1) refuse('请使用一种无机反离子，并按最简整数比绘制配阳离子盐');
     if (lang === 'zh') {
       const a = anions[0];
       return { name: a.zh + (a.style === 'ide' ? '化' : '') + cations[0].zh, zv, legacyUnsafe };
@@ -5401,8 +5478,8 @@ function nameRecord(comps, lang, legacyCheck = false, legacySortOnly = false, op
     refuse('碳二亚胺盐暂支持单一种类的无机反离子及最简配平比');
   if (anions.some(x => x.halometalate || x.cyanidometalate)) {
     const [anion] = anions, [cation] = cations;
-    if (anions.length !== 1 || cations.length !== 1 || (anion.n > 1 && cation.n > 1))
-      refuse('该配合物盐暂支持一种配阴离子和一种反离子的简单配平比例');
+    if (anions.length !== 1 || cations.length !== 1 || gcd(anion.n,cation.n)!==1)
+      refuse('请使用一种配阴离子和一种反离子，并按最简整数比绘制');
     // In conventional Chinese additive salt names the named charged units
     // determine this ratio, e.g. K2[ZnCl4] 四氯合锌(II)酸钾.
     if (lang === 'zh' && cation.inorganic && !cation.isotope)
@@ -5473,6 +5550,14 @@ export function legacySaltNameIssue(input, lang, text) {
   try {
     const old = nameRecord(input.components, lang, true);
     return !!old.legacyUnsafe && old.name === text;
+  } catch { return false; }
+}
+
+export function legacyHydrohalideIssue(input, lang, text) {
+  if (!Array.isArray(input?.components) || input.components.length<2 || !['zh','en'].includes(lang)) return false;
+  try {
+    const old = nameRecord(input.components,lang,false,false,{legacyHydrohalide:true});
+    return old.name===text && !nameStructure(input,lang).ok;
   } catch { return false; }
 }
 

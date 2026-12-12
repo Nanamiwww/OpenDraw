@@ -6,6 +6,65 @@ import { atomsBox, arrowBox, textBox } from './arrange.js';
 import { layoutText } from './render.js';
 import { unionBox } from './util.js';
 
+// A batch only changes texts. Capture the chemical scene once and maintain
+// text rectangles separately, including regenerated names that changed size.
+const batches = new WeakMap();
+export function placementBatch(doc, placed, getScene) {
+  const old = batches.get(placed);
+  if (old?.doc === doc && old.version === doc.version) return old;
+  const scene=getScene(), fragments=[], byAtom=new Map(), fixed=[...placed], labels=new Map();
+  for (const ids of doc.fragments()) {
+    const box=atomsBox(doc,scene,ids);
+    if (!box) continue;
+    fragments.push({key:ids[0],box});
+    for (const id of ids) byAtom.set(id,box);
+  }
+  for (const id of doc.arrows.keys()) {
+    const b=arrowBox(doc,scene,id);
+    if (b) fixed.push(b);
+  }
+  for (const [id,g] of scene.textGeom) if (doc.texts.has(id) && g.box) labels.set(id,g.box);
+  const batch = {
+    doc,version:doc.version,
+    structure(ids) {
+      let box=null;
+      for (const b of new Set(ids.map(id=>byAtom.get(id)))) if (b) box=unionBox(box,b);
+      return box;
+    },
+    place(own,initial,gap) {
+      // Sort only the objects that intersect this vertical strip. A single
+      // sweep then finds the first free interval, without arbitrary retries.
+      const obstacles=[];
+      const add=b=>{
+        if (b.x1<initial.x2+gap && b.x2>initial.x1-gap && b.y2>initial.y1-gap) obstacles.push(b);
+      };
+      for (const {key,box} of fragments) if (!own.has(key)) add(box);
+      for (const box of fixed) add(box);
+      for (const box of labels.values()) add(box);
+      let dy=0;
+      for (const other of obstacles.sort((a,b)=>a.y1-b.y1)) {
+        if (other.y1>=initial.y2+dy+gap) break;
+        dy=Math.max(dy,other.y2+gap-initial.y1+1e-6);
+      }
+      return dy;
+    },
+    update(t,extras=[]) {
+      for (const x of extras) labels.delete(x.id);
+      const box=layoutText(doc,t).box;
+      labels.set(t.id,box);
+      this.version=doc.version;
+      return box;
+    },
+  };
+  batches.set(placed,batch);
+  return batch;
+}
+
+export function updatePlacedName(doc,placed,t,extras) {
+  const batch=batches.get(placed);
+  if (batch?.doc===doc && batch.version===doc.version) batch.update(t,extras);
+}
+
 export function reflowTransformedNames(doc, scene, movedAtoms) {
   if (!movedAtoms.size) return false;
   const fragments = doc.fragments(), fragmentOf = new Map();
@@ -50,7 +109,7 @@ export function reflowTransformedNames(doc, scene, movedAtoms) {
     const bl = doc.styleOf(doc.atoms.get(g.ids[0])).bondLength, gap = bl * .2;
     const cx = (g.box.x1 + g.box.x2) / 2;
     // Keep the whole bilingual block together when avoiding other objects.
-    const rank = t => t.gen.lang === 'en' ? 0 : t.gen.lang === 'zh' ? 1 : 2;
+    const rank = t => (t.gen.mode==='biochemical' ? 3 : 0) + (t.gen.lang === 'en' ? 0 : t.gen.lang === 'zh' ? 1 : 2);
     g.texts.sort((a, b) => rank(a) - rank(b) || a.id - b.id);
     const placements = [];
     let block = g.box, y = g.box.y2 + bl * .55;

@@ -38,10 +38,11 @@ if (!$DesktopOnly) {
   }
 }
 foreach ($name in @('LICENSE','THIRD_PARTY_LICENSES.txt','third_party/inchi/InChI-1.06-source.zip','QUICKSTART.md',
-        'docs/naming-142.md','docs/materials-r19.md','docs/coordination-rule19.md','docs/nucleosides-r19.md','docs/naming-guide.md','docs/figure-text.md')) {
+        'docs/naming-143.md','docs/naming-142.md','docs/materials-r19.md','docs/coordination-rule19.md','docs/nucleosides-r19.md','docs/naming-guide.md','docs/figure-text.md')) {
     $entries[$name] = Join-Path $root $name
 }
-foreach ($name in @('structure-and-naming.chemdoc','rule-17.chemdoc','rule-19.chemdoc','figure-text.chemdoc')) {
+foreach ($name in @('structure-and-naming.chemdoc','rule-17.chemdoc','rule-19.chemdoc','rule-20.chemdoc','rule-20-biochemical.chemdoc',
+         'figure-text.chemdoc','aspirin.chemdoc')) {
     $entries[$name] = Join-Path $root "examples/$name"
 }
 $folder = "OpenDraw-$expectedVersion"
@@ -49,7 +50,12 @@ if (!$DesktopOnly) { $folder += '-mcp' }
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $temporary = Join-Path (Split-Path -Parent $destination) ([Guid]::NewGuid().ToString('N') + '.zip')
+$manual = "$temporary.html"
 try {
+    $node = if ($DesktopOnly) { 'node' } else { Join-Path $runtime 'node.exe' }
+    & $node (Join-Path $PSScriptRoot 'build-manual.mjs') $manual
+    if ($LASTEXITCODE -ne 0) { throw 'Could not build the offline manual.' }
+    $entries['OpenDraw-Manual.html'] = $manual
     $archive = [IO.Compression.ZipFile]::Open($temporary, [IO.Compression.ZipArchiveMode]::Create)
     try {
         $names = [string[]]$entries.Keys
@@ -66,5 +72,6 @@ try {
     } finally { $archive.Dispose() }
     [IO.File]::Move($temporary, $destination)
 } finally {
+    if ([IO.File]::Exists($manual)) { [IO.File]::Delete($manual) }
     if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) }
 }

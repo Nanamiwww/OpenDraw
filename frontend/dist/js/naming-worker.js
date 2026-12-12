@@ -13,14 +13,26 @@ globalThis.onmessage = async (e) => {
   const {id,input,lang,snapshot,group,prepare,biochemical} = e.data || {};
   let res;
   try {
-    const {nameStructure, namePreparedStructure} = await engine();
+    const {nameStructure, namePreparedStructure, NAMING_VERSION, NAMING_ENGINE} = await engine();
     if (prepare) {
       const {namer,model,identity} = await preparation(),doc=model.Doc.fromJSON(snapshot);
       const prepared=namer.namingInputGroup(doc,group,{biochemical});
       if (!prepared.input) res={ok:false,reason:prepared.reason,retry:!!prepared.retry};
-      else if (biochemical) {
+      else if (lang==='both') {
+        const {bilingualName,formulaAndMass}=await import('./naming-pair.js');
+        const pair=bilingualName(prepared,biochemical);
+        const ok=!!(pair.names.zh || pair.names.en);
+        // A validated structure can have a complete formula even when
+        // the selected naming convention does not cover it.
+        res={ok,...pair,...formulaAndMass(doc)};
+        if (ok) res.source=identity.nameSrc(doc,group.frags.flat());
+      } else if (biochemical) {
         const { biochemicalName } = await import('./naming-biochemical.js');
         res=biochemicalName(prepared);
+        if (res.ok && (lang==='zh' || lang==='en')) {
+          res={...res,name:res[lang],version:NAMING_VERSION,engine:NAMING_ENGINE,
+            source:identity.nameSrc(doc,group.frags.flat())};
+        }
       } else {
         res=namePreparedStructure(prepared,lang);
         if (res.ok) res.source=identity.nameSrc(doc,group.frags.flat());

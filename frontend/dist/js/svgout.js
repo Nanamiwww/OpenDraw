@@ -52,17 +52,19 @@ export function itemToSvg(it, colorMap = null) {
   }
 }
 
-export function itemsToSvg(items, colorMap = null) {
-  let s = '';
+// One entry per top-level SVG element. Keep rich text and its tspans together.
+function svgElements(items, colorMap) {
+  const nodes = [];
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     if (it.t !== 'text' || it.textLine == null) {
-      s += itemToSvg(it, colorMap);
+      const xml=itemToSvg(it, colorMap);
+      if (xml) nodes.push(xml);
       continue;
     }
     // Absolute tspan coordinates use the measured origins and script baselines.
     const rotation = textRotation(it);
-    s += '<text xml:space="preserve"' + rotation + '>';
+    let s = '<text xml:space="preserve"' + rotation + '>';
     do {
       const r = items[i];
       s += '<tspan ' + textAttributes(r, colorMap) + '>' + escapeXml(r.s) + '</tspan>';
@@ -70,9 +72,40 @@ export function itemsToSvg(items, colorMap = null) {
       if (next?.t !== 'text' || next.textLine !== it.textLine || textRotation(next) !== rotation) break;
       i++;
     } while (true);
-    s += '</text>';
+    nodes.push(s + '</text>');
   }
-  return s;
+  return nodes;
+}
+
+export function itemsToSvg(items, colorMap = null) {
+  return svgElements(items,colorMap).join('');
+}
+
+// Only the editor owns this layer. Dragging usually moves a few bonds and
+// labels far apart in drawing order. Parse all changes together, then swap
+// their exact nodes. Size changes and broad edits use the full renderer.
+const drawnLayers=new WeakMap();
+export function drawSvgLayer(layer, items) {
+  const nodes=svgElements(items,null), previous=drawnLayers.get(layer);
+  if (previous && previous.length===nodes.length && layer.childElementCount===nodes.length) {
+    const changes=[], limit=Math.min(160,Math.ceil(nodes.length/5));
+    for (let i=0; i<nodes.length && changes.length<=limit; i++) {
+      if (nodes[i]!==previous[i]) changes.push(i);
+    }
+    if (!changes.length) return;
+    if (changes.length<=limit) {
+      const group=layer.ownerDocument.createElementNS('http://www.w3.org/2000/svg','g');
+      group.innerHTML=changes.map(i=>nodes[i]).join('');
+      if (group.childElementCount===changes.length) {
+        const replace=changes.map(i=>layer.children[i]);
+        for (const el of replace) el.replaceWith(group.firstElementChild);
+        drawnLayers.set(layer,nodes);
+        return;
+      }
+    }
+  }
+  layer.innerHTML=nodes.join('');
+  drawnLayers.set(layer,nodes);
 }
 
 // Stand-alone SVG document sized in points.

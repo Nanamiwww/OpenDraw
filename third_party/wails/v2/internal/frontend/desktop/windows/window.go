@@ -38,6 +38,9 @@ type Window struct {
 	OnResume  func()
 
 	chromium *edge.Chromium
+	// Set on the UI thread before posting WM_QUIT. Queued window messages
+	// must not touch a disconnected WebView2 controller.
+	browserExited bool
 
 	// isMinimizing indicates whether the window is currently being minimized
 	// 标识窗口是否处于最小化状态,用于解决最小化/恢复时的闪屏问题
@@ -224,7 +227,9 @@ func (w *Window) WndProc(msg uint32, wparam, lparam uintptr) uintptr {
 	case w32.WM_NCLBUTTONDOWN:
 		w32.SetFocus(w.Handle())
 	case w32.WM_MOVE, w32.WM_MOVING:
-		w.chromium.NotifyParentWindowPositionChanged()
+		if !w.browserExited {
+			w.chromium.NotifyParentWindowPositionChanged()
+		}
 	case w32.WM_ACTIVATE:
 		//if !w.frontendOptions.Frameless {
 		w.themeChanged = true
@@ -360,7 +365,7 @@ func invokeSync[T any](cba *Window, fn func() (T, error)) (res T, err error) {
 func (w *Window) SetPadding(padding edge.Rect) {
 	// Skip SetPadding if window is being minimized to prevent flickering
 	// 如果窗口正在最小化,跳过设置padding以防止闪烁
-	if w.isMinimizing {
+	if w.isMinimizing || w.browserExited {
 		return
 	}
 	w.chromium.SetPadding(padding)

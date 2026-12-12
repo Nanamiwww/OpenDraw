@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"errors"
 	"os"
 	"path/filepath"
 
@@ -14,6 +15,8 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+var errBrowserExited = errors.New("WebView2 主进程已退出")
+
 func main() {
 	if code, ok := runOleCommand(os.Args[1:]); ok {
 		os.Exit(code)
@@ -25,6 +28,10 @@ func main() {
 		}
 	}
 	if err := runWails(app, false); err != nil {
+		if errors.Is(err, errBrowserExited) {
+			notifyBrowserExit(false)
+			os.Exit(1)
+		}
 		println("Error:", err.Error())
 	}
 }
@@ -38,7 +45,11 @@ func runWails(app *App, embedded bool) error {
 		// and custom styles of earlier versions stay where they are
 		dataDir = filepath.Join(base, "StructureStudio", "WebView2")
 	}
-	return wails.Run(&options.App{
+	// The failure notification runs on the UI thread after the message loop.
+	// Display recovery options only after Wails has closed the window and
+	// stopped any active diagnostics.
+	browserExited := false
+	err := wails.Run(&options.App{
 		Title:            "OpenDraw",
 		StartHidden:      embedded,
 		Width:            1360,
@@ -53,11 +64,12 @@ func runWails(app *App, embedded bool) error {
 		Bind:             []interface{}{app},
 		DragAndDrop:      &options.DragAndDrop{EnableFileDrop: true, DisableWebViewDrop: true},
 		Windows: &windows.Options{
-			DLLSearchPaths:       windows.DLLSearchDefaultDirs,
-			IsZoomControlEnabled: false,
-			DisablePinchZoom:     true,
-			WebviewUserDataPath:  dataDir,
-			Theme:                windows.Light,
+			OnWebView2BrowserExit: func() { browserExited = true },
+			DLLSearchPaths:        windows.DLLSearchDefaultDirs,
+			IsZoomControlEnabled:  false,
+			DisablePinchZoom:      true,
+			WebviewUserDataPath:   dataDir,
+			Theme:                 windows.Light,
 			CustomTheme: &windows.ThemeSettings{
 				LightModeTitleBar:          windows.RGB(245, 247, 249),
 				LightModeTitleBarInactive:  windows.RGB(245, 247, 249),
@@ -81,4 +93,8 @@ func runWails(app *App, embedded bool) error {
 			},
 		},
 	})
+	if browserExited {
+		return errBrowserExited
+	}
+	return err
 }

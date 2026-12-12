@@ -379,7 +379,7 @@ func cleanupLocked() string {
 		if ok, why := closeTestMode(); ok {
 			notes = append(notes, "已关闭测试模式")
 		} else {
-			notes = append(notes, "测试模式没能关闭："+why+"（下次启动时再试）")
+			notes = append(notes, "无法退出测试模式："+why+"（下次启动时重试）")
 			rest.TestMode = true
 		}
 	}
@@ -1022,7 +1022,7 @@ func (r *diagRun) runProbe32(ctx context.Context, ps32 string) {
 		return
 	}
 	if _, err := os.Stat(ps32); err != nil {
-		add(diagSkipped, "找不到 32 位 PowerShell，无法实测")
+		add(diagSkipped, "未找到 32 位 PowerShell，无法实测")
 		return
 	}
 	report := filepath.Join(r.privateDir(), "probe32.json")

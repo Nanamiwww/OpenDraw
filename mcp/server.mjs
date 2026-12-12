@@ -7,7 +7,7 @@ const modernVersion = '2026-07-28';
 const legacyVersions = ['2025-11-25', '2025-06-18'];
 const versions = [modernVersion, ...legacyVersions];
 const prefix = 'io.modelcontextprotocol/';
-const serverInfo = { name:'opendraw', version:'1.0.42' };
+const serverInfo = { name:'opendraw', version:'1.0.43' };
 const capabilities = { tools:{} };
 // Discovery and schemas are static product metadata. Chemistry results are
 // caller-specific and never inherit these public caching hints.
@@ -103,7 +103,7 @@ function runQueued() {
 function call(id, modern, params) {
   if (!toolDefinitions.some(t => t.name === params.name)) return error(id, -32602, 'Unknown tool');
   if (params.arguments !== undefined && !object(params.arguments)) return error(id, -32602, 'Invalid tool arguments');
-  if (pending.size >= maxPending) return result(id, modern, toolError('化学工具当前已满，请稍后重试。'));
+  if (pending.size >= maxPending) return result(id, modern, toolError('计算队列已满，请稍后重试。'));
   const job = { id, modern, name:params.name, args:params.arguments ?? {} };
   job.timer = setTimeout(() => finish(job, toolError('化学计算超时。')), timeoutMs);
   pending.set(id, job);

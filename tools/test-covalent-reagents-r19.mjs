@@ -49,8 +49,15 @@ for (const [smiles,en,zh] of cases) {
     assert.equal(rt.nameStructure(g,'zh').name,zh,smiles);
   }
 }
-const excluded = ['[Li+].[CH2-]C','C[Mg]CC','C[Zn]CC','C[Sn](C)(C)CC','C[Se]CC',
-  'C[Se][Se]CC','C[Se][Se][Se]C','C[Mg]O','[6Li]C','C[Mg][81Br]','[13CH3][Li]'];
+for (const [s,en,zh] of [
+  ['C[Mg]CC','ethyl(methyl)magnesium','乙基(甲基)镁'],
+  ['C[Zn]CC','ethyl(methyl)zinc','乙基(甲基)锌'],
+  ['C[Sn](C)(C)CC','ethyltrimethylstannane','乙基(三甲基)锡'],
+  ['C[Se]CC','ethyl methyl selenide','乙基甲基硒醚'],
+  ['C[Se][Se]CC','ethyl methyl diselenide','乙基甲基二硒醚'],
+]) for (const [lang,expect] of Object.entries({en,zh})) assert.equal(rt.name(s,lang).name,expect,s);
+const excluded = ['[Li+].[CH2-]C','C[Mg]OCC','C[Zn]OCC','C[Sn](C)(C)OCC','C[Se]OCC',
+  'C[Se][Se]OCC','C[Se][Se][Se]C','C[Mg]O','[6Li]C','C[Mg][81Br]','[13CH3][Li]'];
 for (const smiles of excluded) {
   const {input} = rt.input(smiles);
   assert(input,smiles);

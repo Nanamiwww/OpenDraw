@@ -524,7 +524,7 @@ export function namePBSIMajor(G, lang, api) {
       }
       if(halide.length===f&&!amide.length){
         const pre=substituted(carbon),h=HALIDE[halide[0]];
-        if(thio>1||thio&&d.length!==1)refuse('该磷酰卤的官能类别命名暂未实现');
+        if(thio>1||thio&&d.length!==1)refuse('暂不支持该磷酰卤的官能团类别名称');
         const gs=halideGroups(halide),eword={F:'fluoride',Cl:'chloride',Br:'bromide',I:'iodide'},zword={F:'氟',Cl:'氯',Br:'溴',I:'碘'};
         const aw=thio?W[0].replace(/ic acid$/,'othioic acid'):W[0];
         const ep=isotopeWord(ix,f===3&&gs.length===1?(thio?'thiophosphoryl':d.length?'phosphoryl':'phosphorous'):(pre.en+aw.replace(/ acid$/,'')));
@@ -538,7 +538,7 @@ export function namePBSIMajor(G, lang, api) {
         const zh=pre.zh===null?null:pre.zh+api.zhMult(amide.length)+'氨基替'+(thio?api.zhMult(thio)+'硫代':'')+W[2].replace(/酸$/,'酰')+gs.map(g=>api.zhMult(g.n)+zword[g.el]).join('');
         return finish(stx+isotopeWord(ix,pre.en+acid)+' '+gs.map(g=>api.enMult(g.n)+eword[g.el]).join(' '),zh===null?null:stx+isotopeWord(ix,zh),{P:'P-amide-halide'});
       }
-      refuse('该磷酰胺的官能类别命名暂未实现');
+      refuse('暂不支持该磷酰胺的官能团类别名称');
     }
     if(thio&&om.length)refuse('硫代磷含氧酸负离子的原子位次暂不支持');
     if(thio&&esters.length&&oh.length&&thio!==f+d.length)refuse('硫代磷偏酯的酸氢原子位次暂不支持');

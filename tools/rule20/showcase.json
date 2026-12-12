@@ -1,0 +1,54 @@
+[
+  {
+    "id": "20-platinum",
+    "smiles": "[Pt+2]%10%11(<-[Cl-])<-[Cl-].[n]1->%10ccc(C(C)(C)C)cc1-c1cc(C(C)(C)C)cc[n]1->%11",
+    "en": "dichlorido(4,4′-di-tert-butyl-2,2′-bipyridine-κ²N,N′)platinum(II)",
+    "zh": "二氯·(4,4′-二叔丁基-2,2′-联吡啶-κ²N,N′)合铂(II)"
+  },
+  {
+    "id": "20-silole",
+    "smiles": "C[Si]1(C)c2cc[se]c2-c2[se]ccc21",
+    "en": "4,4-dimethyl-4H-diselenopheno[3,2-b:2′,3′-d]silole",
+    "zh": "4,4-二甲基-4H-二硒吩并[3,2-b:2′,3′-d]硅杂环戊二烯"
+  },
+  {
+    "id": "20-phosphonate",
+    "smiles": "COP(=O)(OC)c1ccc(P(=O)(OC)OC)cc1",
+    "en": "tetramethyl P,P′-(1,4-phenylene)bis(phosphonate)",
+    "zh": "P,P′-(苯-1,4-叉基)二膦酸四甲酯"
+  },
+  {
+    "id": "20-dithio",
+    "smiles": "CCN(CC)C(=S)SCC",
+    "en": "ethyl N,N-diethylcarbamodithioate",
+    "zh": "N,N-二乙基二硫代氨基甲酸乙酯"
+  },
+  {
+    "id": "20-iodocytidine",
+    "smiles": "IC1=CN(C(=O)N=C1N)[C@H]3[C@@H]([C@@H]([C@H](O3)COC)O)F",
+    "en": "2′-deoxy-2′-fluoro-5-iodo-5′-O-methylcytidine",
+    "zh": "2′-脱氧-2′-氟-5-碘-5′-O-甲基胞苷",
+    "biochemical": true
+  },
+  {
+    "id": "20-cAMP",
+    "smiles": "C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP4(=O)O)O4)O)N",
+    "en": "adenosine 3′,5′-cyclic phosphate",
+    "zh": "腺苷-3′,5′-环磷酸",
+    "biochemical": true
+  },
+  {
+    "id": "20-cyclic-peptide",
+    "smiles": "O=C1N[C@@H](CC(C)C)C(=O)NCC(=O)N[C@@H](C)1",
+    "en": "cyclo(glycyl-L-alanyl-L-leucyl)",
+    "zh": "环(甘氨酰-L-丙氨酰-L-亮氨酰)",
+    "biochemical": true
+  },
+  {
+    "id": "20-Cbz-alanine",
+    "smiles": "CC(C)OC(=O)[C@H](C)NC(=O)OCc1ccccc1",
+    "en": "propan-2-yl N-(benzyloxycarbonyl)-L-alaninate",
+    "zh": "N-(苄氧羰基)-L-丙氨酸异丙酯",
+    "biochemical": true
+  }
+]

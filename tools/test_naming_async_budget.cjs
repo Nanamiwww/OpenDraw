@@ -50,8 +50,8 @@ async function test(name,fn){try{report.tests.push({name,...await fn(),status:'p
     window.go.main.App.CopyToClipboard = async data => { window.copiedSpecialName = data.Text; };
    });
    await page.locator('#menubar').getByRole('button', {name:'结构', exact:true}).click();
-   await page.getByRole('menuitem', {name:'查看糖、氨基酸、短肽与核苷酸专用名…'}).click();
-   const dialog = page.getByRole('dialog', {name:'糖、氨基酸、短肽与核苷酸专用名'});
+   await page.getByRole('menuitem', {name:'查看生化专用名…'}).click();
+   const dialog = page.getByRole('dialog', {name:'生化专用名'});
    await dialog.getByText(zh, {exact:true}).waitFor();
    await dialog.getByText(en, {exact:true}).waitFor();
    await dialog.getByRole('button', {name:'复制英文名'}).click();
@@ -73,7 +73,7 @@ async function test(name,fn){try{report.tests.push({name,...await fn(),status:'p
    window.originalSaltDrawing=JSON.stringify(d.toJSON());
   });
   await page.locator('#menubar').getByRole('button',{name:'结构',exact:true}).click();
-  await page.getByRole('menuitem',{name:'查看所选离子的名称…'}).click();
+  await page.getByRole('menuitem',{name:'查看离子名称…'}).click();
   const modal=page.getByRole('dialog',{name:'所选离子的名称'});
   await modal.getByText('tetrathiafulvalene radical cation',{exact:true}).waitFor();
   await modal.getByText('四硫富瓦烯自由基阳离子',{exact:true}).waitFor();
@@ -156,8 +156,24 @@ async function test(name,fn){try{report.tests.push({name,...await fn(),status:'p
   const hold=await holdWasm();await start();await sleep(100);await page.evaluate(async kind=>{if(kind==='replace-document'){const {Doc}=await import('./js/model.js');__app.replaceDoc(new Doc());}else if(kind==='undo')__app.history.undo();else __app.recordEdit(()=>__app.doc.addAtom(200,200));},kind);
   await page.waitForFunction(()=>done);const r=await result();assert.equal(r.status,'stopped');assert(!r.names.length&&!r.oldNames&&!r.hasWorker&&!r.waiting&&!r.naming);await hold.release();await sleep(150);assert.equal((await result()).names.length,0);return r;
  });
- await test('51 selection is rejected before Worker, 50 remains allowed',async()=>{
-  await fresh();await page.evaluate(async()=>{const {Doc}=await import('./js/model.js'),d=new Doc();for(let i=0;i<51;i++)d.addAtom((i%10)*65,Math.floor(i/10)*65);__app.replaceDoc(d);__app.editor.selectAll();});await start();await page.waitForFunction(()=>done);const tooMany=await result();assert.equal(tooMany.status,'stopped');assert(!tooMany.hasWorker&&!tooMany.names.length);
-  await page.evaluate(()=>{const ids=[...__app.doc.atoms.keys()];__app.doc.removeAtom(ids.at(-1));__app.editor.selectAll();done=false;});await start();await page.waitForFunction(()=>done,{timeout:20000});const allowed=await result();assert.equal(allowed.names.length,50);assert.equal(allowed.mainNamingRdCalls,0);return{tooMany,allowed};
+ await test('50 and 51 now both work, 300 is allowed, 301 stops before the Worker',async()=>{
+  const samples=[];
+  for(const count of [51,50,301,300]){
+   await fresh();
+   await page.evaluate(async n=>{
+    const {Doc}=await import('./js/model.js'),d=new Doc();
+    for(let i=0;i<n;i++)d.addAtom((i%10)*65,Math.floor(i/10)*65);
+    __app.replaceDoc(d);__app.editor.selectAll();
+   },count);
+   await start();await page.waitForFunction(()=>done,null,{timeout:45000});
+   const r=await result();
+   if(count>300){
+    assert.equal(r.status,'stopped');assert(!r.hasWorker&&!r.names.length);
+   }else{
+    assert.equal(r.names.length,count);assert.equal(r.mainNamingRdCalls,0);
+   }
+   samples.push({count,status:r.status,inserted:r.names.length,hasWorker:r.hasWorker});
+  }
+  return samples;
  });
 })().catch(e=>{report.fatal=e.stack;console.error(e);}).finally(async()=>{await browser?.close();if(server)await new Promise(r=>server.close(r));report.summary={pass:report.tests.filter(t=>t.status==='pass').length,fail:report.tests.filter(t=>t.status==='fail').length,errors:report.errors.length};if(out)fs.writeFileSync(path.join(out,'naming-async-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({summary:report.summary,errors:report.errors,fatal:report.fatal}));process.exitCode=report.fatal||report.summary.fail||report.errors.length?1:0;});

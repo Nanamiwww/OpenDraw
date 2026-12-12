@@ -223,18 +223,51 @@ function sdfData(props) {
   return s;
 }
 
+// The dialog must not predict a successful split when the writer would
+// reject it for dropping a required declaration.
+function checkSdfEntry(doc, e) {
+  requireFullDeclarations(doc,e.atoms);
+  if (touchesPtGeometry(doc, e.atoms, true)) throw new Error(geometryOwnershipReason);
+  const geometry = recordPtGeometry(e.rec);
+  if (geometry && !recordPtGeometry({props: e.props})) throw new Error(geometryExportReason);
+  const declared = recordDeclaration(e.rec);
+  if (declared && !recordDeclaration({props:e.props})) throw new Error(declarationExportReason);
+  return !!(geometry || declared);
+}
+
+function sdfMolBlock(doc, e, version, incidentBonds) {
+  const geometryInRecord = checkSdfEntry(doc, e);
+  return docToMolfile(doc, e.atoms, { name:e.name, version, geometryInRecord, incidentBonds }).molblock;
+}
+
+// Forced V2000 can fail only after abbreviation and hydrogen expansion. Use
+// the writer's actual checks, indexing bonds once for multi-record previews.
+export function checkSdfPreview(doc, entries, version) {
+  if (version !== 'V2000') {
+    for (const e of entries) checkSdfEntry(doc, e);
+    return;
+  }
+  const bonds = new Map();
+  if (entries.length > 1) {
+    const owners = new Map();
+    for (const e of entries) {
+      const group = [];
+      bonds.set(e, group);
+      for (const id of e.atoms) owners.set(id, group);
+    }
+    for (const b of doc.bonds.values()) {
+      const a = owners.get(b.a), z = owners.get(b.b);
+      a?.push(b);
+      if (z !== a) z?.push(b);
+    }
+  }
+  for (const e of entries) sdfMolBlock(doc, e, version, bonds.get(e));
+}
+
 export function makeSdf(doc, only, opts = {}) {
   if (conflictingSolvateRecord(doc, only ? only.atoms : doc.atoms.keys())) throw new Error(solvateConflictReason);
   return sdfEntries(doc, only, opts.by || 'record')
-    .map((e) => {
-      requireFullDeclarations(doc,e.atoms);
-      if (touchesPtGeometry(doc, e.atoms, true)) throw new Error(geometryOwnershipReason);
-      const geometry = recordPtGeometry(e.rec);
-      if (geometry && !recordPtGeometry({props: e.props})) throw new Error(geometryExportReason);
-      const declared = recordDeclaration(e.rec);
-      if (declared && !recordDeclaration({props:e.props})) throw new Error(declarationExportReason);
-      return docToMolfile(doc, e.atoms, { name: e.name, version: opts.version, geometryInRecord: !!(geometry || declared) }).molblock + sdfData(e.props) + '$$$$\n';
-    }).join('');
+    .map(e => sdfMolBlock(doc, e, opts.version) + sdfData(e.props) + '$$$$\n').join('');
 }
 
 export function makeCdxml(doc, only) { return docToCdxml(doc, only); }

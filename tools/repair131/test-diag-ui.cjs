@@ -130,7 +130,7 @@ async function test(name, fn) {
   });
   await test('state-timeout-is-incomplete-and-a-late-reply-cannot-replace-retry', async () => {
     await page.evaluate(() => { diag.state = () => new Promise(r => { diag.oldRead ||= r; }); }); await show(); await page.waitForTimeout(8200);
-    let r = await details(); assert.match(r.body, /读不到诊断状态/); assert.doesNotMatch(r.body, /全部通过/);
+    let r = await details(); assert.match(r.body, /无法读取诊断状态/); assert.doesNotMatch(r.body, /全部通过/);
     await page.evaluate(() => { diag.state = async () => stateOf('B', true); }); await button('重试').click(); await button('复制结果').waitFor();
     await page.evaluate(() => diag.oldRead(stateOf('A', true))); await page.waitForTimeout(40); r = await details(); assert.match(r.body, /result-B/); assert.doesNotMatch(r.body, /result-A/); return r;
   });
@@ -141,7 +141,7 @@ async function test(name, fn) {
   });
   await test('unconfirmed-skipped-results-are-not-shown-as-pass', async () => {
     await page.evaluate(() => { diag.value = { ...stateOf('A', true), Result: 'unconfirmed', Items: [{ Name: 'Skipped check', Status: 'skipped' }, { Name: 'Unconfirmed check', Status: 'unconfirmed' }], Counts: { Pass: 0, Skipped: 1, Unconfirmed: 1 } }; }); await show(); await button('复制结果').waitFor();
-    const r = await details(); assert.match(r.body, /没有执行/); assert.match(r.body, /未执行 1 项/); assert.match(r.body, /未确认 1 项/); assert.doesNotMatch(r.body, /全部通过/); return r;
+    const r = await details(); assert.match(r.body, /未执行/); assert.match(r.body, /未执行 1 项/); assert.match(r.body, /未确认 1 项/); assert.doesNotMatch(r.body, /全部通过/); return r;
   });
   await test('modal-focus-tab-enter-escape-never-clicks-canvas', async () => {
     await page.evaluate(() => { __app.ui.toast('Long ordinary notice', 'info', null, 0, { detail: Array.from({ length: 20 }, (_, i) => ({ text: 'entry ' + i })) }); });

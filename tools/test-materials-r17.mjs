@@ -47,9 +47,11 @@ for (const [id,donorEl] of [['MIDA-phenyl','N'],['phosphane-borane','P']]) {
   [bond.a,bond.b]=[bond.b,bond.a];doc.touch();
   const reverse=namingInputGroup(doc,group(doc)); assert.ok(!reverse.input || !rt.nameStructure(reverse.input,'en').ok,id);
 }
+assert.equal(rt.name('C[Se](C)(=O)=O','en').name,'dimethyl selenone');
+assert.equal(rt.name('C[Se](C)(=O)=O','zh').name,'二甲基硒砜');
 const refusals=[
   'C1CCCCCS(=N)(=O)1', 'CS(=N)(=O)CCS(=N)(=O)CCS(C)(=N)=O',
-  'CS(=N)(=O)CCC(C)CS(C)(=N)=O','C[Se](C)(=O)=O','C[TeH]',
+  'CS(=N)(=O)CCC(C)CS(C)(=N)=O','C[Se](C)(=O)=[18O]','C[TeH]',
   'N=P(c1ccccc1)(c1ccccc1)c1ccccc1','C=P1(c2ccccc2)CCCCC1',
 ];
 for (const s of refusals) for (const lang of ['en','zh']) {

@@ -1,22 +1,40 @@
 // Explicit donor -> metal bonds establish the coordination sphere. Each
 // connected ligand is compared as a whole, including H, charge and donor sites.
 import { chemicalPattern, matchesPattern } from './naming-graph-pattern.js';
+import { additionalLigands } from './naming-coordination-library.js';
 
 const centres = {
   Ag: ['silver','银','argentate',{1:[2]}], Cu:['copper','铜','cuprate',{1:[2,4],2:[4,6]}],
   Zn: ['zinc','锌','zincate',{2:[4,6]}], Ni:['nickel','镍','nickelate',{2:[4,6]}],
-  Co: ['cobalt','钴','cobaltate',{2:[6],3:[6]}], Pt:['platinum','铂','platinate',{2:[4]}],
-  Pd: ['palladium','钯','palladate',{2:[4]}], Fe:['iron','铁','ferrate',{2:[6],3:[6]}],
-  Cr: ['chromium','铬','chromate',{3:[6]}], Ru:['ruthenium','钌','ruthenate',{2:[6]}],
+  Co: ['cobalt','钴','cobaltate',{2:[4,6],3:[6]}], Pt:['platinum','铂','platinate',{2:[4],4:[6]}],
+  Pd: ['palladium','钯','palladate',{2:[4],4:[6]}], Fe:['iron','铁','ferrate',{2:[6],3:[6]}],
+  Cr: ['chromium','铬','chromate',{2:[6],3:[6]}], Ru:['ruthenium','钌','ruthenate',{2:[6],3:[6]}],
+  Mn:['manganese','锰','manganate',{2:[4,6],3:[6]}], Au:['gold','金','aurate',{1:[2],3:[4]}],
+  Rh:['rhodium','铑','rhodate',{1:[4],3:[6]}], Ir:['iridium','铱','iridate',{1:[4],3:[6]}],
+  Os:['osmium','锇','osmate',{2:[6],3:[6]}], Cd:['cadmium','镉','cadmate',{2:[4,6]}],
+  Hg:['mercury','汞','mercurate',{2:[2,4]}], Sc:['scandium','钪','scandate',{3:[6,8]}],
+  Ti:['titanium','钛','titanate',{4:[4,6]}], V:['vanadium','钒','vanadate',{3:[6]}],
+  Zr:['zirconium','锆','zirconate',{4:[6,8]}], Hf:['hafnium','铪','hafnate',{4:[6,8]}],
+  Y:['yttrium','钇','yttrate',{3:[6,8,9]}],
 };
-const prefixes = ['', '', 'di', 'tri', 'tetra', 'penta', 'hexa'];
-const complexPrefixes = ['', '', 'bis', 'tris', 'tetrakis', 'pentakis', 'hexakis'];
-const numerals = ['', '', '二', '三', '四', '五', '六'];
-const roman = ['', 'I', 'II', 'III'];
+for (const [el,en,zh,anion] of [
+  ['La','lanthanum','镧','lanthanate'],['Ce','cerium','铈','cerate'],
+  ['Pr','praseodymium','镨','praseodymate'],['Nd','neodymium','钕','neodymate'],
+  ['Sm','samarium','钐','samarate'],['Eu','europium','铕','europate'],
+  ['Gd','gadolinium','钆','gadolinate'],['Tb','terbium','铽','terbate'],
+  ['Dy','dysprosium','镝','dysprosate'],['Ho','holmium','钬','holmate'],
+  ['Er','erbium','铒','erbate'],['Tm','thulium','铥','thulate'],
+  ['Yb','ytterbium','镱','ytterbate'],['Lu','lutetium','镥','lutetate'],
+]) centres[el]=[en,zh,anion,{3:[6,8,9],...(el==='Ce'?{4:[6,8]}:{})}];
+const prefixes = ['', '', 'di', 'tri', 'tetra', 'penta', 'hexa', 'hepta', 'octa', 'nona'];
+const complexPrefixes = ['', '', 'bis', 'tris', 'tetrakis', 'pentakis', 'hexakis', 'heptakis', 'octakis', 'nonakis'];
+const numerals = ['', '', '二', '三', '四', '五', '六', '七', '八', '九'];
+const roman = ['', 'I', 'II', 'III', 'IV'];
 
 // Label each ligating atom with map 1. The Chinese order separates inorganic
 // anions, inorganic neutral ligands, then organic ligands, by donor element.
 const ligands = [
+  ...additionalLigands,
   ['[NH3:1]','ammine','氨','1N'], ['[OH2:1]','aqua','水','1O'],
   ...[['F','fluorido','氟'],['Cl','chlorido','氯'],['Br','bromido','溴'],['I','iodido','碘']].map(
     ([el,en,zh])=>['['+el+'-:1]',en,zh,'0'+el]),
@@ -172,7 +190,9 @@ export function dativeComplex(graph, refuse) {
   // RDKit encodes one metal-localised electron on importing these odd-d
   // ions. An additive composition name is independent of spin coupling.
   // Keep the original atom and its marker untouched in files and identities.
-  const oddMetalElectron = metal.rad===1 && ({Cu:2,Co:2,Fe:3,Cr:3})[metal.el]===metal.charge;
+  const oddMetalElectron = metal.rad===1 && ({
+    Cu:2,Co:2,Fe:3,Cr:3,Mn:2,Ru:3,Os:3,Ce:3,Nd:3,Sm:3,Gd:3,Dy:3,Er:3,Yb:3,
+  })[metal.el]===metal.charge;
   if(graph.units || graph.unknownStereo || at.some((a,i)=>a.iso || (a.rad && !(i===m && oddMetalElectron)) || Object.keys(a.hiso).length))
     refuse('暂不支持该配合物的原子立体、核素或自由基标记');
   const matchDonors=localizedOxoDonors(at,m,donors);
@@ -194,12 +214,14 @@ export function dativeComplex(graph, refuse) {
   if(seen.size!==at.length) refuse('配位结构包含未连接到金属的原子');
   const groups=[...grouped.values()];
   // Keep the established explicit-geometry contract for cisplatin analogues.
-  if(metal.el==='Pt' && !graph.squarePlanar && grouped.get('ammine')?.count===2 &&
+  if(metal.el==='Pt' && donors.size===4 && !graph.squarePlanar && grouped.get('ammine')?.count===2 &&
       groups.some(g=>g.count===2 && ['chlorido','fluorido','bromido','iodido'].includes(g.en)))
     refuse('请在记录中明确填写 cis 或 trans');
   const [eng,zhg]=geometryPrefix(graph.squarePlanar,metal.el,groups,donors.size,refuse);
   const compare=(a,b)=>a<b?-1:a>b?1:0;
-  const alpha=name=>name.replace(/^[\d,′″‴:(-]+/,'');
+  // Ignore leading numerical and element locants, including N,N- in DMF.
+  // Keep a ligand's own multiplicative prefix (e.g. dimethyl), IR-9.2.
+  const alpha=name=>name.replace(/^(?:[\d,′″‴:(-]|[HNOPS][⁰¹²³⁴⁵⁶⁷⁸⁹′″‴]*(?=[,-]))+/,'').toLowerCase();
   const listEn=groups.sort((a,b)=>compare(alpha(a.en),alpha(b.en))||compare(a.en,b.en)).map(g=>
     g.bracket ? complexPrefixes[g.count]+encloseLigand(g.en) : prefixes[g.count]+g.en).join('');
   const listZh=groups.sort((a,b)=>compare(a.order,b.order)||compare(a.en,b.en)).map(g=>

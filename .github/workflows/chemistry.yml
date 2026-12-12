@@ -28,3 +28,11 @@ jobs:
         run: node tools/test_masses.mjs
       - name: Gallery
         run: node tools/test-gallery.mjs
+      - name: Rule 20 names and drawings
+        run: |
+          node tools/test-naming-r20.mjs
+          node tools/test-examples-r20.mjs
+      - name: Input integrity and recovery
+        run: |
+          node tools/test-integrity-r20.mjs
+          node tools/test-recovery-r20.mjs

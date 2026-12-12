@@ -17,7 +17,7 @@ async function fresh({ cold = false } = {}) {
   await context?.close(); context = await browser.newContext({ viewport: { width: 1346, height: 854 } });
   await context.route('**/*', r => cold && /RDKit_minimal\.(?:js|wasm)(?:[?#]|$)/.test(r.request().url()) ? r.abort() : r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
   await context.addInitScript(() => { window.go = { main: { App: { EmbedState: async () => ({ Active: false }), GetStartupFile: async () => null, OfficeDiagState: async () => ({}), SetDirty: () => {} } } }; });
-  page = await context.newPage(); page.on('pageerror', e => R.pageErrors.push(e.message));
+  page = await context.newPage(); page.on('pageerror', e => R.pageErrors.push(e.stack || e.message));
   await page.goto(origin); await page.waitForFunction(() => window.__app?.ui?.toolButtons?.length);
   await page.evaluate(async () => {
     const { backend } = await import('./js/backend.js'), { Doc } = await import('./js/model.js');
@@ -26,6 +26,7 @@ async function fresh({ cold = false } = {}) {
     window.fileA = makeFile('A', 'C'); window.fileB = makeFile('B', 'O'); window.fileC = makeFile('C', 'N');
     backend.readFile = async p => p.includes('B.chemdoc') ? fileB : p.includes('C.chemdoc') ? fileC : fileA;
     backend.openFile = async () => fileB;
+    backend.openFiles = async () => [await backend.openFile()];
     backend.copyOle = async p => outputs.push({ kind: 'ole', doc: JSON.parse(p.doc) });
     backend.copy = async p => outputs.push({ kind: 'picture', fragment: JSON.parse(p.fragment) });
     backend.copyText = async text => outputs.push({ kind: 'text', text });
@@ -48,6 +49,24 @@ async function test(id, name, fn, options) {
 }
 async function state() { return page.evaluate(() => ({ filePath: __app.filePath, fileName: __app.fileName, dirty: __app.dirty, epoch: __app.docEpoch, atoms: [...__app.doc.atoms.values()], texts: [...__app.doc.texts.values()], outputs, asks, editing: !!__app.editor.editing })); }
 async function typeCaption(value) { await page.evaluate(() => __app.editor.editText([...__app.doc.texts.keys()][0])); await page.locator('#canvasWrap textarea').fill(value); }
+// Keep the original A, B, C documents and delayed bridge inputs. Opening a
+// file creates a tab now. Check the destination AND revisit the source tab.
+async function revisitSource({ blank = false } = {}) {
+  const next = await state();
+  assert.equal(next.editing, false);
+  assert.equal(next.dirty, false);
+  assert.equal(next.asks.length, 0);
+  if (blank) { assert.equal(next.atoms.length, 0); assert.equal(next.texts.length, 0); }
+  else { assert.equal(next.filePath, filePath('B')); assert.equal(next.atoms[0].el, 'O'); }
+  const switched = await page.evaluate(() => {
+    const tabs = __app.tabs, a = tabs.find(fileA.Path);
+    return tabs.items.length === 2 && !!a && a !== tabs.active && tabs.activate(a);
+  });
+  assert(switched);
+  const source = await state();
+  assert.equal(source.filePath, filePath('A')); assert.equal(source.atoms[0].el, 'C');
+  return source;
+}
 
 (async () => {
   server = http.createServer((req, res) => {
@@ -62,9 +81,12 @@ async function typeCaption(value) { await page.evaluate(() => __app.editor.editT
     await typeCaption('LATEST'); await page.getByTitle('保存 (Ctrl+S)', { exact: true }).click(); await page.waitForTimeout(20);
     const r = await state(); assert.equal(r.outputs[0].data.texts[0].text, 'LATEST'); assert.equal(r.editing, false); assert.equal(r.dirty, false); return r;
   });
-  for (const method of ['newDoc', 'open', 'openRecent']) await test('SAVE-28-01', method + '-commits-then-asks-before-discard', async () => {
+  for (const method of ['newDoc', 'open', 'openRecent']) await test('SAVE-28-01', method + '-commits-and-preserves-source-until-close', async () => {
     await typeCaption('UNSAVED');
     await page.evaluate(async method => { __app.ui.askSave = async name => { asks.push(name); return 'cancel'; }; await __app[method](fileB.Path); }, method);
+    const a = await revisitSource({blank: method === 'newDoc'});
+    assert.equal(a.texts[0].text, 'UNSAVED'); assert(a.dirty);
+    assert.equal(await page.evaluate(() => __app.tabs.close()), false);
     const r = await state(); assert.equal(r.asks.length, 1); assert.equal(r.texts[0].text, 'UNSAVED'); assert.equal(r.fileName, 'A'); assert.equal(r.dirty, true); return r;
   });
   await test('SAVE-28-01', 'save-then-new-has-no-stale-editor-or-loss', async () => {
@@ -93,13 +115,40 @@ async function typeCaption(value) { await page.evaluate(() => __app.editor.editT
     await page.keyboard.press('Control+Enter'); let r = await state(); assert.equal(r.texts[0].text, 'FIRST\nSECOND'); assert.equal(r.texts[0].gen, undefined); assert.equal(r.dirty, true);
     await page.evaluate(() => __app.history.undo()); r = await state(); assert.equal(r.texts[0].text, 'document A'); assert.deepEqual(r.texts[0].gen, { lang: 'en', atoms: [1], src: { key: '0123456789abcdef' }, ver: 7 }); return r;
   });
+  await test('UI-43-01', 'manual-edit-cancels-only-its-own-queued-name-link', async () => {
+    await page.evaluate(async()=>{
+      await (await import('./js/rdkit.js')).loadRDKit();
+      const {nameSrc}=await import('./js/identity.js');
+      const d=__app.doc, atoms=[...d.atoms.keys()];
+      const gen=()=>({lang:'en',atoms,ver:19,src:nameSrc(d,atoms)});
+      const first=[...d.texts.values()][0];
+      first.gen=gen();
+      d.addText(100,80,'methane',{gen:gen()});
+    });
+    await typeCaption('MANUAL');
+    await page.evaluate(()=>{
+      const app=__app;
+      for(const t of app.doc.texts.values()) {delete t.gen.src.smi;delete t.gen.src.rd;}
+      app.backfillIdentity();
+      app.editor.finishEditing(true);
+    });
+    await page.waitForFunction(()=>[...__app.doc.texts.values()][1]?.gen?.src?.smi==='C',null,{timeout:4500});
+    const r=await state();
+    assert.equal(r.texts[0].text,'MANUAL');
+    assert.equal(r.texts[0].gen,undefined);
+    assert.equal(r.texts[1].gen.src.smi,'C');
+    return r;
+  });
   await test('UI-28-01', 'Escape-new-text-rolls-back-insertion', async () => {
     await page.evaluate(() => { const ed = __app.editor; ed.begin(); const t = __app.doc.addText(50, 50, ''); __app.history.pending.newText = t.id; ed.editText(t.id, true); });
     await page.locator('#canvasWrap textarea').fill('NEW'); await page.keyboard.press('Escape'); const r = await state(); assert.equal(r.texts.length, 1); assert.equal(r.texts[0].text, 'document A'); assert.equal(r.dirty, false); return r;
   });
   await test('FILE-28-01', 'save-receipt-cannot-rebind-replacement-document', async () => {
     await page.evaluate(() => { backend.saveFile = p => { outputs.push({ kind: 'pending', path: p.path, data: JSON.parse(p.data) }); return new Promise(r => window.releaseSave = r); }; window.runSave = __app.save(); });
-    await page.evaluate(() => __app.openRecent(fileB.Path)); await page.evaluate(async () => { releaseSave(fileA.Path); await runSave; });
+    await page.waitForFunction(() => !!window.releaseSave);
+    await page.evaluate(() => { window.runB = __app.openRecent(fileB.Path); });
+    assert.equal((await state()).fileName, 'A'); // reads wait for the pending save
+    await page.evaluate(async () => { releaseSave(fileA.Path); await runSave; await runB; });
     let r = await state(); assert.equal(r.fileName, 'B'); assert.equal(r.filePath, 'C:\\RepairFixtures\\B.chemdoc'); assert.equal(r.atoms[0].el, 'O');
     await page.evaluate(async () => { backend.saveFile = async p => { outputs.push({ kind: 'next', path: p.path, data: JSON.parse(p.data) }); return p.path; }; __app.recordEdit(() => __app.doc.addAtom(24, 0, { el: 'N' })); await __app.save(); });
     r = await state(); assert.equal(r.outputs.at(-1).path, 'C:\\RepairFixtures\\B.chemdoc'); return r;
@@ -122,11 +171,13 @@ async function typeCaption(value) { await page.evaluate(() => __app.editor.editT
   for (const method of ['openRecent', 'open', 'openPaths', 'importFile']) await test('FILE-28-01', method + '-late-read-does-not-discard-new-edit', async () => {
     await page.evaluate(method => { backend.readFile = backend.openFile = () => new Promise(r => window.releaseRead = r); window.runRead = __app[method](method === 'openPaths' ? [fileB.Path] : fileB.Path); }, method);
     await page.waitForFunction(() => !!window.releaseRead); await page.keyboard.press('ArrowRight');
-    await page.evaluate(async () => { releaseRead(fileB); await runRead; }); const r = await state(); assert.equal(r.atoms[0].el, 'C'); assert.equal(r.atoms[0].x, 1); assert.equal(r.dirty, true); assert.equal(r.fileName, 'A'); return r;
+    await page.evaluate(async () => { releaseRead(fileB); await runRead; });
+    const r = method === 'importFile' ? await state() : await revisitSource();
+    assert.equal(r.atoms[0].el, 'C'); assert.equal(r.atoms[0].x, 1); assert.equal(r.dirty, true); assert.equal(r.fileName, 'A'); return r;
   });
   await test('FILE-28-01', 'late-read-sees-uncommitted-typing', async () => {
     await page.evaluate(() => { backend.readFile = () => new Promise(r => window.releaseRead = r); window.runRead = __app.openRecent(fileB.Path); }); await page.waitForFunction(() => !!window.releaseRead);
-    await typeCaption('LATER TYPING'); await page.evaluate(async () => { releaseRead(fileB); await runRead; }); const r = await state(); assert.equal(r.fileName, 'A'); assert.equal(r.texts[0].text, 'LATER TYPING'); assert.equal(r.dirty, true); return r;
+    await typeCaption('LATER TYPING'); await page.evaluate(async () => { releaseRead(fileB); await runRead; }); const r = await revisitSource(); assert.equal(r.fileName, 'A'); assert.equal(r.texts[0].text, 'LATER TYPING'); assert.equal(r.dirty, true); return r;
   });
   await test('FILE-28-01', 'late-read-does-not-replace-document-under-unmoved-pointer-gesture', async () => {
     await page.evaluate(() => { backend.readFile = () => new Promise(r => window.releaseRead = r); window.runRead = __app.openRecent(fileB.Path); __app.editor.setTool({ kind: 'select' }); });
@@ -134,13 +185,19 @@ async function typeCaption(value) { await page.evaluate(() => __app.editor.editT
     const p = await page.evaluate(() => { const ed = __app.editor, pos = ed.toScreen([...__app.doc.atoms.values()][0]), box = ed.svg.getBoundingClientRect(); return { x: box.left + pos.x, y: box.top + pos.y }; });
     await page.mouse.move(p.x, p.y); await page.mouse.down();
     const pending = await page.evaluate(() => ({ kind: __app.editor.drag?.kind, version: __app.doc.version, seq: __app.editSeq })); assert(pending.kind, 'a real pointer gesture must be in progress');
-    await page.evaluate(async () => { releaseRead(fileB); await runRead; }); const r = await state(); await page.mouse.up(); assert.equal(r.fileName, 'A'); assert.equal(r.atoms[0].el, 'C'); return { pending, fileName: r.fileName };
+    await page.evaluate(async () => { releaseRead(fileB); await runRead; }); await page.mouse.up();
+    assert.equal(await page.evaluate(() => !!__app.editor.drag), false);
+    const r = await revisitSource(); assert.equal(r.fileName, 'A'); assert.equal(r.atoms[0].x, 0); assert.equal(r.dirty, false); return { pending, fileName: r.fileName };
   });
-  await test('FILE-28-01', 'latest-read-request-wins-regardless-of-return-order', async () => {
+  await test('FILE-28-01', 'ordered-reads-keep-both-files-and-activate-the-last-request', async () => {
     await page.evaluate(() => { window.releaseReads = {}; backend.readFile = p => new Promise(r => releaseReads[p] = r); window.r1 = __app.openRecent(fileB.Path); window.r2 = __app.openRecent(fileC.Path); });
+    await page.waitForFunction(() => !!releaseReads[fileB.Path]);
+    assert.equal(await page.evaluate(() => !!releaseReads[fileC.Path]), false);
+    await page.evaluate(async () => { releaseReads[fileB.Path](fileB); await r1; });
+    assert.equal((await state()).fileName, 'B');
     await page.waitForFunction(() => !!releaseReads[fileC.Path]);
-    // A superseded request may be cancelled before reaching the bridge.
-    await page.evaluate(async () => { releaseReads[fileC.Path](fileC); await r2; if (releaseReads[fileB.Path]) releaseReads[fileB.Path](fileB); await r1; });
+    await page.evaluate(async () => { releaseReads[fileC.Path](fileC); await r2; });
+    assert.deepEqual(await page.evaluate(() => __app.tabs.items.map(t => t.fileName)), ['A','B','C']);
     const r = await state(); assert.equal(r.fileName, 'C'); assert.equal(r.atoms[0].el, 'N'); return r;
   });
   await test('FILE-28-01', 'save-failure-keeps-path-and-dirty', async () => {
@@ -171,13 +228,13 @@ async function typeCaption(value) { await page.evaluate(() => __app.editor.editT
     await page.evaluate(() => releases[0](fileA.Path)); await page.waitForFunction(() => releases.length === 2); let r = await state(); assert.equal(r.dirty, true); assert.equal(r.outputs[0].data.atoms.length, 1); assert.equal(r.outputs[1].data.atoms.length, 2);
     await page.evaluate(async () => { releases[1](fileA.Path); await Promise.all([s1, s2]); }); r = await state(); assert.equal(r.dirty, false); return r;
   });
-  await test('FILE-28-01', 'new-document-save-prompt-then-late-edit-does-not-discard', async () => {
-    await page.evaluate(() => { __app.recordEdit(() => __app.doc.addAtom(24, 0, { el: 'N' })); __app.ui.askSave = async () => 'save'; backend.saveFile = () => new Promise(r => window.releaseSave = r); window.runNew = __app.newDoc(); });
+  await test('FILE-28-01', 'close-save-prompt-then-late-edit-does-not-discard', async () => {
+    await page.evaluate(() => { __app.recordEdit(() => __app.doc.addAtom(24, 0, { el: 'N' })); __app.ui.askSave = async () => 'save'; backend.saveFile = () => new Promise(r => window.releaseSave = r); window.runClose = __app.tabs.close(); });
     await page.waitForFunction(() => !!window.releaseSave); await page.evaluate(() => __app.recordEdit(() => __app.doc.addAtom(48, 0, { el: 'F' })));
-    await page.evaluate(async () => { releaseSave(fileA.Path); await runNew; }); const r = await state(); assert.equal(r.fileName, 'A'); assert.equal(r.atoms.length, 3); assert.equal(r.dirty, true); return r;
+    assert.equal(await page.evaluate(async () => { releaseSave(fileA.Path); return runClose; }), false); const r = await state(); assert.equal(r.fileName, 'A'); assert.equal(r.atoms.length, 3); assert.equal(r.dirty, true); return r;
   });
-  await test('SAVE-28-01', 'new-document-save-dialog-cancel-retains-latest-caption', async () => {
-    await typeCaption('KEPT'); await page.evaluate(async () => { __app.ui.askSave = async () => 'save'; backend.saveFile = async () => ''; await __app.newDoc(); }); const r = await state(); assert.equal(r.fileName, 'A'); assert.equal(r.texts[0].text, 'KEPT'); assert.equal(r.dirty, true); return r;
+  await test('SAVE-28-01', 'close-save-dialog-cancel-retains-latest-caption', async () => {
+    await typeCaption('KEPT'); assert.equal(await page.evaluate(async () => { __app.ui.askSave = async () => 'save'; backend.saveFile = async () => ''; return __app.tabs.close(); }), false); const r = await state(); assert.equal(r.fileName, 'A'); assert.equal(r.texts[0].text, 'KEPT'); assert.equal(r.dirty, true); return r;
   });
   await test('FILE-28-01', 'close-discard-answer-cannot-approve-later-edit', async () => {
     await page.evaluate(() => { __app.recordEdit(() => __app.doc.addAtom(24, 0, { el: 'N' })); backend.forceQuit = () => outputs.push({ kind: 'quit' }); backend.ackClose = () => {}; __app.keepDiscarded = async () => {}; __app.ui.askSave = () => new Promise(r => window.releaseQuestion = r); window.runClose = __app.requestClose(); });

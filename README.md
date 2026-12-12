@@ -11,13 +11,23 @@
 
 **[下载桌面版](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-windows-x64.zip)**　·　**[下载桌面版 + MCP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-mcp-windows-x64.zip)**　·　[发布说明与 SHA-256](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42)
 
+以上下载为 **1.0.42 · 规则 19**。本仓库的 **1.0.43 · 规则 20** 源码增加了命名工作台、批量命名和八个可编辑示例。
+
+## 一次核对多种结构的中文名和英文名
+
+打开[配位与材料示例](examples/rule-20.chemdoc)，按 **Ctrl+K**。左侧对照中英文名称，右侧核对配位方向、分子式和单同位素质量。筛选出需要的结果，可插入画布或导出为 TSV。
+
+![命名工作台中的二氯合铂配合物、含硒稠环、二膦酸酯和二硫代氨基甲酸酯](docs/images/naming-workbench-r20.png)
+
+再打开[核苷与肽示例](examples/rule-20-biochemical.chemdoc)，切换到“生化专用名”。以 **2′-脱氧-2′-氟-5-碘-5′-O-甲基胞苷** 为例，可核对碱基的 5 位和糖的 5′ 位。[查看八个双语结果和规则 20 的适用边界](docs/naming-143.md)
+
 ## 复杂结构的中文命名
 
 ![从上到下为螺环材料、三联吡啶铁配合物和腺苷三磷酸游离酸的结构与中文系统名](docs/images/chinese-naming.png)
 
 **[浏览 24 个中英文命名案例](examples/naming/README.md)**　·　[下载图中三个结构](https://github.com/Nanamiwww/OpenDraw/raw/refs/heads/main/examples/naming/showcase.chemdoc)　·　[命名范围速查](docs/naming-guide.md)
 
-打开上面的图稿，框选一个完整结构，点“结构 → 生成中文名称”。选中图稿最右侧的腺苷三磷酸，再点“查看糖、氨基酸、短肽与核苷酸专用名…”，就能把图中的系统名与 **腺苷-5′-(三磷酸四氢酯)** 对照起来。
+打开上面的图稿，框选一个完整结构，选择“结构 → 生成中文名称”。选中图稿最右侧的腺苷三磷酸，再从“结构”菜单查看生化专用名，即可把图中的系统名与 **腺苷-5′-(三磷酸四氢酯)** 对照起来。
 
 案例库还收录了一对硅手性异构体、⁷⁷Se 标记杂环、通过不同原子配位的钌配合物，以及含二硫键的短肽。每组都附可编辑结构和双语结果。核对名称时，请保留楔键、形式电荷、配位方向和反离子。[规则 19 的适用范围](docs/naming-142.md) · [完整规则说明](docs/naming-scope.md)
 
@@ -29,7 +39,7 @@
 
 ![OpenDraw 1.0.42 打开随包的四个命名示例](docs/images/opendraw-rule19.png)
 
-[快速入门](QUICKSTART.md) · [可编辑示例](examples/README.md) · [文档目录](docs/README.md)
+[快速入门](QUICKSTART.md) · [1.0.43 图文使用手册](frontend/dist/guide/manual.md) · [可编辑示例](examples/README.md) · [文档目录](docs/README.md)
 
 ## 绘制反应路线
 
@@ -58,6 +68,8 @@
 
 在 MCP 包解压后的程序目录打开 PowerShell，运行 `.\runtime\node.exe .\mcp\config.mjs`，把输出加入客户端的 `mcpServers` 配置。用 `opendraw_name_structure` 传入 `{"format":"smiles","structure":"CCO"}`，即可得到乙醇和 *ethanol*。[客户端配置和工具示例](docs/MCP.md)
 
+1.0.43 新增 `opendraw_name_batch`，一次可提交 1 至 16 条记录，每条可单独选择系统命名或生化专用名。
+
 绘图、命名和计算在本地完成。主动查询 PubChem 时会向其发送查询内容。使用外部 MCP 客户端前，请确认其数据处理方式。
 
 ## 文件格式
@@ -71,6 +83,6 @@
 
 ## 引用与反馈
 
-论文中可引用 [OpenDraw contributors, OpenDraw 1.0.42](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42)。复现实例时，请同时记录**规则 19**、所用的系统命名或生化专用名命令，并保留输入结构。[引用元数据](CITATION.cff)
+请引用实际使用的版本，保留输入结构，并记录命名规则和命名方式。例如 [OpenDraw 1.0.42](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42) 使用规则 19，本版源码使用规则 20。[引用元数据](CITATION.cff)
 
 [报告命名问题](https://github.com/Nanamiwww/OpenDraw/issues/new?template=naming.yml) · [报告软件故障](https://github.com/Nanamiwww/OpenDraw/issues/new?template=bug.yml) · [构建](docs/BUILD.md) · [测试](docs/TESTING.md) · [版本记录](CHANGELOG.md) · [第三方许可](THIRD_PARTY_LICENSES.txt)

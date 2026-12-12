@@ -40,7 +40,8 @@ row(malt.replace('O[C@@H](O)','O[C@@H](OC)'),'methyl '+alphaG+'-(1→4)-β-D-glu
 row(beta+donor.replace('[C@@H](O)','[C@@H](O'+second+')'),alphaG+'-(1→4)-'+alphaG+'-(1→4)-'+betaG,zhG+'-(1→4)-'+zhG+'-(1→4)-'+zhB);
 row('O('+second+')'+malt.slice(1),alphaG+'-(1→4)-['+alphaG+'-(1→6)]-'+betaG,zhG+'-(1→4)-['+zhG+'-(1→6)]-'+zhB);
 
-for(let n=4;n<=6;n++) row('NCC(=O)'.repeat(n)+'O','glycyl'.repeat(n-1)+'glycine','甘氨酰'.repeat(n-1)+'甘氨酸');
+for(let n=4;n<=16;n++) row('NCC(=O)'.repeat(n)+'O','glycyl'.repeat(n-1)+'glycine','甘氨酰'.repeat(n-1)+'甘氨酸');
+row('O=C1NCC(=O)NCC(=O)NC1','cyclo(glycylglycylglycyl)','环(甘氨酰甘氨酰甘氨酰)');
 row('NCC(=O)N[C@@H](C)C(=O)NCC(=O)N[C@@H](CO)C(=O)O','glycyl-L-alanylglycyl-L-serine','甘氨酰-L-丙氨酰甘氨酰-L-丝氨酸');
 row('NCC(=O)N[C@H](C)C(=O)NCC(=O)N[C@@H](CO)C(=O)O','glycyl-D-alanylglycyl-L-serine','甘氨酰-D-丙氨酰甘氨酰-L-丝氨酸');
 row('N[C@@H](CO)C(=O)NCC(=O)N[C@@H](C)C(=O)NCC(=O)O','L-serylglycyl-L-alanylglycine','L-丝氨酰甘氨酰-L-丙氨酰甘氨酸');
@@ -104,8 +105,8 @@ for(const {s,en,zh} of cases){
 assert.equal(seen.size,cases.length);
 const guards=[
   beta+donor.replace('[C@H]2','C2'),beta.replace('[C@H](O)','C(OC)'),
-  beta.replace('[C@H](O)','[C@H](NCC)'), 'NCC(=O)'.repeat(7)+'O',
-  'NCC(=O)NC(C)C(=O)NCC(=O)NCC(=O)O','O=C1NCC(=O)NCC(=O)NC1',
+  beta.replace('[C@H](O)','[C@H](NCC)'), 'NCC(=O)'.repeat(17)+'O',
+  'NCC(=O)NC(C)C(=O)NCC(=O)NCC(=O)O','O=C1'+'NCC(=O)'.repeat(12)+'NC1',
   'C1SSCC1','N[C@@H](CC(=O)NCC(=O)O)C(=O)O','[Cl-].[NH3+]CCCC[C@H](N)C(O)=O',
   '[Na+].N[C@@H](CC([O-])=O)C(O)=O','[Na+].NCC(=O)O','[Na+].[Na+].NCC(=O)[O-]',
   '[37Cl-].[NH3+]CC(=O)O','O=C1CNC(=O)C(Cc2c[nH]c3ccccc23)N1',

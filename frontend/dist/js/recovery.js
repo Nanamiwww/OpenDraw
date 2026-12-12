@@ -1,5 +1,5 @@
 // Copies of unsaved drawings for 文件 → 恢复未保存的绘图. The desktop app keeps
-// them as files next to its settings (no size limit worth mentioning); a plain
+// them as files next to its settings (native document limit); a plain
 // browser uses local storage.
 
 const goApp = () => (window.go && window.go.main && window.go.main.App) || null;
@@ -19,30 +19,42 @@ const local = {
     let a;
     try { a = JSON.parse(localStorage.getItem(INDEX) || '[]'); } catch { a = []; }
     if (!Array.isArray(a)) a = [];
-    // documents whose entry never made it into the list
-    try {
-      const ids = new Set(a.map((m) => m && m.id));
-      const orphans = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith(DOC) && !ids.has(k.slice(DOC.length))) orphans.push(k);
-      }
-      orphans.forEach((k) => localStorage.removeItem(k));
-    } catch { /* ignore */ }
-    return a;
+    // A damaged or stale index (including concurrent writes in two tabs)
+    // must not delete recoverable drawings. Enumerating backups is read-only.
+    const entries = new Map(a.filter(valid).map(m=>[m.id,m]));
+    const found = [];
+    for (let i=0; i<localStorage.length; i++) {
+      const key=localStorage.key(i);
+      if (!key?.startsWith(DOC)) continue;
+      const id=key.slice(DOC.length);
+      if (!ID_RE.test(id)) continue;
+      const text=localStorage.getItem(key);
+      if (text == null) continue;
+      if (entries.has(id)) {found.push({...entries.get(id),size:text.length});continue;}
+      let raw;
+      try {raw=JSON.parse(text);} catch {continue;}
+      if (raw?.format!=='StructureStudio' || !Array.isArray(raw.atoms)) continue;
+      found.push({id,session:'unindexed-'+id,unindexed:true,t0:0,t:0,state:'unknown',
+        name:'未编入索引的绘图',size:text.length,atoms:raw.atoms.length,
+        texts:Array.isArray(raw.texts)?raw.texts.length:0,arrows:Array.isArray(raw.arrows)?raw.arrows.length:0});
+    }
+    return found;
   },
   put(meta, doc) {
     const key = DOC + meta.id;
-    const existed = localStorage.getItem(key) != null;
+    const previous = localStorage.getItem(key);
     const list = local.list().filter((m) => m.id !== meta.id);
     if (doc) {
       const used = list.reduce((n, m) => n + (Number.isFinite(m.size) ? m.size : (localStorage.getItem(DOC + m.id) || '').length), 0);
-      if (used + doc.length > LOCAL_BUDGET) throw new Error('浏览器存储空间不够');
+      if (used + doc.length > LOCAL_BUDGET) throw new Error('浏览器恢复空间不足。请先将文档保存到本机');
       localStorage.setItem(key, doc);
-    } else if (!existed) throw new Error('备份不存在');
+    } else if (previous == null) throw new Error('备份不存在');
     list.push(meta);
     try { localStorage.setItem(INDEX, JSON.stringify(list)); } catch (e) {
-      if (doc && !existed) localStorage.removeItem(key); // no unlisted leftovers
+      if (doc && localStorage.getItem(key)===doc) {
+        if (previous == null) localStorage.removeItem(key);
+        else localStorage.setItem(key,previous);
+      }
       throw e;
     }
   },
@@ -91,6 +103,7 @@ export function newSessionId() {
 
 // "今天 14:32", "昨天 09:05", "10月21日 14:32", "2025年10月21日 14:32"
 export function recoveryTime(t) {
+  if (!t) return '时间未知';
   const d = new Date(t), now = new Date();
   const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();

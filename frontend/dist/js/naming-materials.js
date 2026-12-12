@@ -2,7 +2,9 @@
 // Every bond leaving a numbered vertex must replace an actual parent H.
 import { materialScaffolds } from './naming-material-scaffolds.js';
 import { optoelectronicScaffolds } from './naming-optoelectronic-scaffolds.js';
+import { extendedScaffolds } from './naming-materials-r20.js';
 import { chemicalPattern, matchesPattern } from './naming-graph-pattern.js';
+import { functionalArm, materialSuffix } from './naming-material-functions.js';
 
 function prepare([en, zh, kind, atoms, bonds]) {
   const nodes = atoms.split(' ').map(s => {
@@ -19,7 +21,7 @@ function prepare([en, zh, kind, atoms, bonds]) {
   for (const {el} of nodes) elementCounts.set(el, (elementCounts.get(el) || 0) + 1);
   return { en, zh, kind, nodes, elementCounts };
 }
-const parents = [...materialScaffolds, ...optoelectronicScaffolds].map(prepare).sort((a,b)=>b.nodes.length-a.nodes.length);
+const parents = [...materialScaffolds, ...optoelectronicScaffolds, ...extendedScaffolds].map(prepare).sort((a,b)=>b.nodes.length-a.nodes.length);
 const num = v => +(/^\d+/.exec(v)?.[0] || 0);
 const byLoc = (a,b) => num(a) - num(b) || (a < b ? -1 : a > b ? 1 : 0);
 const compare = (as,bs) => {
@@ -107,7 +109,7 @@ function couplingArm(G,root,owner,ids,api) {
     st:new Set(groups.flatMap(g=>[...g.st])),zv:groups.flatMap(g=>g.zv||[]),atoms:ids};
 }
 
-function externalArm(G, root, owner, api, optoelectronic, ids) {
+function externalArm(G, root, owner, api, optoelectronic, ids, ringHydride) {
   const a=G.at[root], h=halo[a.el];
   if (h && !a.h && !a.charge && !a.iso && !Object.keys(a.hiso||{}).length && a.nb.length===1)
     return {...word(...h),atoms:[root]};
@@ -127,6 +129,10 @@ function externalArm(G, root, owner, api, optoelectronic, ids) {
     return {...api.alkoxy(alkyl),atoms:[root,...alkyl.atoms]};
   }
   if (optoelectronic && ['B','Si','Sn'].includes(a.el)) return couplingArm(G,root,owner,ids,api);
+  if (optoelectronic && ringHydride) {
+    const arm=functionalArm(G,root,owner,ids,api);
+    if (arm) return arm;
+  }
   if (!['C','N'].includes(a.el)) return null;
   const acyl=G.at[owner].el==='N' && a.nb.some(b=>b.o===2 && G.at[b.to].el==='O');
   return acyl ? api.sub(G,root,owner,1,'acyl','acyl') : api.sub(G,root,owner);
@@ -135,6 +141,7 @@ function externalArm(G, root, owner, api, optoelectronic, ids) {
 function describe(t,map,G,lang,api) {
   const covered=new Set(map), st=new Set(), items=[], stereo=[], isotopes=[];
   const optical=t.kind==='optoelectronic';
+  const ringHydride=(t.en.endsWith('e') || t.en.endsWith(']')) && t.nodes.every(n=>n.bonds.length>=2);
   // A fused neighbour is not a pendant arm. Reject this embedding before
   // naming any substituent; a larger scaffold may match the whole system.
   const visited=new Set(map), arms=new Map();
@@ -169,7 +176,7 @@ function describe(t,map,G,lang,api) {
     for (const b of atom.nb) {
       if (map.includes(b.to)) continue;
       if (!n.loc || b.o!==1) return null;
-      const nm=externalArm(G,b.to,id,api,optical,arms.get(b.to));
+      const nm=externalArm(G,b.to,id,api,optical,arms.get(b.to),ringHydride);
       if (!nm || nm.atoms.some(i=>covered.has(i))) return null;
       nm.atoms.forEach(i=>covered.add(i)); nm.st?.forEach(key=>st.add(key));
       items.push({nm,loc:n.loc,suffix:n.el==='C' ? nm.suffix : null});
@@ -191,10 +198,9 @@ function describe(t,map,G,lang,api) {
   }
   api.validate(G,st);
   let base=t[lang];
-  let principal=[], ester=null;
+  let principal=[], ester=null, before='', after='';
   // Only a ring hydride has a free suffix here. A carbonyl oxygen in
   // a functional parent such as selenoxanthenone is part of its template.
-  const ringHydride=(t.en.endsWith('e') || t.en.endsWith(']')) && t.nodes.every(n=>n.bonds.length>=2);
   const esters=items.filter(x=>x.nm.ester);
   if (ringHydride && (items.some(x=>x.suffix) || esters.length)) {
     // A more complex side chain may contain a senior characteristic group.
@@ -204,27 +210,29 @@ function describe(t,map,G,lang,api) {
       return a.el==='C' || halo[a.el] || (a.el==='O' && !a.h && !a.charge && a.nb.length===2 &&
         a.nb.every(b=>b.o===1 && G.at[b.to].el==='C'));
     };
-    if (items.some(x=>!x.suffix && !x.nm.ester && !x.nm.atoms.every(subordinate))) return null;
+    if (items.some(x=>!x.suffix && !x.nm.ester && !x.nm.functional && !x.nm.atoms.every(subordinate))) return null;
     if (esters.length>1) return null;
-    const suffix=esters.length?'yl':items.some(x=>x.suffix==='ol')?'ol':'amine';
-    principal=esters.length?esters:items.filter(x=>x.suffix===suffix);
+    if (/^\d+,\d+′/.test(t.en)) base='['+base+']'; // ring assembly followed by a suffix
     if (esters.length) {
+      if (items.some(i=>i.nm.functional && i.suffix)) return null;
+      principal=esters;
       const {carbon,oxygen}=esters[0].nm.ester;
       ester=api.sub(G,carbon,oxygen,1,'esterAcid','acyl');
       if (!ester[lang]) return null;
+      if (lang==='en') base=base.replace(base.startsWith('[')?/e(?=\]$)|e$/:/e$/,'');
+      base+='-'+principal[0].loc+'-'+(lang==='en'?'yl':'基');
+    } else {
+      const suffix=materialSuffix(items,base,lang,api,byLoc);
+      if (!suffix) return null;
+      ({base,main:principal,before,after}=suffix);
     }
-    const locs=principal.map(x=>x.loc).sort(byLoc).join(',');
-    const n=principal.length;
-    if (lang==='en' && n===1) base=base.replace(/e$/,'');
-    if (/^\d+,\d+′/.test(t.en)) base='['+base+']'; // ring assembly followed by a suffix
-    base+='-'+locs+'-'+(lang==='en' ? api.enMult(n)+suffix : api.zhMult(n)+({ol:'醇',amine:'胺',yl:'基'}[suffix]));
   }
   const prefix=api.prefix(items.filter(x=>!principal.includes(x)),lang);
   if (isotopes.includes('¹⁸O')) base=base.replace(lang==='en'?'1-oxo':'1-氧亚基',lang==='en'?'1-(¹⁸O)oxo':'1-(¹⁸O)氧亚基');
   if (isotopes.includes('¹⁵N')) base=base.replace(lang==='en'?'1-imine':'1-亚胺',lang==='en'?'1-(¹⁵N)imine':'1-(¹⁵N)亚胺');
   const stereoText=stereo.length ? '('+stereo.sort((a,b)=>byLoc(a[0],b[0])).map(([loc,cip])=>loc==='S'?cip:loc+cip).join(',')+')-' : '';
   const organyl=stereoText+prefixed(prefix,isotopeText+base);
-  const name=ester ? (lang==='en' ? organyl+' '+ester.en : ester.zh+api.enclose(organyl)+'酯') : organyl;
+  const name=ester ? (lang==='en' ? organyl+' '+ester.en : ester.zh+api.enclose(organyl)+'酯') : before+organyl+after;
   const rank=[...principal.map(x=>x.loc).sort(byLoc),...items.map(x=>x.loc).sort(byLoc),...[...items].sort((a,b)=>api.alpha(a.nm,b.nm)||byLoc(a.loc,b.loc)).map(x=>x.loc),
     ...isotopeLocants,...(optical ? stereo.map(([loc])=>loc) : [])];
   return {name,rank,zv:new Set(items.flatMap(x=>x.nm.zv||[]))};

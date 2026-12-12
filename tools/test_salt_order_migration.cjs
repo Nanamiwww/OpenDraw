@@ -60,7 +60,7 @@ async function test(name,fn){try{await fresh();report.tests.push({name,status:'p
    await dialog.getByText('改用此版本打开？',{exact:true}).waitFor();
    assert.equal(await page.evaluate(()=>outputs.length),0);
    assert(!(await dialog.textContent()).includes('名称已过期'));
-   await dialog.getByRole('button',{name:'仍用原来的',exact:true}).click();
+   await dialog.getByRole('button',{name:'保留原设置',exact:true}).click();
    await warning();
    assert.equal(await page.evaluate(()=>outputs.length),0);
    await dialog.getByRole('button',{name:'不含旧名称',exact:true}).click();

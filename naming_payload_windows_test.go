@@ -73,6 +73,9 @@ func TestNamingFrontendPayloadInMemory(t *testing.T) {
 	for _, id := range []string{"19-organomagnesium", "19-selenium-ring", "19-cyanidoferrate"} {
 		wantCases[id] = false
 	}
+	for _, id := range []string{"20-platinum", "20-silole", "20-phosphonate", "20-dithio", "20-iodocytidine", "20-cAMP", "20-cyclic-peptide", "20-Cbz-alanine"} {
+		wantCases[id] = false
+	}
 	if len(captured.Rows) != len(wantCases) {
 		t.Fatal("missing real frontend payload provenance")
 	}

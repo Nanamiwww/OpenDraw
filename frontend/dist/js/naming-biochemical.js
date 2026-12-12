@@ -4,7 +4,7 @@
 import { rdkit, canonicalSmiles as canonical, withMol } from './rdkit.js';
 import { symbolOf } from './elements.js';
 import { extendedSugar } from './naming-carbohydrates.js';
-import { nucleosideName } from './naming-nucleosides.js';
+import { nucleosideName, nucleotideSaltName } from './naming-nucleosides.js';
 
 // The OH side in the Fischer projection, beginning just after the carbonyl.
 // The L series has the opposite configuration at every centre.
@@ -81,6 +81,11 @@ const residues = [
   ['histidine', '组氨酸', 'Cc1c[nH]cn1'], // 1H-imidazol-4-yl form (3AA table 1)
   ['aspartic acid', '门冬氨酸', 'CC(=O)O', 'aspartyl'],
   ['glutamic acid', '谷氨酸', 'CCC(=O)O', 'glutamyl'],
+  ['ornithine','鸟氨酸','CCCN'], ['citrulline','瓜氨酸','CCCNC(=O)N'],
+  ['homoserine','高丝氨酸','CCO'], ['homocysteine','高半胱氨酸','CCS','homocysteinyl'],
+  ['selenocysteine','硒代半胱氨酸','C[SeH]','selenocysteinyl'],
+  ['selenomethionine','硒代甲硫氨酸','CC[Se]C'],
+  ['norvaline','正缬氨酸','CCC'], ['norleucine','正亮氨酸','CCCC'],
 ].map(([name, zh, side, yl]) => ({ name, zh, side, yl: yl || name.replace(/ine$/, 'yl') }));
 
 const sideGroups = [
@@ -94,6 +99,22 @@ for (const [en, zh, branch] of sideGroups) {
 for (const [base,side] of [['serine','COP(=O)(O)O'],['threonine','[C@H](OP(=O)(O)O)C'],['tyrosine','Cc1ccc(OP(=O)(O)O)cc1']]) {
   residues.push({...residues.find(r=>r.name===base),side,modEn:'O-phospho',modZh:'O-磷酸'});
 }
+for (const [base,atom,stem] of [
+  ['serine','O','CO*'],['threonine','O','[C@H](O*)C'],['tyrosine','O','Cc1ccc(O*)cc1'],
+  ['cysteine','S','CS*'],
+]) {
+  for (const [en,zh,branch] of [
+    ['methyl','甲基','C'],['ethyl','乙基','CC'],['benzyl','苄基','Cc2ccccc2'],
+    ['tert-butyl','叔丁基','C(C)(C)C'],['acetyl','乙酰','C(=O)C'],
+  ]) {
+    residues.push({...residues.find(r=>r.name===base),side:stem.replace('*',branch),
+      modEn:atom+'-'+en,modZh:atom+'-'+zh});
+  }
+}
+for (const [side,modEn,modZh] of [
+  ['CCCCNC','N⁶-methyl','N⁶-甲基'],['CCCCN(C)C','N⁶,N⁶-dimethyl','N⁶,N⁶-二甲基'],
+  ['CCCCNCC','N⁶-ethyl','N⁶-乙基'],['CCCCNC=O','N⁶-formyl','N⁶-甲酰'],
+]) residues.push({...residues.find(r=>r.name==='lysine'),side,modEn,modZh});
 const gammaGlu={...residues.find(r=>r.name==='glutamic acid'), gamma:true};
 residues.push(gammaGlu);
 const allo = r => {
@@ -158,7 +179,7 @@ function residueSequence(mol) {
     }
   }
   const units = [...cores.values()];
-  if (!units.length || units.length > 6) return null;
+  if (!units.length || units.length > 16) return null;
   const g=JSON.parse(mol.get_json()).molecules[0], bonds=g.bonds, neighbours=orderedNeighbours(g);
   for(const u of units) {
     u.choices=[];
@@ -169,18 +190,17 @@ function residueSequence(mol) {
   }
   const linked = (a, b) => bonds.some(({ atoms, bo }) => (bo || 1) === 1 && atoms.includes(a) && atoms.includes(b));
   const starts = units.filter(u => !units.some(v => linked(v.carbonyl, u.n)));
-  if (!starts.length && units.length===2 && units.every(u=>!u.r.gamma) &&
-      linked(units[0].carbonyl,units[1].n) && linked(units[1].carbonyl,units[0].n)) {
-    const pair=units.sort((a,b)=>a.r.name.localeCompare(b.r.name,'en'));
-    pair.cyclic=true;
-    return pair;
-  }
-  if (starts.length !== 1) return null;
-  const sequence = [starts[0]];
+  const cyclic = !starts.length && units.length>=2 && units.length<=12 && units.every(u=>!u.r.gamma);
+  if (!cyclic && starts.length !== 1) return null;
+  const sequence = [cyclic ? units[0] : starts[0]];
   while (sequence.length < units.length) {
     const next = units.filter(v => !sequence.includes(v) && linked(sequence.at(-1).carbonyl, v.n));
     if (next.length !== 1) return null;
     sequence.push(next[0]);
+  }
+  if (cyclic) {
+    if (!linked(sequence.at(-1).carbonyl,sequence[0].n)) return null;
+    sequence.cyclic=true;
   }
   return sequence;
 }
@@ -188,6 +208,11 @@ function residueSequence(mol) {
 const nTermini = [
   { smiles: '', count: 0, en: '', zh: '' },
   { smiles: 'CC(=O)', count: 3, en: 'acetyl', zh: '乙酰' },
+  { smiles:'O=C', count:2, en:'formyl', zh:'甲酰' },
+  { smiles:'CCC(=O)', count:4, en:'propanoyl', zh:'丙酰' },
+  { smiles:'CCCC(=O)', count:5, en:'butanoyl', zh:'丁酰' },
+  { smiles:'O=C(c1ccccc1)', count:8, en:'benzoyl', zh:'苯甲酰' },
+  { smiles:'O=C(C(F)(F)F)', count:6, en:'(trifluoroacetyl)', zh:'(三氟乙酰)' },
   { smiles: 'CC(C)(C)OC(=O)', count: 7, en: '(tert-butoxycarbonyl)', zh: '(叔丁氧羰基)' },
   { smiles:'c1ccccc1COC(=O)', count:10,en:'(benzyloxycarbonyl)',zh:'(苄氧羰基)' },
   { smiles:'O=C(OCC1c2ccccc2-c2ccccc21)', count:17,en:'[(9H-fluoren-9-yl)methoxycarbonyl]',zh:'[(9H-芴-9-基)甲氧羰基]' },
@@ -196,9 +221,16 @@ const cTermini = [
   { smiles: 'O', count: 1 }, { smiles: 'N', count: 1 },
   { smiles: 'OC', count: 2, en: 'methyl', zh: '甲' },
   { smiles: 'OCC', count: 3, en: 'ethyl', zh: '乙' },
+  { smiles:'OCCC', count:4, en:'propyl', zh:'丙' },
+  { smiles:'OC(C)C', count:4, en:'propan-2-yl', zh:'异丙' },
+  { smiles:'OCCCC', count:5, en:'butyl', zh:'丁' },
+  { smiles:'Oc1ccccc1', count:7, en:'phenyl', zh:'苯' },
   { smiles:'OC(C)(C)C',count:5,en:'tert-butyl',zh:'叔丁' },
   { smiles:'OCc1ccccc1',count:8,en:'benzyl',zh:'苄' },
   { smiles:'NC',count:2,amide:true,en:'N¹-methyl',zh:'N¹-甲基' },
+  { smiles:'NCC',count:3,amide:true,en:'N¹-ethyl',zh:'N¹-乙基' },
+  { smiles:'N(C)C',count:3,amide:true,en:'N¹,N¹-dimethyl',zh:'N¹,N¹-二甲基' },
+  { smiles:'NCc1ccccc1',count:8,amide:true,en:'N¹-benzyl',zh:'N¹-苄基' },
 ];
 
 function peptideWords(sequence, series, nCap, cCap) {
@@ -216,10 +248,15 @@ function peptideWords(sequence, series, nCap, cCap) {
       chinese = diacid ? chinese + '1-酰胺' : chinese.replace(/酸$/, '') + '酰胺';
     } else if (cCap.en) {
       english = diacid ? english.replace(/ic acid$/, 'ate') : english.replace(/e$/, '') + 'ate';
-      chinese += (diacid ? '1-' : '') + cCap.zh + '酯';
+      chinese += (diacid ? ' 1-' : '') + cCap.zh + '酯';
     }
-    const modEn=[r.modEn,last&&cCap.amide&&cCap.en].filter(Boolean).join('-');
-    const modZh=[r.modZh,last&&cCap.amide&&cCap.zh].filter(Boolean).join('-');
+    // A ring can already own locant 1 (notably the N of proline or
+    // indole). For its exocyclic carboxamide use the unnumbered amide N
+    // of P-66.1.1.3.1.1, distinct from a ring N¹ or the amino N².
+    const ringResidue = ['proline','histidine','tryptophan','phenylalanine','tyrosine'].includes(r.name);
+    const amidePrefix = word => last && cCap.amide && (ringResidue ? word.replaceAll('N¹','N') : word);
+    const modEn=[r.modEn,amidePrefix(cCap.en)].filter(Boolean).join('-');
+    const modZh=[r.modZh,amidePrefix(cCap.zh)].filter(Boolean).join('-');
     const join=(mod,word)=>mod?(i?'-':'')+mod+(s?'-':'')+stereo.replace(/^-/,'')+word:stereo+word;
     en+=join(modEn,english);
     zh+=join(modZh,chinese);
@@ -234,7 +271,14 @@ function peptideWords(sequence, series, nCap, cCap) {
     en = nitrogen + nCap.en + sep + en;
     zh = nitrogen + nCap.zh + sep + zh;
   }
-  if (cCap.en&&!cCap.amide) en = (sequence.at(-1).r.name.endsWith('ic acid') ? '1-' : '') + cCap.en + ' ' + en;
+  if (cCap.en && !cCap.amide) {
+    // P-103.2.6 also allows the short amino acid ester name. State the
+    // free hydrogen explicitly (P-65.6.3.3.5) so a neutral monoester
+    // cannot be confused with the anion in a name-to-structure reader.
+    const terminal = sequence.at(-1).r.name;
+    const free = terminal === 'aspartic acid' ? 4 : terminal === 'glutamic acid' ? 5 : 0;
+    en = (free ? `1-${cCap.en} ${free}-hydrogen` : cCap.en) + ' ' + en;
+  }
   return { en, zh };
 }
 
@@ -260,7 +304,10 @@ function peptideName(input, target, sulfurPositions=null, structure=target) {
     if (i === sequence.length) {
       if(sequence.cyclic) {
         if(canonical(smiles+peptideClosure)!==target) return null;
-        const rotations=[chosen,chosen.slice().reverse()].map(list=>{
+        // Rotate only. Reversing a directed peptide cycle can name a
+        // different sequence once the ring has three or more residues.
+        const rotations=chosen.map((_,start)=>{
+          const list=chosen.slice(start).concat(chosen.slice(0,start));
           const prefix=(s,i)=>s?(i?'-':'')+s+'-':'';
           return {en:'cyclo('+list.map(({r,s},i)=>prefix(s,i)+r.yl).join('')+')',
             zh:'环('+list.map(({r,s},i)=>prefix(s,i)+(r.zh.endsWith('酸')?r.zh.slice(0,-1)+'酰':r.zh+'酰')).join('')+')'};
@@ -377,8 +424,12 @@ function peptideSalt(smiles,salt) {
   });
 }
 
-export function biochemicalName({ input, smiles, biochemicalSalt }) {
+export function biochemicalName({ input, smiles, biochemicalSalt, nucleotideSalt }) {
   if (!rdkit()) return {ok:false,reason:'化学引擎暂不可用，请在恢复后重试'};
+  if (nucleotideSalt) {
+    const salt=nucleotideSaltName(input,smiles);
+    return salt ? {ok:true,...salt} : {ok:false,reason:'无法确认核苷酸盐。请核对糖构型、磷酸位置和反离子配比'};
+  }
   if (!smiles || !input?.atoms?.length || input.relativeConfiguration || input.unknownStereo ||
       input.atoms.some(a => a.iso || a.rad)) {
     return { ok: false, reason: '此专用名需要无核素标记且构型可核对的单一结构' };

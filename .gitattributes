@@ -1,2 +1,10 @@
-# Frontend provenance and the embedded application are checked byte for byte.
+# Keep compiler input, embedded resources and the vendored Wails tree
+# byte-identical in a Windows checkout and in a source ZIP.
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+diag_privacy_windows_test.go -text
+ole_preview_windows_test.go -text
+third_party/wails/v2/** -text
+ole_samples/** -text
 frontend/dist/** -text

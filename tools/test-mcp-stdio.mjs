@@ -57,13 +57,13 @@ for (const wanted of ['2025-11-25', '2025-06-18', '2000-01-01']) {
   try {
     const init = await s.ask(request(1, 'initialize', { protocolVersion:wanted, capabilities:{}, clientInfo:info }));
     assert.equal(init.result.protocolVersion, wanted === '2000-01-01' ? '2025-11-25' : wanted);
-    assert.equal(init.result.serverInfo.version, '1.0.42');
+    assert.equal(init.result.serverInfo.version, '1.0.43');
     assert.deepEqual(init.result.capabilities, { tools:{} });
     assert.equal((await s.ask(request(2, 'tools/list', {}))).error.code, -32602);
     s.child.stdin.write(wire({ jsonrpc:'2.0', method:'notifications/initialized' }));
     assert.deepEqual((await s.ask(request(3, 'ping'))).result, {});
     const tools = (await s.ask(request(4, 'tools/list'))).result.tools;
-    assert.deepEqual(tools.map(t => t.name).sort(), ids);
+    assert.deepEqual(tools.map(t => t.name).sort(), [...ids,'opendraw_name_batch'].sort());
     assert(tools.every(t => t.inputSchema.type === 'object'));
     if (wanted !== '2000-01-01') {
       const answer = (await s.ask(request(5, 'tools/call', { name:ids[2], arguments:{ format:'smiles', structure:'CCO' } }))).result;
@@ -78,7 +78,7 @@ for (const wanted of ['2025-11-25', '2025-06-18', '2000-01-01']) {
 const s = launch();
 try {
   const { result:discovery } = await s.ask(request('d', 'server/discover', { _meta:meta }));
-  assert.equal(discovery._meta['io.modelcontextprotocol/serverInfo'].version, '1.0.42');
+  assert.equal(discovery._meta['io.modelcontextprotocol/serverInfo'].version, '1.0.43');
   assert.deepEqual(discovery.supportedVersions, [current, '2025-11-25', '2025-06-18']);
   assert.equal(discovery.resultType, 'complete');
   assert(discovery.ttlMs >= 0 && Number.isInteger(discovery.ttlMs));
@@ -119,6 +119,11 @@ try {
   assert.match(JSON.stringify(results.get('name')), /ethanol/i);
   assert.match(JSON.stringify(results.get('info')), /C[₂2]H[₆6]O/);
   assert.match(JSON.stringify(results.get('document')), /atoms/);
+  const batch=(await s.ask(request('batch','tools/call',{_meta:meta,name:'opendraw_name_batch',arguments:{
+    records:['CCO','C1','CC[Zn]Cl'].map(structure=>({format:'smiles',structure})),
+  }}))).result.structuredContent;
+  assert.deepEqual(batch.rows.map(r=>[r.index,r.ok]),[[1,true],[2,false],[3,true]]);
+  assert.equal(batch.rows[2].names.zh,'乙基氯化锌');
   const invalid = (await s.ask(tool(11, ids[2], ''))).result;
   assert.equal(invalid.isError, true);
 
@@ -160,4 +165,4 @@ try {
   for (const f of files) await unlink(path.join(dir, f)).catch(err => { if (err.code !== 'ENOENT') throw err; });
   await rmdir(dir);
 }
-console.log('MCP stdio OK: discovery and metadata, two legacy handshakes, three real chemistry tools, limits, cancellation, timeout and clean exit.');
+console.log('MCP stdio OK: discovery and metadata, two legacy handshakes, four real chemistry tools, limits, cancellation, timeout and clean exit.');

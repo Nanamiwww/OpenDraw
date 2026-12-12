@@ -2,12 +2,12 @@
 
 [OpenDraw 首页](../../README.md) · [English overview](../../README.en.md) · [命名速查](../../docs/naming-guide.md) · [下载首页三例](https://github.com/Nanamiwww/OpenDraw/raw/refs/heads/main/examples/naming/showcase.chemdoc)
 
-**24 个结构，6 份可编辑图稿。** 下载任一组，用 OpenDraw 1.0.42 打开 `.chemdoc`。按图中编号，先左后右、先上后下，框选一个完整结构。配合物盐要连同反离子一起选中。
+**24 个结构，6 份可编辑图稿。** 下载任一组，用 OpenDraw 1.0.42 或更高版本打开 `.chemdoc`。按图中编号，先左后右、先上后下，框选一个完整结构。配合物盐要连同反离子一起选中。
 
 - **前四组**　在“结构”菜单选择“生成中文名称”或“生成英文名称”。
-- **核苷酸与短肽**　在“结构”菜单选择“查看糖、氨基酸、短肽与核苷酸专用名…”。
+- **核苷酸与短肽**　在“结构”菜单查看生化专用名。1.0.43 可按 Ctrl+K 选择“生化专用名”，一次查看整页结果。
 
-**24 structures in six editable files.** Download a group and select one complete example in reading order. Include counterions for salts. In **结构** (Structure), choose **生成中文名称** or **生成英文名称** for the first four groups. For nucleotides and peptides, use **查看糖、氨基酸、短肽与核苷酸专用名…**.
+**24 structures in six editable files.** Download a group and select one complete example in reading order. Include counterions for salts. In **结构** (Structure), choose **生成中文名称** or **生成英文名称** for the first four groups. For nucleotides and peptides, choose biochemical names. In 1.0.43, press Ctrl+K and choose **生化专用名**.
 
 [螺环与稠合杂环](#materials) · [立体构型与同位素](#isotopes) · [有机金属与有机硒](#reagents) · [配位化合物与盐](#coord) · [核苷酸](#nucleotide) · [短肽与环肽](#peptide)
 

@@ -5,8 +5,10 @@ package main
 import (
 	"errors"
 	goruntime "runtime"
+	"strings"
 	"syscall"
 	"time"
+	"unicode/utf8"
 	"unsafe"
 
 	"github.com/wailsapp/go-webview2/webviewloader"
@@ -22,6 +24,7 @@ var (
 	procOpenClipboard           = user32.NewProc("OpenClipboard")
 	procCloseClipboard          = user32.NewProc("CloseClipboard")
 	procEmptyClipboard          = user32.NewProc("EmptyClipboard")
+	procDestroyClipWindow       = user32.NewProc("DestroyWindow")
 	procSetClipboardData        = user32.NewProc("SetClipboardData")
 	procGetClipboardData        = user32.NewProc("GetClipboardData")
 	procIsClipboardFormatAvail  = user32.NewProc("IsClipboardFormatAvailable")
@@ -52,8 +55,12 @@ func registerFormat(name string) uintptr {
 }
 
 func openClipboard() error {
+	return openClipboardFor(0)
+}
+
+func openClipboardFor(hwnd uintptr) error {
 	for i := 0; i < 40; i++ {
-		if r, _, _ := procOpenClipboard.Call(0); r != 0 {
+		if r, _, _ := procOpenClipboard.Call(hwnd); r != 0 {
 			return nil
 		}
 		time.Sleep(15 * time.Millisecond)
@@ -61,8 +68,33 @@ func openClipboard() error {
 	return errors.New("剪贴板正被其他程序占用，请稍后再试")
 }
 
+// Keep clipboard ownership separate from encoding and global-memory transfer.
+// Unit tests can exercise the Windows handles without touching user data.
+type clipboardDriver struct {
+	open  func(uintptr) error
+	close func()
+	clear func() bool
+	put   func(uintptr, uintptr) error
+	fetch func(uintptr) uintptr
+	has   func(uintptr) bool
+}
+
+var systemClipboard = clipboardDriver{
+	open:  openClipboardFor,
+	close: func() { procCloseClipboard.Call() },
+	clear: func() bool { r, _, _ := procEmptyClipboard.Call(); return r != 0 },
+	put: func(format, h uintptr) error {
+		if r, _, err := procSetClipboardData.Call(format, h); r == 0 {
+			return err
+		}
+		return nil
+	},
+	fetch: func(format uintptr) uintptr { h, _, _ := procGetClipboardData.Call(format); return h },
+	has:   func(format uintptr) bool { r, _, _ := procIsClipboardFormatAvail.Call(format); return r != 0 },
+}
+
 // putGlobal copies data into a movable global block and hands it to the clipboard.
-func putGlobal(format uintptr, data []byte) error {
+func (cb clipboardDriver) putGlobal(format uintptr, data []byte) error {
 	if len(data) == 0 {
 		return nil
 	}
@@ -78,7 +110,7 @@ func putGlobal(format uintptr, data []byte) error {
 	}
 	procRtlMoveMemory.Call(p, uintptr(unsafe.Pointer(&data[0])), uintptr(len(data)))
 	procGlobalUnlock.Call(h)
-	if r, _, err := procSetClipboardData.Call(format, h); r == 0 {
+	if err := cb.put(format, h); err != nil {
 		procGlobalFree.Call(h)
 		return err
 	}
@@ -96,6 +128,23 @@ func utf16z(s string) []byte {
 }
 
 func setClipboard(png, emf []byte, fragment, text string) error {
+	return systemClipboard.write(png, emf, fragment, text)
+}
+
+func (cb clipboardDriver) write(png, emf []byte, fragment, text string) error {
+	if fragment == "" && text == "" && len(png) == 0 && len(emf) == 0 {
+		return errors.New("没有可复制的内容")
+	}
+	if !utf8.ValidString(fragment) || !utf8.ValidString(text) || strings.ContainsRune(fragment, 0) || strings.ContainsRune(text, 0) {
+		return errors.New("剪贴板内容含无效字符")
+	}
+	if len(fragment) > maxDocumentBytes || len(text) > maxDocumentBytes {
+		return errors.New("剪贴板内容过大，请缩小选区")
+	}
+	fragmentID := registerFormat(fragmentFormat)
+	if fragment != "" && fragmentID == 0 {
+		return errors.New("无法注册可编辑结构的剪贴板格式")
+	}
 	var firstErr error
 	note := func(err error) {
 		if err != nil && firstErr == nil {
@@ -113,17 +162,42 @@ func setClipboard(png, emf []byte, fragment, text string) error {
 
 	goruntime.LockOSThread()
 	defer goruntime.UnlockOSThread()
-	if err := openClipboard(); err != nil {
+	// EmptyClipboard needs a real owner to allow SetClipboardData. The
+	// message-only window lives on this thread for the eager write only.
+	class, _ := syscall.UTF16PtrFromString("STATIC")
+	const messageOnly = ^uintptr(2)
+	owner, _, _ := procCreateWindowExW.Call(0, uintptr(unsafe.Pointer(class)), 0, 0, 0, 0, 0, 0, messageOnly, 0, 0, 0)
+	if owner == 0 {
+		return errors.New("无法初始化剪贴板窗口")
+	}
+	defer procDestroyClipWindow.Call(owner)
+	if err := cb.open(owner); err != nil {
 		return err
 	}
-	defer procCloseClipboard.Call()
-	procEmptyClipboard.Call()
+	defer cb.close()
+	if !cb.clear() {
+		return errors.New("无法更新剪贴板，请稍后重试")
+	}
 	placed := 0
+	// A bitmap is not a restorable OpenDraw selection. Require the editable
+	// payload to succeed before copyNow may delete anything for Ctrl+X.
+	if fragment != "" {
+		if err := cb.putGlobal(fragmentID, append([]byte(fragment), 0)); err != nil {
+			return errors.New("无法将可编辑结构写入剪贴板")
+		}
+		placed++
+	}
+	if text != "" {
+		if err := cb.putGlobal(cfUnicodeText, utf16z(text)); err != nil {
+			return errors.New("无法将文字写入剪贴板")
+		}
+		placed++
+	}
 	put := func(format uintptr, data []byte) {
-		if len(data) == 0 {
+		if format == 0 || len(data) == 0 {
 			return
 		}
-		if err := putGlobal(format, data); err != nil {
+		if err := cb.putGlobal(format, data); err != nil {
 			note(err)
 			return
 		}
@@ -132,7 +206,7 @@ func setClipboard(png, emf []byte, fragment, text string) error {
 	if len(emf) > 0 {
 		h, _, err := procSetEnhMetaFileBits.Call(uintptr(len(emf)), uintptr(unsafe.Pointer(&emf[0])))
 		if h != 0 {
-			if r, _, err2 := procSetClipboardData.Call(cfEnhMetafile, h); r == 0 {
+			if err2 := cb.put(cfEnhMetafile, h); err2 != nil {
 				procDeleteEnhMetaFile.Call(h)
 				note(err2)
 			} else {
@@ -144,12 +218,6 @@ func setClipboard(png, emf []byte, fragment, text string) error {
 	}
 	put(registerFormat("PNG"), png)
 	put(cfDIB, dib)
-	if fragment != "" {
-		put(registerFormat(fragmentFormat), append([]byte(fragment), 0))
-	}
-	if text != "" {
-		put(cfUnicodeText, utf16z(text))
-	}
 	if placed == 0 {
 		if firstErr == nil {
 			firstErr = errors.New("没有内容可复制")
@@ -159,42 +227,62 @@ func setClipboard(png, emf []byte, fragment, text string) error {
 	return nil
 }
 
-func getGlobal(format uintptr) []byte {
-	h, _, _ := procGetClipboardData.Call(format)
+func (cb clipboardDriver) getGlobal(format, limit uintptr) ([]byte, error) {
+	h := cb.fetch(format)
 	if h == 0 {
-		return nil
+		return nil, errors.New("无法读取剪贴板内容")
 	}
 	size, _, _ := procGlobalSize.Call(h)
+	if size == 0 || size > limit {
+		return nil, errors.New("剪贴板数据为空或过大，请缩小选区")
+	}
 	p, _, _ := procGlobalLock.Call(h)
-	if p == 0 || size == 0 {
-		return nil
+	if p == 0 {
+		return nil, errors.New("无法访问剪贴板内容")
 	}
 	defer procGlobalUnlock.Call(h)
 	out := make([]byte, size)
 	procRtlMoveMemory.Call(uintptr(unsafe.Pointer(&out[0])), p, size)
-	return out
+	return out, nil
 }
 
 func readClipboard() (string, string, error) {
+	return systemClipboard.read()
+}
+
+func (cb clipboardDriver) read() (string, string, error) {
 	goruntime.LockOSThread()
 	defer goruntime.UnlockOSThread()
-	if err := openClipboard(); err != nil {
+	if err := cb.open(0); err != nil {
 		return "", "", err
 	}
-	defer procCloseClipboard.Call()
+	defer cb.close()
 	frag := ""
 	if f := registerFormat(fragmentFormat); f != 0 {
-		if r, _, _ := procIsClipboardFormatAvail.Call(f); r != 0 {
-			b := getGlobal(f)
+		if cb.has(f) {
+			// Allow room for the terminator and global allocator padding.
+			b, err := cb.getGlobal(f, maxDocumentBytes+4096)
+			if err != nil {
+				return "", "", err
+			}
 			for len(b) > 0 && b[len(b)-1] == 0 {
 				b = b[:len(b)-1]
+			}
+			if len(b) > maxDocumentBytes || !utf8.Valid(b) {
+				return "", "", errors.New("剪贴板中的结构数据过大或编码无效")
 			}
 			frag = string(b)
 		}
 	}
 	text := ""
-	if r, _, _ := procIsClipboardFormatAvail.Call(cfUnicodeText); r != 0 {
-		b := getGlobal(cfUnicodeText)
+	if cb.has(cfUnicodeText) {
+		b, err := cb.getGlobal(cfUnicodeText, 2*maxDocumentBytes+4096)
+		if err != nil {
+			if frag != "" {
+				return frag, "", nil
+			}
+			return "", "", err
+		}
 		u := make([]uint16, len(b)/2)
 		for i := range u {
 			u[i] = uint16(b[2*i]) | uint16(b[2*i+1])<<8

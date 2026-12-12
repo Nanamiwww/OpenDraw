@@ -1,12 +1,12 @@
 // Application controller: document lifecycle, files, clipboard, styles.
 
-import { Doc, History, docBounds, FORMAT, MAX_RECORDS, MAX_KEY, MAX_VALUE, MAX_FIELDS, CHECK_KINDS, mergeRecordData, recordName, fieldValue } from './model.js';
+import { Doc, History, docBounds, FORMAT, MAX_RECORDS, MAX_RECORD_NAME, MAX_KEY, MAX_VALUE, MAX_FIELDS, CHECK_KINDS, mergeRecordData, recordName, fieldValue } from './model.js';
 import { Editor, BOND_TOOLS } from './editor.js';
 import { UI } from './ui.js';
 import { isSolvateField, recordSolvate, conflictingSolvateRecord } from './solvate.js';
 import { isPtGeometryField, isGeometryCentre, ptGeometryAt } from './pt-geometry.js';
 import { isDeclarationField, declaredScopes, declarationSignature, declarationExportReason } from './record-declarations.js';
-import { backend } from './backend.js';
+import { backend, checkDocumentSize, readBrowserFile } from './backend.js';
 import * as RDK from './rdkit.js';
 import { presetById, makeStyle, matchPreset, PRESETS } from './styles.js';
 import { parseChemText, addMolToDoc, smilesToMol, identifiers, buildGraph, separateFragments } from './io.js';
@@ -16,6 +16,7 @@ import { identityFields, makeSrc, trackRecords, dropStale, trackedProp, exportRe
 import { analyze, atomKind, summarize, formulaText } from './chem.js';
 import { ABBR_COORDS } from './abbrcoords.js';
 import { buildScene, layoutText } from './render.js';
+import { placementBatch, updatePlacedName } from './name-layout.js';
 import { atomsBox, textBox, arrowBox, unionOf, packBlocks, findFreeSpot } from './arrange.js';
 import { v, debounce, median, deepClone, inBox, fmt } from './util.js';
 import { recoveryStore, newSessionId, recoveryTime } from './recovery.js';
@@ -64,7 +65,7 @@ export class App {
     this.dirty = false;
     this.stereoLabels = null;
     this.idCache = null;
-    this.namer = new Namer(); // structure → name (测试版), in a worker
+    this.namer = new Namer(); // structure → name, in a worker
     this.refreshInfo = debounce(() => this.ui?.refreshInfo(), 120);
     this.autosave = debounce(() => this.writeAutosave(), 1500);
     this.recSession = newSessionId(); // recovery copies of the drawing being edited
@@ -157,7 +158,7 @@ export class App {
       }
     }
     if (!this.embed) this.offerRecovery(); // not while editing an object of Word / PowerPoint
-    if (!this.embed && backend.desktop) setTimeout(() => { this.ui.offerFileStartup(); this.ui.offerOleStartup(); }, 1200);
+    if (!this.embed && backend.desktop) setTimeout(() => this.ui.offerStartupSettings(), 1200);
     // an earlier Word / PPT diagnosis that did not finish was cleaned up: say so
     if (!this.embed && backend.desktop) {
       setTimeout(async () => {
@@ -223,7 +224,7 @@ export class App {
     if (!edit || before == null || n <= before || this.doc.settings.showStereo || t.kind !== 'bond' || !['wedge', 'hashw'].includes(t.variant)) return;
     this.settings.seenStereoHint = true;
     this.saveSettings();
-    this.ui.toast('需要时可在“视图 → 显示 R/S、E/Z 标记”查看构型（这条提示只出现一次）', 'info', { label: '显示标记', run: () => { if (!this.doc.settings.showStereo) this.ui.toggleSetting('showStereo'); } }, 10000, { dismiss: '知道了' });
+    this.ui.toast('可在“视图 → 显示 R/S、E/Z 标记”中查看构型', 'info', { label: '显示标记', run: () => { if (!this.doc.settings.showStereo) this.ui.toggleSetting('showStereo'); } }, 10000, { dismiss: '知道了' });
   }
 
   // Tell when an edit joins atoms of different molecule records into one
@@ -242,10 +243,10 @@ export class App {
     // the button acts only while that structure still joins those records
     const act = () => {
       const still = this.doc === doc ? doc.mixedRecords(m.atoms.filter((id) => doc.atoms.has(id))) : [];
-      if (!still.length) { this.ui.toast('这个结构已经不再连着多条记录（可能已撤销或合并）', 'info'); return; }
+      if (!still.length) { this.ui.toast('该结构已无记录冲突', 'info'); return; }
       this.resolveMixed(still[0].atoms);
     };
-    this.ui.toast(`连到了另一条记录：导出时只写${nm(m.main)}${lost ? `，${m.others.map(nm).join('、')}的 ${lost} 个字段不会写出` : ''}`, 'info', { label: '合并记录…', run: act }, 15000);
+    this.ui.toast(`连到了另一条记录：导出时只写${nm(m.main)}${lost ? `，${m.others.map(nm).join('、')}的 ${lost} 个字段将不导出` : ''}`, 'info', { label: '合并记录…', run: act }, 15000);
   }
 
   // select a structure that joins several records and merge them
@@ -287,7 +288,7 @@ export class App {
     this.recQueue = run.then(() => {}, (e) => {
       if (this.recFailed) return;
       this.recFailed = true;
-      this.ui?.toast(`自动备份没能写入：${e?.message || e}`, 'err', null, 8000);
+      this.ui?.toast(`自动备份失败：${e?.message || e}`, 'err', null, 8000);
     });
     return run.catch(() => undefined);
   }
@@ -299,18 +300,12 @@ export class App {
     return m.inst && m.inst !== this.recInstance && m.state === 'open' && Date.now() - Math.max(m.t, m.beat || 0) < RECOVERY_LIVE;
   }
 
-  // store a copy; in a browser whose storage is full, older copies of other
-  // drawings make room first
+  // Store a recovery copy without evicting unrelated drawings.
   async putCopy(meta, json) {
-    try { await recoveryStore.put(meta, json); return; } catch (e) {
-      if (recoveryStore.onDisk) throw e;
-      const others = (await recoveryStore.list()).filter((m) => m.session !== meta.session && !this.tabs.items.some((t) => t.recSession === m.session) && !this.recoveryLive(m)).reverse();
-      for (const m of others) {
-        await recoveryStore.remove(m.id).catch(() => {});
-        try { await recoveryStore.put(meta, json); return; } catch { /* still no room */ }
-      }
-      throw e;
-    }
+    checkDocumentSize(json);
+    // Never evict other unsaved drawings to retry a failed write. Normal
+    // retention limits apply only after a successful recovery snapshot.
+    await recoveryStore.put(meta, json);
   }
 
   writeAutosave(owner = this.tabs.active) {
@@ -351,7 +346,7 @@ export class App {
     const keep = [], per = new Map(), now = Date.now();
     for (const m of await recoveryStore.list()) {
       const n = per.get(m.session) || 0;
-      const protect = this.tabs.items.some((t) => t.recCur?.id === m.id) || this.recoveryLive(m);
+      const protect = m.unindexed || this.tabs.items.some((t) => t.recCur?.id === m.id) || this.recoveryLive(m);
       if (!protect && (now - m.t > RECOVERY_DAYS * 864e5 || keep.length >= RECOVERY_KEEP || n >= RECOVERY_PER_DOC)) {
         await recoveryStore.remove(m.id).catch(() => {});
         continue;
@@ -456,7 +451,7 @@ export class App {
     let doc;
     try { doc = Doc.fromJSON(JSON.parse(await recoveryStore.get(meta.id))); } catch (e) {
       // unreadable JSON: say so instead of quoting the parser
-      this.ui.toast(e instanceof SyntaxError ? '这份备份已损坏，无法打开' : '这份备份无法打开：' + (e.message || e), 'err');
+      this.ui.toast(e instanceof SyntaxError ? '备份已损坏，无法打开' : '无法打开备份：' + (e.message || e), 'err');
       return false;
     }
     if (!this.documentReadCurrent(state)) return false;
@@ -469,7 +464,7 @@ export class App {
     // (the one it came from may be gone, e.g. after saving the previous drawing)
     this.writeAutosave();
     await this.recTask(() => recoveryStore.put({ ...meta, state: 'restored', prompted: true }).catch(() => {}));
-    this.ui.toast(`已恢复 ${recoveryTime(meta.t)} 的备份，记得保存`, 'ok');
+    this.ui.toast(meta.unindexed?'已恢复绘图，请另存为文档':`已恢复 ${recoveryTime(meta.t)} 的备份，请保存文档`, 'ok');
     return true;
   }
 
@@ -542,7 +537,7 @@ export class App {
     let emf = null;
     try { emf = doc.isEmpty() ? new Uint8Array(0) : makeEmf(doc, exportScope(this, false), { mono: !doc.settings.atomColors }); } catch { emf = null; }
     if (!emf) {
-      if (!this.embedEmfWarned) { this.embedEmfWarned = true; this.ui.toast('生成图片失败：这次修改暂时不能写回文档', 'err', null, 8000); }
+      if (!this.embedEmfWarned) { this.embedEmfWarned = true; this.ui.toast('预览生成失败，文档未更新', 'err', null, 8000); }
       return null;
     }
     this.embedEmfWarned = false;
@@ -558,7 +553,7 @@ export class App {
     let ready = false;
     try { await RDK.loadRDKit('lib/'); ready = RDK.rdkitReady(); } catch { /* report below */ }
     if (this.ui.modal !== modal || this.embed !== em || em.closing || em.orphaned || em.ended || this.doc !== doc || doc.version !== version || selectionKey(this.editor) !== selection || this.ui.editLocked) return false;
-    if (!ready && !quiet) this.ui.toast('化学引擎未就绪，无法核对旧名称，本次没有更新文档', 'err');
+    if (!ready && !quiet) this.ui.toast('化学引擎未就绪，无法核对旧名称。文档未更新', 'err');
     return ready;
   }
 
@@ -674,7 +669,7 @@ export class App {
   async updateEmbedded() {
     const em = this.embed;
     if (!this.embedLive() || em.closing || em.asking || this.ui.editLocked) return false;
-    if (em.broken) { this.ui.toast('原数据读取失败，不会覆盖文档；可以另存一份为文件', 'err', null, 8000); return false; }
+    if (em.broken) { this.ui.toast('原始数据读取失败，已保留原文档。可另存为独立文件', 'err', null, 8000); return false; }
     this.commitInput();
     return this.embedRun(async () => {
       if (this.embed !== em || em.closing || em.orphaned || this.ui.editLocked) return false;
@@ -815,7 +810,7 @@ export class App {
 
   embedBlocked() {
     if (!this.embedLive()) return false;
-    this.ui.toast(`正在编辑 ${this.embedDocLabel()} 中的结构式：关闭这个窗口后再新建或打开文件`, 'info', null, 5000);
+    this.ui.toast(`正在编辑 ${this.embedDocLabel()} 中的结构式：请关闭此窗口后再新建或打开文件`, 'info', null, 5000);
     return true;
   }
 
@@ -943,7 +938,7 @@ export class App {
     for (const p of paths) {
       try {
         const f = await backend.readFile(p);
-        if (!this.documentReadCurrent(state)) { this.ui.toast('读取期间对象有变化，本次未导入', 'info'); return; }
+        if (!this.documentReadCurrent(state)) { this.ui.toast('对象已更改，导入已取消', 'info'); return; }
         this.importFileData(f, at || this.editor.viewCenterDoc());
         Object.assign(state, this.documentState());
       } catch (e) { this.ui.toast('无法读取：' + (e.message || e), 'err'); }
@@ -988,7 +983,7 @@ export class App {
     const state = this.startDocumentRead();
     let f;
     try { f = await backend.openFile(this.fileFilters('open')); } catch (e) { this.ui.toast('导入失败：' + (e.message || e), 'err'); return; }
-    if (!this.documentReadCurrent(state)) { this.ui.toast('读取期间文档有变化，本次未导入', 'info'); return; }
+    if (!this.documentReadCurrent(state)) { this.ui.toast('文档已更改，导入已取消', 'info'); return; }
     if (f && f.Text) this.importFileData(f);
   }
 
@@ -1027,7 +1022,7 @@ export class App {
         const smi = cx ? `${base} ${cx}` : base;
         if (!RDK.rdkitReady()) throw new Error('SMILES 导入需要 RDKit（仍在加载或加载失败）');
         const m = smilesToMol(smi);
-        if (!m) throw new Error(RDK.tooLarge(base) ? `SMILES 结构过大：链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子，RDKit 无法处理（可改用 MOL/SDF 导入）` : `无法解析 SMILES：${smi}`);
+        if (!m) throw new Error(RDK.tooLarge(base) ? `SMILES 结构过大：链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子，RDKit 无法处理（请改用 MOL/SDF 导入）` : `无法解析 SMILES：${smi}`);
         m.name = rest.trim();
         mols.push(m);
       }
@@ -1049,16 +1044,20 @@ export class App {
       else trackRecords(doc, [r.record]);
     }
     if (doc === this.doc && placed.some((r) => r.record != null)) this.backfillIdentity();
+    const expanded = mols.reduce((n,m)=>n+(m.expandedSup || 0),0);
+    if (expanded) this.ui?.toast(`${expanded} 个缩写无法核实，已保留原始结构`);
+    const aliases = mols.reduce((n, m) => n + (m.ignoredAliases || 0), 0);
+    if (aliases) this.ui?.toast(`已按连接表保留原子，忽略 ${aliases} 个显示别名`, 'info', null, 9000);
     // what could only be guessed or was left out is kept with each structure
     // (结构 → 导入检查); one notice for the whole import
     const noted = mols.filter((m) => (m.notes || []).some((k) => CHECK_KINDS.includes(k)));
     if (noted.length) {
       const kinds = new Set(noted.flatMap((m) => m.notes));
       const what = [];
-      if (kinds.has('rdkit-kekule')) what.push('N–H 位置推断不出');
-      else if (kinds.has('nh-guess')) what.push('N–H 位置是推测的');
-      if (kinds.has('3d')) what.push('三维坐标已压平');
-      if (kinds.has('sgroups')) what.push('S-group 没有读入');
+      if (kinds.has('rdkit-kekule')) what.push('无法确定 N–H 位置');
+      else if (kinds.has('nh-guess')) what.push('N–H 位置由程序推断');
+      if (kinds.has('3d')) what.push('三维坐标已投影到平面');
+      if (kinds.has('sgroups')) what.push('部分 S-group 信息未保留');
       if (kinds.has('stereo-groups')) what.push('已保留相对 / 不确定立体分组，无法确定单一绝对构型');
       const ids = placed.filter((r) => r.check != null).map((r) => r.check);
       const n = noted.length;
@@ -1069,10 +1068,13 @@ export class App {
     const skipped = parsed.skipped || [];
     if (skipped.length) {
       const list = skipped.slice(0, 8).map((x) => `第 ${x.n} 条${x.name ? `「${x.name}」` : ''}：${x.reason}`).join('\n') + (skipped.length > 8 ? `\n……另有 ${skipped.length - 8} 条` : '');
-      this.ui?.toast(`有 ${skipped.length} 条记录没有读入，其余已读入`, 'err', null, 15000, { detail: list });
+      this.ui?.toast(`已跳过 ${skipped.length} 条记录，其余记录已导入`, 'err', null, 15000, { detail: list });
     }
     if (placed.some((r) => r.recordDropped)) this.ui?.toast(`超出 ${MAX_RECORDS} 条记录的上限：多出的结构已读入，但没有名称和字段`, 'err', null, 9000);
-    if (placed.some((r) => r.truncated)) this.ui?.toast(`有数据字段太长（字段名超过 ${MAX_KEY} 字符或内容超过 ${MAX_VALUE} 字符），已截断`, 'info', null, 9000);
+    const longNames = placed.filter(r => r.nameTruncated).length;
+    if (longNames) this.ui?.toast(`${longNames} 条记录的名称超过 ${MAX_RECORD_NAME} 个字符，已截短`, 'info', null, 9000);
+    if (placed.some(r => r.nameAdjusted)) this.ui?.toast('记录名称中的制表符已替换为空格，其他控制字符已移除', 'info', null, 9000);
+    if (placed.some(r => r.fieldsTruncated)) this.ui?.toast(`已截短超长字段。字段名最多 ${MAX_KEY} 个字符，内容最多 ${MAX_VALUE} 个字符`, 'info', null, 9000);
     const over = placed.filter((r) => r.fieldsDropped);
     if (over.length) this.ui?.toast(`每条记录最多 ${MAX_FIELDS} 个字段：${over.length} 条超出，多出的 ${over.reduce((s, r) => s + r.fieldsDropped, 0)} 个没有读入`, 'err', null, 9000);
     // several molecules: a row (more than four: a grid), as drawn with labels
@@ -1240,10 +1242,10 @@ export class App {
       try { await RDK.loadRDKit('lib/'); ready = RDK.rdkitReady(); } catch { /* short output error below */ }
       if (this.ui.modal !== modal) return null; // never replace a newer dialog
       if (this.doc !== doc || doc.version !== version || selectionKey(ed) !== selection || this.ui.editLocked) {
-        if (!this.ui.editLocked) this.ui.toast(`核对期间画布或选择有改动，这次没有${what}，请再操作一次`, 'info', null, 6000);
+        if (!this.ui.editLocked) this.ui.toast(`画布或选区已更改。请重新${what}`, 'info', null, 6000);
         return null;
       }
-      if (!ready) { this.ui.toast(`化学引擎未就绪，无法核对旧名称，本次没有${what}`, 'err'); return null; }
+      if (!ready) { this.ui.toast(`化学引擎尚未就绪，无法核对旧名称。请稍后重新${what}`, 'err'); return null; }
     }
     const states = [...only.texts].map((id) => { const t = doc.texts.get(id); return [id, t?.gen ? nameStale(doc, t) : null]; }).filter(([, st]) => st);
     if (!states.length) return only;
@@ -1254,7 +1256,7 @@ export class App {
     const r = await this.ui.askStaleNames(stale.length, what, states.map(([, st]) => st));
     if (this.doc !== doc) return null;
     if (r && r !== 'regen' && (doc.version !== v0 || selKey() !== s0)) {
-      this.ui.toast(`询问期间画布或选择有改动，这次没有${what}，请再操作一次`, 'info', null, 6000);
+      this.ui.toast(`画布或选区已更改。请重新${what}`, 'info', null, 6000);
       return null;
     }
     if (r === 'keep') return only;
@@ -1287,7 +1289,7 @@ export class App {
     if (['png', 'svg', 'emf', 'cdxml'].includes(fmt)) {
       only = await this.staleNamesCheck(only, '导出');
       if (!only || !this.outputCurrent(state)) return;
-      if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('除去过期的名称后没有可导出的内容', 'info'); return; }
+      if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('排除过期名称后，没有可导出的内容', 'info'); return; }
     }
     if (['mol', 'sdf', 'smi', 'cdxml'].includes(fmt) && (!(await this.confirmStereoOutput(only, state)) || !this.outputCurrent(state))) return;
     const base = this.fileName || 'structure';
@@ -1358,7 +1360,7 @@ export class App {
     const state = this.outputState();
     only = await this.staleNamesCheck(only, cut ? '剪切' : '复制');
     if (!only || !this.outputCurrent(state)) return false;
-    if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('除去过期的名称后没有可复制的内容', 'info'); return false; }
+    if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('排除过期名称后，没有可复制的内容', 'info'); return false; }
     // what a cut deletes once the clipboard has it: this document, as it is
     // now, and exactly this selection (the picture and the clipboard take a
     // while; another document, a change or another selection meanwhile, and
@@ -1372,7 +1374,11 @@ export class App {
     try { emf = makeEmf(this.doc, only, { mono }); } catch { /* ignore */ }
     try { png = (await makePng(this.doc, only, { dpi: this.settings.clipDpi || 600, mono }))?.png; } catch { /* ignore */ }
     try {
-      await backend.copy({ png, emf, fragment: fragJson });
+      const receipt=await backend.copy({ png, emf, fragment: fragJson, allowLocal:!cut });
+      if (receipt?.localOnly) {
+        this.ui.toast('系统剪贴板不可用，已复制到当前页面。可在本页粘贴','info');
+        return true;
+      }
     } catch (e) {
       // nothing reached the clipboard: a cut must not delete anything
       this.ui.toast((cut ? '剪切失败，选中内容已保留：' : '复制到剪贴板失败：') + (e.message || e), 'err');
@@ -1381,12 +1387,13 @@ export class App {
     // (the window closing, a drag or a text edit under way: nothing is deleted
     // under them either)
     if (cut && !all && (this.doc !== doc || this.docEpoch !== epoch || doc.version !== v0 || selectionKey(ed) !== s0 || this.ui.editLocked || this.history.pending || ed.drag || ed.editing)) {
-      if (!this.ui.editLocked) this.ui.toast('已复制；剪切期间文档或选中内容有变化，没有删除', 'info', null, 7000);
+      if (!this.ui.editLocked) this.ui.toast('已复制。文档或选区已更改，原内容已保留', 'info', null, 7000);
       return true;
     }
     this.ui.toast(cut && all ? '没有选中内容：已复制整个画布，没有删除' : cut ? '已剪切' : all ? '已复制整个画布（可直接粘贴到 Word / PPT）' : '已复制（可直接粘贴到 Word / PPT）', cut && all ? 'info' : 'ok');
     if (cut && !all) {
-      // Names deliberately left out of the clipboard stay on the canvas.
+      // Cut exactly what was copied, including arrow-bound conditions.
+      for (const id of only.texts) ed.sel.texts.add(id);
       for (const id of only.omitted || []) ed.sel.texts.delete(id);
       ed.deleteSelection();
     }
@@ -1421,7 +1428,7 @@ export class App {
     // (after the question above: 只复制图片 goes to copy(), which asks there)
     only = await this.staleNamesCheck(only, '复制');
     if (!only || !this.outputCurrent(state)) return false;
-    if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('除去过期的名称后没有可复制的内容', 'info'); return false; }
+    if (!only.atoms.size && !only.texts.size && !only.arrows.size) { this.ui.toast('排除过期名称后，没有可复制的内容', 'info'); return false; }
     if (!(await this.confirmStereoOutput(only, state)) || !this.outputCurrent(state)) return false;
     const frag = this.extractForCopy(only);
     if (!frag) return false;
@@ -1460,13 +1467,13 @@ export class App {
       if (id?.squarePlanar) { this.ui.toast('标准 InChI 无法保留该顺反配位几何', 'err'); return; }
       if (id?.coordination) { this.ui.toast('标准 InChI 会拆分金属配位键。请使用有向 SMILES 或 V3000。', 'err'); return; }
       if (id?.relativeStereo) { this.ui.toast('结构含相对或不确定构型，无法给出唯一的标准 InChI', 'err'); return; }
-      if (!text) { this.ui.toast(id?.large ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），RDKit 不处理，没有 InChI` : '需要 RDKit 且结构中不能含未定义基团', 'err'); return; }
+      if (!text) { this.ui.toast(id?.large ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），无法生成 InChI` : '需要 RDKit 且结构中不能含未定义基团', 'err'); return; }
     } else if (kind === 'svg') {
       const o = await this.staleNamesCheck(only, '复制');
       if (!o || !this.outputCurrent(state)) return;
       text = makeSvg(this.doc, o, { mono: !this.doc.settings.atomColors });
     }
-    try { await backend.copyText(text); }
+    try { await backend.copyText(text,{systemOnly:true}); }
     catch (err) { this.ui.toast('复制失败：' + (err?.message || err), 'err'); return; }
     this.ui.toast({ smiles: '已复制 SMILES', mol: '已复制 MOL', inchi: '已复制 InChI', inchikey: '已复制 InChIKey', svg: '已复制 SVG 代码' }[kind], 'ok');
     if (kind === 'mol' && this.documentCurrent(state)) {
@@ -1500,7 +1507,7 @@ export class App {
     const id = identifiers(doc, atoms, { lite: true });
     if (id?.squarePlanar) { this.ui.toast('当前查询无法保留该顺反配位几何', 'err'); return; }
     if (id?.relativeStereo) { this.ui.toast('结构含相对或不确定构型，无法按唯一立体异构体查询', 'err'); return; }
-    if (!id?.rdkitOk || !id.smiles) { this.ui.toast(id?.large ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），不能按结构查询` : 'RDKit 无法解析这个结构，不能按结构查询', 'err'); return; }
+    if (!id?.rdkitOk || !id.smiles) { this.ui.toast(id?.large ? `结构过大（链或环系超过 ${RDK.RDKIT_DEPTH_LIMIT} 个原子），不能按结构查询` : '结构无法解析，无法按结构查询', 'err'); return; }
     const version = doc.version;
     let p = null, notFound = false;
     try {
@@ -1521,7 +1528,7 @@ export class App {
         if (this.doc === doc && doc.records.get(recId) === rec && doc.version === version) this.dropStaleRecords([recId]);
         else this.ui.toast('之后又有修改，请在右侧重新操作', 'info');
       };
-      this.ui.toast('PubChem 没有收录这个结构。过期的名称和编号可以移除。', 'info', { label: '移除过期信息', run: drop }, 9000);
+      this.ui.toast('PubChem 未找到匹配结构。可移除过期的名称和编号。', 'info', { label: '移除过期信息', run: drop }, 9000);
       return;
     }
     this.recordEdit(() => {
@@ -1536,7 +1543,7 @@ export class App {
     // the query took the wedges as absolute configuration
     const aset = new Set(atoms);
     if (openStereoGroupChecks(doc, { atoms: aset, bonds: new Set(doc.bondsWithin(aset).map((b) => b.id)) }, { includeChecked: true })) {
-      this.ui.toast('这个结构导入时带有相对 / 不确定构型（AND / OR），查询按绝对构型进行：查到的名称和 CID 可能只对应其中一种立体异构体，请核对。', 'info', null, 10000);
+      this.ui.toast('导入的结构含相对或不确定构型（AND / OR）。查询使用绝对构型，名称和 CID 可能仅对应一种立体异构体，请核对。', 'info', null, 10000);
     }
   }
 
@@ -1565,10 +1572,10 @@ export class App {
     if (!frag && r.text && /^\s*\{/.test(r.text)) { try { const o = JSON.parse(r.text); if (o.atoms) frag = o; } catch { /* ignore */ } }
     this.editor.finishEditing(true);
     if (frag) {
-      this.history.begin();
-      this.pasteFragment(frag, this.editor.mouseDoc);
-      this.history.commit();
-      this.editor.requestRender();
+      try {
+        this.history.run(()=>this.pasteFragment(frag, this.editor.mouseDoc));
+        this.editor.requestRender();
+      } catch(e) { this.ui.toast('粘贴失败：'+(e.message||e),'err'); }
       return;
     }
     const text = (r.text || '').trim();
@@ -1678,7 +1685,7 @@ export class App {
       if (!choice) return;
       // the document may have changed while the dialog was open
       if (this.doc !== doc || recs.some((r) => doc.records.get(r.id) !== r) || frags.some((f) => f.some((id) => !doc.atoms.has(id)))) {
-        this.ui.toast('文档已经改变，请重新选择后再合并', 'err');
+        this.ui.toast('文档已更改，请重新选择后归组', 'err');
         return;
       }
     }
@@ -1735,7 +1742,7 @@ export class App {
     const hs = this.history, mark = hs.lastMark(), doc = this.doc, v = doc.version;
     return { label: '撤销', run: () => {
       if (mark != null && hs.lastMark() === mark && this.doc === doc && doc.version === v && hs.canUndo()) hs.undo();
-      else if (mark == null || !hs.marks.includes(mark)) this.ui.toast('这一步已经撤销了', 'info');
+      else if (mark == null || !hs.marks.includes(mark)) this.ui.toast('此操作已撤销', 'info');
       else this.ui.toast('之后又有修改，请用 Ctrl+Z 逐步撤销', 'info');
     } };
   }
@@ -1994,7 +2001,7 @@ export class App {
     this.editor.renderOverlay();
   }
 
-  // ------------------------------------------------------------ naming (测试版)
+  // ------------------------------------------------------------ naming
   showBiochemicalName() { return this.showSelectedName(false); }
   showSelectedIonName() { return this.showSelectedName(true); }
   async showSelectedName(ionOnly) {
@@ -2043,7 +2050,7 @@ export class App {
   // naming started for it is not carried over to another one). Returns
   // 'done', or 'stopped' when nothing was put because the drawing changed,
   // another naming runs or the window closes.
-  async generateNames(lang, atomIds = null, forDoc = null) {
+  async generateNames(lang, atomIds = null, forDoc = null, biochemical = false) {
     const ed = this.editor;
     if (this.ui.editLocked || (forDoc && this.doc !== forDoc)) return 'stopped';
     ed.finishEditing(true);
@@ -2057,7 +2064,7 @@ export class App {
     const groups = namingGroups(doc, ids);
     const frags = groups.map((g) => g.frags.flat());
     if (this._naming) { this.ui.toast('正在命名，请稍候', 'info'); return 'stopped'; }
-    if (frags.length > 50) { this.ui.toast('一次最多为 50 个结构命名', 'info'); return 'stopped'; }
+    if (frags.length > 300) { this.ui.toast('一次最多插入 300 个名称。请分批选择结构', 'info'); return 'stopped'; }
     this._naming = true;
     this.namer.retry();
     const v0 = doc.version, epoch0 = this.docEpoch;
@@ -2071,7 +2078,7 @@ export class App {
     try {
       for (let gi = 0; gi < groups.length && !cancelled; gi++) {
         const f = frags[gi];
-        res.push({ frag: f, ...await this.namer.nameGroup(doc, groups[gi], lang) });
+        res.push({ frag: f, ...await this.namer.nameGroup(doc, groups[gi], lang, {biochemical}) });
         if (cancelled || this.doc !== doc || this.docEpoch !== epoch0 || doc.version !== v0) break;
       }
       // an edit in progress (a drag) is finished first: the names are their
@@ -2089,28 +2096,16 @@ export class App {
       this.ui.refreshInfoSoon?.();
     }
     if (this.ui.editLocked) return 'stopped'; // (the window is closing: the drawing stays as it is)
-    if (cancelled) { this.ui.toast(`已停止生成${what}，没有加上名称`, 'info'); return 'stopped'; }
+    if (cancelled) { this.ui.toast(`已停止生成${what}，未插入名称`, 'info'); return 'stopped'; }
     // (a late answer does not go onto a structure changed meanwhile)
-    if (this.doc !== doc || this.docEpoch !== epoch0 || doc.version !== v0 || this.history.pending) { this.ui.toast('命名期间结构有改动，名称没有加上，请重新生成', 'info', null, 6000); return 'stopped'; }
+    if (this.doc !== doc || this.docEpoch !== epoch0 || doc.version !== v0 || this.history.pending) { this.ui.toast('结构已更改，未插入名称。请重新生成', 'info', null, 6000); return 'stopped'; }
     const ok = res.filter((r) => r.ok);
     // (what each structure was when named: 定位 later finds it only if it is
     // still that structure – atom ids come back after an undo)
     // (the structure key and its stereo geometry – no RDKit work: refused
     // structures may be large)
     for (const r of res) { const s = makeSrc(doc, r.frag, { via: 'name', withSmiles: false }); r.key = s.key; r.geo = s.geo; }
-    let changed = 0;
-    const touched = [];
-    if (ok.length) {
-      const placed = [];
-      this.history.begin();
-      try {
-        for (const r of ok) { const id = this.placeName(doc, r.frag, r.name, lang, placed, r.version, r.engine, r.source); if (id) { changed++; touched.push(id); } }
-        if (changed) doc.touch();
-      } finally { this.history.commit(); }
-      ed.requestRender();
-      // (a name under a structure at the edge of the window is brought into view)
-      if (touched.length) this.revealTexts(touched);
-    }
+    const changed = this.insertNames(doc,ok,lang,biochemical);
     const bad = res.filter((r) => !r.ok);
     // (REQ-24-01: no notes in daily use – no "configuration not given", no
     // "Chinese form not confirmed"; a structure without a Chinese form only
@@ -2125,8 +2120,8 @@ export class App {
       } else {
         // (复制名称: the name as plain text, however long)
         const nm = ok[0].name;
-        const copyName = { label: '复制名称', run: async () => { try { await backend.copyText(nm); this.ui.toast('已复制名称', 'ok'); } catch (e) { this.ui.toast('复制到剪贴板失败：' + (e.message || e), 'err'); } } };
-        this.ui.toast(changed ? `已在结构下方加上${what}` : `结构下方的${what}已是最新`, 'ok', copyName, 7000);
+        const copyName = { label: '复制名称', run: async () => { try { await backend.copyText(nm,{systemOnly:true}); this.ui.toast('已复制名称', 'ok'); } catch (e) { this.ui.toast('复制到剪贴板失败：' + (e.message || e), 'err'); } } };
+        this.ui.toast(changed ? `已在结构下方插入${what}` : `结构下方的${what}已是最新`, 'ok', copyName, 7000);
       }
       return 'done';
     }
@@ -2179,12 +2174,12 @@ export class App {
     const session = this.recSession;
     return () => {
       const belongs = owner ? this.tabs?.active === owner && this.tabs.owns(owner) && this.recSession === session : this.docEpoch === epoch;
-      if (!belongs) { this.ui.toast('已换了文档，无法定位', 'info'); return; }
+      if (!belongs) { this.ui.toast('已切换文档，无法定位', 'info'); return; }
       if (document.querySelector('.modal-back')) { this.ui.toast('请先关闭对话框，再定位', 'info'); return; }
       const d = this.doc, ed = this.editor;
       const live = namingTargets(d, frag.filter((id) => d.atoms.has(id))).flat();
       const now = live.length ? makeSrc(d, live, { via: 'name', withSmiles: false }) : null;
-      if (!now || now.key !== key || now.geo !== geo) { this.ui.toast('这个结构已删除或已改变，请重新命名', 'info'); return; }
+      if (!now || now.key !== key || now.geo !== geo) { this.ui.toast('结构已更改或删除，请重新命名', 'info'); return; }
       ed.clearSelection();
       for (const id of live) ed.sel.atoms.add(id);
       for (const b of d.bonds.values()) if (ed.sel.atoms.has(b.a) && ed.sel.atoms.has(b.b)) ed.sel.bonds.add(b.id);
@@ -2208,7 +2203,7 @@ export class App {
     this.commitInput();
     const ts = [...ed.sel.texts].map((id) => this.doc.texts.get(id)).filter(Boolean).sort((a, b) => a.y - b.y || a.x - b.x);
     if (!ts.length) return;
-    try { await backend.copyText(ts.map((t) => t.text).join('\r\n')); this.ui.toast(ts.length > 1 ? `已复制 ${ts.length} 段文字` : '已复制文字', 'ok'); } catch (e) { this.ui.toast('复制到剪贴板失败：' + (e.message || e), 'err'); }
+    try { await backend.copyText(ts.map((t) => t.text).join('\r\n'),{systemOnly:true}); this.ui.toast(ts.length > 1 ? `已复制 ${ts.length} 段文字` : '已复制文字', 'ok'); } catch (e) { this.ui.toast('复制到剪贴板失败：' + (e.message || e), 'err'); }
   }
 
   // the notices of the last naming of several structures, again (one per
@@ -2217,7 +2212,7 @@ export class App {
   showLastNaming(lang = null) {
     const ln = this.lastNaming;
     const langs = ln ? Object.keys(ln.by).filter((l) => !lang || l === lang) : [];
-    if (!ln || !Object.keys(ln.by).length) { this.ui.toast('还没有需要回看的命名结果', 'info'); return; }
+    if (!ln || !Object.keys(ln.by).length) { this.ui.toast('暂无可查看的命名结果', 'info'); return; }
     if (ln.epoch !== this.docEpoch) { this.ui.toast('上次命名结果属于另一个文档', 'info'); return; }
     this._namingNotices = (this._namingNotices || []).filter((t) => {
       if (t.isConnected && (lang ? t._lang !== lang : false)) return true;
@@ -2246,7 +2241,22 @@ export class App {
   // structure is replaced in place; more than one (two named structures
   // joined since): the others go. Returns the id of the text put or changed,
   // or null (nothing changed).
-  placeName(doc, frag, name, lang, placed = [], ver = null, eng = null, source = null) {
+  insertNames(doc,results,lang,biochemical=false) {
+    if (!results.length || doc!==this.doc || this.ui.editLocked || this.history.pending) return 0;
+    const placed=[], touched=[];
+    this.history.run(()=>{
+      for (const r of results) {
+        const id=this.placeName(doc,r.frag,r.name,lang,placed,r.version,r.engine,r.source,biochemical);
+        if (id) touched.push(id);
+      }
+      if (touched.length) doc.touch();
+    });
+    this.editor.requestRender();
+    if (touched.length) this.revealTexts(touched);
+    return touched.length;
+  }
+
+  placeName(doc, frag, name, lang, placed = [], ver = null, eng = null, source = null, biochemical = false) {
     const binding = source || makeSrc(doc, frag, { via: 'name', withSmiles: false });
     const src = { key: binding.key, topo: binding.topo, geo: binding.geo };
     const solvate = source ? source.solvate : nameSolvateDeclaration(doc, frag);
@@ -2255,22 +2265,24 @@ export class App {
     if (declaration) src.declaration = declaration;
     if (binding.smi) { src.smi = binding.smi; src.rd = binding.rd; }
     const gen = { lang, atoms: [...frag], src };
+    if (biochemical) gen.mode='biochemical';
     if (Number.isSafeInteger(ver) && ver > 0) gen.ver = ver;
     if (typeof eng === 'string' && eng) gen.eng = eng.slice(0, 40);
     const fset = new Set(frag);
     const mine = [...doc.texts.values()].filter((t) => t.gen && t.gen.atoms.some((id) => fset.has(id)));
-    const same = mine.filter((t) => t.gen.lang === lang);
+    const same = mine.filter((t) => t.gen.lang === lang && t.gen.mode === gen.mode);
     if (same.length) {
       const [keep, ...extra] = same;
       for (const t of extra) doc.texts.delete(t.id);
-      if (!extra.length && keep.text === name && keep.gen.src?.key === gen.src.key && keep.gen.src?.topo === gen.src.topo && keep.gen.src?.geo === gen.src.geo && keep.gen.src?.solvate === gen.src.solvate && keep.gen.atoms.length === frag.length && keep.gen.ver === gen.ver && keep.gen.eng === gen.eng) return null;
+      if (!extra.length && keep.text === name && keep.gen.src?.key === gen.src.key && keep.gen.src?.topo === gen.src.topo && keep.gen.src?.geo === gen.src.geo && keep.gen.src?.solvate === gen.src.solvate && keep.gen.src?.declaration === gen.src.declaration && keep.gen.atoms.length === frag.length && keep.gen.ver === gen.ver && keep.gen.eng === gen.eng) return null;
       if (keep.text !== name) delete keep.runs;
       keep.text = name;
       keep.gen = gen;
+      updatePlacedName(doc,placed,keep,extra);
       return keep.id;
     }
-    const scene = this.editor.currentScene();
-    const box = atomsBox(doc, scene, frag);
+    const batch = placementBatch(doc,placed,()=>this.editor.currentScene());
+    const box = batch.structure(frag);
     if (!box) return null;
     const a0 = doc.atoms.get(frag[0]);
     const bl = doc.styleOf(a0).bondLength;
@@ -2281,19 +2293,10 @@ export class App {
     const x = (box.x1 + box.x2) / 2;
     const boxAt = (y) => layoutText(doc, { size: null, bold: false, italic: false, ...props, x, y, text: name }).box;
     const gap = bl * 0.2;
-    const others = [...placed];
-    for (const [id, g] of scene.textGeom) if (doc.texts.has(id) && g.box) others.push(g.box);
-    for (const id of doc.arrows.keys()) { const b = arrowBox(doc, scene, id); if (b) others.push(b); }
-    for (const f of doc.fragments()) if (!fset.has(f[0])) { const b = atomsBox(doc, scene, f); if (b) others.push(b); }
-    let y = box.y2 + bl * 0.55;
-    for (let k = 0; k < 500; k++) {
-      const b = boxAt(y);
-      const hit = others.filter((o) => o.x1 < b.x2 + gap && o.x2 > b.x1 - gap && o.y1 < b.y2 + gap && o.y2 > b.y1 - gap);
-      if (!hit.length) break;
-      y = Math.max(...hit.map((o) => o.y2)) + gap + 1e-6;
-    }
+    const y0 = box.y2 + bl * 0.55;
+    const y = y0 + batch.place(fset,boxAt(y0),gap);
     const added = doc.addText(x, y, name, props);
-    placed.push(boxAt(y));
+    placed.push(batch.update(added));
     return added.id;
   }
 
@@ -2304,20 +2307,21 @@ export class App {
   // undo meanwhile ends it (text ids repeat across documents).
   regenerateNames(textIds) {
     const doc = this.doc;
-    const atomsFor = (lang) => {
+    const atomsFor = (lang, biochemical = null) => {
       const out = [];
       for (const id of textIds) {
         const t = doc.texts.get(id);
-        if (t?.gen?.lang === lang) out.push(...t.gen.atoms.filter((a) => doc.atoms.has(a)));
+        if (t?.gen?.lang === lang && (biochemical==null || (t.gen.mode==='biochemical')===biochemical))
+          out.push(...t.gen.atoms.filter((a) => doc.atoms.has(a)));
       }
       return out;
     };
     if (!atomsFor('zh').length && !atomsFor('en').length) { this.ui.toast('名称对应的结构已删除，无法重新生成', 'info'); return; }
     (async () => {
-      for (const lang of ['zh', 'en']) {
+      for (const biochemical of [false,true]) for (const lang of ['zh', 'en']) {
         if (this.doc !== doc) return;
-        const ids = atomsFor(lang);
-        if (ids.length && (await this.generateNames(lang, ids, doc)) === 'stopped') return;
+        const ids = atomsFor(lang, biochemical);
+        if (ids.length && (await this.generateNames(lang, ids, doc, biochemical)) === 'stopped') return;
       }
     })();
   }
@@ -2388,7 +2392,7 @@ export class App {
         z: () => (shift ? this.history.redo() : this.history.undo()), y: () => this.history.redo(),
         c: () => this.copy(false), x: () => this.copy(true), v: () => (shift ? ed.flipSelection('v') : this.paste()),
         a: () => ed.selectAll(), d: () => this.duplicate(), e: () => this.ui.showExport(),
-        h: () => shift && ed.flipSelection('h'), k: () => shift && this.cleanStructure(),
+        h: () => shift && ed.flipSelection('h'), k: () => shift ? this.cleanStructure() : this.ui.showNamingWorkbench(),
         i: () => this.ui.showImportSmiles(), f: () => this.ui.showNameLookup(),
         '=': () => ed.zoomBy(1.25), '+': () => ed.zoomBy(1.25), '-': () => ed.zoomBy(0.8), '0': () => ed.fit(), '1': () => ed.setZoom(1),
         j: () => this.copyOle(), r: () => {}, p: () => {}, g: () => {}, u: () => {}, l: () => {},
@@ -2444,7 +2448,7 @@ export class App {
       if (!files.length || !this.tabs.available()) return;
       const data = [];
       for (const f of files) {
-        try { data.push({ Name: f.name, Text: await f.text(), Path: '' }); }
+        try { data.push(await readBrowserFile(f)); }
         catch (error) { this.ui.toast(`无法读取 ${f.name}：${error.message || error}`, 'err'); }
       }
       await this.openFileBatch(data);

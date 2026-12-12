@@ -44,8 +44,8 @@ export const bk = (i, j) => (i < j ? i * 4096 + j : j * 4096 + i);
 // (1.0.25: P, Si and B in saturated rings – 1,3,2-dioxaborolane, 9-bora-
 // bicyclo[3.3.1]nonane, 1-phosphabicyclo[2.2.2]octane; CCS 2017 p. 50: 磷杂,
 // 硅杂, 硼杂)
-export const HSEN = ['O', 'S', 'N', 'P', 'Si', 'B'];
-const REPL = { O: ['oxa', '氧杂'], S: ['thia', '硫杂'], N: ['aza', '氮杂'], P: ['phospha', '磷杂'], Si: ['sila', '硅杂'], B: ['bora', '硼杂'] };
+export const HSEN = ['O', 'S', 'Se', 'Te', 'N', 'P', 'Si', 'B'];
+const REPL = { O: ['oxa', '氧杂'], S: ['thia', '硫杂'], Se: ['selena', '硒杂'], Te: ['tellura', '碲杂'], N: ['aza', '氮杂'], P: ['phospha', '磷杂'], Si: ['sila', '硅杂'], B: ['bora', '硼杂'] };
 const EN_MULT = ['', '', 'di', 'tri', 'tetra', 'penta', 'hexa', 'hepta', 'octa', 'nona', 'deca'];
 const ZH_NUM = ['', '', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 // A finite implemented word family, shared by replacement and fusion names.
@@ -137,6 +137,12 @@ const MONO = {
   '5:N1,N2,N3,N4': { m: ['tetrazole', '四唑', null, true] },
   '5:O1': { m: ['furan', '呋喃'], s: ['oxolane', '氧杂环戊烷', '氧杂环戊', true] },
   '5:S1': { m: ['thiophene', '噻吩'], s: ['thiolane', '硫杂环戊烷', '硫杂环戊', true] },
+  '5:Se1': { m: ['selenophene', '硒吩'], s: ['selenolane', '硒杂环戊烷', '硒杂环戊'] },
+  '5:Te1': { m: ['tellurophene', '碲吩'], s: ['tellurolane', '碲杂环戊烷', '碲杂环戊'] },
+  '5:Se1,N3': { m: ['1,3-selenazole', '1,3-硒唑'] },
+  '5:Te1,N3': { m: ['1,3-tellurazole', '1,3-碲唑'] },
+  '5:Se1,N2,N5': { m: ['1,2,5-selenadiazole', '1,2,5-硒二唑'] },
+  '5:Te1,N2,N5': { m: ['1,2,5-telluradiazole', '1,2,5-碲二唑'] },
   '6:O1': { m: ['pyran', '吡喃', null, true], s: ['oxane', '氧杂环己烷', '氧杂环己', true] },
   '6:S1': { m: ['thiopyran', '噻喃', null, true], s: ['thiane', '硫杂环己烷', '硫杂环己', true] },
   '5:O1,N3': { m: ['1,3-oxazole', '1,3-噁唑'], s: ['1,3-oxazolidine', '1,3-噁唑烷', null, true] },
@@ -205,9 +211,9 @@ export function monoHetero(k, hv, el) {
   const zhPre = HSEN.filter((e) => cnt.has(e)).map((e) => ringMultiplicity(cnt.get(e)).zh + REPL[e][1].replace('杂', '')).join('') + '杂环' + ZH_STEM[k];
   const zhLoc = hv.all.length > 1 ? J(hv.ord) + '-' : '';
   // CCS 2017 §3.3.3.1, table 3-5 (pp. 51–53): retained names take
-  // precedence. Other 3–10-membered O/S/N rings use the second scheme,
+  // precedence. Other 3–10-membered O/S/Se/Te/N rings use the second scheme,
   // e.g. 1,4-二氧杂环己熳. Keep the finite scope for P/B/Si centres.
-  const ordinaryHW = hets.every(e => ['O', 'S', 'N'].includes(e));
+  const ordinaryHW = hets.every(e => ['O', 'S', 'Se', 'Te', 'N'].includes(e));
   const majorHW = ordinaryHW || (k <= 7 && hets.filter(e => ['P', 'B', 'Si'].includes(e)).length === 1);
   const m = { en: R?.m?.[0] ?? hwM,
     zh: R?.m?.[1] ?? (majorHW ? zhLoc + zhPre + '熳' : null),
@@ -475,7 +481,7 @@ export function describeRing(sys, ctx) {
     }
   }
   for (const a of atoms) {
-    if (!['C', 'N', 'O', 'S', 'P', 'Si', 'B'].includes(el(a))) refuse(`环中含当前规则不支持的元素：${el(a)}`);
+    if (!['C', 'N', 'O', 'S', 'Se', 'Te', 'P', 'Si', 'B'].includes(el(a))) refuse(`环中含当前规则不支持的元素：${el(a)}`);
     if (['P', 'Si', 'B'].includes(el(a)) && atoms.some((b) => rnb.get(b).some((c) => ordR(b, c) > 1))) {
       if (!(sys.nRings === 1 && k >= 3 && k <= 7 && atoms.filter((b) => ['P', 'Si', 'B'].includes(el(b))).length === 1 && atoms.every((b) => !at[b].charge)) && !boundedFusedPB(sys,at)) refuse('该磷、硅、硼不饱和环的组合暂不支持');
     }

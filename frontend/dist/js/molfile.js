@@ -2,10 +2,12 @@
 // 999 atoms or bonds, which V2000's three-digit counts cannot hold) and SDF
 // helpers.
 
-import { ELEMENTS, isElement, MAX_ISO } from './elements.js';
+import { ELEMENTS, isElement, MAX_ISO, MAX_ATOM_CHARGE, MAX_ATOM_H } from './elements.js';
+import { parseLabel, resolveAbbr, abbrMol } from './abbrev.js';
+import { matchTopology } from './naming-graph-pattern.js';
 import { kekulize, valenceList } from './smiles.js';
 import { median } from './util.js';
-import { definiteWedge } from './model.js';
+import { definiteWedge, MAX_ATOM_LABEL } from './model.js';
 import { halometalateElements } from './naming-halometalates.js';
 import { bondValenceSums } from './bond-valence.js';
 
@@ -14,7 +16,7 @@ export class MolfileError extends Error {}
 // A corrupt connection table must not be repaired by a permissive fallback:
 // the resulting graph could have different atoms or connectivity.
 function invalidMol(message) {
-  const e = new MolfileError(`${message}，没有读入这个结构`);
+  const e = new MolfileError(`${message}，未导入该结构`);
   e.integrity = true;
   return e;
 }
@@ -34,7 +36,7 @@ function intField(raw, field, min, max, empty = true) {
   return n;
 }
 function unsupportedMol(feature) {
-  const e = new MolfileError(`文件含${feature}，本程序还不能保留，没有读入这个结构`);
+  const e = new MolfileError(`文件含${feature}，无法完整保留此信息，未导入该结构`);
   e.unsupported = true;
   return e;
 }
@@ -47,11 +49,16 @@ function radicalValue(value, field) {
 }
 function chargeValue(value, field) {
   // The native document supports -8..8. Reject instead of clamping on reopen.
-  if (Math.abs(value) > 8) throw unsupportedMol(`${field} 超出 -8～+8 的电荷`);
+  if (Math.abs(value) > MAX_ATOM_CHARGE) throw unsupportedMol(`${field} 超出 −${MAX_ATOM_CHARGE} 至 +${MAX_ATOM_CHARGE} 的电荷`);
   return value;
 }
 function querySymbol(sym) {
   return ['A', 'Q', 'L', 'NOT'].includes(sym) || /^(?:NOT\s*)?\[/.test(sym);
+}
+
+function checkAlias(text) {
+  if (text.length > MAX_ATOM_LABEL) throw unsupportedMol(`超过 ${MAX_ATOM_LABEL} 个字符的原子标签`);
+  if (/[\x00-\x1f\x7f]/.test(text)) throw invalidMol('原子标签含控制字符');
 }
 
 // a mass number beyond what an atom can hold (see MAX_ISO) refuses the
@@ -60,7 +67,7 @@ function querySymbol(sym) {
 function checkIsotopes(atoms) {
   atoms.forEach((a, i) => {
     if (!a.iso || (Number.isSafeInteger(a.iso) && a.iso > 0 && a.iso <= MAX_ISO)) return;
-    const e = new MolfileError(`第 ${i + 1} 个原子的质量数 ${a.iso} 无效（可读入 1–${MAX_ISO}），没有读入这个结构`);
+    const e = new MolfileError(`第 ${i + 1} 个原子的质量数 ${a.iso} 无效（可读入 1–${MAX_ISO}），未导入该结构`);
     e.unsupported = true;
     throw e;
   });
@@ -72,7 +79,7 @@ const CHG_CODE = { 1: 3, 2: 2, 3: 1, 4: 0, 5: -1, 6: -2, 7: -3 };
 const BOND_TYPE_NAME = { 5: '“单键或双键”查询键', 6: '“单键或芳香键”查询键', 7: '“双键或芳香键”查询键', 8: '“任意键”查询键', 9: '配位键', 10: '氢键' };
 function bondTypeError(t, n) {
   const what = BOND_TYPE_NAME[t] ? `${BOND_TYPE_NAME[t]}（键型 ${t}）` : Number.isFinite(t) ? `未知的键型 ${t}` : '无法读取的键型';
-  const e = new MolfileError(`第 ${n} 根键是${what}，本程序还不能表示，没有读入这个结构`);
+  const e = new MolfileError(`第 ${n} 根键是${what}，暂不支持此格式，未导入该结构`);
   e.unsupported = true;
   return e;
 }
@@ -106,6 +113,7 @@ function applyValences(mol) {
     if (a.label) return;
     const radAdj = a.rad === 1 ? 1 : a.rad === 2 ? 2 : 0;
     const h = val < 0 ? 0 : Math.max(0, val - sum[i]);
+    if (h > MAX_ATOM_H) throw unsupportedMol(`显式氢数超过 ${MAX_ATOM_H} 的原子`);
     // the hydrogens a reader would give the atom by itself
     let def = 0;
     const vl = valenceList(a.el, a.charge || 0);
@@ -119,6 +127,21 @@ function applyValences(mol) {
 
 const isCountsLine = line => !!line && /V[23]000\s*$/.test(line) && integer(line.slice(0, 3)) && integer(line.slice(3, 6));
 export const isSdfSeparator = line => /^\$\$\$\$[ \t]*$/.test(line);
+
+function molTitle(value) {
+  const name = String(value || '').replace(/[\r\n]+/g, ' ');
+  // Older readers may treat a marker in column one as a container header.
+  return isSdfSeparator(name) || /^\$(?:MDL|RXN|RGP)\b/.test(name) ? ' ' + name : name;
+}
+
+// Container signatures matter outside the connection table. A molecule
+// with a normal three-line header may have exactly the same title.
+function checkContainer(lines, ci) {
+  if (ci === 3 && isCountsLine(lines[3])) return;
+  const head = lines.slice(0, ci + 1).find(l => l.trim()) || '';
+  if (/^\s*\$RXN\b/.test(head)) throw unsupportedMol(' RXN 反应文件');
+  if (/^\s*\$(?:MDL|RGP)\b/.test(head)) throw unsupportedMol(' R 基团查询文件（Rgfile）');
+}
 
 // index of the counts line: normally line 4, but files whose empty header
 // lines were stripped (or that carry extra lines) are common
@@ -146,6 +169,7 @@ export function v2000ChiralFlag(text) {
 export function parseMolfile(text, opts = {}) {
   const lines = text.replace(/\r/g, '').split('\n');
   const ci = countsLineIndex(lines);
+  checkContainer(lines, ci);
   if (lines.length < ci + 2) throw new MolfileError('MOL 文件不完整');
   const name = ci >= 3 ? (lines[ci - 3] || '').trim() : '';
   const counts = lines[ci];
@@ -158,7 +182,7 @@ export function parseMolfile(text, opts = {}) {
   const chiralFlag = intField(counts.slice(12, 15), '计数行手性标志', 0, 1);
   const L0 = ci + 1; // first atom line
   if (!lines.slice(L0 + na + nb).some(l => /^M {2}END\s*$/.test(l))) throw invalidMol('MOL 文件缺少记录或结束标记');
-  const atoms = [], symbolIsotopes = [], rSymbols = new Set(), metalParity = new Set();
+  const atoms = [], symbolIsotopes = [], rSymbols = new Set(), metalParity = new Set(), placeholders = new Set();
   let has3d = false;
   for (let i = 0; i < na; i++) {
     const l = lines[L0 + i] || '';
@@ -197,6 +221,7 @@ export function parseMolfile(text, opts = {}) {
       a.label = sym === 'R#' ? 'R' : sym === '*' || sym === 'A' || sym === 'Q' || sym === 'L' ? (sym === '*' ? 'R' : sym) : sym;
     }
     atoms.push(a);
+    if (sym === '*') placeholders.add(i);
     if (sym === 'R#') rSymbols.add(i + 1);
     symbolIsotopes.push(sym === 'D' ? 2 : sym === 'T' ? 3 : 0);
   }
@@ -238,16 +263,25 @@ export function parseMolfile(text, opts = {}) {
   const properties = { CHG: new Map(), RAD: new Map(), ISO: new Map() };
   const seenProperties = new Set();
   const rLabels = new Set();
+  const aliases = new Set();
+  let ignoredAliases = 0;
   const sgroups = new Map();
   for (let i = L0 + na + nb; i < lines.length; i++) {
     const l = lines[i];
     if (/^M {2}END\s*$/.test(l) || isSdfSeparator(l)) break;
+    if (/^\$RGP\b/.test(l)) throw unsupportedMol(' R 基团查询文件（Rgfile）');
     if (/^[+-]?(?:\d|\.\d)/.test(l.trim())) throw invalidMol('MOL 计数之后仍有未声明的原子或键记录');
     if (l.startsWith('A  ')) {
       const idx = intField(l.slice(3, 6), '原子别名编号', 1, na, false) - 1;
       const txt = (lines[i + 1] || '').trim();
       if (!atoms[idx] || !txt || /^M {2}/.test(txt) || isSdfSeparator(txt)) throw invalidMol('原子别名记录无效');
-      atoms[idx].label = txt;
+      if (aliases.has(idx)) throw invalidMol('同一原子含多个别名');
+      aliases.add(idx);
+      checkAlias(txt);
+      // An A record on an element is a display alias. Parsing it as an
+      // element or abbreviation would replace the connection-table atom.
+      if (placeholders.has(idx)) atoms[idx].label = txt;
+      else ignoredAliases++;
       i++;
       continue;
     }
@@ -315,6 +349,7 @@ export function parseMolfile(text, opts = {}) {
   for (const [ai, val] of properties.RAD) atoms[ai - 1].rad = radicalValue(val, `原子 ${ai} RAD`);
   for (const [ai, val] of properties.ISO) atoms[ai - 1].iso = val;
   const mol = { name, atoms, bonds, props: dataItems(lines) };
+  if (ignoredAliases) mol.ignoredAliases = ignoredAliases;
   // RDKit uses a V2000 block as the depiction of a SMILES. Its flag is
   // incidental there: the SMILES itself already specifies the stereoisomer.
   if (!opts.smilesDepiction) {
@@ -385,6 +420,7 @@ const v30Str = (v) => (v && v.startsWith('"') && v.endsWith('"') ? v.slice(1, -1
 export function parseMolfileV3000(text) {
   const lines = text.replace(/\r/g, '').split('\n');
   const ci = countsLineIndex(lines);
+  checkContainer(lines, ci);
   const name = ci >= 3 ? (lines[ci - 3] || '').trim() : '';
   const recs = [];
   let cur = null;
@@ -403,6 +439,7 @@ export function parseMolfileV3000(text) {
   if (!ended || cur != null) throw invalidMol('V3000 记录未完整结束');
   const atoms = [], bonds = [], metalParity = new Set();
   const index = new Map(); // V3000 atom index → our index
+  const placeholders = new Set();
   const bondIndices = new Map(), bondPairs = new Set(), blocks = [];
   let declared = null, atomBlocks = 0, bondBlocks = 0;
   const sgroups = new Map();
@@ -414,9 +451,9 @@ export function parseMolfileV3000(text) {
     if (m) {
       if (m[1] === 'BEGIN') {
         // R-group definitions and templates hold further structures: not read
-        if (m[2] === 'RGROUP' || m[2] === 'TEMPLATE') { const e = new MolfileError(`文件含 V3000 ${m[2] === 'RGROUP' ? 'R 基团定义（RGROUP）' : '模板（TEMPLATE）'}，本程序还不能表示，没有读入这个结构`); e.unsupported = true; throw e; }
+        if (m[2] === 'RGROUP' || m[2] === 'TEMPLATE') { const e = new MolfileError(`文件含 V3000 ${m[2] === 'RGROUP' ? 'R 基团定义（RGROUP）' : '模板（TEMPLATE）'}，暂不支持此格式，未导入该结构`); e.unsupported = true; throw e; }
         if (!['CTAB', 'ATOM', 'BOND', 'SGROUP', 'COLLECTION'].includes(m[2])) throw unsupportedMol(`V3000 ${m[2]} 块`);
-        if (m[2] === 'CTAB' && ++ctabs > 1) { const e = new MolfileError('一条记录里有多个 V3000 连接表，本程序还不能表示，没有读入这个结构'); e.unsupported = true; throw e; }
+        if (m[2] === 'CTAB' && ++ctabs > 1) { const e = new MolfileError('同一记录含多个 V3000 连接表，暂不支持此格式，未导入该结构'); e.unsupported = true; throw e; }
         if (m[2] !== 'CTAB' && blocks.at(-1) !== 'CTAB') throw invalidMol('V3000 块嵌套无效');
         if (m[2] === 'ATOM' && ++atomBlocks > 1 || m[2] === 'BOND' && ++bondBlocks > 1) throw invalidMol('V3000 原子或键块重复');
         blocks.push(m[2]);
@@ -471,6 +508,8 @@ export function parseMolfileV3000(text) {
       else if (isElement(sym)) { a.el = sym; if (mass) a.iso = mass; }
       else if (sym === 'R#') a.label = 'R' + (rgroups[0] || '');
       else a.label = sym === '*' ? 'R' : sym;
+      if (a.label) checkAlias(a.label);
+      if (sym === '*') placeholders.add(atoms.length);
       index.set(idx, atoms.length);
       atoms.push(a);
     } else if (mode === 'BOND') {
@@ -566,20 +605,27 @@ export function parseMolfileV3000(text) {
   checkIsotopes(atoms);
   if (aromatic) kekulizeMol(mol);
   applyValences(mol);
-  collapseSuperatoms(mol, sgroups);
+  collapseSuperatoms(mol, sgroups, placeholders);
   return mol;
 }
 
 // SD data items after "M  END":  "> <KEY>" (optionally with DTn / (ext. id)),
 // value lines, blank line.
 const ITEM_HEAD = /^>\s*(?:\S+\s+)*?<([^<>]*)>/;
-function dataItems(lines) {
+function dataItems(lines, strict = true) {
   let i = molEndIndex(lines);
+  let extraTable = false;
   const props = [];
   if (i < 0) return props;
   for (i++; i < lines.length; i++) {
     const l = lines[i];
     if (isSdfSeparator(l)) break;
+    // A missing $$$$ must never give the previous structure the following
+    // record's identifiers. Lines inside an SD field are consumed below.
+    if (strict && /^\$RGP\b/.test(l)) throw unsupportedMol(' R 基团查询文件（Rgfile）');
+    if (isCountsLine(l)) extraTable = true;
+    if (strict && extraTable && (/^M {2}END\s*$/.test(l) || l.startsWith('M  V30 BEGIN CTAB')))
+      throw invalidMol('同一记录含多个连接表。请用单独一行 $$$$ 分隔 SDF 记录');
     if (!l.startsWith('>')) continue;
     const m = ITEM_HEAD.exec(l);
     const dt = /\bDT(\d+)\b/.exec(l);
@@ -593,10 +639,10 @@ function dataItems(lines) {
 
 // record name and data fields of one SDF record (V2000 or V3000; also used
 // when the structure had to be read through RDKit, which drops the data items)
-export function sdfMeta(text) {
+export function sdfMeta(text, strict = false) {
   const lines = text.replace(/\r/g, '').split('\n');
   const ci = countsLineIndex(lines);
-  return { name: ci >= 3 ? (lines[ci - 3] || '').trim() : '', props: dataItems(lines) };
+  return { name: ci >= 3 ? (lines[ci - 3] || '').trim() : '', props: dataItems(lines, strict) };
 }
 
 function kekulizeMol(mol) {
@@ -618,36 +664,66 @@ function kekulizeMol(mol) {
   }
 }
 
-function collapseSuperatoms(mol, sgroups) {
+// A SUP label is display metadata. Only replace a drawn subgraph if expanding
+// that abbreviation recreates the same graph *at the same attachment atom*.
+function matchesSuperatom(mol, g, links) {
+  const p = parseLabel(g.label);
+  if (p?.kind !== 'abbr' || p.charge || p.key === 'PPh3') return null;
+  const ab = resolveAbbr(p.key), ref = ab && abbrMol(ab);
+  if (!ref || ref.atoms.length !== g.atoms.length) return null;
+  const members = new Set(g.atoms), edges = new Map();
+  let root = null;
+  for (const i of members) {
+    const a = mol.atoms[i];
+    if (a.label || a.iso || a.charge || a.rad || a.hc != null || a.nhGuess ||
+        a.mdlRelative || a.mdlChiral || a.sgLost) return null;
+    const entry = new Map();
+    for (const b of links[i]) {
+      if (b.stereo || b.order === 9) return null;
+      const j = b.a === i ? b.b : b.a;
+      if (members.has(j)) entry.set(j, b.order);
+      else if (root == null && b.order === 1) root = i;
+      else return null;
+    }
+    edges.set(i,entry);
+  }
+  if (root == null) return null;
+  const reference = ref.atoms.map(()=>new Map());
+  for (const {a,b,order} of ref.bonds) {
+    reference[a].set(b,{order}); reference[b].set(a,{order});
+  }
+  const candidates = ref.atoms.map((a,k)=>{
+    if (a.charge || a.iso || a.rad) return [];
+    if (a.bracket) {
+      const occupied = [...reference[k].values()].reduce((sum,b)=>sum+b.order, k === 0 ? 1 : 0);
+      const valence = valenceList(a.el,0)?.find(n=>n>=occupied);
+      if (valence == null || valence-occupied !== (a.hcount || 0)) return [];
+    }
+    return g.atoms.filter(i=>(k===0)===(i===root) && mol.atoms[i].el===a.el && edges.get(i).size===reference[k].size);
+  });
+  return matchTopology(candidates,reference,edges) ? root : null;
+}
+
+function collapseSuperatoms(mol, sgroups, placeholders = null) {
   if (!sgroups.size) return;
   const remove = new Set();
   const owner = new Set(), shared = new Set();
-  for (const g of sgroups.values()) if (g.type === 'SUP') {
+  for (const g of sgroups.values()) {
     for (const i of g.atoms) { if (owner.has(i)) shared.add(i); owner.add(i); }
   }
-  const centers = new Set(mol.bonds.filter(definiteWedge).map(b => b.a));
+  const links = mol.atoms.map(()=>[]);
+  for (const b of mol.bonds) { links[b.a].push(b); links[b.b].push(b); }
   for (const g of sgroups.values()) {
     // (atom numbers past the end of the atom block are ignored)
     g.atoms = g.atoms.filter((i) => Number.isInteger(i) && i >= 0 && i < mol.atoms.length);
     if (g.type !== 'SUP' || !g.label || !g.atoms.length) continue;
-    const inGroup = new Set(g.atoms);
-    // A native abbreviation has one attachment. Keep bridging, overlapping
-    // or stereochemically annotated groups expanded, preserving every bond.
-    if (g.atoms.some(i => shared.has(i) || centers.has(i) || mol.atoms[i].mdlRelative)) continue;
-    const anchors = [];
-    for (const b of mol.bonds) {
-      const ia = inGroup.has(b.a), ib = inGroup.has(b.b);
-      if (ia !== ib) anchors.push(ia ? b.a : b.b);
-    }
-    const pseudoAlias = inGroup.size === 1 && mol.atoms[g.atoms[0]].label;
-    // The source structure locates these properties exactly. A nickname
-    // cannot encode isotope/charge/spin/H on an arbitrary internal atom.
-    if (!pseudoAlias && g.atoms.some(i => {
-      const a = mol.atoms[i];
-      return a.iso || a.charge || a.rad || a.hc != null;
-    })) continue;
-    if (anchors.length > 1 && !pseudoAlias) continue;
-    const attach = anchors[0] ?? g.atoms[0];
+    if (g.atoms.some(i=>shared.has(i))) continue;
+    const first = g.atoms[0];
+    // Also support our V3000 writer's placeholder (*) with a single label.
+    const pseudoAlias = g.atoms.length === 1 && placeholders?.has(first);
+    if (pseudoAlias) checkAlias(g.label);
+    const attach = pseudoAlias ? first : matchesSuperatom(mol,g,links);
+    if (attach == null) { mol.expandedSup = (mol.expandedSup || 0) + 1; continue; }
     const at = mol.atoms[attach];
     at.label = g.label; at.el = 'C';
     for (const ai of g.atoms) if (ai !== attach) remove.add(ai);
@@ -760,8 +836,7 @@ export function writeMolfile(graph, opts = {}) {
   cx /= graph.atoms.length || 1; cy /= graph.atoms.length || 1;
   const out = [];
   // name line: one line, and never read as the SDF record separator
-  const name = String(opts.name || '').replace(/[\r\n]+/g, ' ');
-  out.push(isSdfSeparator(name) ? ' ' + name : name);
+  out.push(molTitle(opts.name));
   // IIPPPPPPPPMMDDYYHHmmdd: 2-char initials, 8-char program name, date, "2D"
   out.push('  OpenDraw' + dateStamp() + '2D'); // program name: 8 characters
   out.push('');
@@ -807,7 +882,7 @@ export function writeMolfile(graph, opts = {}) {
 // "*" with a one-atom abbreviation S-group carrying the text, so it is not
 // taken for that element.
 const v30Quote = (t) => (/^[^\s"=()]+$/.test(t) ? t : '"' + t.replace(/"/g, '""') + '"');
-const v30Clash = (t) => isElement(t) || ['D', 'T', 'R#', '*'].includes(t) || querySymbol(t);
+const v30Clash = (t) => /^\d/.test(t) || isElement(t) || ['D', 'T', 'R#', '*'].includes(t) || querySymbol(t);
 function wrapV30(line) {
   if (!line.startsWith('M  V30 ') || /^[\x20-\x7e]{0,80}$/.test(line)) return line;
   const parts = [];
@@ -833,8 +908,7 @@ export function writeMolfileV3000(graph, opts = {}) {
   for (const a of graph.atoms) { cx += a.x; cy += a.y; }
   cx /= graph.atoms.length || 1; cy /= graph.atoms.length || 1;
   const out = [];
-  const name = String(opts.name || '').replace(/[\r\n]+/g, ' ');
-  out.push(isSdfSeparator(name) ? ' ' + name : name);
+  out.push(molTitle(opts.name));
   out.push('  OpenDraw' + dateStamp() + '2D');
   out.push('');
   out.push('  0  0  0     0  0            999 V3000');
@@ -842,7 +916,7 @@ export function writeMolfileV3000(graph, opts = {}) {
   const sup = []; // [atom number, label]
   const alias = (a, i) => {
     const t = String(a.alias || '').replace(/[\r\n]+/g, ' ').trim();
-    if (!t || t === '*') return '*';
+    if (!t) return '*';
     if (v30Clash(t)) { sup.push([i + 1, t]); return '*'; }
     return v30Quote(t);
   };
@@ -904,7 +978,8 @@ export function writeMolfileV3000(graph, opts = {}) {
 function validateWriteGraph(graph) {
   const fail = (msg) => { throw new MolfileError(`无法导出 MOL：${msg}`); };
   for (const [i, a] of graph.atoms.entries()) {
-    if (a.alias && /[\r\n\0]/.test(a.alias)) fail(`原子 ${i + 1} 的别名含有 MOL 不支持的控制字符`);
+    if (a.alias && /[\x00-\x1f\x7f]/.test(a.alias)) fail(`原子 ${i + 1} 的别名含有 MOL 不支持的控制字符`);
+    if (a.alias && a.alias.length > MAX_ATOM_LABEL) fail(`原子 ${i + 1} 的别名超过 ${MAX_ATOM_LABEL} 个字符`);
     if (![a.x, a.y].every(Number.isFinite)) fail(`原子 ${i + 1} 的坐标无效`);
     if (!a.dummy && !isElement(a.el)) fail(`原子 ${i + 1} 的元素无效`);
     for (const [key, min, max] of [['charge', -8, 8], ['iso', 0, MAX_ISO], ['rad', 0, 2]]) {

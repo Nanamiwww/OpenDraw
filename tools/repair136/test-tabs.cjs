@@ -20,14 +20,14 @@ await test('open-several-isolate-bad-file-deduplicate-unsaved',async()=>{
 });
 await test('actual-multiple-file-picker',async()=>{
  const doc=await p.evaluate(()=>{const d=new D();d.addText(0,0,'多选文件');return JSON.stringify(d.toJSON())});
- const chooser=p.waitForEvent('filechooser');await p.keyboard.press('Control+o');const c=await chooser;assert(c.isMultiple());await c.setFiles([{name:'first.chemdoc',mimeType:'text/plain',buffer:Buffer.from(doc)},{name:'second.chemdoc',mimeType:'text/plain',buffer:Buffer.from(doc)}]);await p.waitForFunction(()=>a.tabs.items.length===2);return{labels:await p.locator('[role=tab]').allTextContents()};
+ await frame();await p.bringToFront();await p.evaluate(()=>a.editor.svg.focus());const [c]=await Promise.all([p.waitForEvent('filechooser'),p.keyboard.press('Control+o')]);assert(c.isMultiple());await c.setFiles([{name:'first.chemdoc',mimeType:'text/plain',buffer:Buffer.from(doc)},{name:'second.chemdoc',mimeType:'text/plain',buffer:Buffer.from(doc)}]);await p.waitForFunction(()=>a.tabs.items.length===2);return{labels:await p.locator('[role=tab]').allTextContents()};
 });
 await test('new-tab-keeps-history-selection-view-and-independent-undo',async()=>{
  const r=await p.evaluate(async()=>{add('A');const first=a.tabs.active,tid=[...a.doc.texts.keys()][0];a.editor.sel.texts.add(tid);a.editor.zoom=3.5;a.editor.pan={x:123,y:456};await a.newDoc();add('B');const second=a.tabs.active;a.history.undo();const bEmpty=a.doc.isEmpty();a.tabs.activate(first);return{bEmpty,text:[...a.doc.texts.values()][0].text,sel:[...a.editor.sel.texts],zoom:a.editor.zoom,pan:a.editor.pan,undo:a.history.canUndo(),dirty:hostDirty,count:a.tabs.items.length,secondEmpty:second.doc.isEmpty()};});assert.equal(r.text,'A');assert(r.bEmpty&&r.undo&&r.dirty&&r.secondEmpty);assert.equal(r.sel.length,1);assert.equal(r.zoom,3.5);assert.deepEqual(r.pan,{x:123,y:456});return r;
 });
 await test('click-tab-commits-live-canvas-text-without-lost-click',async()=>{
  await p.evaluate(async()=>{add('旧文字');window.first=a.tabs.active;await a.newDoc();window.second=a.tabs.active;a.tabs.activate(first);a.editor.editText([...a.doc.texts.keys()][0]);});
- const input=p.locator('.canvas-wrap textarea, .canvas-wrap input');await input.fill('键入后直接切换');await p.locator('[data-tab-id="'+await p.evaluate(()=>second.id)+'"]').click();assert(await p.evaluate(()=>a.tabs.active===second));assert.equal(await p.evaluate(()=>[...first.doc.texts.values()][0].text),'键入后直接切换');return{committed:true};
+ const input=p.locator('.canvas-wrap textarea.text-edit');await input.fill('键入后直接切换');await p.locator('[data-tab-id="'+await p.evaluate(()=>second.id)+'"]').click();assert(await p.evaluate(()=>a.tabs.active===second));assert.equal(await p.evaluate(()=>[...first.doc.texts.values()][0].text),'键入后直接切换');return{committed:true};
 });
 await test('save-receipt-belongs-to-background-tab',async()=>{
  await p.evaluate(async()=>{add('A');window.first=a.tabs.active;Object.defineProperty(be,'desktop',{get:()=>true});be.saveFile=req=>{window.payload=req;return new Promise(r=>window.finishSave=r)};window.save=a.saveAs();await new Promise(r=>setTimeout(r,0));await a.newDoc();add('B');window.second=a.tabs.active;});
@@ -81,7 +81,7 @@ await test('control-tab-from-live-text-commits-and-switches',async()=>{
 await test('cut-completed-after-tab-switch-does-not-delete',async()=>{
  await p.evaluate(()=>{add('剪切保留');a.editor.selectAll();window.first=a.tabs.active;be.copy=()=>new Promise(r=>window.finishCopy=r);window.cutting=a.copy(true);});
  await p.waitForFunction(()=>window.finishCopy);await p.evaluate(async()=>{await a.newDoc();a.tabs.activate(first);finishCopy();await cutting;});
- assert.equal(await p.evaluate(()=>a.doc.texts.size),1);assert.match(await p.locator('#toasts').innerText(),/没有删除/);return{kept:true};
+ assert.equal(await p.evaluate(()=>a.doc.texts.size),1);assert.match(await p.locator('#toasts').innerText(),/原内容已保留/);return{kept:true};
 });
 await test('window-close-saves-each-document-before-quit',async()=>{
  await p.evaluate(async()=>{add('A');await a.newDoc();add('B');window.saved=[];be.saveFile=async req=>{saved.push(JSON.parse(req.data).texts[0].text);return req.defaultName};window.closing=a.requestClose();});
@@ -102,8 +102,8 @@ await test('recovery-list-recognizes-background-open-tab',async()=>{
  await p.evaluate(async()=>{add('A');a.fileName='后台测试A';await a.writeAutosave();await a.recQueue;await a.newDoc();add('B');await a.writeAutosave();await a.recQueue;await a.ui.showRecovery()});
  const row=p.locator('.rv-row').filter({has:p.locator('.rv-name',{hasText:'后台测试A'})});assert.equal(await row.getByRole('button',{name:'删除',exact:true}).count(),0);assert.match(await row.innerText(),/正在编辑/);return{backgroundProtected:true};
 });
-await test('browser-quota-retry-never-removes-open-tab-backup',async()=>{
- const r=await p.evaluate(async()=>{add('A');const first=a.tabs.active;await a.newDoc();add('B');const second=a.tabs.active;let writes=0,removed=[];Object.defineProperty(rs,'onDisk',{get:()=>false});rs.list=async()=>[{id:'open-a',session:first.recSession},{id:'current-b',session:second.recSession},{id:'old-closed',session:'closed'}];rs.put=async()=>{if(++writes===1)throw Error('quota')};rs.remove=async id=>removed.push(id);await a.putCopy({id:'new-b',session:second.recSession},'{}');return{writes,removed}});assert.deepEqual(r.removed,['old-closed']);assert.equal(r.writes,2);return r;
+await test('browser-quota-never-evicts-open-or-closed-backups',async()=>{
+ const r=await p.evaluate(async()=>{add('A');const first=a.tabs.active;await a.newDoc();add('B');const second=a.tabs.active;let writes=0,removed=[];Object.defineProperty(rs,'onDisk',{get:()=>false});rs.list=async()=>[{id:'open-a',session:first.recSession},{id:'current-b',session:second.recSession},{id:'old-closed',session:'closed'}];rs.put=async()=>{if(++writes===1)throw Error('quota')};rs.remove=async id=>removed.push(id);let failed=false;try{await a.putCopy({id:'new-b',session:second.recSession},'{}')}catch(e){failed=e.message==='quota'}return{writes,removed,failed}});assert(r.failed);assert.deepEqual(r.removed,[]);assert.equal(r.writes,1);return r;
 });
 await test('open-at-tab-limit-can-reuse-clean-blank',async()=>{
  const r=await p.evaluate(async()=>{for(let i=1;i<32;i++)await a.newDoc();const last=a.tabs.active;const d=new D();d.addText(0,0,'第32页');be.readFile=async path=>({Name:'limit.chemdoc',Path:path,Text:JSON.stringify(d.toJSON())});await a.openPaths(['C:/limit.chemdoc']);return{count:a.tabs.items.length,same:a.tabs.active===last,text:[...a.doc.texts.values()][0]?.text}});assert.equal(r.count,32);assert(r.same);assert.equal(r.text,'第32页');return r;
@@ -117,7 +117,7 @@ await test('inspector-record-input-control-tab-commits-and-switches',async()=>{
  await p.getByRole('textbox',{name:'记录名',exact:true}).fill('侧栏输入保留');await p.keyboard.press('Control+Tab');const r=await p.evaluate(()=>({switched:a.tabs.active===second,names:[...first.doc.records.values()].map(r=>r.name)}));assert(r.switched);assert(r.names.includes('侧栏输入保留'));return r;
 });
 await test('actual-browser-quota-preserves-old-live-copies-and-reports-failure',async()=>{
- const r=await p.evaluate(async()=>{const owners=[];for(let i=0;i<3;i++){if(i)await a.newDoc();a.history.run(()=>{const rec=a.doc.addRecord('large-'+i,Array.from({length:7},(_,j)=>['field'+j,'x'.repeat(100000)]));a.doc.addAtom(0,0,{el:'C',rec:rec.id})});owners.push(a.tabs.active);await a.writeAutosave();await a.recQueue;}const list=await rs.list();return{onDisk:rs.onDisk,present:owners.map(o=>list.some(m=>m.session===o.recSession)),dirty:owners.map(o=>o.dirty),toast:document.getElementById('toasts').textContent}});assert(!r.onDisk);assert.deepEqual(r.present,[true,true,false]);assert(r.dirty.every(Boolean));assert.match(r.toast,/自动备份没能写入.*存储空间不够/);return r;
+ const r=await p.evaluate(async()=>{const owners=[];for(let i=0;i<3;i++){if(i)await a.newDoc();a.history.run(()=>{const rec=a.doc.addRecord('large-'+i,Array.from({length:7},(_,j)=>['field'+j,'x'.repeat(100000)]));a.doc.addAtom(0,0,{el:'C',rec:rec.id})});owners.push(a.tabs.active);await a.writeAutosave();await a.recQueue;}const list=await rs.list();return{onDisk:rs.onDisk,present:owners.map(o=>list.some(m=>m.session===o.recSession)),dirty:owners.map(o=>o.dirty),toast:document.getElementById('toasts').textContent}});assert(!r.onDisk);assert.deepEqual(r.present,[true,true,false]);assert(r.dirty.every(Boolean));assert.match(r.toast,/自动备份失败.*恢复空间不足/);return r;
 });
 await test('embedded-object-keeps-single-document-mode',async()=>{
  await p.evaluate(async()=>{a.startEmbedded({Active:true,Session:'test',HostApp:'PowerPoint',HostDoc:'synthetic',Doc:JSON.stringify(a.doc.toJSON())});await a.newDoc();});assert(await p.locator('#documentTabs').isHidden());assert.equal(await p.evaluate(()=>a.tabs.items.length),1);return{tabsHidden:true};

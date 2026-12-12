@@ -6,6 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pubchem.ncbi.nlm.nih.gov; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>OpenDraw</title>
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/naming.css">
+  <link rel="stylesheet" href="guide/reader.css">
 </head>
 <body>
   <div id="app">
@@ -26,14 +28,14 @@
       <div id="documentTabs" class="document-tabs" aria-label="文档标签页"></div>
       <section class="canvas-wrap" id="canvasWrap">
         <div class="empty-state" id="emptyState" hidden>
-          <p class="es-title">画一个结构式</p>
-          <p class="es-sub">也可以拖入结构文件，或按 Ctrl+V 粘贴</p>
+          <p class="es-title">绘制结构式</p>
+          <p class="es-sub">拖入结构文件，或按 Ctrl+V 粘贴</p>
           <div class="es-actions">
-            <button type="button" class="es-main" data-act="draw" title="在画布上开始画：键盘回到画布，中间的说明让开（正在用选择或橡皮擦时换成单键工具）">开始绘制</button>
+            <button type="button" class="es-main" data-act="draw" title="返回画布。使用选择或橡皮擦时切换到单键工具">开始绘制</button>
             <button type="button" data-act="open" title="打开 .chemdoc，或导入 MOL / SDF / SMILES 文件 (Ctrl+O)">打开或导入…</button>
           </div>
           <div class="es-more">
-            <button type="button" class="es-link" data-act="benzene">放一个苯环</button>
+            <button type="button" class="es-link" data-act="benzene">插入苯环</button>
             <button type="button" class="es-link" data-act="name">按名称查找…</button>
             <button type="button" class="es-link" data-act="smiles">从 SMILES 导入…</button>
           </div>

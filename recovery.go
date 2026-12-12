@@ -22,7 +22,7 @@ var recoveryIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 var reservedNameRe = regexp.MustCompile(`(?i)^(con|prn|aux|nul|com[0-9]|lpt[0-9])$`)
 
 const (
-	recoveryMaxDoc  = 64 << 20
+	recoveryMaxDoc  = maxDocumentBytes
 	recoveryMaxMeta = 64 << 10
 	recoveryStale   = 10 * time.Minute // leftovers of an interrupted write
 )

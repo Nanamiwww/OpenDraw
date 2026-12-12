@@ -33,7 +33,8 @@ const modalState = () => page.evaluate(() => {
   return { visible: getComputedStyle(box).display !== 'none' && getComputedStyle(box).visibility !== 'hidden', inert: box.inert, ariaHidden: box.getAttribute('aria-hidden'), focused: document.activeElement?.textContent, focusedInside: dlg.contains(document.activeElement), buttons };
 });
 // 1.0.34: user-requested full canvas centre, independent of the floating inspector.
-const centre = () => page.evaluate(() => { const t = document.querySelector('#toasts .toast').getBoundingClientRect(), c = document.getElementById('canvasWrap').getBoundingClientRect(); return { toastX: t.x + t.width / 2, canvasX: c.x + c.width / 2, fullCanvasX: c.x + c.width / 2, top: t.top, width: t.width, canvasWidth: c.width }; });
+// queueToastLayout runs on the next frame. Sample after it commits, both before and after the dialog.
+const centre = () => page.evaluate(async () => { await document.fonts.ready; await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))); const t = document.querySelector('#toasts .toast').getBoundingClientRect(), c = document.getElementById('canvasWrap').getBoundingClientRect(); return { toastX: t.x + t.width / 2, canvasX: c.x + c.width / 2, fullCanvasX: c.x + c.width / 2, top: t.top, width: t.width, canvasWidth: c.width }; });
 (async () => {
   server = http.createServer((req, res) => { const rel = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).replace(/^\/+/, '') || 'index.html'; const p = path.resolve(root, rel); if (!p.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); } fs.readFile(p, (e, b) => { res.writeHead(e ? 404 : 200, { 'Content-Type': ({ '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.wasm': 'application/wasm' })[path.extname(p)] || 'application/octet-stream' }); res.end(e ? 'missing' : b); }); });
   await new Promise(r => server.listen(0, '127.0.0.1', r)); origin = 'http://127.0.0.1:' + server.address().port;
@@ -49,7 +50,7 @@ const centre = () => page.evaluate(() => { const t = document.querySelector('#to
       const before = await centre(); await save(); const during = await modalState(); assert(!during.visible); assert(during.inert); assert.equal(during.ariaHidden, 'true'); assert(during.focusedInside); assert(during.buttons.every(x => !x.blocked));
       await page.screenshot({ path: path.join(out, `modal-${width}-${count}.png`) });
       assert.equal(await page.getByRole('button', { name: '定位', exact: true }).count(), 0);
-      await page.getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click(); await page.waitForTimeout(30);
+      await page.getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click();
       assert.equal(await page.evaluate(() => window.choice), 'cancel'); assert.equal(await page.locator('#toasts .toast').count(), count); assert.equal(await page.getByRole('button', { name: '定位', exact: true }).count(), count * 20);
       const after = await centre(); assert(Math.abs(before.toastX - after.toastX) < 1); assert(Math.abs(before.top - after.top) < 1); assert(Math.abs(after.toastX - after.canvasX) < 1);
       await page.getByRole('button', { name: '定位', exact: true }).last().click(); assert.equal(await page.evaluate(() => window.located), 1);

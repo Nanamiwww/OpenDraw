@@ -253,12 +253,17 @@ function placeCharge(doc, a, runs, S, yb, color, font, M) {
   const sz = S * SUP_SCALE;
   const w = textWidth(s, sz, { family: font });
   const hgt = CAP_HEIGHT * sz;
-  const nbrs = doc.neighbors(a.id).map((n) => n.atom);
+  const nbrs = doc.neighbors(a.id);
+  const acceptor = nbrs.some(n=>n.bond.order===9 && n.bond.b===a.id);
   const gap = Math.max(0.3, M.margin * 0.35);
   const labelBoxes = runs.map((r) => ({ x1: r.x, y1: r.y - CAP_HEIGHT * r.size, x2: r.x + r.w, y2: r.y + 0.02 * r.size }));
   const clear = (bx) => {
-    const big = { x1: bx.x1 - gap, y1: bx.y1 - gap, x2: bx.x2 + gap, y2: bx.y2 + gap };
-    for (const nb of nbrs) if (segHitsBox(a, nb, big)) return false;
+    for (const {atom,bond} of nbrs) {
+      // A dative arrow has two flanks beyond the bond centreline.
+      const pad = bond.order===9 && bond.b===a.id ? Math.max(gap, M.lw/2 + M.bl*.23*.42) : gap;
+      const big = { x1: bx.x1 - pad, y1: bx.y1 - pad, x2: bx.x2 + pad, y2: bx.y2 + pad };
+      if (segHitsBox(a, atom, big)) return false;
+    }
     return true;
   };
   const freeOfLabel = (bx) => !labelBoxes.some((lb) => boxesHit(lb, bx));
@@ -267,18 +272,31 @@ function placeCharge(doc, a, runs, S, yb, color, font, M) {
   const ySup = yb + SUP_DY * S;
   const inline = { x1: right, y1: ySup - hgt, x2: right + w, y2: ySup };
   if (clear(inline)) { pushRun(runs, s, right, yb, S, 'sup', color, { family: font }); return; }
+  // Mirror a terminal ligand's sign if the upper right is occupied.
+  // A charge placed below Cl can be mistaken for a subscript.
+  if (nbrs.length===1 && nbrs[0].bond.order===9 && !acceptor) {
+    const left=Math.min(...runs.map(r=>r.x));
+    if (clear({...inline,x1:left-w,x2:left})) {
+      pushRun(runs,s,left-w,yb,S,'sup',color,{family:font});
+      return;
+    }
+  }
   // 2) around the label
   const main = runs.find((r) => r.main) || runs[0];
   const cx0 = a.x, cy0 = a.y;
   const half = main ? Math.max(main.w, CAP_HEIGHT * main.size) / 2 : S * 0.4;
-  for (const deg of [-40, 40, -140, 140, -90, 90, 0, 180, -15, 15]) {
+  const directions = acceptor ? [-90,-35,-145,0,180,90] : [-40,40,-140,140,-90,90,0,180,-15,15];
+  for (const deg of directions) {
     const ang = (deg * Math.PI) / 180;
     const dx = Math.cos(ang), dy = Math.sin(ang);
     for (let r = half + Math.max(w, hgt) * 0.45; r < half + S * 1.6; r += S * 0.08) {
       const gx = cx0 + dx * r, gy = cy0 + dy * r;
       const bx = { x1: gx - w / 2, y1: gy - hgt / 2, x2: gx + w / 2, y2: gy + hgt / 2 };
       if (!freeOfLabel(bx)) continue;
-      if (!clear(bx)) break;
+      if (!clear(bx)) {
+        if (acceptor && r < half+S*.8) continue;
+        break;
+      }
       runs.push({ s, x: bx.x1, y: bx.y2, size: sz, w, kind: 'sup', c: color, family: font });
       return;
     }
@@ -469,6 +487,17 @@ function bondGeometry(doc, b, an, labels) {
   const st = b.stereo || '';
 
   if (b.order === 9) {
+    // Angle the head into clear space. A line ending exactly at the
+    // clipping boundary leaves no clearance for the rounded arrow tip.
+    const pad=Math.min(M.lw*1.25,v.dist(main.p,main.q)*.1);
+    if (LB && !LB.hidden) {
+      main.q=v.sub(main.q,v.mul(u,pad));
+      main.t1-=pad/len;
+    }
+    if (LA && !LA.hidden) {
+      main.p=v.add(main.p,v.mul(u,pad*.5));
+      main.t0+=pad*.5/len;
+    }
     const head = Math.min(M.bl * 0.23, v.dist(main.p, main.q) * 0.4);
     const back = v.sub(main.q, v.mul(u, head));
     items.push(lineItem(main.p, main.q, lw, c));

@@ -249,7 +249,17 @@ $$$$
 {
   let info = '';
   try {
-    const p = parseChemText(SUP);
+    // Preserve the original fixture. Its connection table is methyl acetate,
+    // despite the ethyl abbreviation. It must never acquire another carbon.
+    const original = parseChemText(SUP).mols[0];
+    const source = new Doc(); addMolToDoc(source, original, {});
+    check(original.atoms.length===5 && original.expandedSup===1 && canon(identifiers(source)?.smiles)===canon('CC(=O)OC'),
+      'V3000 缩写与连接表不符时保留原图');
+    const ethyl = SUP.replace('COUNTS 5 4','COUNTS 6 5')
+      .replace('M  V30 END ATOM','M  V30 6 C 3.897 0.75 0 0\nM  V30 END ATOM')
+      .replace('M  V30 END BOND','M  V30 5 1 5 6\nM  V30 END BOND')
+      .replace('ATOMS=(4 2 3 4 5)','ATOMS=(5 2 3 4 5 6)');
+    const p = parseChemText(ethyl);
     const m = p.mols[0];
     const lab = m.atoms.find((a) => a.label);
     if (m.atoms.length !== 2) info = `原子数 ${m.atoms.length}`;

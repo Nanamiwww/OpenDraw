@@ -8,6 +8,27 @@ const rt = () => window.runtime || null;
 
 let memClipboard = null;
 
+export const MAX_DOCUMENT_BYTES = 64 * 1024 * 1024;
+
+export function checkDocumentSize(data) {
+  if (typeof data !== 'string') throw new Error('OpenDraw 文档必须使用 UTF-8 文本');
+  // A UTF-16 code unit occupies at most three bytes in UTF-8.
+  if (data.length > MAX_DOCUMENT_BYTES / 3 && new Blob([data]).size > MAX_DOCUMENT_BYTES) {
+    throw new Error('文档超过 64 MiB，无法保存。请分成多个文档后重试');
+  }
+}
+
+export async function readBrowserFile(file) {
+  if (file.size > MAX_DOCUMENT_BYTES) throw new Error('文件超过 64 MiB，无法打开');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const enc = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le'
+    : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8';
+  let text;
+  try { text = new TextDecoder(enc, { fatal: true }).decode(bytes); }
+  catch { throw new Error('无法识别文件编码。请另存为 UTF-8 或带 BOM 的 UTF-16 后重试'); }
+  return { Path: '', Name: file.name, Text: text, Size: file.size };
+}
+
 export const backend = {
   get desktop() { return !!goApp(); },
 
@@ -23,11 +44,8 @@ export const backend = {
       const inp = document.createElement('input');
       inp.type = 'file';
       inp.accept = filters.map((f) => f.Pattern.split(';').map((p) => p.replace('*', '')).join(',')).join(',');
-      inp.onchange = async () => {
-        const f = inp.files[0];
-        if (!f) return resolve(null);
-        resolve({ Path: '', Name: f.name, Text: await f.text(), Size: f.size });
-      };
+      inp.oncancel = () => resolve(null);
+      inp.onchange = () => resolve(inp.files[0] ? readBrowserFile(inp.files[0]) : null);
       inp.click();
     });
   },
@@ -39,7 +57,7 @@ export const backend = {
       inp.accept = filters.map((f) => f.Pattern.split(';').map((p) => p.replace('*', '')).join(',')).join(',');
       inp.oncancel = () => resolve([]);
       inp.onchange = async () => {
-        try { resolve(await Promise.all([...inp.files].map(async (f) => ({ Path: '', Name: f.name, Text: await f.text(), Size: f.size })))); }
+        try { resolve(await Promise.all([...inp.files].map(readBrowserFile))); }
         catch (e) { reject(e); }
       };
       inp.click();
@@ -59,6 +77,7 @@ export const backend = {
   // data: string or Uint8Array; returns saved path ('' when cancelled)
   async saveFile({ title = '保存', defaultName, filters, data, path = '', blockedPaths = [], expectedRevisions = [], onDocumentSaved }) {
     const isBin = data instanceof Uint8Array;
+    if (onDocumentSaved || /\.chemdoc$/i.test(defaultName || '') || /\.chemdoc$/i.test(path)) checkDocumentSize(data);
     if (goApp()) {
       const request = { Title: title, DefaultName: defaultName, Filters: filters, Data: isBin ? uint8ToBase64(data) : data, Base64: isBin,
         Path: path || '', BlockedPaths: blockedPaths, ExpectedRevisions: expectedRevisions };
@@ -79,18 +98,27 @@ export const backend = {
   },
 
   // png/emf: Uint8Array; fragment: JSON string; text: plain text
-  async copy({ png = null, emf = null, fragment = null, text = null }) {
+  async copy({ png = null, emf = null, fragment = null, text = null, allowLocal = false }) {
     if (goApp()) {
       return goApp().CopyToClipboard({
         PNG: png ? uint8ToBase64(png) : '', EMF: emf ? uint8ToBase64(emf) : '', Fragment: fragment || '', Text: text || '',
       });
     }
-    memClipboard = { fragment, text };
     try {
-      if (png && window.ClipboardItem) {
+      if (png && window.ClipboardItem && navigator.clipboard?.write) {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([png], { type: 'image/png' }) })]);
-      } else if (text) await navigator.clipboard.writeText(text);
-    } catch { /* clipboard permissions in plain browsers */ }
+      } else if (text != null && navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+      else throw new Error();
+    } catch {
+      if (allowLocal && (fragment || text)) {
+        memClipboard={fragment,text};
+        return {localOnly:true};
+      }
+      throw new Error('无法写入系统剪贴板。请检查浏览器的剪贴板权限');
+    }
+    // Only replace the editable copy after the system write was confirmed.
+    // A failed write must never authorize deletion of a cut selection.
+    memClipboard = { fragment, text };
     return '';
   },
 
@@ -105,11 +133,8 @@ export const backend = {
     return { fragment: null, text };
   },
 
-  async copyText(text) {
-    if (goApp()) return goApp().CopyToClipboard({ PNG: '', EMF: '', Fragment: '', Text: text });
-    memClipboard = { fragment: null, text };
-    try { await navigator.clipboard.writeText(text); } catch { /* ignore */ }
-    return '';
+  async copyText(text, {systemOnly=false}={}) {
+    return backend.copy({text,allowLocal:!systemOnly});
   },
 
   async startupFile() {
@@ -191,13 +216,13 @@ export const backend = {
   async officeDiagStart() { if (goApp()) return goApp().OfficeDiagStart(); throw new Error('仅 Windows 桌面版可用'); },
   async officeDiagState() { if (goApp()) { try { return await goApp().OfficeDiagState(); } catch { return null; } } return null; },
   async officeDiagStopRun(runID) {
-    if (!runID || typeof runID !== 'string') throw new Error('读不到本次诊断，请刷新后重试');
+    if (!runID || typeof runID !== 'string') throw new Error('无法读取诊断结果，请刷新后重试');
     if (goApp()) return goApp().OfficeDiagStopRun(runID);
     throw new Error('仅 Windows 桌面版可用');
   },
   async officeDiagOpenFolder() { if (goApp()) return goApp().OfficeDiagOpenFolder(); throw new Error('仅 Windows 桌面版可用'); },
   async officeDiagOpenFolderRun(runID) {
-    if (!runID || typeof runID !== 'string') throw new Error('读不到本次报告，请重新打开诊断窗口');
+    if (!runID || typeof runID !== 'string') throw new Error('无法读取诊断报告，请重新打开诊断窗口');
     if (goApp()) return goApp().OfficeDiagOpenFolderRun(runID);
     throw new Error('仅 Windows 桌面版可用');
   },

@@ -2,7 +2,9 @@
 // direct-manipulation editing.
 
 import { buildScene, doublePlacement, arrowControl, labelShown } from './render.js';
-import { itemsToSvg } from './svgout.js';
+import { MAX_ATOM_CHARGE } from './elements.js';
+import { MAX_ATOM_LABEL } from './model.js';
+import { drawSvgLayer } from './svgout.js';
 import { analyze } from './chem.js';
 import { v, DEG, snapAngle, pointSegDist, PX_PER_PT, normAngle, inBox, clamp } from './util.js';
 import {
@@ -231,7 +233,7 @@ export class Editor {
     this.scene = buildScene(this.doc, opts);
     this.scene.doc = this.doc;
     this.scene.version = this.doc.version;
-    this.sceneLayer.innerHTML = itemsToSvg(this.scene.items);
+    drawSvgLayer(this.sceneLayer,this.scene.items);
     this.renderOverlay();
   }
 
@@ -1700,7 +1702,7 @@ export class Editor {
   tplBondNote(tpl, A, B) {
     const why = tplFusion(tpl);
     if (why === 'chain') return { hint: '单击：连到键端（链状模板不能稠合）', text: '已连到键端（链状模板不能稠合）' };
-    if (why === 'cage') return { hint: '单击：连到键端（这个模板不能稠合）', text: '已连到键端（这个模板不能稠合）' };
+    if (why === 'cage') return { hint: '单击：连到键端（该模板不支持稠合）', text: '已连到键端（该模板不支持稠合）' };
     // ring template, but no ring edge whose atoms fit this bond's atoms: say
     // what fusing would have lost
     const kept = new Set();
@@ -1764,7 +1766,7 @@ export class Editor {
       if (hit?.type !== 'atom') return;
       this.begin();
       const a = doc.atoms.get(hit.id);
-      a.charge = clamp((a.charge || 0) + t.delta, -4, 4);
+      a.charge = clamp((a.charge || 0) + t.delta, -MAX_ATOM_CHARGE, MAX_ATOM_CHARGE);
       doc.touch();
       this.commit();
       return;
@@ -1834,8 +1836,8 @@ export class Editor {
         this.commit();
         return true;
       }
-      if (k === '+' || k === '=') { this.begin(); a.charge = clamp((a.charge || 0) + 1, -4, 4); doc.touch(); this.commit(); return true; }
-      if (k === '-' || k === '_') { this.begin(); a.charge = clamp((a.charge || 0) - 1, -4, 4); doc.touch(); this.commit(); return true; }
+      if (k === '+' || k === '=') { this.begin(); a.charge = clamp((a.charge || 0) + 1, -MAX_ATOM_CHARGE, MAX_ATOM_CHARGE); doc.touch(); this.commit(); return true; }
+      if (k === '-' || k === '_') { this.begin(); a.charge = clamp((a.charge || 0) - 1, -MAX_ATOM_CHARGE, MAX_ATOM_CHARGE); doc.touch(); this.commit(); return true; }
       if (k === '.') { this.begin(); a.rad = ((a.rad || 0) + 1) % 3; doc.touch(); this.commit(); return true; }
       if (k === 'Enter' || k === 'F2') { this.editAtomLabel(h.id); return true; }
       if (k === 'Delete' || k === 'Backspace') { this.deleteItem(h); return true; }
@@ -1881,7 +1883,7 @@ export class Editor {
     this.finishEditing(true);
     const input = document.createElement('input');
     input.className = 'inplace-edit label-edit';
-    input.maxLength = 200; // the document format keeps labels up to 200 characters
+    input.maxLength = MAX_ATOM_LABEL;
     input.value = labelEditText(this.doc, a);
     input.spellcheck = false;
     const S = metrics(this.doc.styleOf(a)).size * this.zpx;

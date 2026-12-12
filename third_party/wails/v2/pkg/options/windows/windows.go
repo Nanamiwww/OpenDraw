@@ -115,6 +115,11 @@ type Options struct {
 	// User messages that can be customised
 	Messages *Messages
 
+	// OnWebView2BrowserExit handles loss of the main browser process after
+	// leaving the WebView2 callback and the message loop. No WebView2 calls
+	// are valid at that point. The host may defer recovery until Run returns.
+	OnWebView2BrowserExit func()
+
 	// ResizeDebounceMS is the amount of time to debounce redraws of webview2
 	// when resizing the window
 	ResizeDebounceMS uint16

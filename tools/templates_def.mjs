@@ -14,7 +14,7 @@ export const GROUPS = [
   ] },
   { id: 'fused', name: '稠环', items: [
     ['萘', 'c1ccc2ccccc2c1'], ['蒽', 'c1ccc2cc3ccccc3cc2c1'], ['菲', 'c1ccc2c(c1)ccc1ccccc12'], ['芘', 'c1cc2ccc3cccc4ccc(c1)c2c34'],
-    ['芴', 'C1c2ccccc2-c2ccccc21'], ['茚', 'C1C=Cc2ccccc21'], ['联苯', 'c1ccc(cc1)-c1ccccc1'], ['四氢萘', 'C1CCc2ccccc2C1'],
+    ['芴', 'C1c2ccccc2-c2ccccc21'], ['茚', 'C1C=Cc2ccccc21'], ['四氢萘', 'C1CCc2ccccc2C1'],
     ['吲哚', 'c1ccc2[nH]ccc2c1'], ['苯并呋喃', 'c1ccc2occc2c1'], ['苯并噻吩', 'c1ccc2sccc2c1'], ['苯并咪唑', 'c1ccc2[nH]cnc2c1'],
     ['苯并噻唑', 'c1ccc2scnc2c1'], ['喹啉', 'c1ccc2ncccc2c1'], ['异喹啉', 'c1ccc2cnccc2c1'], ['喹喔啉', 'c1ccc2nccnc2c1'],
     ['嘌呤', 'c1ncnc2[nH]cnc12'], ['咔唑', 'c1ccc2c(c1)[nH]c1ccccc12'], ['吖啶', 'c1ccc2nc3ccccc3cc2c1'],
@@ -39,6 +39,7 @@ export const GROUPS = [
   { id: 'misc', name: '其他', items: [
     ['金刚烷', 'C1C2CC3CC1CC(C2)C3'], ['18-冠-6', 'C1COCCOCCOCCOCCOCCO1'], ['环戊二烯', 'C1C=CC=C1'],
     ['降冰片烷', 'C1CC2CCC1C2'], ['十氢萘', 'C1CCC2CCCCC2C1'], ['环己烯', 'C1=CCCCC1'], ['1,4-环己二烯', 'C1=CCC=CC1'],
+    ['联苯', 'c1ccc(cc1)-c1ccccc1'],
   ] },
 ];
 
@@ -51,7 +52,7 @@ export const KEYWORDS = {
   '哌啶': 'piperidine', '吡咯烷': 'pyrrolidine', '吗啉': 'morpholine', '哌嗪': 'piperazine', '四氢呋喃': 'tetrahydrofuran|THF|oxolane',
   '四氢吡喃': 'tetrahydropyran|THP|oxane', '1,4-二氧六环': '1,4-dioxane|dioxane', '环氧乙烷': 'oxirane|epoxide|ethylene oxide', '氮杂环丁烷': 'azetidine', '四氢噻吩': 'tetrahydrothiophene|thiolane',
   '萘': 'naphthalene', '蒽': 'anthracene', '菲': 'phenanthrene', '芘': 'pyrene',
-  '芴': 'fluorene', '茚': 'indene', '联苯': 'biphenyl', '四氢萘': 'tetralin|tetrahydronaphthalene',
+  '芴': 'fluorene', '茚': 'indene', '四氢萘': 'tetralin|tetrahydronaphthalene',
   '吲哚': 'indole', '苯并呋喃': 'benzofuran', '苯并噻吩': 'benzothiophene', '苯并咪唑': 'benzimidazole',
   '苯并噻唑': 'benzothiazole', '喹啉': 'quinoline', '异喹啉': 'isoquinoline', '喹喔啉': 'quinoxaline',
   '嘌呤': 'purine', '咔唑': 'carbazole', '吖啶': 'acridine',
@@ -70,4 +71,5 @@ export const KEYWORDS = {
   '胸腺嘧啶': 'thymine|Thy', '尿嘧啶': 'uracil|Ura',
   '金刚烷': 'adamantane|Ad', '18-冠-6': '18-crown-6|crown ether|18C6', '环戊二烯': 'cyclopentadiene|Cp',
   '降冰片烷': 'norbornane|bicyclo[2.2.1]heptane', '十氢萘': 'decalin|decahydronaphthalene', '环己烯': 'cyclohexene', '1,4-环己二烯': '1,4-cyclohexadiene|cyclohexadiene',
+  '联苯': 'biphenyl',
 };

@@ -10,7 +10,6 @@ import (
 	"log"
 	"net"
 	"net/url"
-	"os"
 	"runtime"
 	"strings"
 	"sync"
@@ -176,8 +175,14 @@ func (f *Frontend) Run(ctx context.Context) error {
 
 	f.WindowCenter()
 	f.setupChromium()
+	if mainWindow.browserExited {
+		return nil
+	}
 
 	mainWindow.OnSize().Bind(func(arg *winc.Event) {
+		if mainWindow.browserExited {
+			return
+		}
 		if f.frontendOptions.Frameless {
 			// If the window is frameless and we are minimizing, then we need to suppress the Resize on the
 			// WebView2. If we don't do this, restoring does not work as expected and first restores with some wrong
@@ -203,7 +208,9 @@ func (f *Frontend) Run(ctx context.Context) error {
 		if f.resizeDebouncer != nil {
 			f.resizeDebouncer(func() {
 				f.mainWindow.Invoke(func() {
-					f.chromium.Resize()
+					if !mainWindow.browserExited {
+						f.chromium.Resize()
+					}
 				})
 			})
 		} else {
@@ -212,6 +219,9 @@ func (f *Frontend) Run(ctx context.Context) error {
 	})
 
 	mainWindow.OnClose().Bind(func(arg *winc.Event) {
+		if mainWindow.browserExited {
+			return
+		}
 		if f.frontendOptions.HideWindowOnClose {
 			f.WindowHide()
 		} else {
@@ -235,7 +245,25 @@ func (f *Frontend) WindowClose() {
 }
 
 func (f *Frontend) RunMainLoop() {
-	_ = winc.RunMainLoop()
+	if f.mainWindow == nil {
+		return
+	}
+	if !f.mainWindow.browserExited {
+		_ = winc.RunMainLoop()
+	}
+	if !f.mainWindow.browserExited {
+		return
+	}
+	opts := f.frontendOptions.Windows
+	if opts != nil && opts.OnWebView2BrowserExit != nil {
+		opts.OnWebView2BrowserExit()
+		return
+	}
+	messages := windows.DefaultMessages()
+	if opts != nil && opts.Messages != nil {
+		messages = opts.Messages
+	}
+	winc.Errorf(f.mainWindow, "%s", messages.WebView2ProcessCrash)
 }
 
 func (f *Frontend) WindowCenter() {
@@ -515,22 +543,19 @@ func (f *Frontend) setupChromium() {
 		return false
 	}
 	chromium.ProcessFailedCallback = func(sender *edge.ICoreWebView2, args *edge.ICoreWebView2ProcessFailedEventArgs) {
+		if f.mainWindow.browserExited {
+			return
+		}
 		kind, err := args.GetProcessFailedKind()
 		if err != nil {
 			f.logger.Error("GetProcessFailedKind: %s", err)
 			return
 		}
 
-		f.logger.Error("WebVie2wProcess failed with kind %d", kind)
+		f.logger.Error("WebView2 process failed with kind %d", kind)
 		switch kind {
 		case edge.COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED:
-			// => The app has to recreate a new WebView to recover from this failure.
-			messages := windows.DefaultMessages()
-			if f.frontendOptions.Windows != nil && f.frontendOptions.Windows.Messages != nil {
-				messages = f.frontendOptions.Windows.Messages
-			}
-			winc.Errorf(f.mainWindow, messages.WebView2ProcessCrash)
-			os.Exit(-1)
+			f.browserProcessExited()
 		case edge.COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED,
 			edge.COREWEBVIEW2_PROCESS_FAILED_KIND_FRAME_RENDER_PROCESS_EXITED:
 			// => A new render process is created automatically and navigated to an error page.
@@ -547,6 +572,9 @@ func (f *Frontend) setupChromium() {
 	}
 
 	chromium.Embed(f.mainWindow.Handle())
+	if f.mainWindow.browserExited {
+		return
+	}
 
 	if chromium.HasCapability(edge.SwipeNavigation) {
 		swipeGesturesEnabled := f.frontendOptions.Windows != nil && f.frontendOptions.Windows.EnableSwipeGestures
@@ -907,6 +935,9 @@ func (f *Frontend) ExecJS(js string) {
 }
 
 func (f *Frontend) navigationCompleted(sender *edge.ICoreWebView2, args *edge.ICoreWebView2NavigationCompletedEventArgs) {
+	if f.mainWindow.browserExited {
+		return
+	}
 	if f.frontendOptions.OnDomReady != nil {
 		go f.frontendOptions.OnDomReady(f.ctx)
 	}
@@ -996,8 +1027,23 @@ func (f *Frontend) ShowWindow() {
 
 }
 
+// ProcessFailed is a WebView2 callback on the window thread. Starting a
+// modal message loop here can re-enter onFocus with a dead controller.
+// Mark the view unavailable, stop queued JS, and post WM_QUIT. Let the
+// ordinary shutdown path detach the window and notify the host.
+func (f *Frontend) browserProcessExited() {
+	if f.mainWindow.browserExited {
+		return
+	}
+	f.mainWindow.browserExited = true
+	f.chromium.ShuttingDown()
+	winc.Exit()
+}
+
 func (f *Frontend) onFocus(arg *winc.Event) {
-	f.chromium.Focus()
+	if !f.mainWindow.browserExited {
+		f.chromium.Focus()
+	}
 }
 
 func (f *Frontend) startSecondInstanceProcessor() {

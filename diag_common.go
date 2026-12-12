@@ -136,9 +136,9 @@ func diagVerdictText(v string) string {
 	case diagFail:
 		return "有未通过的项目。"
 	case diagStopped:
-		return "诊断被中途停止，结果不完整。"
+		return "诊断已停止，结果不完整。"
 	}
-	return "没有失败项，但有项目没能确认或没有执行。"
+	return "未发现失败项。部分项目未确认或未执行。"
 }
 
 // diagSummaryText is summary.txt: the environment, the verdict, every line.

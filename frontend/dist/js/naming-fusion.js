@@ -420,7 +420,7 @@ const symPos = ({ m, k }, [x, y]) => {
   return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 };
 
-const ELORD = { O: 0, S: 1, N: 2, P: 3, B: 4 };   // F > Cl > Br > I > O > S > … > N (P-25.3.3.1.2 b)
+const ELORD = { O: 0, S: 1, Se: 2, Te: 3, N: 4, P: 5, Si: 6, B: 7 };   // F > Cl > Br > I > O > S > … > N (P-25.3.3.1.2 b)
 
 // Numbers the whole ring system: every preferred orientation (P-25.3.2.3.3,
 // FR-5.2), its peripheral numbering (P-25.3.3.1.1, FR-5.3), the choice
@@ -658,7 +658,7 @@ export function templateRow(T) {
 // occurrence in the ring system: its rings, its atoms, its own numberings
 // ({ key: Map(atom → locant), per: atoms of its periphery from locant 1,
 // fus: its own fusion atoms }).
-const ELRANK = { N: 0, O: 1, S: 2, P: 3, B: 4 };          // P-25.3.2.4 (a): N > O > S
+const ELRANK = { N: 0, O: 1, S: 2, Se: 3, Te: 4, P: 5, Si: 6, B: 7 };          // P-25.3.2.4 (a): N > O > S
 const ALK = ['', '', '', 'prop', 'but', 'pent', 'hex', 'hept', 'oct', 'non', 'dec', 'undec', 'dodec', 'tridec', 'tetradec', 'pentadec', 'hexadec', 'heptadec', 'octadec', 'nonadec', 'icos'];
 // Both carbon and heterocarbon components must have an implemented stem.
 // Reject a missing stem before forming a prefix, not after interpolation.
@@ -693,13 +693,13 @@ function forms(en, zh) {
 // seniority data of a component (P-25.3.2.4): elements, ring sizes, rings in
 // the horizontal row, heteroatom and fusion carbon locants in its numbering
 function seniority(els, sizes, rows, hetLocs, hetOrd, fusLocs) {
-  const cnt = { O: 0, S: 0, N: 0, P: 0, B: 0 };
+  const cnt = Object.fromEntries(Object.keys(ELORD).map(e=>[e,0]));
   for (const e of els) if (e !== 'C') cnt[e]++;
   const het = els.filter((e) => e !== 'C');
   return {
     top: het.length ? Math.min(...het.map((e) => ELRANK[e])) : 9,
     nR: sizes.length, sizes: [...sizes].sort((a, b) => b - a), nHet: het.length,
-    variety: new Set(het).size, cnt: [cnt.O, cnt.S, cnt.N, cnt.P, cnt.B], rows, hetLocs, hetOrd, fusLocs,
+    variety: new Set(het).size, cnt: Object.values(cnt), rows, hetLocs, hetOrd, fusLocs,
   };
 }
 // negative when component a is the more senior (P-25.3.2.4 a–j)
@@ -710,7 +710,7 @@ function cmpSen(a, b) {
   for (let i = 0; i < x.sizes.length; i++) if (x.sizes[i] !== y.sizes[i]) return y.sizes[i] - x.sizes[i];   // (c)
   if (x.nHet !== y.nHet) return y.nHet - x.nHet;                                // (d)
   if (x.variety !== y.variety) return y.variety - x.variety;                    // (e)
-  for (let i = 0; i < 5; i++) if (x.cnt[i] !== y.cnt[i]) return y.cnt[i] - x.cnt[i];   // (f) O, S, N
+  for (let i = 0; i < x.cnt.length; i++) if (x.cnt[i] !== y.cnt[i]) return y.cnt[i] - x.cnt[i];   // (f) O, S, Se, Te, N…
   if (x.rows !== y.rows) return y.rows - x.rows;                                // (g)
   return cmpArr(x.hetLocs, y.hetLocs) || cmpArr(x.hetOrd, y.hetOrd) || cmpArr(x.fusLocs, y.fusLocs);   // (h)–(j)
 }
@@ -752,7 +752,7 @@ function library() {
     let rows = null;
     Object.defineProperty(def.sen, 'rows', { get: () => { if (rows == null) { const N = numberSystem(S, el); rows = N.refuse ? 1 : N.rows; } return rows; } });
     // (the O, S, N order of P-25.3.2.4 (i) is O > S > … > N)
-    def.sen.hetOrd = [...het].sort((x, y) => (els[x] === els[y] ? T.atoms[x].key - T.atoms[y].key : 'OSNPB'.indexOf(els[x]) - 'OSNPB'.indexOf(els[y]))).map((i) => T.atoms[i].key);
+    def.sen.hetOrd = [...het].sort((x, y) => (els[x] === els[y] ? T.atoms[x].key - T.atoms[y].key : ELORD[els[x]] - ELORD[els[y]])).map((i) => T.atoms[i].key);
     const key = `${S.rings.length}|${ids.length}|${['C', 'N', 'O', 'S', 'P', 'B'].map((e) => els.filter((x) => x === e).length).join(',')}`;
     if (!LIB.byKey.has(key)) LIB.byKey.set(key, []);
     LIB.byKey.get(key).push(def);
@@ -801,11 +801,11 @@ function monoOcc(S, el, r) {
       en = H.m.en; zh = H.m.zh;
     } else {
       // e.g. 1,4,7,10,13-pentaoxacyclopentadecine
-      const by = { O: [], S: [], N: [], P: [], B: [] };
+      const by = Object.fromEntries(Object.keys(ELORD).map(e=>[e,[]]));
       const o = bestOrders[0];
       o.forEach((a, i) => { if (E(a) !== 'C') by[E(a)].push(i + 1); });
       const locs = [], pre = [];
-      for (const e of ['O', 'S', 'N', 'P', 'B']) if (by[e].length) { locs.push(...by[e]); pre.push(ringMultiplicity(by[e].length, 6).en + { O: 'oxa', S: 'thia', N: 'aza', P: 'phospha', B: 'bora' }[e]); }
+      for (const e of Object.keys(ELORD)) if (by[e].length) { locs.push(...by[e]); pre.push(ringMultiplicity(by[e].length, 6).en + { O: 'oxa', S: 'thia', Se: 'selena', Te: 'tellura', N: 'aza', P: 'phospha', Si: 'sila', B: 'bora' }[e]); }
       if (!carbonStem(k)) return null;
       en = `${locs.join(',')}-${pre.join('')}cyclo${carbonStem(k)}ine`; zh = null;
     }
@@ -813,7 +813,7 @@ function monoOcc(S, el, r) {
     const hetIdx = o0.map((a, i) => [E(a), i + 1]).filter(([e]) => e !== 'C');
     def = {
       id: en, kind: 'mono', hc: false, hetMono: true, ...forms(en, zh),
-      sen: seniority(els, [k], 1, hetIdx.map(([, i]) => LOC(i)), [...hetIdx].sort((x, y) => 'OSNPB'.indexOf(x[0]) - 'OSNPB'.indexOf(y[0]) || x[1] - y[1]).map(([, i]) => LOC(i)), []),
+      sen: seniority(els, [k], 1, hetIdx.map(([, i]) => LOC(i)), [...hetIdx].sort((x, y) => ELORD[x[0]] - ELORD[y[0]] || x[1] - y[1]).map(([, i]) => LOC(i)), []),
     };
     nums = bestOrders.map(mk);
   }
@@ -896,7 +896,7 @@ function unitOcc(S, el, rb, rh, hetDef) {
   const nums = N.list.map((nb) => ({ key: new Map(nb.order.map((i) => [S2.ids[i], nb.key[i]])), per: nb.order.map((i) => S2.ids[i]), fus: new Set(S2.ids.filter((a, i) => S2.ringsOf[i].length > 1)) }));
   const k0 = nums[0].key;
   const het = arr.filter((a) => E(a) !== 'C');
-  const ord = [...het].sort((x, y) => 'OSNPB'.indexOf(E(x)) - 'OSNPB'.indexOf(E(y)) || k0.get(x) - k0.get(y));
+  const ord = [...het].sort((x, y) => ELORD[E(x)] - ELORD[E(y)] || k0.get(x) - k0.get(y));
   const locs = ord.map((a) => locStr(k0.get(a))).join(',');
   const stem = splitLoc(hetDef.en)[1];
   const zstem = hetDef.zh == null ? null : splitLoc(hetDef.zh)[1];
@@ -1322,7 +1322,7 @@ function fusionName(S, el) {
 // first), or null / { refuse } when it is not named here.
 export function fusionTemplate(atoms, rnb, el) {
   const nbrOf = (a) => rnb.get(a) || [];
-  for (const a of atoms) if (!['C', 'N', 'O', 'S', 'P', 'B'].includes(el(a))) return refusal(`环中含当前规则不支持的元素：${el(a)}`);
+  for (const a of atoms) if (!['C', 'N', 'O', 'S', 'Se', 'Te', 'P', 'B'].includes(el(a))) return refusal(`环中含当前规则不支持的元素：${el(a)}`);
   // a parent with a retained name or a fixed numbering
   for (const T of [...FUSED, ...MORE_FUSED]) {
     if (T.sat || T.atoms.length !== atoms.length) continue;

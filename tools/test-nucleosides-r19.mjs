@@ -131,11 +131,25 @@ for (const start of [a, atp]) {
     other.push(['inverted sugar configuration ' + i, replace(match[1] === '@' ? '[C@@H]' : '[C@H]')]);
   }
 }
+const added20 = new Map([
+  ['3′-deoxyadenosine',['3′-deoxyadenosine','3′-脱氧腺苷']],
+  ['phosphate ion',['adenosine 5′-monophosphate(1−)','腺苷-5′-单磷酸根(1−)']],
+  ['phosphate sodium salt',['sodium adenosine 5′-hydrogen monophosphate','腺苷-5′-单磷酸氢钠']],
+  ['deprotonated ATP',['adenosine 5′-triphosphate(4−)','腺苷-5′-三磷酸根(4−)']],
+  ['2′,5′-bisphosphate',['adenosine 2′,5′-bisphosphate','腺苷-2′,5′-双磷酸']],
+  ['cyclic phosphate',['adenosine 3′,5′-cyclic phosphate','腺苷-3′,5′-环磷酸']],
+]);
 for (const [label, s] of other) {
   assert.ok(!identities.has(runtime.canonical(s)), label + ' must be a different structure');
   const r = desktop(asDoc(smilesToMol(s)));
-  assert.ok(!r.ok && r.reason, label);
   const mcp = await callTool(NAME, {format:'smiles', structure:s, mode:'biochemical'});
+  if (added20.has(label)) {
+    const [en,zh]=added20.get(label);
+    assert.deepEqual(r,{ok:true,en,zh},label);
+    assert.deepEqual(mcp.structuredContent.names,{en,zh},label);
+    continue;
+  }
+  assert.ok(!r.ok && r.reason, label);
   assert.ok(mcp.isError && mcp.structuredContent.error, label);
 }
 // A wavy bond or a relative group in a native document cannot carry a
@@ -149,5 +163,5 @@ for (const kind of ['relative', 'mixture', 'wavy']) {
   d.touch();
   assert.equal(desktop(d).ok, false, kind);
 }
-console.log(cases.length + ' distinct bilingual structures, ' + cases.filter(c => c.key).length +
-  ' public structure keys, and ' + (other.length + 3) + ' refusal controls passed.');
+console.log((cases.length+added20.size) + ' distinct bilingual structures, ' + cases.filter(c => c.key).length +
+  ' public structure keys, and ' + (other.length + 3-added20.size) + ' refusal controls passed.');

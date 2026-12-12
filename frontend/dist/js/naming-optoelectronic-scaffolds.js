@@ -1,7 +1,7 @@
 // Numbered parent graphs for OLED donors and heavy-heteroatom conjugated rings.
 // A family shares connectivity, hydrogen counts and locants. Variable elements
 // in its numbered graph are supplied in the same order as the X/Y/Z labels.
-function family(atoms, bonds, entries) {
+export function family(atoms, bonds, entries) {
   return entries.map(([en, zh, elements = []]) => [
     en, zh, 'optoelectronic', atoms.replace(/[XYZ](?=\/)/g, key => elements['XYZ'.indexOf(key)]), bonds
   ]);

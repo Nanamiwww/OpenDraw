@@ -35,9 +35,9 @@ export function compositeSpiro(sys,ctx,resolve){
   if(blocks.length===2)splits.push({sp,blocks});
  }
  if(splits.length!==1)return null;
- if(sys.atoms.some(a=>ctx.at[a].charge||!['C','N','O','S'].includes(ctx.el(a))))return {refuse:'复合螺环本批限中性C/N/O/S组分'};
+ if(sys.atoms.some(a=>ctx.at[a].charge||!['C','N','O','S'].includes(ctx.el(a))))return {refuse:'复合螺环暂只支持由 C、N、O、S 组成的中性组分'};
  const {sp,blocks}=splits[0];
- if(ctx.el(sp)!=='C')return {refuse:'本批复合螺环限一个碳螺点'};
+ if(ctx.el(sp)!=='C')return {refuse:'此类复合螺环仅支持一个碳螺原子'};
  const systems=blocks.map(b=>subSystem([...b,sp],rnb));
  const oneSimple=systems.filter(s=>s.nRings===1&&s.atoms.length>=3&&s.atoms.length<=7).length===1;
  if(!oneSimple && systems.some(s=>![2,3].includes(s.nRings)))return null;
@@ -71,7 +71,7 @@ export function compositeSpiro(sys,ctx,resolve){
    !ctx.at[a].nb.some(x=>ctx.el(x.to)==='C'&&ctx.at[x.to].nb.some(y=>y.o===2&&['O','S'].includes(ctx.el(y.to))&&!sys.set.has(y.to)))
   )))return {refuse:'该复合螺环的氮暂支持中性内酰胺、硫代内酰胺及N-碳取代物'};
  }
- if(Cs.some(c=>c.rs.kind==='mono'&&!allSingle(c.rs,ctx)))return {refuse:'复合螺环的单环组分本批限饱和3–7元环'};
+ if(Cs.some(c=>c.rs.kind==='mono'&&!allSingle(c.rs,ctx)))return {refuse:'复合螺环的单环组分须为饱和的 3–7 元环'};
  Cs.sort((a,b)=>a.en.replace(/[^a-z]/gi,'').localeCompare(b.en.replace(/[^a-z]/gi,'')));
  const [A,B]=Cs,NA=ownNumberings(A,sp,ctx),NB=ownNumberings(B,sp,ctx);
  if(!NA.length||!NB.length)return null;

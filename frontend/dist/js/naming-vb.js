@@ -29,7 +29,7 @@
 //   spiroComponents(atoms, rnb, el, nameComponent) → { kind: 'spiroc',
 //                                  name: { en, zh }, numberings, … } (see there)
 // atoms: atom ids of one ring system; rnb: Map(id → ring neighbours inside
-// the system); el(id) → 'C' | 'N' | 'O' | 'S'. A numbering is
+// the system); el(id) → 'C' | 'N' | 'O' | 'S' | 'Se' | 'Te'. A numbering is
 // { order: [ids in locant order], key: Map(id → locant 1, 2, …) }.
 // null: not this kind of ring system (or not covered); { refuse }: this kind,
 // but not named (the reason in Chinese, for the user).
@@ -122,8 +122,8 @@ function biconnected(g) {
 function heteroCheck(atoms, rnb, el) {
   for (const a of atoms) {
     const e = el(a), d = (rnb.get(a) || []).length;
-    if (!['C', 'N', 'O', 'S'].includes(e)) return `环中含当前规则不支持的元素：${e}`;
-    if ((e === 'O' && d > 2) || (e === 'S' && d > 2) || (e === 'N' && d > 3)) return '桥头或螺原子是非标准键合数的杂原子（λ 标记），当前命名规则暂不支持';
+    if (!['C', 'N', 'O', 'S', 'Se', 'Te'].includes(e)) return `环中含当前规则不支持的元素：${e}`;
+    if ((['O','S','Se','Te'].includes(e) && d > 2) || (e === 'N' && d > 3)) return '桥头或螺原子是非标准键合数的杂原子（λ 标记），当前命名规则暂不支持';
   }
   return null;
 }

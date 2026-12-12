@@ -6,7 +6,7 @@ import { addMolToDoc, docToMolfile, smilesToMol } from '../frontend/dist/js/io.j
 import { makeSdf } from '../frontend/dist/js/exporter.js';
 
 const NAME = 'opendraw_name_structure', ANALYZE = 'opendraw_analyze_structure', CREATE = 'opendraw_create_document';
-assert.deepEqual(toolDefinitions.map(t => t.name),[NAME,ANALYZE,CREATE]);
+assert.deepEqual(toolDefinitions.map(t => t.name),[NAME,ANALYZE,CREATE,'opendraw_name_batch']);
 let calls = 0;
 async function call(tool,args,ok = true) {
   const response = await callTool(tool,args);
@@ -42,8 +42,8 @@ assert.deepEqual((await call(NAME,{...atp,mode:'biochemical'})).names,{
 assert.match((await call(NAME,atp)).names.en,/tetrahydrogen triphosphate$/);
 const names = await call(NAME,ethanol);
 assert.deepEqual(names.names,{en:'ethanol',zh:'乙醇'});
-assert.equal(names.ruleVersion,19);
-assert.equal(names.engine,'OpenDraw 1.0.42');
+assert.equal(names.ruleVersion,20);
+assert.equal(names.engine,'OpenDraw 1.0.43');
 const analysis = await call(ANALYZE,ethanol);
 assert.equal(analysis.formula,'C2H6O');
 assert.equal(analysis.charge,0);

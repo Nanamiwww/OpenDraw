@@ -142,6 +142,8 @@ export const PSEUDO = { D: { el: 'H', iso: 2 }, T: { el: 'H', iso: 3 } };
 // A larger one is not read as an isotope at all (see molfile.js, abbrev.js,
 // model.js) – never cut down to another number.
 export const MAX_ISO = 999;
+// All input paths must agree with the native document's lossless limits.
+export const MAX_ATOM_CHARGE = 8, MAX_ATOM_H = 12;
 
 export function isElement(sym) { return Object.prototype.hasOwnProperty.call(ELEMENTS, sym); }
 export function elementColor(sym) { return (ELEMENTS[sym] && ELEMENTS[sym].color) || '#3f3f46'; }

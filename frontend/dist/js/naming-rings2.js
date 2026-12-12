@@ -37,7 +37,7 @@ function extended(sys, ctx) {
   const hetero = atoms.some((a) => el(a) !== 'C');
   const rs = { atoms, set, rnb, k, hetero, nRings: sys.nRings };
   const allSingle = atoms.every((a) => rnb.get(a).every((b) => ordR(a, b) === 1));
-  const ext = atoms.some((a) => !['C', 'N', 'O', 'S'].includes(el(a)));
+  const ext = atoms.some((a) => !['C', 'N', 'O', 'S', 'Se', 'Te'].includes(el(a)));
   // (a spiro atom joins the blocks: polyspiro of monocycles, P-24.2.2)
   const spiroAtoms = atoms.filter((a) => rnb.get(a).length === 4 && isSpiro(a, rnb));
   if (spiroAtoms.length) {

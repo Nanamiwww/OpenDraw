@@ -10,14 +10,16 @@ import { declaredScopes, declarationExportReason } from './record-declarations.j
 import { recordSolvate } from './solvate.js';
 import { valenceList, writeSmiles } from './smiles.js';
 import * as RDK from './rdkit.js';
-import { Doc, MAX_KEY, MAX_VALUE, MAX_RECORDS, MAX_FIELDS, CHECK_KINDS, remapStereoGroup } from './model.js';
+import { Doc, MAX_KEY, MAX_VALUE, MAX_RECORDS, MAX_FIELDS, MAX_RECORD_NAME, MAX_ATOM_LABEL, CHECK_KINDS, remapStereoGroup } from './model.js';
 import { v } from './util.js';
-import { MAX_ISO, isotopeMass } from './elements.js';
+import { MAX_ISO, MAX_ATOM_H, MAX_ATOM_CHARGE, isotopeMass } from './elements.js';
 import { buildScene } from './render.js';
 
 // ------------------------------------------------------------------
 // label editing
 export function applyLabel(doc, atom, text) {
+  if (typeof text === 'string' && text.trim().length > MAX_ATOM_LABEL)
+    throw new Error(`原子标签最多 ${MAX_ATOM_LABEL} 个字符。较长的说明可用独立文字标注`);
   const p = parseLabel(text);
   atom.hc = null;
   delete atom.cshow;
@@ -101,7 +103,10 @@ export function addMolToDoc(doc, mol, opts = {}) {
     if (rec) {
       for (const id of res.atoms) doc.atoms.get(id).rec = rec.id;
       res.record = rec.id;
-      if ((mol.props || []).some(([k, val]) => String(k).length > MAX_KEY || String(val ?? '').length > MAX_VALUE)) res.truncated = true;
+      if (name.length > MAX_RECORD_NAME) res.nameTruncated = true;
+      else if (rec.name !== name) res.nameAdjusted = true;
+      if ((mol.props || []).some(([k, val]) => String(k).length > MAX_KEY || String(val ?? '').length > MAX_VALUE)) res.fieldsTruncated = true;
+      if (res.nameTruncated || res.fieldsTruncated) res.truncated = true;
       if ((mol.props || []).length > MAX_FIELDS) res.fieldsDropped = mol.props.length - MAX_FIELDS;
     } else res.recordDropped = true;
   }
@@ -165,10 +170,6 @@ export function parseChemText(text) {
   const t = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trimEnd();
   const hasSeparator = /^\$\$\$\$[ \t]*$/m.test(t);
   if (/M {2}END|V2000|V3000/.test(t) || hasSeparator) {
-    // an R-group query file (Rgfile) or a reaction (RXN): only its first
-    // structure would be read, without saying so
-    if (/^\$MDL\b/.test(t) || /^\$RGP\b/m.test(t)) { const e = new MolfileError('文件是 R 基团查询文件（Rgfile），本程序还不能表示 R 基团定义，没有读入'); e.unsupported = true; throw e; }
-    if (/^\$RXN\b/.test(t)) { const e = new MolfileError('文件是反应文件（RXN），本程序还不能读入反应，没有读入'); e.unsupported = true; throw e; }
     const recs = hasSeparator ? splitSdfNumbered(t) : [{ text: t, n: 1 }];
     const mols = [];
     // records that cannot be read as they are (a hydrogen bond, a query
@@ -200,44 +201,53 @@ export function parseChemText(text) {
           // its atom membership before the native reader can record it.
           const conv = wantsRdkit && !(v3 && /BEGIN COLLECTION/i.test(mb)) ? RDK.toV2000(mb) : null;
           if (!conv) throw e;
+          // Conversion drops SD fields. Validate record boundaries on the
+          // original input before assigning its metadata to the new graph.
+          const meta = sdfMeta(r, true);
           m = parseMolfile(conv, { sourceChiralFlag: v3 ? 1 : v2000ChiralFlag(mb) });
+          Object.assign(m, meta);
           if (e.aromatic) m.notes = [...(m.notes || []), 'rdkit-kekule'];
         }
       } catch (e) {
         if (recs.length === 1 || e.rdkitPending) throw e;
         // a format problem gives its reason; anything else is this program's
         // failure on that record, and is said to be
-        const reason = e instanceof MolfileError ? e.message : `读取这条记录时程序出错（${e.message || e}），可能是文件不规范，也可能是本程序的问题`;
+        const reason = e instanceof MolfileError ? e.message : `记录解析失败（${e.message || e}）。请核对文件格式`;
         skipped.push({ n: recNo, name: sdfMeta(r).name, reason });
         return;
       }
-      // name and data fields come from the record as written (RDKit conversions drop them)
-      const meta = sdfMeta(r);
-      m.name = meta.name;
-      m.props = meta.props;
       mols.push(m);
     });
-    if (!mols.length && skipped.length) throw new Error(skipped.length > 1 ? `${skipped.length} 条记录都没能读入，第 1 条：${skipped[0].reason}` : skipped[0].reason);
+    if (!mols.length && skipped.length) throw new Error(skipped.length > 1 ? `${skipped.length} 条记录均未导入。首条错误：${skipped[0].reason}` : skipped[0].reason);
     return { mols, kind: 'mol', skipped };
   }
   return { mols: [], kind: 'smiles' };
 }
 
-// a mass number as written in a SMILES ([13C], [2H]): checked before RDKit
-// reads it, which keeps 16 bits only ([65536C] would come back as carbon
-// without one, [65549C] as carbon-13)
-function checkSmilesIsotopes(smiles) {
+// Read the literal numbers before RDKit stores them in fixed-width fields.
+// Comparing to the already parsed molecule cannot detect wraparound.
+function checkSmilesAtoms(smiles) {
   const base = smiles.trim().split(/\s+/)[0];
-  for (const m of base.matchAll(/\[(\d+)/g)) {
-    if (Number(m[1]) <= MAX_ISO) continue;
-    const e = new MolfileError(`质量数 ${m[1].length > 12 ? m[1].slice(0, 12) + '…' : m[1]} 无效（可读入 1–${MAX_ISO}），没有读入这个结构`);
+  const fail = message => {
+    const e = new MolfileError(message);
     e.unsupported = true;
     throw e;
+  };
+  for (const [,atom] of base.matchAll(/\[([^\[\]\s]+)\]/g)) {
+    const isotope=/^\d+/.exec(atom)?.[0];
+    if (isotope && Number(isotope)>MAX_ISO)
+      fail(`质量数 ${isotope.length>12 ? isotope.slice(0,12)+'…' : isotope} 无效（可读入 1–${MAX_ISO}），未导入该结构`);
+    // H in hydrogen, Hg and the TH/OH stereo descriptors is not an H count.
+    const h=/^\d*(?:[A-Z][a-z]?|se|as|[a-z]|\*)(?:@(?:TH|AL|SP|TB|OH)\d+|@@?)?H(\d+)/.exec(atom);
+    if (h && Number(h[1]) > MAX_ATOM_H) fail(`单个原子的显式氢数超过 ${MAX_ATOM_H}，未导入该结构`);
+    const charge=/([+-])(\d+)|(\++|-+)/.exec(atom);
+    if (charge && (charge[2] ? Number(charge[2]) : charge[3].length) > MAX_ATOM_CHARGE)
+      fail(`原子形式电荷超出 −${MAX_ATOM_CHARGE} 至 +${MAX_ATOM_CHARGE} 的范围，未导入该结构`);
   }
 }
 
 export function smilesToMol(smiles) {
-  checkSmilesIsotopes(smiles);
+  checkSmilesAtoms(smiles);
   const mb = RDK.smilesToMolblock(smiles.trim(), (candidate, identity) => {
     const parsed = parseMolfile(candidate, { smilesDepiction: true }), scratch = new Doc();
     addMolToDoc(scratch, parsed, { separate: false, record: false });
@@ -303,7 +313,8 @@ export function buildGraph(doc, atomIds = null, opts = {}) {
     if (group) node.mdlRelative = group;
     if (a.mdlChiral) node.mdlChiral = true;
   }
-  for (const b of doc.bonds.values()) {
+  // A per-record index must include bonds crossing the selection boundary.
+  for (const b of opts.incidentBonds ?? doc.bonds.values()) {
     if (set.has(b.a) !== set.has(b.b)) {
       // a bond to outside the part: that atom's open valence is left to the
       // reader (no valence written for it)

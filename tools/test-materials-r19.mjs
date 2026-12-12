@@ -89,6 +89,8 @@ for (const [s,en,zh] of fixtures) {
 assert.ok(shifted>50,'too few distinct Kekulé payloads');
 
 const formatting=[
+  ['[Se]1CCNC1','1,3-selenazolidine','1,3-硒氮杂环戊烷'],
+  ['[Se]1C=NC=C1C1[Se]CC1','5-(selenetan-2-yl)-1,3-selenazole','5-(硒杂环丁-2-基)-1,3-硒唑'],
   ['CC(C)(C)c1ccc(C(C)(C)C)c2n[se]nc12','4,7-di-tert-butyl-2,1,3-benzoselenadiazole','4,7-二叔丁基-2,1,3-苯并硒二唑'],
   ['[13CH3]c1ccc([13CH3])c2n[se]nc12','4,7-di[(¹³C)methyl]-2,1,3-benzoselenadiazole','4,7-二[(¹³C)甲基]-2,1,3-苯并硒二唑'],
   ['Brc1ccc(-c2ccc(Br)[se]2)[se]1','5,5′-dibromo-2,2′-biselenophene','5,5′-二溴-2,2′-联硒吩'],
@@ -110,13 +112,15 @@ for (const [s,en,zh] of formatting) {
     assert.equal(runtime.nameStructure(g,lang).name,name,s);
 }
 
+assert.equal(runtime.name('C[Se](C)(=O)=O','zh').name,'二甲基硒砜');
+assert.equal(runtime.name('C[Se](C)(=O)=O','en').name,'dimethyl selenone');
 const negatives=[
-  'C[Se](C)(=O)=O',
+  'C[Se](OC)(=O)=O',
   'O=[Se]1c2ccccc2C(=O)c2ccccc21',
   'O=C1c2ccccc2[Se+]([O-])c2ccccc21',
-  '[Se]1CCNC1',
+  '[Se+]1(C)CCNC1',
   '[Se]1C=NC=C1[Hg]Cl',
-  '[Se]1C=NC=C1C1[Se]CC1',
+  '[Se]1C=NC=C1C1[Se](=O)CC1',
   '[SeH]1C=NC=C1',
   'O=C1c2ccc(B(F)F)cc2[Se]c2ccccc21',
   'O=C1c2ccc(B3OC(C)(C)C(C)(C)[18O]3)cc2[Se]c2ccccc21',

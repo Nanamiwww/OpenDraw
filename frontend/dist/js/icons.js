@@ -12,6 +12,7 @@ function poly(n, r = 8, cx = 12, cy = 12.5, start = -90) {
 }
 
 export const ICONS = {
+  naming: S('<path d="M3 8.5 8.5 5l5.5 3.5V15l-5.5 3.5L3 15zM5.7 10v3.6M14 8.5l4-2.4M17.5 12H22m-4.5 4H22m-8 4H22"/>'),
   select: S('<path d="M6 4l11 8.2-5 1 2.9 5.6-2.2 1.1-2.9-5.6-3.8 3.4z" fill="currentColor" stroke-width="1.2"/>'),
   erase: S('<path d="M8.5 19h11M5.2 14.6l8.6-8.6a1.6 1.6 0 0 1 2.3 0l3 3a1.6 1.6 0 0 1 0 2.3L12 18.4a2 2 0 0 1-1.4.6H8.8a2 2 0 0 1-1.4-.6l-2.2-2.2a1.1 1.1 0 0 1 0-1.6z"/><path d="M9.5 10.4l5.2 5.2"/>'),
   single: S('<path d="M5 18.5L19 5.5"/>', 'stroke-width="1.9"'),
@@ -39,6 +40,9 @@ export const ICONS = {
   radical: S('<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 2.6" stroke-width="1.2"/>'),
   text: S('<path d="M5.5 6.5V5h13v1.5M12 5v14M9.2 19h5.6"/>', 'stroke-width="1.8"'),
   arrow: S('<path d="M3.5 12h15.5"/><path d="M15.5 8.2l4.2 3.8-4.2 3.8z" fill="currentColor" stroke-width="1"/>'),
+  reverseArrow: S('<path d="M3 8h17l-4-4M21 16H4l4 4"/>', 'stroke-width="1.8"'),
+  conditionAbove: S('<path d="M2 16h19l-4-4m4 4-4 4"/><path d="M6 5h12M6 9h8" stroke-width="2"/>'),
+  conditionBelow: S('<path d="M2 8h19l-4-4m4 4-4 4"/><path d="M6 15h12M6 19h8" stroke-width="2"/>'),
   equil: S('<path d="M3.5 9.6h16M20 9.6l-4.2-3.2M20.5 14.4h-16M4 14.4l4.2 3.2"/>', 'stroke-width="1.5"'),
   resonance: S('<path d="M6 12h12"/><path d="M17 8.4l4 3.6-4 3.6zM7 8.4L3 12l4 3.6z" fill="currentColor" stroke-width="1"/>'),
   retro: S('<path d="M3.5 9.8h13.7M3.5 14.2h13.7M14.8 6.3l5.6 5.7-5.6 5.7"/>', 'stroke-width="1.5"'),

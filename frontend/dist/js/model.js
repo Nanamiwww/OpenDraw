@@ -5,7 +5,7 @@ import { defaultStyle, makeStyle, safeFontName } from './styles.js';
 import { normalizeTextRuns } from './text-runs.js';
 export { normalizeTextRuns };
 import { median, bboxOfPoints, deepClone } from './util.js';
-import { isElement, MAX_ISO } from './elements.js';
+import { isElement, MAX_ISO, MAX_ATOM_CHARGE, MAX_ATOM_H } from './elements.js';
 import { isSolvateField, parseSolvate, conflictingSolvateRecord, solvateConflictReason } from './solvate.js';
 import { isDeclarationField, requireFullDeclarations } from './record-declarations.js';
 import { isPtGeometryField, copiedPtDeclarations, isGeometryCentre, ptGeometryAt } from './pt-geometry.js';
@@ -46,13 +46,16 @@ function cleanTextFormat(text,t) {
 // disconnected pieces such as a salt)
 export const MAX_RECORDS = 20000;
 export const MAX_FIELDS = 500; // data fields per record
-export const MAX_KEY = 100, MAX_VALUE = 100000;
+export const MAX_RECORD_NAME = 500, MAX_KEY = 100, MAX_VALUE = 100000;
+export const MAX_ATOM_LABEL = 200;
 // import checks: what a file import could only guess or could not keep
 export const CHECK_KINDS = ['nh-guess', 'rdkit-kekule', '3d', 'sgroups', 'stereo-groups'];
 const MAX_CHECKS = 20000;
 // eslint-disable-next-line no-control-regex
 const CTRL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
-export const recordName = (s) => (typeof s === 'string' ? s.replace(/[\r\n\t]+/g, ' ').replace(CTRL_RE, '').slice(0, 500) : '');
+// Keep the existing UTF-16 document limits without cutting a surrogate pair.
+const boundedText = (s, n) => s.length <= n ? s : s.slice(0, n).replace(/[\ud800-\udbff]$/, '');
+export const recordName = (s) => typeof s === 'string' ? boundedText(s.replace(/[\r\n\t]+/g, ' ').replace(CTRL_RE, ''), MAX_RECORD_NAME) : '';
 // fields that state what the structure is (or numbers computed from it).
 // Names are compared in capitals, without dots, '#' and a unit in brackets,
 // with spaces and hyphens read as "_": "CAS No.", "M.W.", "Molecular Weight
@@ -96,8 +99,8 @@ export function fragmentMetadata(rec) {
   return { name: '', props };
 }
 
-export const fieldKey = (s) => (typeof s === 'string' ? s.replace(/[\r\n\t<>]+/g, ' ').replace(CTRL_RE, '').trim().slice(0, MAX_KEY) : '');
-export const fieldValue = (s) => (s == null ? '' : String(s).replace(/\r\n?/g, '\n').replace(CTRL_RE, '').slice(0, MAX_VALUE));
+export const fieldKey = (s) => typeof s === 'string' ? boundedText(s.replace(/[\r\n\t<>]+/g, ' ').replace(CTRL_RE, '').trim(), MAX_KEY) : '';
+export const fieldValue = (s) => s == null ? '' : boundedText(String(s).replace(/\r\n?/g, '\n').replace(CTRL_RE, ''), MAX_VALUE);
 function cleanProps(list) {
   const out = [];
   if (!Array.isArray(list)) return out;
@@ -148,6 +151,7 @@ export function cleanGen(g) {
     if (typeof s.rd === 'string') src.rd = s.rd.replace(CTRL_RE, '').slice(0, 40);
   }
   const out = { lang: g.lang, atoms, src };
+  if (g.mode === 'biochemical') out.mode = 'biochemical';
   // (the rule revision the name was made with, see naming.js NAMING_VERSION)
   if (Number.isSafeInteger(g.ver) && g.ver > 0 && g.ver < 1000) out.ver = g.ver;
   // (and the engine, 'OpenDraw 1.0.24'; from 1.0.24)
@@ -200,7 +204,7 @@ export function recordConflicts(recs) {
 // shortened so the suffix always fits within MAX_KEY.
 export function sourceKey(key, rec, i, used) {
   const tag = (rec.name || '').replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || String(i + 1);
-  const mk = (suffix) => fieldKey(key.slice(0, Math.max(1, MAX_KEY - suffix.length)) + suffix);
+  const mk = (suffix) => fieldKey(boundedText(key, Math.max(1, MAX_KEY - suffix.length)) + suffix);
   let k = mk(`_${tag}`);
   for (let n = 2; used.has(k) && n < 100000; n++) k = mk(`_${tag}_${n}`);
   return k;
@@ -240,6 +244,14 @@ export function mergeRecordData(recs, choice = {}) {
   return { name, props, origin };
 }
 
+// Imported documents can use sparse ids right up to MAX_SAFE_INTEGER.
+// Wrap to the first free positive id, never round the next one into a collision.
+function nextFreeId(candidate, ...maps) {
+  let id = Number.isSafeInteger(candidate) && candidate > 0 ? candidate : 1;
+  while (maps.some(map => map.has(id))) id = id === Number.MAX_SAFE_INTEGER ? 1 : id + 1;
+  return id;
+}
+
 export class Doc {
   constructor() {
     this.atoms = new Map();
@@ -261,7 +273,11 @@ export class Doc {
     this._adj = null;
   }
 
-  newId() { return this.nextId++; }
+  newId() {
+    const id = nextFreeId(this.nextId, this.atoms, this.bonds, this.texts, this.arrows);
+    this.nextId = id === Number.MAX_SAFE_INTEGER ? 1 : id + 1;
+    return id;
+  }
   syncArrowCaptions() {
     for (const id of this.arrowCaptions) {
       const t=this.texts.get(id), anchor=t?.arrowAnchor, arrow=this.arrows.get(anchor?.id);
@@ -555,6 +571,7 @@ export class Doc {
     if (this.records.size >= MAX_RECORDS) return null;
     let id = 1;
     for (const k of this.records.keys()) id = Math.max(id, k + 1);
+    id = nextFreeId(id, this.records);
     const r = { id, name: recordName(name), props: cleanProps(props) };
     this.records.set(id, r);
     this.touch();
@@ -641,6 +658,7 @@ export class Doc {
     if (this.checks.size >= MAX_CHECKS) return null;
     let id = 1;
     for (const k of this.checks.keys()) id = Math.max(id, k + 1);
+    id = nextFreeId(id, this.checks);
     const c = cleanCheck({ id, src, t: Date.now(), items, focus, done: false });
     this.checks.set(id, c);
     this.touch();
@@ -691,6 +709,12 @@ export class Doc {
   static fromJSON(o) {
     const d = new Doc();
     if (!o || typeof o !== 'object') return d;
+    // Unversioned clipboard fragments and legacy drawings remain readable.
+    // Never strip unfamiliar fields from a newer native document on Ctrl+S.
+    if ((o.format === FORMAT || o.format === FORMAT+'.Fragment') && Object.hasOwn(o, 'version') &&
+        (!Number.isSafeInteger(o.version) || o.version < 0 || o.version > FORMAT_VERSION)) {
+      throw new Error('不支持此文档格式版本。请使用创建该文档的版本或更新版 OpenDraw 打开');
+    }
     if (o.style && typeof o.style === 'object') d.style = makeStyle(o.style);
     if (o.styles && typeof o.styles === 'object') {
       for (const [k, st] of Object.entries(o.styles)) if (SID_RE.test(k) && st && typeof st === 'object') d.styles[k] = makeStyle(st);
@@ -724,13 +748,22 @@ export class Doc {
     for (const a of list(o.atoms)) {
       const x = num(a.x), y = num(a.y);
       if (x == null || y == null) continue;
-      const at = { el: 'C', charge: int(a.charge, -8, 8, 0), iso: int(a.iso, 0, MAX_ISO, 0), rad: int(a.rad, 0, 2, 0), hc: a.hc == null ? null : int(a.hc, 0, 12, null), label: str(a.label, 200), x, y };
+      if (a.charge != null && (!Number.isInteger(a.charge) || Math.abs(a.charge) > MAX_ATOM_CHARGE))
+        throw new Error(`原子 ${a.id} 的形式电荷无效。请输入 −${MAX_ATOM_CHARGE} 至 +${MAX_ATOM_CHARGE} 的整数`);
+      if (a.hc != null && (!Number.isInteger(a.hc) || a.hc < 0 || a.hc > MAX_ATOM_H))
+        throw new Error(`原子 ${a.id} 的显式氢数无效。请输入 0 至 ${MAX_ATOM_H} 的整数`);
+      if (a.rad != null && ![0,1,2].includes(a.rad)) throw new Error(`原子 ${a.id} 的自由基标记无效`);
+      if (a.iso != null && (!Number.isInteger(a.iso) || a.iso < 0)) throw new Error(`原子 ${a.id} 的质量数无效`);
+      if ((typeof a.label === 'string' && a.label.length > MAX_ATOM_LABEL) ||
+          (!a.label && typeof a.el === 'string' && a.el.length > MAX_ATOM_LABEL))
+        throw new Error(`原子 ${a.id} 的标签超过 ${MAX_ATOM_LABEL} 个字符。请缩短标签或改用独立文字`);
+      const at = { el: 'C', charge: a.charge ?? 0, iso: int(a.iso, 0, MAX_ISO, 0), rad: a.rad ?? 0, hc: a.hc ?? null, label: str(a.label, MAX_ATOM_LABEL), x, y };
       if (isElement(a.el)) at.el = a.el;
-      else if (!at.label && a.el != null) at.label = str(String(a.el), 200); // keep unknown symbols visible as a label
+      else if (!at.label && a.el != null) at.label = str(String(a.el), MAX_ATOM_LABEL); // keep unknown symbols visible as a label
       // a mass number no atom can hold (not written by this program): kept
       // visible as a label, as typed, rather than cut down to another isotope
       if (isElement(a.el) && !at.label && typeof a.iso === 'number' && Number.isFinite(a.iso) && Math.round(a.iso) > MAX_ISO) {
-        at.label = `${Math.round(a.iso)}${a.el}`.slice(0, 200);
+        at.label = `${Math.round(a.iso)}${a.el}`.slice(0, MAX_ATOM_LABEL);
         at.iso = 0;
       }
       if (a.cshow === true) at.cshow = true;
@@ -774,8 +807,8 @@ export class Doc {
     }
     let maxId = 0;
     for (const id of used) maxId = Math.max(maxId, id);
-    d.nextId = Math.max(Number.isSafeInteger(o.nextId) ? o.nextId : 1, maxId + 1);
-    for (const [map, obj] of later) { obj.id = d.nextId++; map.set(obj.id, obj); }
+    d.nextId = nextFreeId(Math.max(Number.isSafeInteger(o.nextId) ? o.nextId : 1, maxId + 1), used);
+    for (const [map, obj] of later) { obj.id = d.newId(); map.set(obj.id, obj); }
     for (const t of d.texts.values()) if(t.arrowAnchor)d.arrowCaptions.add(t.id);
     const groups = new Map();
     for (const a of d.atoms.values()) if (a.mdlRelative) a.mdlRelative = remapStereoGroup(groups, a.mdlRelative, a.id);

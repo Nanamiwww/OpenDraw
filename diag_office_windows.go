@@ -629,7 +629,7 @@ func (w *officeWorker) inspect(file, name string, want ...string) string {
 	w.item(name, st, d)
 	// apart from the data: whether the saved file shows the object
 	if len(ex.Frames) == 0 {
-		w.item(name+"（文件中的显示）", probeUnconfirmed, "文件里找不到对象的显示位置")
+		w.item(name+"（文件中的显示）", probeUnconfirmed, "文档中未找到对象的显示位置")
 	} else {
 		ok, why := ex.Frames[0].Shown()
 		w.item(name+"（文件中的显示）", map[bool]string{true: diagPass, false: diagFail}[ok], why)
@@ -1025,7 +1025,7 @@ func (w *officeWorker) wordSteps() []wstep {
 				w.geometry("Word：插入后的显示（尺寸）", sh, nil)
 				_ = w.com(func() error { sh.Release(); return nil })
 			} else {
-				w.item("Word：插入后的显示（尺寸）", probeUnconfirmed, "找不到对象，无法核对")
+				w.item("Word：插入后的显示（尺寸）", probeUnconfirmed, "未找到嵌入对象，无法核对")
 			}
 			return nil
 		}},
@@ -1045,7 +1045,7 @@ func (w *officeWorker) wordSteps() []wstep {
 				w.geometry("Word：重新打开并编辑后的显示（尺寸）", sh, nil)
 				_ = w.com(func() error { sh.Release(); return nil })
 			} else {
-				w.item("Word：重新打开并编辑后的显示（尺寸）", probeUnconfirmed, "找不到对象，无法核对")
+				w.item("Word：重新打开并编辑后的显示（尺寸）", probeUnconfirmed, "未找到嵌入对象，无法核对")
 			}
 			return nil
 		}},
@@ -1111,7 +1111,7 @@ func (w *officeWorker) wordSteps() []wstep {
 				w.geometry("Word：重新打开并再编辑后的显示（尺寸）", sh, nil)
 				_ = w.com(func() error { sh.Release(); return nil })
 			} else {
-				w.item("Word：重新打开并再编辑后的显示（尺寸）", probeUnconfirmed, "找不到对象，无法核对")
+				w.item("Word：重新打开并再编辑后的显示（尺寸）", probeUnconfirmed, "未找到嵌入对象，无法核对")
 			}
 			return nil
 		}},
@@ -1426,7 +1426,7 @@ func (w *officeWorker) pptSteps() []wstep {
 				w.geometry("PowerPoint：插入后的显示（位置与尺寸）", sh, pres)
 				_ = w.com(func() error { sh.Release(); return nil })
 			} else {
-				w.item("PowerPoint：插入后的显示（位置与尺寸）", probeUnconfirmed, "找不到对象，无法核对")
+				w.item("PowerPoint：插入后的显示（位置与尺寸）", probeUnconfirmed, "未找到嵌入对象，无法核对")
 			}
 			return nil
 		}},
@@ -1446,7 +1446,7 @@ func (w *officeWorker) pptSteps() []wstep {
 				w.geometry("PowerPoint：重新打开并编辑后的显示（位置与尺寸）", sh, pres)
 				_ = w.com(func() error { sh.Release(); return nil })
 			} else {
-				w.item("PowerPoint：重新打开并编辑后的显示（位置与尺寸）", probeUnconfirmed, "找不到对象，无法核对")
+				w.item("PowerPoint：重新打开并编辑后的显示（位置与尺寸）", probeUnconfirmed, "未找到嵌入对象，无法核对")
 			}
 			return nil
 		}},
@@ -1513,7 +1513,7 @@ func (w *officeWorker) pptSteps() []wstep {
 				w.geometry("PowerPoint：重新打开并再编辑后的显示（位置与尺寸）", sh, pres)
 				_ = w.com(func() error { sh.Release(); return nil })
 			} else {
-				w.item("PowerPoint：重新打开并再编辑后的显示（位置与尺寸）", probeUnconfirmed, "找不到对象，无法核对")
+				w.item("PowerPoint：重新打开并再编辑后的显示（位置与尺寸）", probeUnconfirmed, "未找到嵌入对象，无法核对")
 			}
 			return nil
 		}},

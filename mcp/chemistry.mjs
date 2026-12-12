@@ -6,14 +6,13 @@ import { addMolToDoc, identifiers, parseChemText, smilesToMol } from '../fronten
 import { summarize, siFormulaText } from '../frontend/dist/js/chem.js';
 import { trackRecords } from '../frontend/dist/js/identity.js';
 import { namingGroups, namingInputGroup } from '../frontend/dist/js/namer.js';
-import { namePreparedStructure, NAMING_ENGINE, NAMING_VERSION } from '../frontend/dist/js/naming.js';
-import { biochemicalName } from '../frontend/dist/js/naming-biochemical.js';
+import { bilingualName, formulaAndMass } from '../frontend/dist/js/naming-pair.js';
 import { setRDKit, rdkitReady } from '../frontend/dist/js/rdkit.js';
 import { recordPtGeometry } from '../frontend/dist/js/pt-geometry.js';
 import { recordSolvate } from '../frontend/dist/js/solvate.js';
 import { recordDeclaration } from '../frontend/dist/js/record-declarations.js';
 
-import { NAME, ANALYZE, MAX_TEXT, sharedProperties, toolDefinitions } from './tools.mjs';
+import { NAME, ANALYZE, BATCH, MAX_RECORDS, MAX_TEXT, sharedProperties, toolDefinitions } from './tools.mjs';
 export { toolDefinitions };
 
 const require = createRequire(import.meta.url);
@@ -38,8 +37,23 @@ function checkArgs(tool, args) {
   const def = toolDefinitions.find(t => t.name === tool);
   if (!def || !args || typeof args !== 'object' || Array.isArray(args)) refuse('无效的工具或参数。');
   if (Object.keys(args).some(key => !Object.hasOwn(def.inputSchema.properties,key))) refuse('参数中有此工具不支持的字段。');
+  if (tool===BATCH) {
+    if (!Array.isArray(args.records) || !args.records.length || args.records.length>MAX_RECORDS)
+      refuse('每批须包含 1 至 16 条结构记录。');
+    let total=0;
+    for (const [i,record] of args.records.entries()) {
+      try { checkArgs(NAME,record); }
+      catch(e) {
+        if (!(e instanceof InputError)) throw e;
+        refuse('第 '+(i+1)+' 条记录的参数无效。'+e.message);
+      }
+      total+=record.structure.length;
+      if (total>MAX_TEXT) refuse('每批结构文本合计不得超过 131072 个字符。');
+    }
+    return;
+  }
   if (!sharedProperties.format.enum.includes(args.format) || typeof args.structure !== 'string' ||
-      !args.structure.trim() || args.structure.length > MAX_TEXT) refuse('请提供单条有效的内联 SMILES、MOL 或 SDF；最长 131072 个字符。');
+      !args.structure.trim() || args.structure.length > MAX_TEXT) refuse('请提供一条 SMILES、MOL 或 SDF 文本，最多 131072 个字符。');
   if (Object.hasOwn(args,'mode') && !['systematic','biochemical'].includes(args.mode)) refuse('mode 仅接受 systematic 或 biochemical。');
   if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(args.structure)) refuse('输入含无效控制字符。');
 }
@@ -80,7 +94,10 @@ function readDocument({format,structure}) {
   try {
     if (format === 'smiles') {
       const s = structure.trim();
-      if (s.length > 4096 || /[\s|]/u.test(s) || /:\d+\]|@(?:AL|SP|TB|OH)/.test(s)) refuse('请提供单行普通 SMILES；带名称、映射或扩展构型的输入请使用受支持的 MOL/SDF 表示。');
+      if (/:\d+\]/.test(s)) refuse('SMILES、MOL 和 SDF 均不支持原子映射。请保留原文件，仅提交去除映射的副本。');
+      if (s.length > 4096) refuse('SMILES 最多 4096 个字符。');
+      if (/@(?:AL|SP|TB|OH)/.test(s)) refuse('暂不支持此扩展立体构型。请保留原始构型信息。');
+      if (/[\s|]/u.test(s)) refuse('请输入单行 SMILES，不含名称、空格或扩展字段。');
       if ((s.match(/\[[^\]]*\]|Cl|Br|[BCNOSPFIbcnops*]/g) || []).length > MAX_ATOMS) refuse('单条结构最多 256 个原子。');
       mol = smilesToMol(s);
     } else mol = molRecord(structure, format);
@@ -98,7 +115,10 @@ function readDocument({format,structure}) {
       (rec.name !== (mol.name || '').trim() || JSON.stringify(rec.props) !== JSON.stringify(mol.props || [])))) refuse('记录名称或字段超出原生文档可保留的范围。');
   if ([...doc.atoms.values()].some(a => !Number.isFinite(a.x) || !Number.isFinite(a.y) || Math.abs(a.x) >= 1e7 || Math.abs(a.y) >= 1e7))
     refuse('输入坐标不能保存在原生文档中。');
-  return {doc, rec, warnings: [...new Set(mol.notes || [])]};
+  const warnings = [...new Set(mol.notes || [])];
+  if (mol.expandedSup) warnings.push(`${mol.expandedSup} 个缩写无法核实，已保留原始结构`);
+  if (mol.ignoredAliases) warnings.push(`已按连接表保留原子，忽略 ${mol.ignoredAliases} 个显示别名`);
+  return {doc, rec, warnings};
 }
 
 function names(doc, mode, warnings) {
@@ -106,24 +126,9 @@ function names(doc, mode, warnings) {
   if (groups.length !== 1) refuse('一次只能对一条完整记录命名。');
   const prepared = namingInputGroup(doc,groups[0],{biochemical:mode === 'biochemical'});
   if (!prepared.input) refuse(prepared.code === 'pending-import' ? '导入信息需要核对。请提供带有明确立体标注的二维 MOL/SDF 或异构 SMILES。' : prepared.reason);
-  const result = {mode, engine:NAMING_ENGINE, ruleVersion:NAMING_VERSION, names:{}, reasons:{}, warnings};
-  if (mode === 'biochemical') {
-    const r = biochemicalName(prepared);
-    if (!r.ok) refuse(r.reason);
-    result.names = {en:r.en, zh:r.zh};
-  } else {
-    for (const lang of ['en','zh']) {
-      const r = namePreparedStructure(prepared,lang);
-      result.names[lang] = r.ok ? r.name : null;
-      if (!r.ok) result.reasons[lang] = r.error ? '此结构命名出错。' : r.reason;
-      else {
-        warnings.push(...(r.notes || []));
-        for (const item of r.meta?.zhUnverified || []) warnings.push('中文写法待核定：' + item);
-      }
-    }
-    if (!result.names.en && !result.names.zh) refuse([...new Set(Object.values(result.reasons))].join('；'));
-  }
-  return result;
+  const pair=bilingualName(prepared,mode==='biochemical');
+  if (!pair.names.en && !pair.names.zh) refuse([...new Set(Object.values(pair.reasons))].join('；'));
+  return {mode,...pair,warnings:[...new Set([...warnings,...pair.warnings])]};
 }
 function properties(doc, rec, warnings) {
   const claim = recordDeclaration(rec);
@@ -154,6 +159,28 @@ function properties(doc, rec, warnings) {
   };
 }
 
+function nameBatch(records) {
+  const rows=[];
+  for (const [i,args] of records.entries()) {
+    const index=i+1, mode=args.mode||'systematic';
+    let warnings=[];
+    try {
+      const input=readDocument(args);
+      warnings=input.warnings;
+      const pair=names(input.doc,mode,warnings);
+      if (pair.error) throw new Error('calculation failed');
+      rows.push({index,ok:true,...pair,...formulaAndMass(input.doc)});
+    } catch(e) {
+      if (!(e instanceof InputError) || !rdkitReady()) throw e;
+      rows.push({index,mode,ok:false,error:e.message,warnings});
+    }
+    // Never continue with or return a broken WASM instance to the pool.
+    if (!rdkitReady()) throw new Error('engine unavailable');
+  }
+  const succeeded=rows.filter(r=>r.ok).length;
+  return {total:rows.length,succeeded,failed:rows.length-succeeded,rows};
+}
+
 export async function runTool(tool,args) {
   let warnings = [];
   let started = false;
@@ -161,6 +188,10 @@ export async function runTool(tool,args) {
     checkArgs(tool,args);
     await loadEngine();
     started = true;
+    if (tool===BATCH) {
+      const data=nameBatch(args.records);
+      return {reusable:true,result:{content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data}};
+    }
     const input = readDocument(args);
     warnings = input.warnings;
     let data;

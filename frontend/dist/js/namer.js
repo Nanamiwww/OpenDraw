@@ -9,7 +9,7 @@ import { analyze, unlocatedAnchorReason } from './chem.js';
 import { isNeutralBoronAdductBond } from './bond-valence.js';
 import * as RDK from './rdkit.js';
 import { NAMING_MAX_ATOMS } from './naming.js';
-import { nucleosideComposition } from './naming-nucleosides.js';
+import { nucleosideComposition, nucleosideName } from './naming-nucleosides.js';
 import { halometalateElements } from './naming-halometalates.js';
 import { checkCoordinationHydrogenStereo } from './naming-coordination.js';
 import { isSolvateField, recordSolvate, conflictingSolvateRecord, solvateConflictReason, MAX_SOLVATE_COMPONENTS } from './solvate.js';
@@ -39,10 +39,14 @@ export function namingTargets(doc, atomIds) {
 export function namingGroups(doc, atomIds) {
   const out = [];
   const recs = new Set();
-  for (const f of namingTargets(doc, atomIds)) {
+  const targets=namingTargets(doc,atomIds);
+  // A batch of SDF records otherwise scans the whole document once per row.
+  const byRecord=targets.length>1 && doc.records.size
+    ? new Map(doc.recordGroups().filter(g=>g.rec!=null).map(g=>[g.rec,g.frags])) : null;
+  for (const f of targets) {
     const rec = doc.fragmentRecord(f);
     if (rec != null && doc.records.has(rec)) {
-      const rf = doc.recordFragments(rec);
+      const rf = byRecord?.get(rec) || doc.recordFragments(rec);
       if (rf.length > 1) {
         if (!recs.has(rec)) { recs.add(rec); out.push({ rec, frags: rf }); }
         continue;
@@ -117,8 +121,32 @@ export function namingInputGroup(doc, group, { biochemical = false } = {}) {
     if (claim && result.input) result.input.declaration = claim;
     return result;
   }
+  // Keep each ion and its charge. Only group a phosphate host with the
+  // explicitly drawn counterions of this same, complete record.
+  if (!claim && !solvate && !recordPtGeometry(doc.records.get(rec)) && doc.records.has(rec) &&
+      group.frags.length<=5 && group.frags.filter(f=>f.length>1).length===1) {
+    const ids=group.frags.flat(), host=group.frags.find(f=>f.length>1);
+    if (host.some(id=>doc.atoms.get(id)?.el==='P') &&
+        ids.every(id=>doc.atoms.get(id)?.rec===rec) &&
+        [...doc.atoms.values()].filter(a=>a.rec===rec).length===ids.length) {
+      const r=namingInput(doc,host,{record:true,biochemical:true});
+      if (!r.input) return r;
+      if (nucleosideComposition(r.input.atoms)?.q && nucleosideName(r.input,r.smiles)) {
+        const components=[r.input];
+        for (const f of group.frags.filter(f=>f!==host)) {
+          const ion=namingInput(doc,f,{record:true,biochemical:true});
+          if (!ion.input) return ion;
+          if (ion.input.relativeConfiguration || ion.input.unknownStereo || ion.input.atoms.length!==1)
+            return {reason:'无法确认核苷酸的反离子'};
+          components.push(ion.input);
+        }
+        // A consumer of input alone must see the complete charged record.
+        return {...r,input:{components},nucleotideSalt:true};
+      }
+    }
+  }
   if (biochemical) {
-    const unsupported={reason:'生化盐专用名需要同一完整记录中一个带电主体和一个等量的氯离子或钠离子'};
+    const unsupported={reason:'请在同一记录中绘制带电主体和配平的反离子。暂不支持此生化盐的组成'};
     if(solvate || recordPtGeometry(doc.records.get(rec)) || group.frags.length!==2 || !doc.records.has(rec) ||
        group.frags.flat().some(id=>doc.atoms.get(id)?.rec!==rec)) return unsupported;
     const singleton=group.frags.find(f=>f.length===1), host=group.frags.find(f=>f.length>1);
@@ -147,7 +175,7 @@ export function namingInputGroup(doc, group, { biochemical = false } = {}) {
 export function namingInput(doc, frag, opts = {}) {
   const ptGeometry = ptGeometryAt(doc, frag[0]);
   if (ptGeometry === 'mixed') return { reason: geometryOwnershipReason };
-  if (ptGeometry === 'invalid') return { reason: '配位几何字段须唯一；请核对原铂顺反字段或当前单核配位构型字段的值' };
+  if (ptGeometry === 'invalid') return { reason: '配位几何字段须唯一，且字段值须与构型相符' };
   const grouped = frag.filter(id => doc.atoms.get(id)?.mdlRelative);
   const groupId = grouped.length ? doc.atoms.get(grouped[0]).mdlRelative : 0;
   const groupReason = '该 AND / OR 立体分组暂不能给出完整的相对构型名称';
@@ -158,10 +186,10 @@ export function namingInput(doc, frag, opts = {}) {
       [...doc.atoms.values()].some(a => a.mdlRelative === groupId && !grouped.includes(a.id)))) return { reason: groupReason };
   const an = analyze(doc);
   if (frag.some(id => an.info.get(id)?.unlocated)) return { reason: unlocatedAnchorReason };
-  if (frag.some((id) => an.info.get(id)?.err)) return { reason: '有价态错误的原子，请先修正' };
+  if (frag.some((id) => an.info.get(id)?.err)) return { reason: '存在价态错误。请核对键级、氢数和形式电荷' };
   if (!opts.record) {
     const recs = new Set(frag.map((id) => doc.atoms.get(id)?.rec).filter((r) => r != null && doc.records.has(r)));
-    for (const r of recs) if (doc.recordFragments(r).length > 1) return { reason: '这个结构与其他结构同属一条记录（盐等多组分），请连同整条记录一起命名' };
+    for (const r of recs) if (doc.recordFragments(r).length > 1) return { reason: '此结构属于多组分记录。请选中整条记录后命名' };
   }
   const chks = new Set(frag.map((id) => doc.atoms.get(id)?.chk).filter((c) => c != null));
   for (const c of chks) {
@@ -172,7 +200,7 @@ export function namingInput(doc, frag, opts = {}) {
     const pending = ck.items.filter(it => !it.retained);
     if (!ck.done && pending.length) return { code:'pending-import', reason: `导入检查尚未核对（${pending.map((it) => CHECK_LABEL[it.kind] || it.kind).join('、')}），请在“结构 → 导入检查”中查看` };
   }
-  if (!RDK.rdkitReady()) return { reason: 'RDKit 还在加载，请稍后再试', retry: true };
+  if (!RDK.rdkitReady()) return { reason: '化学引擎正在加载，请稍后重试', retry: true };
   const g = buildGraph(doc, frag);
   // RDKit's neutral boron valence does not include a fourth bond to a
   // neutral lone-pair donor. Use the same graph's explicit Lewis charge form for
@@ -201,7 +229,7 @@ export function namingInput(doc, frag, opts = {}) {
   if (RDK.tooLarge(mb)) return { reason: '结构过大' };
   const st = checkCoordinationHydrogenStereo(g,RDK.stereoTags(mb),
     plain => RDK.stereoTags(writeMolfile(plain,{bondLength:doc.style.bondLength})));
-  if (!st) return { reason: 'RDKit 无法读取这个结构的立体信息' };
+  if (!st) return { reason: '无法解析此结构的立体信息' };
   // A definite wedge at a possible tetrahedral centre must have a readable
   // descriptor. Ordinary unassigned centres and decorative/nonstereogenic
   // wedges do not trigger this, and no "unspecified" count is shown.
@@ -219,7 +247,7 @@ export function namingInput(doc, frag, opts = {}) {
   for (const b of g.bonds) if (b.order === 2 || b.order === 3) { multi.add(b.a); multi.add(b.b); }
   if (g.bonds.some((b) => (b.stereo === 'wedge' || b.stereo === 'hashw') && !centre.has(b.a) && multi.has(b.a))) return { reason: '含画在双键或芳环原子上的楔形键（如联芳基的轴手性），这类立体信息当前规则无法表示，不命名' };
   const units0 = unitCount(doc, g, st);
-  if (units0 == null) return { reason: 'RDKit 无法读取这个结构的立体信息' };
+  if (units0 == null) return { reason: '无法解析此结构的立体信息' };
   // (an allene with two different groups at each end is axially chiral:
   // RDKit counts no unit for it; drawn plainly, its configuration is open)
   const units = units0 + alleneAxes(g);
@@ -303,9 +331,9 @@ function cumulene(g) {
     // an end with something other than two hydrogens on it
     const subst = ([e, inner]) => nbrs[e].filter((b) => (b.a === e ? b.b : b.a) !== inner).length + (g.atoms[e].h || 0) === 2 && (g.atoms[e].h || 0) < 2;
     if (!ends.every(subst)) continue;
-    if (k % 2 === 1) return '含三个及以上相连的累积双键（顺反由画法决定），当前命名规则暂不支持';
+    if (k % 2 === 1) return '含三个及以上相连的累积双键（顺反由画法决定），当前规则暂不支持';
     const wedged = ends.some(([e]) => nbrs[e].some((b) => b.stereo === 'wedge' || b.stereo === 'hashw'));
-    if (wedged) return '含用楔形键表示轴手性的累积二烯，当前命名规则暂不支持';
+    if (wedged) return '含用楔形键表示轴手性的累积二烯，当前规则暂不支持';
   }
   return null;
 }
@@ -404,7 +432,7 @@ export class Namer {
     if (!w) return Promise.resolve({ ok: false, reason: '命名组件无法启动，请重试', retry: true, error: true });
     const id = ++this.seq;
     return new Promise((resolve) => {
-      const timer = setTimeout(() => this.stop('命名超时（结构准备或命名过久），已停止'), Math.max(0,this.timeout-(Date.now()-began)));
+      const timer = setTimeout(() => this.stop('命名超时，已停止计算'), Math.max(0,this.timeout-(Date.now()-began)));
       this.waiting.set(id, { resolve, timer });
       try { w.postMessage({ id, ...payload }); } catch { this.fallback(); }
     });

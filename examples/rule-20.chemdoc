@@ -1,0 +1,1280 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "custom",
+    "name": "OpenDraw",
+    "bondLength": 22,
+    "lineWidth": 0.93,
+    "boldWidth": 2.85,
+    "marginWidth": 1.35,
+    "hashSpacing": 3.1,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10.7,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 132,
+  "atoms": [
+    {
+      "el": "Pt",
+      "charge": 2,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 140,
+      "y": 130.4418,
+      "id": 1
+    },
+    {
+      "el": "Cl",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 114.7,
+      "y": 154.2018,
+      "id": 2
+    },
+    {
+      "el": "Cl",
+      "charge": -1,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 165.3,
+      "y": 154.2018,
+      "id": 3
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 118,
+      "y": 106.3744,
+      "id": 4
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 96,
+      "y": 106.3744,
+      "id": 5
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 85,
+      "y": 87.3218,
+      "id": 6
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 96,
+      "y": 68.2693,
+      "id": 7
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 85,
+      "y": 49.2167,
+      "id": 8
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 65.9475,
+      "y": 60.2167,
+      "id": 9
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 104.0525,
+      "y": 38.2167,
+      "id": 10
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 74,
+      "y": 30.1642,
+      "id": 11
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 118,
+      "y": 68.2693,
+      "id": 12
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 129,
+      "y": 87.3218,
+      "id": 13
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 151,
+      "y": 87.3218,
+      "id": 14
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 162,
+      "y": 68.2693,
+      "id": 15
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 184,
+      "y": 68.2693,
+      "id": 16
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 195,
+      "y": 49.2167,
+      "id": 17
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 214.0525,
+      "y": 60.2167,
+      "id": 18
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 175.9475,
+      "y": 38.2167,
+      "id": 19
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 206,
+      "y": 30.1642,
+      "id": 20
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 195,
+      "y": 87.3218,
+      "id": 21
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 184,
+      "y": 106.3744,
+      "id": 22
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 162,
+      "y": 106.3744,
+      "id": 23
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 394.7215,
+      "y": 60.615,
+      "id": 49
+    },
+    {
+      "el": "Si",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 380.0004,
+      "y": 76.9644,
+      "id": 50
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 365.28,
+      "y": 60.615,
+      "id": 51
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 397.7988,
+      "y": 89.8956,
+      "id": 52
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 419.7986,
+      "y": 89.8952,
+      "id": 53
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 426.5965,
+      "y": 110.8185,
+      "id": 54
+    },
+    {
+      "el": "Se",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 408.7983,
+      "y": 123.7501,
+      "id": 55
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 390.9999,
+      "y": 110.8189,
+      "id": 56
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 369.0001,
+      "y": 110.8193,
+      "id": 57
+    },
+    {
+      "el": "Se",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 351.2019,
+      "y": 123.751,
+      "id": 58
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 333.4035,
+      "y": 110.8197,
+      "id": 59
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 340.2011,
+      "y": 89.8957,
+      "id": 60
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 362.2022,
+      "y": 89.8961,
+      "id": 61
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 203.0544,
+      "y": 287.0009,
+      "id": 77
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 184.001,
+      "y": 275.9998,
+      "id": 78
+    },
+    {
+      "el": "P",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 184.0013,
+      "y": 253.9998,
+      "id": 79
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 206.0013,
+      "y": 254.0001,
+      "id": 80
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 184.0015,
+      "y": 231.9998,
+      "id": 81
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 203.0545,
+      "y": 220.9996,
+      "id": 82
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 162,
+      "y": 254.0003,
+      "id": 83
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 151.0002,
+      "y": 273.053,
+      "id": 84
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 129.0002,
+      "y": 273.0527,
+      "id": 85
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 118,
+      "y": 253.9997,
+      "id": 86
+    },
+    {
+      "el": "P",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 95.9987,
+      "y": 254.0002,
+      "id": 87
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 73.9987,
+      "y": 253.9999,
+      "id": 88
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 95.999,
+      "y": 232.0002,
+      "id": 89
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 76.9456,
+      "y": 220.9991,
+      "id": 90
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 95.9985,
+      "y": 276.0002,
+      "id": 91
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 76.9455,
+      "y": 287.0004,
+      "id": 92
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 128.9998,
+      "y": 234.947,
+      "id": 93
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 150.9998,
+      "y": 234.9473,
+      "id": 94
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 352.5,
+      "y": 292.1055,
+      "id": 113
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 341.5,
+      "y": 273.0535,
+      "id": 114
+    },
+    {
+      "el": "N",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 352.5,
+      "y": 254,
+      "id": 115
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 341.5,
+      "y": 234.948,
+      "id": 116
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 352.5,
+      "y": 215.8945,
+      "id": 117
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 374.5,
+      "y": 254,
+      "id": 118
+    },
+    {
+      "el": "S",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 385.5,
+      "y": 273.0535,
+      "id": 119
+    },
+    {
+      "el": "S",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 385.5,
+      "y": 234.948,
+      "id": 120
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 407.5,
+      "y": 234.948,
+      "id": 121
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 418.5,
+      "y": 215.8945,
+      "id": 122
+    }
+  ],
+  "bonds": [
+    {
+      "a": 2,
+      "b": 1,
+      "order": 9,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 24
+    },
+    {
+      "a": 3,
+      "b": 1,
+      "order": 9,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 25
+    },
+    {
+      "a": 4,
+      "b": 5,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 26
+    },
+    {
+      "a": 5,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 27
+    },
+    {
+      "a": 6,
+      "b": 7,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 28
+    },
+    {
+      "a": 7,
+      "b": 8,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 29
+    },
+    {
+      "a": 8,
+      "b": 9,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 30
+    },
+    {
+      "a": 8,
+      "b": 10,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 31
+    },
+    {
+      "a": 8,
+      "b": 11,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 32
+    },
+    {
+      "a": 7,
+      "b": 12,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 33
+    },
+    {
+      "a": 12,
+      "b": 13,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 34
+    },
+    {
+      "a": 13,
+      "b": 14,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 35
+    },
+    {
+      "a": 14,
+      "b": 15,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 36
+    },
+    {
+      "a": 15,
+      "b": 16,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 37
+    },
+    {
+      "a": 16,
+      "b": 17,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 38
+    },
+    {
+      "a": 17,
+      "b": 18,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 39
+    },
+    {
+      "a": 17,
+      "b": 19,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 40
+    },
+    {
+      "a": 17,
+      "b": 20,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 41
+    },
+    {
+      "a": 16,
+      "b": 21,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 42
+    },
+    {
+      "a": 21,
+      "b": 22,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 43
+    },
+    {
+      "a": 22,
+      "b": 23,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 44
+    },
+    {
+      "a": 13,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 45
+    },
+    {
+      "a": 23,
+      "b": 14,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 46
+    },
+    {
+      "a": 4,
+      "b": 1,
+      "order": 9,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 47
+    },
+    {
+      "a": 23,
+      "b": 1,
+      "order": 9,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 48
+    },
+    {
+      "a": 49,
+      "b": 50,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 62
+    },
+    {
+      "a": 50,
+      "b": 51,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 63
+    },
+    {
+      "a": 50,
+      "b": 52,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 64
+    },
+    {
+      "a": 52,
+      "b": 53,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 65
+    },
+    {
+      "a": 53,
+      "b": 54,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 66
+    },
+    {
+      "a": 54,
+      "b": 55,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 67
+    },
+    {
+      "a": 55,
+      "b": 56,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 68
+    },
+    {
+      "a": 56,
+      "b": 57,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 69
+    },
+    {
+      "a": 57,
+      "b": 58,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 70
+    },
+    {
+      "a": 58,
+      "b": 59,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 71
+    },
+    {
+      "a": 59,
+      "b": 60,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 72
+    },
+    {
+      "a": 60,
+      "b": 61,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 73
+    },
+    {
+      "a": 61,
+      "b": 50,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 74
+    },
+    {
+      "a": 56,
+      "b": 52,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 75
+    },
+    {
+      "a": 61,
+      "b": 57,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 76
+    },
+    {
+      "a": 77,
+      "b": 78,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 95
+    },
+    {
+      "a": 78,
+      "b": 79,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 96
+    },
+    {
+      "a": 79,
+      "b": 80,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 97
+    },
+    {
+      "a": 79,
+      "b": 81,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 98
+    },
+    {
+      "a": 81,
+      "b": 82,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 99
+    },
+    {
+      "a": 79,
+      "b": 83,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 100
+    },
+    {
+      "a": 83,
+      "b": 84,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 101
+    },
+    {
+      "a": 84,
+      "b": 85,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 102
+    },
+    {
+      "a": 85,
+      "b": 86,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 103
+    },
+    {
+      "a": 86,
+      "b": 87,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 104
+    },
+    {
+      "a": 87,
+      "b": 88,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 105
+    },
+    {
+      "a": 87,
+      "b": 89,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 106
+    },
+    {
+      "a": 89,
+      "b": 90,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 107
+    },
+    {
+      "a": 87,
+      "b": 91,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 108
+    },
+    {
+      "a": 91,
+      "b": 92,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 109
+    },
+    {
+      "a": 86,
+      "b": 93,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 110
+    },
+    {
+      "a": 93,
+      "b": 94,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 111
+    },
+    {
+      "a": 94,
+      "b": 83,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 112
+    },
+    {
+      "a": 113,
+      "b": 114,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 123
+    },
+    {
+      "a": 114,
+      "b": 115,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 124
+    },
+    {
+      "a": 115,
+      "b": 116,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 125
+    },
+    {
+      "a": 116,
+      "b": 117,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 126
+    },
+    {
+      "a": 115,
+      "b": 118,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 127
+    },
+    {
+      "a": 118,
+      "b": 119,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 128
+    },
+    {
+      "a": 118,
+      "b": 120,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 129
+    },
+    {
+      "a": 120,
+      "b": 121,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 130
+    },
+    {
+      "a": 121,
+      "b": 122,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto",
+      "id": 131
+    }
+  ],
+  "texts": [],
+  "arrows": [],
+  "records": [],
+  "checks": []
+}
