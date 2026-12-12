@@ -2,16 +2,16 @@
 
 [简体中文](README.md) · English
 
-[![OpenDraw 1.0.42](https://img.shields.io/badge/Windows_x64-1.0.42-145bc4)](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42)
+[![OpenDraw 1.0.43](https://img.shields.io/badge/Windows_x64-1.0.43-145bc4)](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43)
 [![MIT](https://img.shields.io/badge/license-MIT-157765)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/Nanamiwww/OpenDraw/total?color=365f93)](https://github.com/Nanamiwww/OpenDraw/releases)
 [![Chemistry](https://github.com/Nanamiwww/OpenDraw/actions/workflows/chemistry.yml/badge.svg?branch=main)](https://github.com/Nanamiwww/OpenDraw/actions/workflows/chemistry.yml)
 
 **Draw a structure and generate its Chinese name offline.** OpenDraw is an open-source chemical structure editor for Windows. Compare Chinese and English names for supported structures, from spiro compounds and coordination salts to nucleotides and peptides. Keep the drawings editable in Word and PowerPoint.
 
-**[Download desktop](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-windows-x64.zip)** · **[Download desktop + MCP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-mcp-windows-x64.zip)** · [Release notes and SHA-256](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42)
+**[Download desktop](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-windows-x64.zip)** · **[Download desktop + MCP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-mcp-windows-x64.zip)** · [Release notes and SHA-256](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43)
 
-The downloads above are for **1.0.42, rule revision 19**. The **1.0.43** source in this tree adds the naming workbench, batch naming and eight editable examples with rule revision 20.
+**1.0.43 · Rule revision 20**　Press **Ctrl+K** to compare Chinese and English names across multiple structures. Both editions include eight new examples and a searchable offline manual in Chinese. [Download the illustrated manual (PDF, Chinese)](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-Manual.pdf)
 
 ## Compare Chinese and English names side by side
 
@@ -37,7 +37,7 @@ Both editions include the editor. Choose the MCP package for the local server an
 
 Open the bundled `rule-19.chemdoc`. The top-left structure gives **苯基氯化镁** and *phenylmagnesium chloride*. When selecting the coordination salt at the bottom left, include all four potassium ions.
 
-![OpenDraw 1.0.42 with the four bundled rule 19 examples](docs/images/opendraw-rule19.png)
+![Four bundled examples for naming rule revision 19](docs/images/opendraw-rule19.png)
 
 [Quick start](QUICKSTART.md) · [Illustrated guide for 1.0.43 (Chinese)](frontend/dist/guide/manual.md) · [Editable examples](examples/README.md) · [Documentation in Chinese](docs/README.md)
 
@@ -83,6 +83,6 @@ Drawing, naming and calculations run locally. An explicit PubChem lookup sends t
 
 ## Citation and feedback
 
-Cite the version you used. Keep the input and record the rule revision and naming mode. [OpenDraw 1.0.42](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42) uses revision 19. This source tree uses revision 20. [Citation metadata](CITATION.cff)
+Cite the version you used. Keep the input and record the rule revision and naming mode. [OpenDraw 1.0.43](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43) uses revision 20. [Citation metadata](CITATION.cff)
 
 [Report a naming issue](https://github.com/Nanamiwww/OpenDraw/issues/new?template=naming.yml) · [Report a bug](https://github.com/Nanamiwww/OpenDraw/issues/new?template=bug.yml) · [Build](docs/BUILD.md) · [Tests](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party licences](THIRD_PARTY_LICENSES.txt)

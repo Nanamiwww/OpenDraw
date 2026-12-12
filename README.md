@@ -2,16 +2,16 @@
 
 简体中文 · [English](README.en.md)
 
-[![OpenDraw 1.0.42](https://img.shields.io/badge/Windows_x64-1.0.42-145bc4)](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42)
+[![OpenDraw 1.0.43](https://img.shields.io/badge/Windows_x64-1.0.43-145bc4)](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43)
 [![MIT](https://img.shields.io/badge/license-MIT-157765)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/Nanamiwww/OpenDraw/total?color=365f93)](https://github.com/Nanamiwww/OpenDraw/releases)
 [![Chemistry](https://github.com/Nanamiwww/OpenDraw/actions/workflows/chemistry.yml/badge.svg?branch=main)](https://github.com/Nanamiwww/OpenDraw/actions/workflows/chemistry.yml)
 
 **画出结构，离线生成中文名称。** OpenDraw 是开源的 Windows 化学结构编辑器。你可以给螺环材料、配合物、核苷酸和短肽等结构命名，对照英文结果，再把可编辑的结构放进 Word 或 PowerPoint。
 
-**[下载桌面版](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-windows-x64.zip)**　·　**[下载桌面版 + MCP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-mcp-windows-x64.zip)**　·　[发布说明与 SHA-256](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42)
+**[下载桌面版](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-windows-x64.zip)**　·　**[下载桌面版 + MCP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-mcp-windows-x64.zip)**　·　[发布说明与 SHA-256](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43)
 
-以上下载为 **1.0.42 · 规则 19**。本仓库的 **1.0.43 · 规则 20** 源码增加了命名工作台、批量命名和八个可编辑示例。
+**1.0.43 · 命名规则 20**　按 **Ctrl+K** 打开命名工作台，批量核对中英文名称。两个版本都附带八个新示例和可搜索的离线手册。 [下载图文手册（PDF）](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-Manual.pdf)
 
 ## 一次核对多种结构的中文名和英文名
 
@@ -37,7 +37,7 @@
 
 打开随包的 `rule-19.chemdoc`，选中左上角的结构，分别生成中文和英文名称，结果为**苯基氯化镁**和 *phenylmagnesium chloride*。选择左下角的配合物盐时，记得一起选中四个钾离子。
 
-![OpenDraw 1.0.42 打开随包的四个命名示例](docs/images/opendraw-rule19.png)
+![随包的四个规则 19 示例](docs/images/opendraw-rule19.png)
 
 [快速入门](QUICKSTART.md) · [1.0.43 图文使用手册](frontend/dist/guide/manual.md) · [可编辑示例](examples/README.md) · [文档目录](docs/README.md)
 
@@ -83,6 +83,6 @@
 
 ## 引用与反馈
 
-请引用实际使用的版本，保留输入结构，并记录命名规则和命名方式。例如 [OpenDraw 1.0.42](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42) 使用规则 19，本版源码使用规则 20。[引用元数据](CITATION.cff)
+请引用实际使用的版本，保留输入结构，并记录命名规则和命名方式。[OpenDraw 1.0.43](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43) 使用规则 20。[引用元数据](CITATION.cff)
 
 [报告命名问题](https://github.com/Nanamiwww/OpenDraw/issues/new?template=naming.yml) · [报告软件故障](https://github.com/Nanamiwww/OpenDraw/issues/new?template=bug.yml) · [构建](docs/BUILD.md) · [测试](docs/TESTING.md) · [版本记录](CHANGELOG.md) · [第三方许可](THIRD_PARTY_LICENSES.txt)
