@@ -4,6 +4,8 @@
 
 ## Node 化学与排版
 
+运行 `node tools/test-gallery.mjs` 核对[命名案例库](../examples/naming/README.md)的六组 24 例。每组四个结构，材料、同位素标记、试剂和配位化合物采用系统命名，核苷酸和短肽采用生化专用名。[首页三例](../examples/naming/showcase.chemdoc)均采用系统命名，单独核对。
+
 `node tools/test-caption-layout.mjs` 核对同位素和离子排版、字符样式、旋转、箭头标注和模板的立体信息边界。`node tools/test_scientific_text_exports.mjs` 分别读取 SVG、EMF 与 CDXML 的文字属性。`node tools/test-caption-editor.cjs` 需要 Playwright 和 Chrome，用实际键盘检查选区、重复字符、撤销和重做。
 
 规则 19 四个专项可分别运行 `node tools/test-covalent-reagents-r19.mjs`、`node tools/test-materials-r19.mjs`、`node tools/test-coordination-rule19.mjs`、`node tools/test-nucleosides-r19.mjs`。各专项同时覆盖正例和接近适用边界的结构。MCP 的双语结果用 `node tools/test-mcp-chemistry.mjs` 核对。[示例与适用边界](naming-142.md)

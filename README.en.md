@@ -1,26 +1,76 @@
 # OpenDraw
 
-[简体中文](README.md) · English | [1.0.42 · Windows x64](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42) · [MIT license](LICENSE)
+[简体中文](README.md) · English
 
-Draw chemical structures on Windows, generate Chinese and English names offline, inspect calculated properties, and embed editable structures in Word or PowerPoint.
+[![OpenDraw 1.0.42](https://img.shields.io/badge/Windows_x64-1.0.42-145bc4)](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42)
+[![MIT](https://img.shields.io/badge/license-MIT-157765)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/Nanamiwww/OpenDraw/total?color=365f93)](https://github.com/Nanamiwww/OpenDraw/releases)
+[![Chemistry](https://github.com/Nanamiwww/OpenDraw/actions/workflows/chemistry.yml/badge.svg?branch=main)](https://github.com/Nanamiwww/OpenDraw/actions/workflows/chemistry.yml)
 
-| Edition | Download for Windows x64 |
+**Draw a structure and generate its Chinese name offline.** OpenDraw is an open-source chemical structure editor for Windows. Compare Chinese and English names for supported structures, from spiro compounds and coordination salts to nucleotides and peptides. Keep the drawings editable in Word and PowerPoint.
+
+**[Download desktop](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-windows-x64.zip)** · **[Download desktop + MCP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-mcp-windows-x64.zip)** · [Release notes and SHA-256](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42)
+
+## Chinese names for complex structures
+
+![Chinese systematic names for a spiro compound, an iron terpyridine salt and the free acid of ATP](docs/images/chinese-naming.png)
+
+**[Explore 24 bilingual examples](examples/naming/README.md)** · [Download the three structures above](https://github.com/Nanamiwww/OpenDraw/raw/refs/heads/main/examples/naming/showcase.chemdoc) · [Naming guide in Chinese](docs/naming-guide.md)
+
+The interface is in Chinese. Open the example file, select a complete structure and choose **结构 → 生成中文名称** for Chinese or **生成英文名称** for English. For the ATP free acid, try **查看糖、氨基酸、短肽与核苷酸专用名…** in the same menu to compare the systematic name above with **腺苷-5′-(三磷酸四氢酯)**, *adenosine 5′-(tetrahydrogen triphosphate)*.
+
+The gallery includes a pair of stereoisomers at silicon, a ⁷⁷Se-labelled heterocycle, a ruthenium complex with two types of donor atom and a peptide with a disulfide bridge. Keep stereobonds, formal charges, coordination arrows and counterions intact when comparing results. [Rule 19 coverage](docs/naming-142.md) · [Technical reference](docs/naming-scope.md)
+
+## Getting started
+
+Both editions include the editor. Choose the MCP package for the local server and portable Node.js runtime. Extract the entire ZIP to a permanent folder and run `OpenDraw.exe` on Windows 10 or 11 x64 with Microsoft Edge WebView2.
+
+Open the bundled `rule-19.chemdoc`. The top-left structure gives **苯基氯化镁** and *phenylmagnesium chloride*. When selecting the coordination salt at the bottom left, include all four potassium ions.
+
+![OpenDraw 1.0.42 with the four bundled rule 19 examples](docs/images/opendraw-rule19.png)
+
+[Quick start](QUICKSTART.md) · [Editable examples](examples/README.md) · [Documentation in Chinese](docs/README.md)
+
+## Reaction schemes
+
+Mix a bold compound number with a coloured yield in one caption. Attach reagents and conditions to an arrow. The ¹³C label in methanol appears in the methoxy group of the product. The yield of 85% is illustrative.
+
+![Esterification with carbon-13-labelled methanol](docs/images/figure-text.png)
+
+[Download the reaction scheme](https://github.com/Nanamiwww/OpenDraw/raw/refs/heads/main/examples/figure-text.chemdoc) · [Formatting and export](docs/figure-text.md)
+
+## Edit in Word or PowerPoint
+
+1. Enable double-click editing under **文件 → Word / PPT 双击编辑…**. Select a structure, press `Ctrl+J` and paste it into Word or PowerPoint.
+2. Double-click the object to edit it in OpenDraw. Click **更新文档** (Update document) and save the Word document or PowerPoint presentation.
+
+![Editing an embedded benzene ring in OpenDraw and updating Word to show phenol](docs/images/word-edit.gif)
+
+Use `Ctrl+C` for a static image. Re-enable the association after moving or upgrading OpenDraw. For diagnostics, choose **帮助 → Word / PPT 诊断…**.
+
+## Calculated properties
+
+Select the [aspirin example](https://github.com/Nanamiwww/OpenDraw/raw/refs/heads/main/examples/aspirin.chemdoc) and open the **化学信息** (Chemical information) tab. The neutral molecule has an exact mass of 180.0423 Da. Its protonated ion [M + H]⁺ has a calculated *m/z* of 181.0495.
+
+![Calculated elemental composition and HRMS values for aspirin](docs/images/analysis.png)
+
+## Local MCP server
+
+In PowerShell, run `.\runtime\node.exe .\mcp\config.mjs` from the extracted MCP program folder. Add the printed entry to your client's `mcpServers`. Call `opendraw_name_structure` with `{"format":"smiles","structure":"CCO"}` to get 乙醇 and *ethanol*. [Setup and tool examples](docs/MCP.md)
+
+Drawing, naming and calculations run locally. An explicit PubChem lookup sends the query to PubChem. Check the data handling policy of any external MCP client before sending structures.
+
+## File formats
+
+| Task | Format |
 | --- | --- |
-| Desktop editor, offline naming and Office integration | [OpenDraw desktop](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-windows-x64.zip) |
-| Desktop editor plus the local MCP server and its portable Node.js runtime | [OpenDraw desktop + MCP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.42/OpenDraw-1.0.42-mcp-windows-x64.zip) |
+| Keep drawings, captions and records editable | Native `.chemdoc` |
+| Import structures | MOL and single- or multi-record SDF |
+| Export artwork | SVG, EMF and PNG |
+| Transfer a drawing to another chemical editor | CDXML export. Check labels and bond types after import. |
 
-Extract the entire archive and run `OpenDraw.exe`. The desktop app requires Windows 10/11 x64 and Microsoft Edge WebView2. The interface is in Chinese. Verify downloads against the SHA-256 manifest on the [1.0.42 release page](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42).
+## Citation and feedback
 
-![OpenDraw displaying the four rule 19 examples](docs/images/opendraw-rule19.png)
+Cite [OpenDraw contributors, OpenDraw 1.0.42](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.42). For reproducible naming, keep the original input and record rule revision 19 and the command used (systematic or biochemical). [Citation metadata](CITATION.cff)
 
-Open the included `rule-19.chemdoc`. Select the entire structure at the top left and use the **结构** (Structure) menu to generate an English name. It gives *phenylmagnesium chloride*. To name the coordination salt, include all four potassium ions. For the nucleotide, choose the biochemical naming command in the same menu.
-
-To edit structures in Word or PowerPoint, enable the double-click editing association in OpenDraw, select a structure and press `Ctrl+J`. Paste into Office, double-click the object, make your changes, click **更新文档** (Update document), then save the Office document. Enable the association again if you move the app.
-
-For MCP, run `.\runtime\node.exe .\mcp\config.mjs` in the extracted MCP edition. It prints the paths to use in your client configuration. If you move the directory, update the client paths. Structure analysis and naming run locally. An explicit PubChem lookup sends the query to PubChem.
-
-Format compound numbers, yields, isotope labels and reaction conditions in one text box. Character styling, wrapping and rotation are available for preparing figures. [Scientific captions (Chinese)](docs/figure-text.md)
-
-[Naming examples and scope (Chinese)](docs/naming-guide.md) · [MCP setup (Chinese)](docs/MCP.md) · [Build instructions](docs/BUILD.md) · [Third-party licenses](THIRD_PARTY_LICENSES.txt)
-
-[Report a software bug](https://github.com/Nanamiwww/OpenDraw/issues/new?template=bug.yml) · [Report a naming issue](https://github.com/Nanamiwww/OpenDraw/issues/new?template=naming.yml)
+[Report a naming issue](https://github.com/Nanamiwww/OpenDraw/issues/new?template=naming.yml) · [Report a bug](https://github.com/Nanamiwww/OpenDraw/issues/new?template=bug.yml) · [Build](docs/BUILD.md) · [Tests](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party licences](THIRD_PARTY_LICENSES.txt)

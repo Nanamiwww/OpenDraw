@@ -1,9 +1,19 @@
-# Public presentation assets
+# OpenDraw artwork and examples
 
-- `opendraw-rule19.png` shows OpenDraw 1.0.42 with the public [`rule-19.chemdoc`](../../examples/rule-19.chemdoc) example. Both language editions of the README use this screenshot.
-- `word-edit.gif` shows a benzene structure embedded in Word, edited in OpenDraw to add a hydroxyl group, then viewed in the saved document after reopening it. The example uses a synthetic document.
+The public examples use synthetic inputs and OpenDraw 1.0.42. All structures in the naming illustrations can be opened and edited.
 
-- `opendraw-banner.png`: AI-assisted promotional artwork made with the built-in image-generation tool using the project logo. Exact headline: “把结构，画清楚。”; feature line: “化学绘图 · 中英文命名 · Word / PowerPoint”. It is a brand illustration, not an application screenshot.
-- `opendraw-interface.png`: the OpenDraw 1.0.39 frontend rendered in an isolated local browser with the public example `OCCc1ccccn1`. The application generated the names shown. The matching document is `examples/structure-and-naming.chemdoc`.
+| Asset | Source |
+| --- | --- |
+| `chinese-naming.png` | Structures rendered from the [three showcase examples](../../examples/naming/showcase.chemdoc) and the corresponding Chinese systematic names. The layout uses separate headings and line breaks. |
+| `social-preview.png` | The project [icon](../../build/icon/icon.svg) and the spiro structure from the same file, prepared for GitHub link previews. |
+| `opendraw-rule19.png` | The editor displaying the bundled [rule 19 examples](../../examples/rule-19.chemdoc). |
+| `figure-text.png` | The [reaction scheme](../../examples/figure-text.chemdoc) rendered from OpenDraw's vector output. The yield is illustrative. |
+| `analysis.png` | A composite of the OpenDraw structure and calculated data panels for [aspirin](../../examples/aspirin.chemdoc). |
+| `word-edit.gif` | An edited walkthrough using a synthetic Word document, Word views and the OpenDraw editor. The editing sequence uses a simulated host connection and an animated pointer. The final document shows phenol. |
 
-No research documents, private paths, account information or desktop background were used. The project logo remains the vector artwork in `build/icon/icon.svg`.
+The [bilingual gallery](../../examples/naming/README.md) pairs six numbered diagrams with native documents. The numbers follow reading order. The diagrams use OpenDraw's SVG renderer with a dark blue ink colour and individually scaled structures. Run `node tools/test-gallery.mjs` to reproduce the names.
+
+## Earlier artwork
+
+- `opendraw-banner.png` is AI-assisted promotional artwork featuring the project logo.
+- `opendraw-interface.png` shows the OpenDraw 1.0.39 frontend in an isolated browser with [the original naming example](../../examples/structure-and-naming.chemdoc).

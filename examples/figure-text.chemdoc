@@ -5,7 +5,7 @@
     "id": "acs1996",
     "name": "ACS 1996",
     "bondLength": 14.4,
-    "lineWidth": 0.6,
+    "lineWidth": 0.85,
     "boldWidth": 2,
     "marginWidth": 1.6,
     "hashSpacing": 2.5,
@@ -22,38 +22,425 @@
   },
   "styles": {},
   "settings": {
-    "atomColors": false,
+    "atomColors": true,
     "showTerminalMethyl": false,
     "showCarbonLabels": false,
     "showStereo": false,
     "showAtomNumbers": false
   },
-  "nextId": 6,
-  "atoms": [],
-  "bonds": [],
-  "texts": [
+  "nextId": 44,
+  "atoms": [
     {
-      "size": 12,
-      "align": "left",
-      "chem": false,
-      "bold": false,
-      "italic": false,
-      "runs": [
-        {
-          "start": 0,
-          "end": 2,
-          "bold": true
-        }
-      ],
-      "x": 0,
-      "y": 28,
-      "text": "1a (85%)",
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 15.242575340346272,
+      "y": -23.20051041684382,
       "id": 1
     },
     {
-      "size": 12,
-      "align": "left",
-      "chem": false,
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 15.242575340346272,
+      "y": -8.800193606389035,
+      "id": 2
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 27.713249698200112,
+      "y": -1.6000352011616423,
+      "id": 3
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 2.77094096137173,
+      "y": -1.6000352011616423,
+      "id": 4
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -9.699733396482113,
+      "y": -8.800193606389035,
+      "id": 5
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -22.17040775433595,
+      "y": -1.6000352011616423,
+      "id": 6
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -22.17040775433595,
+      "y": 12.800281609293142,
+      "id": 7
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -9.699733396482113,
+      "y": 20.000440014520535,
+      "id": 8
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 2.77094096137173,
+      "y": 12.800281609293142,
+      "id": 9
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 13,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 198.16599783035232,
+      "y": -12.600007920174246,
+      "color": "#145daf",
+      "id": 19
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 177.69450064237418,
+      "y": -1.6000079201742445,
+      "id": 20
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 165.22396346495626,
+      "y": -8.800087121916693,
+      "id": 21
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 165.22396346495626,
+      "y": -23.20024552540159,
+      "id": 22
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 152.75246627697808,
+      "y": -1.6000079201742445,
+      "id": 23
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 140.28192909956016,
+      "y": -8.800087121916693,
+      "id": 24
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 127.81139192214225,
+      "y": -1.6000079201742445,
+      "id": 25
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 127.81139192214225,
+      "y": 12.80015048331065,
+      "id": 26
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 140.28192909956016,
+      "y": 20.0002296850531,
+      "id": 27
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 152.75246627697808,
+      "y": 12.80015048331065,
+      "id": 28
+    }
+  ],
+  "bonds": [
+    {
+      "id": 10,
+      "a": 1,
+      "b": 2,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 11,
+      "a": 2,
+      "b": 3,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 12,
+      "a": 2,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 13,
+      "a": 4,
+      "b": 5,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 14,
+      "a": 5,
+      "b": 6,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 15,
+      "a": 6,
+      "b": 7,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 16,
+      "a": 7,
+      "b": 8,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 17,
+      "a": 8,
+      "b": 9,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 18,
+      "a": 9,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 29,
+      "a": 19,
+      "b": 20,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 30,
+      "a": 20,
+      "b": 21,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 31,
+      "a": 21,
+      "b": 22,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 32,
+      "a": 21,
+      "b": 23,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 33,
+      "a": 23,
+      "b": 24,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 34,
+      "a": 24,
+      "b": 25,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 35,
+      "a": 25,
+      "b": 26,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 36,
+      "a": 26,
+      "b": 27,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 37,
+      "a": 27,
+      "b": 28,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 38,
+      "a": 28,
+      "b": 23,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": 10,
+      "align": "center",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "arrowAnchor": {
+        "id": 39,
+        "side": "above"
+      },
+      "x": 79.5,
+      "y": -23,
+      "text": "^{13}CH3OH",
+      "id": 40
+    },
+    {
+      "size": 10,
+      "align": "center",
+      "chem": true,
+      "bold": false,
+      "italic": false,
+      "arrowAnchor": {
+        "id": 39,
+        "side": "below"
+      },
+      "x": 79.5,
+      "y": 7,
+      "text": "H2SO4, Δ",
+      "id": 41
+    },
+    {
+      "size": 10,
+      "align": "center",
+      "chem": true,
+      "bold": true,
+      "italic": false,
+      "x": 4,
+      "y": 37,
+      "text": "1a",
+      "id": 42
+    },
+    {
+      "size": 10,
+      "align": "center",
+      "chem": true,
       "bold": false,
       "italic": false,
       "runs": [
@@ -65,56 +452,24 @@
         {
           "start": 4,
           "end": 7,
-          "color": "#1d5292"
-        },
-        {
-          "start": 8,
-          "end": 10,
-          "italic": true
+          "color": "#145daf"
         }
       ],
-      "x": 182,
-      "y": 28,
-      "text": "3b, 92% ee",
-      "id": 2
-    },
-    {
-      "size": 10,
-      "align": "center",
-      "chem": true,
-      "bold": false,
-      "italic": false,
-      "arrowAnchor": {
-        "id": 3,
-        "side": "above"
-      },
-      "lineHeight": 1.32,
-      "x": 111,
-      "y": 16,
-      "text": "THF, 25 °C",
-      "id": 4
-    },
-    {
-      "size": 13,
-      "align": "left",
-      "chem": true,
-      "bold": false,
-      "italic": false,
-      "x": 0,
-      "y": 82,
-      "text": "^{13}C　 Fe^{2+}　 SO4^2-",
-      "id": 5
+      "x": 170,
+      "y": 37,
+      "text": "2a (85%)",
+      "id": 43
     }
   ],
   "arrows": [
     {
       "kind": "arrow",
       "curv": 0,
-      "x1": 58,
-      "y1": 36,
-      "x2": 164,
-      "y2": 36,
-      "id": 3
+      "x1": 47,
+      "y1": -3,
+      "x2": 112,
+      "y2": -3,
+      "id": 39
     }
   ],
   "records": [],

@@ -2,29 +2,45 @@ name: 命名问题 / Naming issue
 description: 提交一个可公开的最小结构和预期名称
 title: "[Naming] "
 body:
+  - type: dropdown
+    id: entry
+    attributes:
+      label: 从哪里调用命名功能？
+      options:
+        - 桌面版
+        - MCP
+        - 桌面版和 MCP 均可复现
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
       label: OpenDraw 版本、规则号和命名模式
-      placeholder: 1.0.42 / 19 / 系统命名
+      description: 请注明系统命名（systematic）或生化专用名（biochemical），以及出现问题的语言。
+      placeholder: 1.0.42 / 19 / 系统命名 / 中文
     validations:
       required: true
   - type: textarea
     id: structure
     attributes:
-      label: 可公开的最小 SMILES 或结构说明
-      description: 请移除未公开的研究内容、个人资料和本机路径。
+      label: 脱敏后的最小复现结构与步骤
+      description: |
+        请提供可公开的最小 SMILES、结构文件或画法，保留复现所需的电荷、键型和构型。
+        桌面版请说明框选范围和菜单命令。MCP 请提供 opendraw_name_structure 的输入格式、结构和 mode 参数。
+        提交前请删除未公开的研究内容、个人资料、本机路径和密钥。
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
       label: 实际名称或提示
+      description: 请粘贴完整输出。若两个入口的结果不同，请分开列出。
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: 预期名称和依据
+      description: 请写明预期名称或提示，并附命名规则条款、公开文献或可核对的结构与名称出处。
     validations:
       required: true
