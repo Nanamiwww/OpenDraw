@@ -5,6 +5,7 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"reflect"
@@ -495,17 +496,32 @@ func TestRecoveryIndexLimits(t *testing.T) {
 				if e != nil {
 					t.Fatal(e)
 				}
-				h, e := windows.CreateFile(p, windows.GENERIC_READ, 0, nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
+				// An open handle does not prove that a payload can be read.
+				// Hold a mandatory byte-range lock and probe the actual read.
+				h, e := windows.CreateFile(p, windows.GENERIC_READ, windows.FILE_SHARE_READ, nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
 				if e != nil {
 					t.Fatal(e)
 				}
 				defer windows.CloseHandle(h)
-				if f, e := os.Open(dp); e == nil {
-					f.Close()
-					t.Fatal("test did not block payload reads")
+				var lock windows.Overlapped
+				size := uint32(len(recoveryFirstDoc))
+				if e = windows.LockFileEx(h, windows.LOCKFILE_EXCLUSIVE_LOCK|windows.LOCKFILE_FAIL_IMMEDIATELY, 0, size, 0, &lock); e != nil {
+					t.Fatal(e)
+				}
+				if data, e := os.ReadFile(dp); !errors.Is(e, windows.ERROR_LOCK_VIOLATION) || len(data) != 0 {
+					t.Fatalf("expected a locked payload, got %d bytes and %v", len(data), e)
 				}
 				if fresh := recoveryOnlyRow(t, &App{}); fresh != row {
 					t.Fatal("list needed payload reads")
+				}
+				if data, e := a.RecoveryRead("demo", row); e == nil || data != "" {
+					t.Fatalf("locked data was readable: %d bytes, %v", len(data), e)
+				}
+				if e = windows.UnlockFileEx(h, 0, size, 0, &lock); e != nil {
+					t.Fatal(e)
+				}
+				if data, e := a.RecoveryRead("demo", row); e != nil || data != recoveryFirstDoc {
+					t.Fatalf("unlocked recovery failed: %d bytes, %v", len(data), e)
 				}
 			case "exact-limit":
 				pad := strings.Repeat("x", recoveryMaxMeta-len(row))

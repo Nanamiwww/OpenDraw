@@ -32,3 +32,8 @@ docs/images/*.svg text eol=lf
 tools/rule22/chebi-258.json -text
 # Preserve the upstream database license verbatim, including its spacing.
 frontend/dist/nmr/DATABASE-LICENSE.txt -whitespace
+# Pages copies these assets verbatim on the Windows runner.
+build/icon/icon.svg text eol=lf
+tools/site/site.css text eol=lf
+tools/site/manual.css text eol=lf
+tools/site/manual.js text eol=lf
