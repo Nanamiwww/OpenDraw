@@ -15,7 +15,7 @@ OpenDraw-xTB/
     share/licenses/
 ```
 
-本次公开预览请使用[计算版组装工具](../tools/lab-setup/README.md)。查看下载来源后输入 **Y**，工具核对全部原件并在本地生成便携目录。组装工具不启动计算程序。也可[自行准备三维组件](3d-runtime.md)并从 [xTB 官方发布页](https://github.com/grimme-lab/xtb/releases/tag/v6.8.0)取得 Windows x86-64 OpenBLAS 版，把其中的 `stage` 目录放在 `OpenDraw-xTB` 下。无需添加环境变量。
+本次公开预览请使用[计算版组装工具](https://github.com/Nanamiwww/OpenDraw/tree/main/tools/lab-setup)。查看下载来源后输入 **Y**，工具核对全部原件并在本地生成便携目录。组装工具不启动计算程序。也可[自行准备三维组件](3d-runtime.md)并从 [xTB 官方发布页](https://github.com/grimme-lab/xtb/releases/tag/v6.8.0)取得 Windows x86-64 OpenBLAS 版，把其中的 `stage` 目录放在 `OpenDraw-xTB` 下。无需添加环境变量。
 
 | 文件 | SHA-256 |
 | --- | --- |

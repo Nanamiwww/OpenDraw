@@ -1,6 +1,6 @@
 # OpenDraw 三维构象组件
 
-此组件用于从二维结构生成构象。计算 HOMO 和 LUMO 还需单独的 [xTB 组件](orbitals.md)。本次预览使用[计算版组装工具](../tools/lab-setup/README.md)在本机准备组件。
+此组件用于从二维结构生成构象。计算 HOMO 和 LUMO 还需单独的 [xTB 组件](orbitals.md)。本次预览使用[计算版组装工具](https://github.com/Nanamiwww/OpenDraw/tree/main/tools/lab-setup)在本机准备组件。
 
 ## 使用现有坐标
 
@@ -10,7 +10,7 @@
 
 已完成本机组装时，可直接执行第 2 步。
 
-1. 运行[计算版组装工具](../tools/lab-setup/README.md)，或按照下方“构建与许可”从四份原始档案生成 `OpenDraw-3D`，放到 `OpenDraw.exe` 同一目录。
+1. 运行[计算版组装工具](https://github.com/Nanamiwww/OpenDraw/tree/main/tools/lab-setup)，或按照下方“构建与许可”从四份原始档案生成 `OpenDraw-3D`，放到 `OpenDraw.exe` 同一目录。
 2. 在画布选择一个完整分子，打开“分析 → 三维构象…”。检查立体标记后选至多 1、3 或 6 个构象，点“生成构象”。首次可能要等几秒。可以取消。运行不需要网络、管理员权限或全局 Python。
 3. 选择生成的构象，切换显示方式，按 Home 复位。核对成立后可导出当前构象的 SDF 或 XYZ。原图稿保持二维。XYZ 仅包含元素和空间坐标，不能完整表达键级、电荷和立体信息。
 
@@ -88,4 +88,4 @@ if ($LASTEXITCODE -ne 0) { throw '测量记录回读失败' }
 
 ## English quick start
 
-Use **Analysis → 3D conformers → Open 3D file…** to inspect an existing MOL or SDF without installing anything. For generation, use [Lab Setup](../tools/lab-setup/README.md#instructions) or build the component from the four original archives so that `OpenDraw-3D/python.exe` sits directly below the folder containing `OpenDraw.exe`. Do not install or write other files inside the runtime. Each generation request checks the complete runtime and runs an isolated local process. Select one supported molecule and specify its stereochemistry. Compare ΔE only within a single run with defined stereochemistry. Unspecified R/S or E/Z may yield different stereoisomers. The conformer and orbital windows hide relative force-field energies for these candidates. The 3D window disables export. The orbital window allows only marked candidate coordinates or input files after confirmation. Generated structures with unspecified stereochemistry are for inspection only. Keep original coordinates and experimental records separately.
+Use **Analysis → 3D conformers → Open 3D file…** to inspect an existing MOL or SDF without installing anything. For generation, use [Lab Setup](https://github.com/Nanamiwww/OpenDraw/tree/main/tools/lab-setup#instructions) or build the component from the four original archives so that `OpenDraw-3D/python.exe` sits directly below the folder containing `OpenDraw.exe`. Do not install or write other files inside the runtime. Each generation request checks the complete runtime and runs an isolated local process. Select one supported molecule and specify its stereochemistry. Compare ΔE only within a single run with defined stereochemistry. Unspecified R/S or E/Z may yield different stereoisomers. The conformer and orbital windows hide relative force-field energies for these candidates. The 3D window disables export. The orbital window allows only marked candidate coordinates or input files after confirmation. Generated structures with unspecified stereochemistry are for inspection only. Keep original coordinates and experimental records separately.

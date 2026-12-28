@@ -73,7 +73,9 @@ jobs:
           node tools/test-portable-docs.mjs .build\check\OpenDraw-2.0.0
           if ($LASTEXITCODE) { throw 'Check the offline manual.' }
           $compiler = Join-Path $env:RUNNER_TEMP 'nsis-3.13.zip'
-          Invoke-WebRequest -Uri 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip' -OutFile $compiler
+          # PowerShell may receive the SourceForge HTML page. The builder verifies the pinned ZIP digest.
+          curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 --output $compiler 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip'
+          if ($LASTEXITCODE) { throw 'NSIS download failed.' }
           .\tools\windows-setup\build.ps1 -DesktopZip $zip -DesktopSHA256 $sha -NSISZip $compiler -OutputDirectory .build\setup
           $target = '.build\package\OpenDraw-2.0.0-windows-x64-setup.exe'
           Copy-Item -LiteralPath .build\setup\OpenDraw-2.0.0-windows-x64-setup.exe -Destination $target
