@@ -2,6 +2,10 @@
 
 [候选发布说明](releases/v2.0.0.md)　[Windows 构建](BUILD.md)　[交付核对](distribution-verification.md)　[官网构建](WEBSITE.md)
 
+## 公开预发布
+
+本次 [2.0.0 预览版](https://github.com/Nanamiwww/OpenDraw/releases/tag/v2.0.0-rc.16g3) 使用独立标签，保留 1.0.43 正式更新渠道。公开附件为桌面便携版、MCP 版、[Lab 组装工具](../tools/lab-setup/README.md)、测试安装程序、应用源码和公共校验表。原始计算合包留作本地核对，组装工具的源码随工具 ZIP 提供。公开清单固定在 [preview-assets.json](../tools/site/preview-assets.json)，发布后核对实际下载文件，再用 `prerelease` 模式构建官网。以下步骤针对后续正式发布。
+
 ## 发布前
 
 1. 固定源码与构建环境，复测改动及既有工作流。检查中英文 README、无标号导览、问题表单和示例。保留各次候选的独立记录。源码归档仅含已审查文件，排除缓存、私钥、机器配置、输出目录和内部报告。

@@ -40,10 +40,10 @@ The gallery includes a pair of stereoisomers at silicon, a ⁷⁷Se-labeled hete
 
 ## Getting started
 
-Run the installer, or extract the entire portable ZIP into a new folder and start `OpenDraw.exe`. Requires Windows 10 or 11 x64 and Microsoft Edge WebView2.
+Use [the 2.0.0 preview](https://github.com/Nanamiwww/OpenDraw/releases/tag/v2.0.0-rc.16g3) in a separate test account with copies of your drawings. Extract the portable ZIP to a fresh folder. The unsigned installer is for isolated tests only. Requires Windows 10 or 11 x64 and Microsoft Edge WebView2.
 
 - Use the desktop edition for drawing, naming and spectral analysis. The MCP edition adds a portable Node.js runtime for AI clients.
-- To calculate molecular orbitals from a 2D drawing, use `OpenDraw-2.0.0-lab-windows-x64.zip`. It contains the MCP edition, `OpenDraw-3D` and `OpenDraw-xTB`. You can also [install the components separately](orbitals.md).
+- To compute orbitals, download [Lab Setup](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-lab-setup-windows-x64.zip). Extract it, run the utility and confirm the component downloads. [Instructions](../tools/lab-setup/README.md#instructions)
 
 Select a molecule and press **Ctrl+Shift+K** to clean up its 2D layout. [See 16 common frameworks](images/structure-cleanup.png) or [compare spiro compounds and metal complexes](images/structure-cleanup-comparison.png). Press **Ctrl+Shift+L** to switch between drawings, **Ctrl+2** to zoom to the selection and **Ctrl+0** to fit the drawing. Use **Ctrl+Shift+P** to find a command by name or shortcut. Click the percentage in the status bar to enter a zoom level.
 
@@ -83,6 +83,8 @@ To reproduce the plot, import the [same simulated spectrum (TSV)](../examples/em
 
 ![Example emission spectrum, CIE 1931 chromaticity and integrated intensity](images/emission-cie-en.png)
 
+Spectral locus normalized from [CIE 2019 data, CC BY-SA 4.0](data-credits.md).
+
 The same window supports lifetime fits, relative quantum yields and Stern–Volmer analysis. Display precision depends on sampling and uncertainty. Export TSV data for further analysis. [Photophysics](photophysics.md)　[Numerical display and export](precision.md)
 
 ## Predict NMR shifts and isotope patterns
@@ -90,6 +92,8 @@ The same window supports lifetime fits, relative quantum yields and Stern–Volm
 Open [spectra.chemdoc](../examples/spectra.chemdoc) and choose **Analysis → NMR prediction…**. Overlay the ¹H or ¹³C predictions for CDCl₃ and DMSO-d₆. Hover over either trace to locate the corresponding atoms. Zoom in, measure peak separations or copy the predicted shifts of the main spectrum in descending δ order. Export the current spectrum, structure and full peak table as an SVG report.
 
 ![Predicted proton shifts for ethyl acetate in DMSO-d₆ and CDCl₃, linked to the selected atoms](images/nmr-overlay-en.png)
+
+Predictions use [nmrshiftdb2 and NMRexp data](data-credits.md).
 
 Use the ¹H settings to explore first-order splitting and small spin systems. [Try ethyl acetate](../frontend/dist/guide/en.md#guide-84). Switch to ¹⁹F, ³¹P or candidate HSQC, HMBC and COSY correlations. For isotope patterns, select the dibromobenzene example to examine the three main peaks. [Model scope and test results](nmr.md)
 

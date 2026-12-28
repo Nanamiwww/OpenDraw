@@ -1,3 +1,4 @@
+import {previewBase,tag as previewTag} from './prerelease.mjs';
 import {groups,cases,tour,packages,questions} from './content.mjs';
 import {html,nameParts,formula,structure} from './molecules.mjs';
 export const github='https://github.com/Nanamiwww/OpenDraw';
@@ -72,8 +73,13 @@ function figure(s,i,lang) {
 function downloads(lang,mode,files){
   const en=lang==='en', t=(a,b)=>en?b:a;
   const preview=mode==='preview', local=mode==='local';
-  const base=local?'../packages/':github+'/releases/download/v2.0.0/';
-  const rows=preview?[]:packages.map(([id,name,cn,title,copy,desc])=>{
+  const rc=mode==='prerelease';
+  const base=rc?previewBase:local?'../packages/':github+'/releases/download/v2.0.0/';
+  const editions=rc?[packages[1],packages[2],
+    ['compute','OpenDraw-2.0.0-lab-setup-windows-x64.zip','计算版组装工具','Lab Setup','确认后下载约 258 MiB，在本机组装 MCP 版、三维构象和 xTB 组件。','Download about 258 MiB on confirmation to assemble MCP, 3D and xTB locally.'],
+    ['setup',packages[0][1],'测试安装程序','Test installer','仅在独立测试环境中试用安装与卸载。','Try installation and removal in an isolated test environment only.']
+    ]:packages;
+  const rows=preview?[]:editions.map(([id,name,cn,title,copy,desc])=>{
     const item=files[name];
     if(!item)throw Error('Missing '+name);
     return `<tr><th scope="row">${t(cn,title)}</th><td>${t(copy,desc)}</td><td>${(item.size/1048576).toFixed(1)} MiB</td>
@@ -82,10 +88,13 @@ function downloads(lang,mode,files){
   return `<section id="download" class="delivery"><div class="frame">
     <div class="download-head"><div><h2>${t('下载 OpenDraw','Download OpenDraw')}</h2>
     <p>Windows 10 / 11 x64 <span>+</span> Microsoft Edge WebView2</p></div>
-    <span class="build">${preview?t('2.0.0 功能预览','2.0.0 preview'):'2.0.0 &nbsp; / &nbsp; Build 2301'+(local?t('　 本地候选',' &nbsp; Local candidate'):'')}</span></div>
+    <span class="build">${preview?t('2.0.0 功能预览','2.0.0 preview'):'2.0.0 &nbsp; / &nbsp; Build 2301'+(local?t('　 本地候选',' &nbsp; Local candidate'):rc?t('　预览版',' &nbsp; Preview'):'')}</span></div>
+    ${rc?`<div class="preview-links"><p>${t('预览版尚未签名。请使用独立测试账户和图稿副本。','This preview is unsigned. Use a separate test account and copies of drawings.')}</p>
+     <a href="${github}/releases/tag/v1.0.43">${t('下载正式版 1.0.43','Stable 1.0.43')} ${glyph('out')}</a></div>`:''}
     ${preview?`<div class="pending"><p>${t('本页演示 2.0.0 的功能。公开版本及可用组件以 GitHub 发布页为准。','This page previews 2.0.0. Check the latest public release for available features and packages.')}</p><a class="button primary" href="${github}/releases/latest">${t('前往正式版下载页','Get the public release')} ${glyph('out')}</a></div>`:
       `<table aria-label="${t('Windows 版本选择','Choose an edition')}"><tbody>${rows}</tbody></table>
        <div class="package-notes"><p>${t('便携版请完整解压到新目录，再运行 OpenDraw.exe。','For a portable edition, extract the entire ZIP to a new folder before opening OpenDraw.exe.')}</p>
+       ${rc?`<a href="${github}/releases/tag/${previewTag}">${t('发布说明','Release notes')}</a><a href="${github}/tree/main/tools/lab-setup#${en?'instructions':'使用方法'}">${t('计算版指南','Lab guide')}</a>`:''}
        <a href="${base}SHA256SUMS.txt">SHA-256</a><a href="${base}OpenDraw-2.0.0-source.zip" download>${t('源码','Source')}</a></div>
        ${local?`<p class="notice">${t('本地候选尚未签名。请先核对来源和 SHA-256。','This local candidate is unsigned. Verify the source and SHA-256 before running it.')}</p>`:''}`}
   </div></section>`;
@@ -101,7 +110,7 @@ export function homePage(lang,samples,items,mode,files) {
    <h1>${t('画出结构','Draw a structure.')}<br><em>${t('生成中文名称','Name it in Chinese.')}</em></h1>
    <p class="intro">${desc}</p>
    <div class="buttons"><a href="#download" class="button primary">${glyph('download')}${t('下载 Windows 版','Get OpenDraw')}</a><a class="button plain" href="${help(lang,'01')}">${glyph('book')}${t('快速入门','Quick start')}</a></div>
-   <p class="meta">${mode==='preview'?t('2.0.0 功能预览','2.0.0 feature preview'):mode==='local'?t('2.0.0 本地候选','2.0.0 local candidate'):'OpenDraw 2.0.0'}<span></span>Windows 10 / 11 x64</p></div>
+   <p class="meta">${mode==='preview'?t('2.0.0 功能预览','2.0.0 feature preview'):mode==='prerelease'?t('2.0.0 公开预览版','2.0.0 public preview'):mode==='local'?t('2.0.0 本地候选','2.0.0 local candidate'):'OpenDraw 2.0.0'}<span></span>Windows 10 / 11 x64</p></div>
    <div class="demo" role="region" aria-label="${t('名称与结构互动示例','Interactive nomenclature examples')}">
    ${samples.map((s,i)=>figure(s,i,lang)).join('')}
    <p class="hint">${demo}</p><span class="sr" id="example-status" aria-live="polite"></span></div>
@@ -111,7 +120,8 @@ export function homePage(lang,samples,items,mode,files) {
    <a class="text-link" href="${help(lang)}">${t('查阅使用手册','Read the manual')} ${glyph('right')}</a></div>
    <div class="showcase">
     <div class="switches">${tour.map((item,i)=>`<div class="choice"><h3><button type="button" aria-controls="panel-${item.id}" aria-expanded="${!i}">${item[lang][0]}${glyph('next')}</button></h3>
-    <div class="item-copy" ${i?'hidden':''}><p>${item[lang][1]}</p><a class="text-link" href="${help(lang,item.page)}">${item[lang][2]} ${glyph('right')}</a></div></div>`).join('')}</div>
+    <div class="item-copy" ${i?'hidden':''}><p>${item[lang][1]}</p><a class="text-link" href="${help(lang,item.page)}">${item[lang][2]} ${glyph('right')}</a>
+    ${['light','nmr'].includes(item.id)?`<div class="credits"><a href="${github}/blob/main/docs/data-credits.md">${item.id==='light'?t('色品轨迹基于 CIE 2019 (CC BY-SA 4.0)','Locus derived from CIE 2019 (CC BY-SA 4.0)'):t('数据来自 nmrshiftdb2 和 NMRexp','Data from nmrshiftdb2 and NMRexp')}</a></div>`:''}</div></div>`).join('')}</div>
     <div class="viewer">${tour.map((item,i)=>`<div id="panel-${item.id}" class="slide" ${i?'hidden':''}>
     <button type="button" class="expand" aria-label="${t('放大图片','Enlarge image')} · ${item[lang][0]}"><img src="assets/${item.file}${suffix}.png" loading="lazy" alt="${item[lang][3]}"><span>${glyph('zoom')}</span></button>
     ${item.doc?`<a class="sample" href="examples/${item.doc}.${item.ext||'chemdoc'}" download>${glyph('file')}${item.doc.split('/').pop()}.${item.ext||'chemdoc'} ${glyph('download')}</a>`:''}</div>`).join('')}</div>

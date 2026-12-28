@@ -4,21 +4,23 @@
 
 **OpenDraw is an open-source chemical structure editor for Windows.** Generate Chinese and English names locally, check locants against the drawing, and keep structures editable in Word and PowerPoint. Examples range from spiro compounds and coordination complexes to nucleotides and peptides.
 
-[Illustrated manual](frontend/dist/guide/en.md)　[24 examples](examples/naming/README.md)　[Product tour](docs/tour.en.md)　[Changelog](CHANGELOG.md)
+[Website](https://nanamiwww.github.io/OpenDraw/index-en.html)　[Illustrated manual](https://nanamiwww.github.io/OpenDraw/manual/index.html#en/guide-01)　[24 examples](examples/naming/README.md)　[Product tour](docs/tour.en.md)　[Changelog](CHANGELOG.md)
 
 ## Getting started
 
 <!-- public-downloads -->
-**Stable 1.0.43**　[Desktop ZIP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-windows-x64.zip)　[Desktop + MCP ZIP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-mcp-windows-x64.zip)　[Release notes and hashes](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43)
+**2.0.0 preview** (build 2301) · [Release notes](https://github.com/Nanamiwww/OpenDraw/releases/tag/v2.0.0-rc.16g3) · [Stable 1.0.43](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43)
 
-Version 1.0.43 has a Chinese interface. This page previews **2.0.0 (build 2301)**, including the editions below. Check [Releases](https://github.com/Nanamiwww/OpenDraw/releases/latest) for public downloads.
+[Desktop ZIP](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-windows-x64.zip) · [Desktop + MCP](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-mcp-windows-x64.zip) · [Lab Setup](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-lab-setup-windows-x64.zip) · [Test installer](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-windows-x64-setup.exe) · [Source](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-source.zip) · [SHA-256](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/SHA256SUMS.txt)
+
+The preview is unsigned. Use a separate test account and copies of your files. Upgrade manually.
 <!-- /public-downloads -->
 
 | What you need | Edition |
 | --- | --- |
-| Drawing, bilingual naming and spectral analysis | **Desktop** as a Windows installer or portable ZIP |
+| Drawing, bilingual naming and spectral analysis | **Desktop ZIP** for portable use. Try the installer only in an isolated environment. |
 | Local tools for Python or AI clients | **MCP** includes Desktop and portable Node.js |
-| HOMO and LUMO calculations from 2D drawings | **Lab** includes MCP, 3D conformer generation and xTB |
+| HOMO and LUMO calculations from 2D drawings | [Lab Setup](tools/lab-setup/README.md#instructions) assembles MCP, 3D and xTB locally after confirmation |
 
 Requires Windows 10 or 11 x64 and Microsoft Edge WebView2. For a portable edition, extract the whole ZIP into a new folder and run `OpenDraw.exe`.
 
@@ -44,6 +46,8 @@ Press **Ctrl+Shift+N**, enter `2-(乙酰氧基)苯甲酸` and check the preview 
 | Compare spectra | [Predict NMR shifts in different solvents](frontend/dist/guide/en.md#guide-49)　[Analyze emission spectra](frontend/dist/guide/en.md#guide-85) |
 | Compute orbitals | [Local calculations](frontend/dist/guide/en.md#guide-83)　[Import calculation results](docs/CALCULATION_IMPORT.md) |
 | Automate a workflow | [Connect MCP](frontend/dist/guide/en.md#guide-39)　[Compare a series](frontend/dist/guide/en.md#guide-97) |
+
+[Data credits for NMR predictions and CIE chromaticity](docs/data-credits.md)
 
 <details>
 <summary>View a molecular orbital calculation</summary>
@@ -103,3 +107,7 @@ Cite the [version](CITATION.cff) you used, along with the calculation method and
 ```
 
 </details>
+
+## Related research tools
+
+[Modu Markdown](https://github.com/Nanamiwww/modu-markdown) is an offline Markdown reader and editor for Windows. Include PNG files exported from OpenDraw in your notes alongside reactions, references and experimental data.

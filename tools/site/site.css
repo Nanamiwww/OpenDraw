@@ -56,3 +56,12 @@ html:has(.zoom[open]){overflow:hidden}.zoom{width:fit-content;max-width:96vw;max
  .slide:not([hidden]) img{animation:enter .22s ease-out}
  @keyframes enter{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
 }
+
+.preview-links{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;line-height:1.6;margin-top:22px;font-size:15px;color:#d0deeb}
+.preview-links a{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#fff}
+.preview-links a:hover,.credits a:hover{text-decoration:underline;text-underline-offset:3px}
+.preview-links .ic{width:16px;height:16px}
+.delivery .preview-links+table{margin-top:16px}
+.credits{margin-top:12px;font-size:13px;line-height:1.5}
+.credits a{color:#455d71}
+@media(max-width:700px){.delivery .download-head{flex-wrap:wrap}.preview-links{font-size:14px}.delivery .package-notes p{flex-basis:100%}}

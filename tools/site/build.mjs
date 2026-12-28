@@ -10,12 +10,13 @@ import reference from '../manual-assets.cjs';
 import {checkManualStructure} from '../manual-structure.mjs';
 import {readCases,gallery} from './molecules.mjs';
 import {tour} from './content.mjs';
+import {publicPreview} from './prerelease.mjs';
 import {released,required,manifest} from './assets.mjs';
 import {homePage,galleryPage,securityPage,policy} from './pages.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url)),[directory,mode='preview',...extra]=process.argv.slice(2);
-if(!directory||extra.length||!['preview','local','release'].includes(mode))
-  throw Error('node tools/site/build.mjs <new-directory> [preview | local | release]');
+if(!directory||extra.length||!['preview','local','prerelease','release'].includes(mode))
+  throw Error('node tools/site/build.mjs <new-directory> [preview | local | prerelease | release]');
 assert.equal(APP_VERSION,'2.0.0');assert.equal(APP_BUILD,2301);
 const out=resolve(directory),read=f=>readFileSync(join(root,f),'utf8').replace(/\r\n?/g,'\n');
 assert(!existsSync(out),'Choose a new output directory');
@@ -35,7 +36,8 @@ async function localAssets(){
 }
 if(mode==='local')await localAssets();
 if(mode==='release')Object.assign(files,await released());
-if(mode!=='preview')for(const n of required)assert(/^[a-f0-9]{64}$/.test(files[n]?.sha256),n);
+if(mode==='prerelease')Object.assign(files,await publicPreview());
+if(mode==='local'||mode==='release')for(const n of required)assert(/^[a-f0-9]{64}$/.test(files[n]?.sha256),n);
 mkdirSync(out,{recursive:true});
 const save=(file,text)=>{const p=join(out,file);mkdirSync(dirname(p),{recursive:true});writeFileSync(p,text,{flag:'wx'});};
 const copy=(src,dst=src)=>{const p=join(out,dst);mkdirSync(dirname(p),{recursive:true});copyFileSync(join(root,src),p);};

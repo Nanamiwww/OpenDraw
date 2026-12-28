@@ -1,0 +1,26 @@
+{
+  "OpenDraw-2.0.0-lab-setup-windows-x64.zip": {
+    "size": 2701295,
+    "sha256": "27220e4caaea08bc4eebc0017d04ac75420fd602f596b73aebe9cf2861145eee"
+  },
+  "OpenDraw-2.0.0-mcp-windows-x64.zip": {
+    "size": 173788565,
+    "sha256": "938412cede553392b1f593135eff33209979b0cfcee2004e3d9c94f892c9b9f3"
+  },
+  "OpenDraw-2.0.0-source.zip": {
+    "size": 88182068,
+    "sha256": "8e7025024a6e301b01833c7578557a1ceb74872624cb1a1327724b6077f2f857"
+  },
+  "OpenDraw-2.0.0-windows-x64-setup.exe": {
+    "size": 137329772,
+    "sha256": "f7325556bc1bc97bc2759dfd2d632c11717e949ff65d1dd29b5ec4d15c781a88"
+  },
+  "OpenDraw-2.0.0-windows-x64.zip": {
+    "size": 132572866,
+    "sha256": "3b46b2d015bcd80d0781009ca024f132bb7b46bae33bff712c9cdf981572fda8"
+  },
+  "SHA256SUMS.txt": {
+    "size": 500,
+    "sha256": "03b0bca71d8aac3cc5b3c9e9bc7f522281512f3b83fcd504af2c185a12cac3bc"
+  }
+}

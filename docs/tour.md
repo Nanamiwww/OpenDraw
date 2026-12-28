@@ -40,10 +40,10 @@
 
 ## 下载与使用
 
-在 Windows 10 / 11 x64 上运行安装程序，或把便携版完整解压到新目录后运行 `OpenDraw.exe`。需要 Microsoft Edge WebView2。
+请在独立测试账户中试用 [2.0.0 预览版](https://github.com/Nanamiwww/OpenDraw/releases/tag/v2.0.0-rc.16g3)，只使用图稿副本。解压便携版到新目录，打开 `OpenDraw.exe`。未签名的安装程序仅限隔离测试。需要 Windows 10 / 11 x64 和 Microsoft Edge WebView2。
 
 - 绘图、命名和光谱分析可用桌面版。连接 AI 客户端可选附带便携 Node.js 的 MCP 版。
-- 要从二维结构直接计算分子轨道，使用本地计算套件 `OpenDraw-2.0.0-lab-windows-x64.zip`。它包含 MCP 版、`OpenDraw-3D` 和 `OpenDraw-xTB`。也可[单独安装组件](orbitals.md)。
+- 从二维结构计算分子轨道，请下载[计算版组装工具](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-lab-setup-windows-x64.zip)。解压后运行，确认下载组件，完成后打开新目录中的 OpenDraw。[使用步骤](../tools/lab-setup/README.md)
 
 选中一个分子，按 **Ctrl+Shift+K** 整理结构。[查看 16 种常用骨架和复杂分子的整理效果](structure-cleanup.md)。按 **Ctrl+Shift+L** 搜索已打开的图稿。
 
@@ -85,6 +85,8 @@
 
 ![发射光谱、CIE 1931 色度图和主要参数](images/emission-cie.png)
 
+色品轨迹由 [CIE 2019 数据归一化得到，采用 CC BY-SA 4.0 许可](data-credits.md)。
+
 同一窗口还可拟合寿命、计算相对量子产率和分析 Stern–Volmer 猝灭。表格按采样间隔和误差显示读数，可导出 TSV 复算。[光物理分析](photophysics.md)　[数值显示与导出](precision.md)
 
 ## 预测核磁共振与同位素峰簇
@@ -92,6 +94,8 @@
 打开 [spectra.chemdoc](../examples/spectra.chemdoc)，选“分析 → 核磁共振预测…”。在 ¹H 或 ¹³C 谱上叠加 CDCl₃ 与 DMSO-d₆ 的预测位移，指向任一条谱线查看对应原子。可按 δ 降序复制主谱的预测位移、放大局部、测量频差，或把结构、当前视野和峰表导出为 SVG 报告。
 
 ![乙酸乙酯在 DMSO-d₆ 和 CDCl₃ 中的预测氢谱与位点表](images/nmr-overlay.png)
+
+预测采用 [nmrshiftdb2 与 NMRexp 数据](data-credits.md)。
 
 在 ¹H 谱设置中可选择一阶裂分，或对小型自旋系统进行模拟。[跟随乙酸乙酯示例操作](../frontend/dist/guide/manual.md#guide-84)。还可切换到 ¹⁹F、³¹P，或查看 HSQC、HMBC 和 COSY 候选关联。选第二个分子邻二溴苯，打开“同位素质谱预测”，观察两个溴原子产生的特征峰簇。[模型、适用范围和验证结果](nmr.md)
 

@@ -4,21 +4,23 @@
 
 **OpenDraw 是开源的 Windows 化学结构编辑器。** 从螺环材料、配合物到核苷酸和短肽，在本机生成中英文名称，逐项核对名称与结构。图稿可以放入 Word 和 PowerPoint 继续编辑。
 
-[图文手册](frontend/dist/guide/manual.md)　[24 个命名案例](examples/naming/README.md)　[功能导览](docs/tour.md)　[更新记录](CHANGELOG.md)
+[官网](https://nanamiwww.github.io/OpenDraw/)　[图文手册](https://nanamiwww.github.io/OpenDraw/manual/index.html#zh-CN/guide-01)　[24 个命名案例](examples/naming/README.md)　[功能导览](docs/tour.md)　[更新记录](CHANGELOG.md)
 
 ## 下载与使用
 
 <!-- public-downloads -->
-**当前正式版 1.0.43**　[桌面版 ZIP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-windows-x64.zip)　[桌面版 + MCP ZIP](https://github.com/Nanamiwww/OpenDraw/releases/download/v1.0.43/OpenDraw-1.0.43-mcp-windows-x64.zip)　[发布说明与校验值](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43)
+**2.0.0 公开预览版**（构建 2301）　[发布说明](https://github.com/Nanamiwww/OpenDraw/releases/tag/v2.0.0-rc.16g3)　[1.0.43 正式版](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43)
 
-下文预览 **2.0.0（构建 2301）**。表中为新版本的选择，公开下载以[正式发布页](https://github.com/Nanamiwww/OpenDraw/releases/latest)为准。
+[桌面便携版](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-windows-x64.zip)　[桌面版 + MCP](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-mcp-windows-x64.zip)　[计算版组装工具](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-lab-setup-windows-x64.zip)　[测试安装程序](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-windows-x64-setup.exe)　[源码](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/OpenDraw-2.0.0-source.zip)　[SHA-256](https://github.com/Nanamiwww/OpenDraw/releases/download/v2.0.0-rc.16g3/SHA256SUMS.txt)
+
+预览版尚未签名。请在独立测试账户中使用图稿副本，升级需手动安装。
 <!-- /public-downloads -->
 
 | 你的工作 | 选择 |
 | --- | --- |
-| 画结构与反应路线，生成名称，分析谱图 | **桌面版**，可选安装程序或便携 ZIP |
+| 画结构与反应路线，生成名称，分析谱图 | **桌面便携版**。安装程序仅限隔离测试环境 |
 | 从 AI 客户端或 Python 调用本机工具 | **MCP 版**，含桌面版和便携 Node.js |
-| 从二维结构计算 HOMO、LUMO 并查看等值面 | **本地计算套件**，含 MCP 版、三维构象和 xTB 组件 |
+| 从二维结构计算 HOMO、LUMO 并查看等值面 | [计算版组装工具](tools/lab-setup/README.md)经确认后下载 MCP 版、三维构象和 xTB 组件 |
 
 需要 Windows 10 / 11 x64 和 Microsoft Edge WebView2。便携版请完整解压到新目录，再运行 `OpenDraw.exe`。
 
@@ -44,6 +46,8 @@
 | 预测与对照 | [核磁位移与溶剂叠谱](docs/nmr.md)　[发射光谱与色坐标](docs/photophysics.md) |
 | 本机计算 | [分子轨道和 CUBE 导出](docs/orbitals.md)　[导入计算结果](docs/CALCULATION_IMPORT.md) |
 | 批量处理 | [Python 和 MCP](docs/MCP.md)　[系列结构与本机档案](docs/workflows.md) |
+
+[核磁预测与 CIE 色度图的数据来源](docs/data-credits.md)
 
 <details>
 <summary>查看本机计算示例</summary>
@@ -103,3 +107,7 @@
 ```
 
 </details>
+
+## 相关科研工具
+
+[墨读 Markdown](https://github.com/Nanamiwww/modu-markdown) 可在 Windows 上离线读写科研笔记。将 OpenDraw 导出的 PNG 插入笔记，再与反应式、参考文献和实验数据一起阅读。

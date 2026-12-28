@@ -19,9 +19,10 @@ node tools/test-gallery.mjs
 | --- | --- | --- |
 | 功能预览 | `node tools/site/build.mjs .build/web` | 说明页面展示的版本，仅跳转到当前正式发布页 |
 | 离线候选 | `node tools/site/build.mjs .build/local/site local` | 核验同级 `.build/local/packages/` 中的五个文件和 `SHA256SUMS.txt`，只链接同一目录下的候选 |
+| 公开预发布 | `node tools/site/build.mjs .build/rc prerelease` | 仅匹配已发布的预览标签、五个附件及同版校验表。计算版提供组装工具，运行时从原发布方下载 |
 | 正式版 | `node tools/site/build.mjs .build/live release` | 查询指定的 GitHub 正式版。标签、文件、上传状态、摘要或校验表不符时停止 |
 
-本地候选目录只用于交付。请勿上传其中的安装程序、测试文件或本地构建页。部署内容应为预览或正式构建目录内的静态文件。保留 `manual`、`assets` 和 `examples` 的相对层级。
+本地候选目录只用于交付。请勿上传其中的安装程序、测试文件或本地构建页。部署内容应为预览、公开预发布或正式构建目录内的静态文件。保留 `manual`、`assets` 和 `examples` 的相对层级。
 
 ## 验证界面
 
@@ -55,6 +56,6 @@ node tools/site/check-docs.mjs
 
 - 首页简介建议使用“开源 Windows 化学结构编辑器，支持复杂结构中文命名、反应路线绘制与本地分子轨道计算。”英文可用“Open-source chemical drawing for Windows with Chinese nomenclature, reaction schemes and local orbital calculations.”
 - 主题建议为 `chemistry`、`chemical-drawing`、`chemical-nomenclature`、`cheminformatics`、`windows`、`mcp`。仓库分享图使用 [1280 × 640 封面](images/social-preview.png)。保留中英文 README 互链。
-- 在仓库 Pages 设置中选择 [GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)，限制 `github-pages` 环境只允许主分支和经审批的部署。手动执行 `Pages`，选择 `preview` 或 `release`。先验证部署结果，再将实际地址填入 Website。自定义域名时同步调整页面分享图地址。
+- 在仓库 Pages 设置中选择 [GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)，限制 `github-pages` 环境只允许主分支和经审批的部署。手动执行 `Pages`，选择 `preview`、`prerelease` 或 `release`。先验证部署结果，再将实际地址填入 Website。自定义域名时同步调整页面分享图地址。
 - 社区问答可使用 Discussions。公开错误、命名和功能需求分开填写。安全问题按[私密报告流程](../SECURITY.md)处理。确认没有活跃项目后再调整 Projects 可见性。分支维护需单独核对提交、开放中的 PR 与分支保护。
 - 首页下载区位于两份 README 的 `public-downloads` 标记之间。正式包上线并核对下载后，再按[发布流程](RELEASE.md)生成匹配的下载链接。请保留预览版本与正式版本的区别。

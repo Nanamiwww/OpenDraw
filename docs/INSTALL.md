@@ -1,19 +1,19 @@
 # 安装与升级
 
-[简体中文](#选择版本)　[English](#installation)　[下载页](https://github.com/Nanamiwww/OpenDraw/releases/latest)
+[简体中文](#选择版本)　[English](#installation)　[下载页](https://github.com/Nanamiwww/OpenDraw/releases/tag/v2.0.0-rc.16g3)
 
 ## 选择版本
 
-OpenDraw 2.0.0 面向 Windows 10 / 11 x64，需要 Microsoft Edge WebView2。请在发布页核对版本和实际附件。预览文档可能介绍尚未公开的功能。
+OpenDraw 2.0.0 面向 Windows 10 / 11 x64，需要 Microsoft Edge WebView2。预览版尚未签名，安装程序仅限隔离环境测试。不同副本可能共用本机设置和历史，请使用独立测试账户和图稿副本。
 
 | 用途 | 选择 | 启动 |
 | --- | --- | --- |
-| 日常绘图、命名和光谱分析 | 桌面安装程序 | 从开始菜单打开 OpenDraw，或从安装目录启动 |
-| 免安装使用同样的桌面功能 | 桌面便携包 | 整包解压后打开 `OpenDraw.exe` |
+| 测试安装、快捷方式与卸载 | 测试安装程序 | 仅在隔离环境中验证当前用户安装 |
+| 绘图、命名和光谱分析 | 桌面便携包 | 整包解压后打开 `OpenDraw.exe` |
 | 同时从 AI 客户端调用工具 | MCP 便携包 | 桌面程序和便携 Node.js 在同一套目录中，按 [MCP 指南](MCP.md)配置 |
-| 从二维结构计算轨道 | 本地计算套件 | 包含 MCP 版、三维构象和 xTB 组件，按[计算指南](orbitals.md)检查环境 |
+| 从二维结构计算轨道 | [计算版组装工具](../tools/lab-setup/README.md) | 经确认后下载并核对 MCP、三维构象和 xTB 组件，完成后打开新目录中的程序 |
 
-一个包即可使用对应功能。三种便携包共用相同的编辑器。请把每个 ZIP 完整解压到单独的新目录，保留子目录与文件名，勿把不同版本叠放在一起。
+桌面便携版和 MCP 版解压即可使用。计算版需先确认下载六份原件，组装完成后再运行。各版本请分别放在新目录中，保留子目录和文件名。
 
 ## 先核对文件
 
@@ -50,9 +50,9 @@ if ($file.EndsWith('.exe')) {
 
 ## Installation
 
-OpenDraw 2.0.0 requires Windows 10 or 11 x64 and Microsoft Edge WebView2. Check [Releases](https://github.com/Nanamiwww/OpenDraw/releases/latest) for the publicly available version. Compare each download with the SHA-256 entry for that file. Check the publisher and signature of the installer or extracted executable. If a security warning appears, stop and verify the source. Keep Windows protection enabled.
+OpenDraw 2.0.0 requires Windows 10 or 11 x64 and Microsoft Edge WebView2. Check [Releases](https://github.com/Nanamiwww/OpenDraw/releases/tag/v2.0.0-rc.16g3) for the publicly available version. Compare each download with the SHA-256 entry for that file. Check the publisher and signature of the installer or extracted executable. If a security warning appears, stop and verify the source. Keep Windows protection enabled.
 
-Choose the **installer** for per-user desktop integration or **Desktop ZIP** for a portable editor. **Desktop + MCP** includes the portable Node.js runtime. **Lab** also bundles the 3D and xTB components. Use a fresh folder for each ZIP. Run the installer as a regular user. It offers shortcuts and an optional Open with entry for `.chemdoc`. It preserves the current default app.
+Choose **Desktop ZIP** for drawing. Use the **test installer** only to evaluate per-user integration. **Desktop + MCP** includes the portable Node.js runtime. [Lab Setup](../tools/lab-setup/README.md#instructions) assembles a portable folder from the MCP edition and upstream 3D and xTB components. This preview is unsigned. Use a separate test account and copies of drawings. Test the installer only in an isolated environment. Use a fresh folder for each ZIP. Run the installer as a regular user. It offers shortcuts and an optional Open with entry for `.chemdoc`. It preserves the current default app.
 
 Back up your work before upgrading. Install manually from 1.0.43. Upgrade the installed edition using a new installer. Keep portable update manifests out of the installation folder. Different copies may share local data. In **File → Preferences**, enable double-click editing for the copy you intend to keep. Press **Ctrl+J** to copy a selected structure and paste it into Word or PowerPoint. [Edit an embedded structure](../frontend/dist/guide/en.md#guide-37)
 

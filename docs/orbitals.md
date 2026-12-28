@@ -15,7 +15,7 @@ OpenDraw-xTB/
     share/licenses/
 ```
 
-`OpenDraw-2.0.0-lab-windows-x64.zip` 已包含 MCP 版和上述计算组件。解压到较短、固定的目录即可使用。请核对 `SHA256SUMS.txt` 中整包的 SHA-256。精简版可另行添加 [OpenDraw-3D](3d-runtime.md) 和 [xTB 6.8.0 的 Windows x86-64 OpenBLAS 发行包](https://github.com/grimme-lab/xtb/releases/tag/v6.8.0)。将后者的 `stage` 文件夹放入 `OpenDraw-xTB`。无需添加环境变量或管理员权限。程序从相邻目录查找组件，不使用系统 PATH 上的同名软件。
+本次公开预览请使用[计算版组装工具](../tools/lab-setup/README.md)。查看下载来源后输入 **Y**，工具核对全部原件并在本地生成便携目录。组装工具不启动计算程序。也可[自行准备三维组件](3d-runtime.md)并从 [xTB 官方发布页](https://github.com/grimme-lab/xtb/releases/tag/v6.8.0)取得 Windows x86-64 OpenBLAS 版，把其中的 `stage` 目录放在 `OpenDraw-xTB` 下。无需添加环境变量。
 
 | 文件 | SHA-256 |
 | --- | --- |
