@@ -86,3 +86,7 @@ Drawing, naming and calculations run locally. An explicit PubChem lookup sends t
 Cite the version you used. Keep the input and record the rule revision and naming mode. [OpenDraw 1.0.43](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43) uses revision 20. [Citation metadata](CITATION.cff)
 
 [Report a naming issue](https://github.com/Nanamiwww/OpenDraw/issues/new?template=naming.yml) · [Report a bug](https://github.com/Nanamiwww/OpenDraw/issues/new?template=bug.yml) · [Build](docs/BUILD.md) · [Tests](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party licences](THIRD_PARTY_LICENSES.txt)
+
+## Related research tools
+
+[Modu Markdown](https://github.com/Nanamiwww/modu-markdown) is an offline Markdown reader and editor for Windows. Include PNG files exported from OpenDraw in your notes alongside reactions, references and experimental data.

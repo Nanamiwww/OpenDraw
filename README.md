@@ -86,3 +86,7 @@
 请引用实际使用的版本，保留输入结构，并记录命名规则和命名方式。[OpenDraw 1.0.43](https://github.com/Nanamiwww/OpenDraw/releases/tag/v1.0.43) 使用规则 20。[引用元数据](CITATION.cff)
 
 [报告命名问题](https://github.com/Nanamiwww/OpenDraw/issues/new?template=naming.yml) · [报告软件故障](https://github.com/Nanamiwww/OpenDraw/issues/new?template=bug.yml) · [构建](docs/BUILD.md) · [测试](docs/TESTING.md) · [版本记录](CHANGELOG.md) · [第三方许可](THIRD_PARTY_LICENSES.txt)
+
+## 相关科研工具
+
+[墨读 Markdown](https://github.com/Nanamiwww/modu-markdown) 可在 Windows 上离线读写科研笔记。将 OpenDraw 导出的 PNG 插入笔记，再与反应式、参考文献和实验数据一起阅读。
