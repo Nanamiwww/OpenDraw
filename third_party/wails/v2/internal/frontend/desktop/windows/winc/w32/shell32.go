@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 type CSIDL uint32
@@ -81,7 +83,7 @@ const (
 )
 
 var (
-	modshell32 = syscall.NewLazyDLL("shell32.dll")
+	modshell32 = windows.NewLazySystemDLL("shell32.dll")
 
 	procSHBrowseForFolder    = modshell32.NewProc("SHBrowseForFolderW")
 	procSHGetPathFromIDList  = modshell32.NewProc("SHGetPathFromIDListW")

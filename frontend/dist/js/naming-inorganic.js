@@ -1,6 +1,8 @@
 // Discrete inorganic species. A charge / size index is only a prefilter.
 // The final test includes the H on EACH atom, charge placement and every edge.
 // Stock names apply to explicitly charged centres, never to a guessed bond.
+import { hydrideCations } from './naming-ionic-roots.js';
+import { molecularSpecies } from './naming-species-r21.js';
 import { chemicalPattern, matchesPattern } from './naming-graph-pattern.js';
 
 const metals = new Map([
@@ -20,14 +22,20 @@ const metals = new Map([
   ['Yb','ytterbium','镱',[2,3]], ['Lu','lutetium','镥',[3]],
 ].map(([symbol,en,zh,charges])=>[symbol,{en,zh,charges}]));
 const roman = ['', 'I', 'II', 'III', 'IV', 'V'];
+export function* stockMetals(){
+  for(const [symbol,{en,zh,charges}] of metals)
+    for(const charge of charges)yield [symbol,en,zh,charge];
+}
 
 const index = new Map();
-function add(smiles, en, zh, style = null) {
+export const discreteSpecies=[];
+function add(smiles, en, zh, style = null, prefixedAnion = false) {
   const pattern = chemicalPattern(smiles);
   const charge = pattern.atoms.reduce((q,a)=>q+(a.charge||0),0);
   const key = pattern.atoms.length + '/' + charge;
   if (!index.has(key)) index.set(key, []);
-  index.get(key).push({pattern, name:{en,zh,charge,style}});
+  index.get(key).push({pattern, name:{en,zh,charge,style,prefixedAnion}});
+  discreteSpecies.push({smiles,zh,en,charge,style});
 }
 
 // Conventional discrete molecules and ions with distinct protonation sites.
@@ -52,8 +60,8 @@ for (const row of [
   ['O=P(O)(O)OP(=O)(O)OP(=O)(O)O','triphosphoric acid','三聚磷酸'],
   ['O=S(=O)(O)OS(=O)(=O)O','disulfuric acid','焦硫酸'],
   ['O=S(=O)(O)OOS(=O)(=O)O','peroxydisulfuric acid','过二硫酸'],
-  ['[OH3+]','hydronium','水合氢'], ['[NH3+]N','hydrazinium','肼鎓'],
-  ['[NH3+]O','hydroxylammonium','羟铵'], ['[NH3+][NH3+]','hydrazinediium','肼二鎓'],
+  ['[OH3+]','hydronium','水合氢'], ['[NH3+]N','hydrazinium','肼正离子'],
+  ['[NH3+]O','hydroxylammonium','羟铵'], ['[NH3+][NH3+]','hydrazinediium','肼双正离子'],
   ['[O-2]','oxide','氧','ide'], ['[O-][O-]','peroxide','过氧','ide'],
   ['[S-2]','sulfide','硫','ide'], ['[Se-2]','selenide','硒','ide'],
   ['[SH-]','hydrogensulfide','硫氢','ide'], ['[BH4-]','tetrahydridoborate','硼氢','ide'],
@@ -86,6 +94,7 @@ for (const [el, en, zh] of [['F','fluor','氟'],['Cl','chlor','氯'],['Br','brom
   add(el,'hydrogen '+en+'ide',zh+'化氢');
   add(el+el,({F:'fluorine',Cl:'chlorine',Br:'bromine',I:'iodine'})[el],zh+(el==='F'||el==='Cl'?'气':''));
   if (el==='F') continue;
+  add(el+'[B-]('+el+')('+el+')'+el,'tetra'+en+'oborate','四'+zh+'硼酸','ate');
   for (const [i,[pre,post,anion,cn]] of [['hypo','ous','ite','次'],['','ous','ite','亚'],['','ic','ate',''],['per','ic','ate','高']].entries()) {
     const title = cn+zh+'酸';
     // Hypervalent and charge-separated depictions, including the form
@@ -98,6 +107,29 @@ for (const [el, en, zh] of [['F','fluor','氟'],['Cl','chlor','氯'],['Br','brom
   }
 }
 
+// IR-9 additive names for a single [BX4]− unit. Preserve the
+// conventional names above for four identical ligands. B has four
+// single bonds, the halides are terminal and each O retains its H.
+// English uses ligand names, Chinese uses donor element symbols.
+const borateLigands=[
+  ['Br','bromido','溴'],['Cl','chlorido','氯'],['F','fluorido','氟'],
+  ['I','iodido','碘'],['O','hydroxido','羟基']
+];
+function mixedBorates(parts=[],start=0){
+  if(parts.length<4){
+    for(let i=start;i<borateLigands.length;i++)mixedBorates([...parts,borateLigands[i]],i);
+    return;
+  }
+  const groups=[...new Set(parts)].map(row=>({row,n:parts.filter(r=>r===row).length}));
+  if(groups.length===1)return;
+  const zh=groups.map(({row,n})=>['','','二','三'][n]+row[2]).join('·')+'合硼(III)酸';
+  groups.sort((a,b)=>a.row[1]<b.row[1]?-1:1);
+  const en=groups.map(({row,n})=>['','','di','tri'][n]+row[1]).join('')+'borate';
+  const [x,y,z,w]=parts.map(row=>row[0]);
+  add(x+'[B-]('+y+')('+z+')'+w,en,zh,'ate',true);
+}
+mixedBorates();
+
 // Only equivalent terminal –OH sites are enumerated. P–H and other
 // non-ionising hydrogens remain fixed in the centre's reference graph.
 for (const [core,count,acid,en,zh] of [
@@ -105,8 +137,8 @@ for (const [core,count,acid,en,zh] of [
   ['S(=O)',2,'sulfurous','sulfite','亚硫酸'],
   ['[Se](=O)',2,'selenous','selenite','亚硒酸'],
   ['[Se](=O)(=O)',2,'selenic','selenate','硒酸'],
-  ['[PH](=O)',2,'phosphonic','phosphonate','亚磷酸'],
-  ['[PH2](=O)',1,'phosphinic','phosphinate','次磷酸'],
+  ['[PH](=O)',2,'phosphonic','phosphonate','膦酸'],
+  ['[PH2](=O)',1,'phosphinic','phosphinate','次膦酸'],
   ['NS(=O)(=O)',1,'sulfamic','sulfamate','氨基磺酸'],
   ['FS(=O)(=O)',1,'fluorosulfuric','fluorosulfate','氟硫酸'],
   ['ClS(=O)(=O)',1,'chlorosulfuric','chlorosulfate','氯磺酸'],
@@ -120,13 +152,37 @@ for (const [core,count,acid,en,zh] of [
   }
 }
 
+// Keep the conventional name of H₃O⁺. Mononuclear ions are matched
+// with explicit H and Lewis charge, even in multi-component records.
+for(const [el,n,en,zh] of hydrideCations)if(el!=='O')add('['+el+'H'+n+'+]',en,zh+'正离子');
+// Table 6-13, note a. Two N=O bonds distinguish NO2+ from nitrite.
+add('O=[N+]=O','nitronium','硝基正离子');
+add('[NH2-]','amide','胺负离子','ion');
+add('[NH-2]','imide','亚胺负离子','ion');
+molecularSpecies(add);
+
+
+// The conventional water count of borax includes the four hydroxyls
+// of [B4O5(OH)4]2−. Eight waters are independent in the decahydrate.
+// Connectivity: IUCr wm2174, Table 1 and Fig. 1. The pentahydrate
+// uses the analogous formula-unit convention (ECHA borate dossier, §1.1).
+export const TETRABORATE_OH='O[B-]12OB(O)O[B-](O)(O1)OB(O)O2';
+const borateGraph=chemicalPattern(TETRABORATE_OH);
+export function hydratedSodiumTetraborate(groups){
+  if(groups.length!==3||groups.some(g=>!unmodifiedInorganic(g.graph)))return false;
+  const sodium=({graph:{at}})=>at.length===1&&at[0].el==='Na'&&at[0].charge===1&&!at[0].h;
+  if(groups.filter(sodium).length!==2)return false;
+  const {at}=groups.find(g=>!sodium(g)).graph;
+  return at.length===borateGraph.atoms.length&&matchesPattern(at,at.map((_,i)=>i),borateGraph);
+}
+
 export function unmodifiedInorganic(G) {
   return !G.unknownStereo && !G.squarePlanar && !G.cipA.size && !G.cipB.size &&
     G.at.every(a=>!a.iso && !a.rad && !Object.keys(a.hiso||{}).length && a.nb.every(e=>e.o!==9));
 }
 
 export function additionalSpecies(G, ions) {
-  if (G.at.length > 14 || !unmodifiedInorganic(G)) return null;
+  if (G.at.length>32 || !unmodifiedInorganic(G)) return null;
   const a = G.at[0];
   if (ions && G.at.length===1 && !a.h && !a.nb.length && metals.has(a.el)) {
     const m = metals.get(a.el);
@@ -144,16 +200,38 @@ export function additionalSpecies(G, ions) {
   return {...match.name, inorganic:true, simpleIonName:match.name.en};
 }
 
+// CCS 2017 p. 142. Both diagrams leave the double bond geometry open.
+// Require a full graph match including the H on each atom. A defined
+// N=N configuration can be read at locant 2 in either atom order.
+const unsaturatedHydrides=[
+  {pattern:chemicalPattern('NN=NNN'),en:'pentaaz-2-ene',zh:'戊氮-2-烯'},
+  {pattern:chemicalPattern('P=NP=NP'),en:'triphosphaza-1,3-diene',zh:'三磷氮-1,3-二烯'}
+];
+function chainHydride(G,lang){
+  if(G.at.length!==5||G.cipA.size||G.squarePlanar||G.at.some(a=>
+      !['N','P'].includes(a.el)||a.iso||a.rad||a.charge||Object.keys(a.hiso||{}).length))return;
+  const row=unsaturatedHydrides.find(c=>matchesPattern(G.at,[0,1,2,3,4],c.pattern));
+  if(!row)return;
+  let prefix='';
+  if(G.cipB.size){
+    if(row!==unsaturatedHydrides[0]||G.cipB.size!==1||G.unknownStereo)return;
+    prefix='(2'+G.cipB.values().next().value+')-';
+  }
+  return {name:prefix+row[lang],P:'inorganic',zv:new Set()};
+}
+
 export function isolatedSpecies(G, lang, findIon) {
-  if (G.at.length>14 || !unmodifiedInorganic(G)) return null;
+  const chain=chainHydride(G,lang);
+  if(chain)return chain;
+  if (G.at.length>32 || !unmodifiedInorganic(G)) return null;
   const charge = G.at.reduce((s,a)=>s+a.charge,0);
   const species = charge ? findIon(G) : additionalSpecies(G,false);
   if (!species || !species.inorganic) return null;
   let name = species[lang];
   if (charge && lang==='en') name += ' ion';
-  if (charge && lang==='zh') {
-    const root = species.style==='ate' || ['hydroxide','cyanide','azide','peroxide','hydrogensulfide','tetrahydridoborate','tetrahydridoaluminate'].includes(species.simpleIonName);
-    name += root ? '根离子' : '离子';
+  if (charge && lang==='zh' && !name.endsWith('离子')) {
+    const root = (species.style==='ate' && species.en!=='bis(fluorosulfonyl)imide') || ['hydroxide','cyanide','azide','peroxide','hydrogensulfide','tetrahydridoborate','tetrahydridoaluminate'].includes(species.simpleIonName);
+    name += species.en==='tricyanomethanide' ? '负离子' : root ? '根离子' : '离子';
   }
   return {name,P:'inorganic',zv:new Set()};
 }

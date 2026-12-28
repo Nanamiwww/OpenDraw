@@ -3,12 +3,12 @@
 package w32
 
 import (
-	"syscall"
+	"golang.org/x/sys/windows"
 
 	"github.com/wailsapp/wails/v2/internal/system/operatingsystem"
 )
 
-var user32 = syscall.NewLazyDLL("user32.dll")
+var user32 = windows.NewLazySystemDLL("user32.dll")
 var procSetWindowDisplayAffinity = user32.NewProc("SetWindowDisplayAffinity")
 var windowsVersion, _ = operatingsystem.GetWindowsVersionInfo()
 

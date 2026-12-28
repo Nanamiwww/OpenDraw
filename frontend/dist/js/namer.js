@@ -4,6 +4,7 @@
 // the drawing.
 
 import { buildGraph } from './io.js';
+import {hasQuery,cdxQueryReason} from './cdx-details.js';
 import { writeMolfile } from './molfile.js';
 import { analyze, unlocatedAnchorReason } from './chem.js';
 import { isNeutralBoronAdductBond } from './bond-valence.js';
@@ -11,7 +12,7 @@ import * as RDK from './rdkit.js';
 import { NAMING_MAX_ATOMS } from './naming.js';
 import { nucleosideComposition, nucleosideName } from './naming-nucleosides.js';
 import { halometalateElements } from './naming-halometalates.js';
-import { checkCoordinationHydrogenStereo } from './naming-coordination.js';
+import { checkCoordinationHydrogenStereo, chelateResonanceOnly } from './naming-coordination.js';
 import { isSolvateField, recordSolvate, conflictingSolvateRecord, solvateConflictReason, MAX_SOLVATE_COMPONENTS } from './solvate.js';
 import { isPtGeometryField, recordPtGeometry, ptGeometryAt, touchesPtGeometry, geometryOwnershipReason } from './pt-geometry.js';
 import { declaredScopes, isDeclarationField, recordDeclaration, declarationOwnershipReason } from './record-declarations.js';
@@ -19,6 +20,7 @@ import { declaredScopes, isDeclarationField, recordDeclaration, declarationOwner
 const CHECK_LABEL = { 'nh-guess': 'N–H 位置为推断', 'rdkit-kekule': '芳香键由 RDKit 定域', '3d': '三维坐标转为平面', sgroups: '丢失了 S 基团', 'stereo-groups': '丢失了 AND / OR 立体分组' };
 
 // the structures a selection names: each one it touches, whole
+import {withRepeats} from './repeat-units.js';
 export function namingTargets(doc, atomIds) {
   const seen = new Set();
   const out = [];
@@ -59,8 +61,10 @@ export function namingGroups(doc, atomIds) {
 // Copy only this naming group, without chemistry perception, molfile
 // conversion or RDKit. Unrelated drawing content and record text fields
 // do not enter the worker; import-check facts and geometry are retained.
-export function namingSnapshot(doc, group) {
+export function namingSnapshot(doc, group,{polymer=false}={}) {
   if (!group?.frags?.length) return { reason: '没有可命名的结构' };
+  const repeat=withRepeats(doc,group.frags.flat());
+  if(repeat&&(!polymer||group.frags.length!==1))return {reason:'请先将重复单元展开为确定的链长'};
   if (conflictingSolvateRecord(doc, group.frags.flat())) return { reason: solvateConflictReason };
   if (declaredScopes(doc, group.frags.flat()).some(s=>s.mixed)) return {reason:declarationOwnershipReason};
   if (group.frags.some(f => touchesPtGeometry(doc, f, true))) return { reason: geometryOwnershipReason };
@@ -92,6 +96,7 @@ export function namingSnapshot(doc, group) {
     return { reason: 'AND / OR 立体分组跨越了本次命名的结构' };
   }
   return { snapshot: {
+    ...(repeat?{repeatUnits:doc.repeatUnits.filter(u=>u.atoms.some(i=>ids.has(i))).map(u=>({...u,atoms:[...u.atoms]}))}:{}),
     style: { ...doc.style }, styles, atoms, bonds,
     records: [...recs].filter(id=>doc.records.has(id)).map(id=>({id,name:'',props:doc.records.get(id).props.filter(([key]) => isSolvateField(key) || isPtGeometryField(key) || isDeclarationField(key))})),
     checks: [...checks].map(id=>doc.checks.get(id)).filter(Boolean).map(c=>({id:c.id,done:!!c.done,items:c.items.map(it=>({kind:it.kind,retained:it.retained}))})),
@@ -99,18 +104,22 @@ export function namingSnapshot(doc, group) {
 }
 
 // the engine input of a group: one structure, or the components of a record
+import {isEta5} from './naming-metallocenes-r22.js';
 export function namingInputGroup(doc, group, { biochemical = false } = {}) {
+  if(withRepeats(doc,group.frags.flat()))return {reason:'请先将重复单元展开为确定的链长'};
   if (conflictingSolvateRecord(doc, group.frags.flat())) return { reason: solvateConflictReason };
   const rec = group.rec ?? doc.fragmentRecord(group.frags[0]);
   const solvate = recordSolvate(doc.records.get(rec));
   const claim = recordDeclaration(doc.records.get(rec));
   if (declaredScopes(doc,group.frags.flat()).some(s=>s.mixed)) return {reason:declarationOwnershipReason};
   if (claim && (claim.invalid || biochemical || solvate || recordPtGeometry(doc.records.get(rec))))
-    return {reason:'共晶、轴构型或电子态声明无效，或所选命名方式不能完整表达多个声明。'};
+    return {reason:'共晶、构型或电子态声明无效，或所选命名方式不能完整表达多个声明。'};
   if (claim?.field === 'OPENDRAW_OCCUPANCY') return {reason:'记录声明占位不确定，不能给出确定的计量名称'};
-  if (claim?.field === 'OPENDRAW_MULTICENTRE') return {reason:'已保留多中心或 π 配位声明；尚不能确定桥联端点或 η 配位原子组'};
-  if (claim && ((claim.field === 'OPENDRAW_COCRYSTAL') !== (group.frags.length > 1)))
-    return {reason:'共晶声明需要含多个组分的整条记录；轴向或自旋声明只适用于单个完整结构。'};
+  if (claim?.field === 'OPENDRAW_MULTICENTRE'&&claim.value!=='mu'&&!isEta5(claim)) return {reason:'已保留多中心或 π 配位声明；尚不能确定桥联端点或 η 配位原子组'};
+  if(isEta5(claim)&&![2,3].includes(group.frags.length))
+    return {reason:'η⁵ 声明需要一个二价金属和两个环戊二烯基负离子'};
+  if (claim && ((claim.field === 'OPENDRAW_COCRYSTAL'||isEta5(claim)) !== (group.frags.length > 1)))
+    return {reason:'共晶声明需要含多个组分的整条记录；构型或自旋声明只适用于单个完整结构。'};
   if (group.frags.some(f => touchesPtGeometry(doc, f, true))) return {reason: geometryOwnershipReason};
   if (recordPtGeometry(doc.records.get(rec)) && group.frags.filter(f => ptGeometryAt(doc,f[0])).length !== 1)
     return {reason: '配位几何声明必须对应一个完整配合物'};
@@ -168,19 +177,45 @@ export function namingInputGroup(doc, group, { biochemical = false } = {}) {
   return { input: { components, ...(solvate ? { solvate } : {}), ...(claim ? {declaration:claim} : {}) } };
 }
 
+// A mirror-equivalent *ring* pair still has an identifiable cis/trans
+// relationship (CCS §7.5.1). Use bond order around the two tetrahedra,
+// never the R/S letters themselves. Both centres must be CH on the same
+// isolated saturated carbocycle, with one external arm per centre.
+function ringPairRelationship(mb,ids){
+  return RDK.withMol(mb,m=>{
+    const j=JSON.parse(m.get_json()),g=j.molecules[0];
+    const rings=g.extensions?.find(e=>e.name==='rdkitRepresentation')?.atomRings;
+    if(rings?.length!==1||!ids.every(i=>rings[0].includes(i)))return null;
+    const ring=rings[0],faces=[];
+    for(const [p,i] of ring.entries()){
+      const a=g.atoms[i],bonds=g.bonds.filter(b=>b.atoms.includes(i));
+      if((a.z??j.defaults?.atom?.z)!==6||a.isotope||a.chg||bonds.some(b=>(b.bo??1)!==1))return null;
+      if(!ids.includes(i)){if(bonds.length!==2)return null;continue;}
+      if(bonds.length!==3||a.impHs!==1||!['cw','ccw'].includes(a.stereo))return null;
+      const ns=bonds.map(b=>b.atoms.find(k=>k!==i)),prev=ring[(p+ring.length-1)%ring.length],next=ring[(p+1)%ring.length];
+      if(!ns.includes(prev)||!ns.includes(next))return null;
+      faces.push((a.stereo==='cw')===(ns[(ns.indexOf(prev)+1)%3]===next));
+    }
+    return faces.length===2?(faces[0]===faces[1]?'cis':'trans'):null;
+  },{removeHs:false});
+}
+
 // The engine's input for one structure (atom ids of one fragment), or the
 // reason it is not named: what the drawing knows that the graph alone does
 // not (valence errors, records of several structures, import checks).
 // opts.record: a component of a record (named with the others).
 export function namingInput(doc, frag, opts = {}) {
+  if(hasQuery(doc,frag))return {reason:cdxQueryReason};
+  if(withRepeats(doc,frag))
+    return {reason:'请先将重复单元展开为确定的链长'};
   const ptGeometry = ptGeometryAt(doc, frag[0]);
   if (ptGeometry === 'mixed') return { reason: geometryOwnershipReason };
   if (ptGeometry === 'invalid') return { reason: '配位几何字段须唯一，且字段值须与构型相符' };
   const grouped = frag.filter(id => doc.atoms.get(id)?.mdlRelative);
   const groupId = grouped.length ? doc.atoms.get(grouped[0]).mdlRelative : 0;
   const groupReason = '该 AND / OR 立体分组暂不能给出完整的相对构型名称';
-  // rel- describes the entire molecule. A mixture, a partial or split
-  // group, or a second group cannot be described with this prefix.
+  // A single intact OR group can use rel- or starred descriptors.
+  // An AND group does not assert a 1:1 ratio. Never infer rac- from it.
   if (grouped.length && (groupId > 0 || opts.record || grouped.length < 2 ||
       grouped.some(id => doc.atoms.get(id).mdlRelative !== groupId) ||
       [...doc.atoms.values()].some(a => a.mdlRelative === groupId && !grouped.includes(a.id)))) return { reason: groupReason };
@@ -196,7 +231,7 @@ export function namingInput(doc, frag, opts = {}) {
     const ck = doc.checks.get(c);
     if (!ck) continue;
     // a lost AND / OR grouping is not restored by marking it checked
-    if (ck.items.some((it) => it.kind === 'stereo-groups' && !it.retained)) return { reason: '导入时丢失了相对 / 混合立体分组（AND / OR），不能给出确定的名称' };
+    if (ck.items.some((it) => it.kind === 'stereo-groups' && !it.retained)) return { reason: '导入时丢失了混合 / 相对立体分组（AND / OR），不能给出确定的名称' };
     const pending = ck.items.filter(it => !it.retained);
     if (!ck.done && pending.length) return { code:'pending-import', reason: `导入检查尚未核对（${pending.map((it) => CHECK_LABEL[it.kind] || it.kind).join('、')}），请在“结构 → 导入检查”中查看` };
   }
@@ -212,7 +247,8 @@ export function namingInput(doc, frag, opts = {}) {
     g.atoms[bond.b].charge=-1;
     bond.order=1;
   }
-  if ((halometalateElements(g.atoms) || g.bonds.some(b => b.order === 9)) && (g.atoms.some(a => a.mdlChiral || a.mdlRelative) || g.bonds.some(b => b.stereo) ||
+  const chelateResonance = chelateResonanceOnly(g);
+  if ((halometalateElements(g.atoms) || g.bonds.some(b => b.order === 9)) && (g.atoms.some(a => a.mdlChiral || a.mdlRelative) || (!chelateResonance && g.bonds.some(b => b.stereo)) ||
       [...chks].some(id => doc.checks.get(id)?.items.some(it => it.kind === '3d'))))
     return { reason: '配离子带有立体标注或三维投影，尚不能核对其几何构型' };
   // Ask RDKit for the descriptors of the drawn representative, retaining
@@ -240,40 +276,56 @@ export function namingInput(doc, frag, opts = {}) {
   }
   // a wedge on an atom RDKit sees as no stereocentre (not even a possible
   // one) and that has a double bond: drawn to give an axis (a biaryl
-  // atropisomer and the like) – RDKit 2023 keeps no such configuration, so a
-  // name would silently leave it out
+  // atropisomer and the like), or an axis RDKit gives P or M: no descriptor of
+  // an axis is in the naming rules, and a name would silently leave it out
   const centre = new Set(st.atoms.map(([i]) => i));
   const multi = new Set();
   for (const b of g.bonds) if (b.order === 2 || b.order === 3) { multi.add(b.a); multi.add(b.b); }
-  if (g.bonds.some((b) => (b.stereo === 'wedge' || b.stereo === 'hashw') && !centre.has(b.a) && multi.has(b.a))) return { reason: '含画在双键或芳环原子上的楔形键（如联芳基的轴手性），这类立体信息当前规则无法表示，不命名' };
-  const units0 = unitCount(doc, g, st);
+  if (st.bonds.some((b) => /[PM]/i.test(b[2])) || g.bonds.some((b) => (b.stereo === 'wedge' || b.stereo === 'hashw') && !centre.has(b.a) && multi.has(b.a))) return { reason: '含画在双键或芳环原子上的楔形键（如联芳基的轴手性），这类立体信息当前规则无法表示，不命名' };
+  const units0 = chelateResonance ? st.atoms.length + st.bonds.length : unitCount(doc, g, st);
   if (units0 == null) return { reason: '无法解析此结构的立体信息' };
   // (an allene with two different groups at each end is axially chiral:
   // RDKit counts no unit for it; drawn plainly, its configuration is open)
   const units = units0 + alleneAxes(g);
+  let equivalentRingPair=null;
   if (groupId) {
     const members = new Set(grouped);
-    if (units !== members.size || st.bonds.length || st.atoms.length !== members.size ||
-        g.bonds.some(b => b.stereo === 'wavy' || b.stereo === 'either') ||
-        st.atoms.some(([i, d]) => !members.has(g.atoms[i]?.docId) || !/^\(?[RS]\)?$/.test(d))) return { reason: groupReason };
+    if (units !== st.atoms.length+st.bonds.length ||
+        st.atoms.filter(([i])=>members.has(g.atoms[i]?.docId)).length!==members.size ||
+        g.bonds.some(b=>b.stereo==='wavy'||b.stereo==='either') ||
+        st.atoms.some(([,d])=>!/^\(?[RSrs]\)?$/.test(d)) ||
+        st.bonds.some(([,,d])=>!/^\(?[EZ]\)?$/.test(d))) return { reason: groupReason };
     // A meso drawing and its mirror coincide and cannot identify a pair
     // of enantiomers. Verify the distinction on actual molecular graphs.
-    const mirror = { ...g, bonds: g.bonds.map(b => b.stereo === 'wedge' ? { ...b, stereo: 'hashw' } :
-      b.stereo === 'hashw' ? { ...b, stereo: 'wedge' } : b) };
-    const first = RDK.canonicalSmiles(mb);
-    const second = RDK.canonicalSmiles(writeMolfile(mirror, { bondLength: doc.style.bondLength }));
-    if (!first || !second || first === second) return { reason: groupReason };
+    const mirror = { ...g, bonds: g.bonds.map(b => !members.has(g.atoms[b.a]?.docId) ? b :
+      b.stereo === 'wedge' ? { ...b, stereo: 'hashw' } : b.stereo === 'hashw' ? { ...b, stereo: 'wedge' } : b) };
+    const alt = writeMolfile(mirror,{bondLength:doc.style.bondLength});
+    const first=RDK.canonicalSmiles(mb),second=RDK.canonicalSmiles(alt),changed=RDK.stereoTags(alt);
+    if(first && first===second && st.atoms.length===2 && members.size===2 && !st.bonds.length)
+      equivalentRingPair=ringPairRelationship(mb,st.atoms.map(([i])=>i));
+    if (!first || !second || first===second&&!equivalentRingPair || !changed || changed.atoms.length!==st.atoms.length ||
+        JSON.stringify(changed.bonds)!==JSON.stringify(st.bonds)) return { reason: groupReason };
+    const labels2=new Map(changed.atoms);
+    for(const [i,d] of st.atoms) {
+      if(/[rs]/.test(d)&&!equivalentRingPair)return {reason:groupReason};
+      const expect=members.has(g.atoms[i].docId)?d.replace(/[RS]/,l=>l==='R'?'S':'R'):d;
+      if(labels2.get(i)!==expect)return {reason:groupReason};
+    }
   }
   return {
-    ...(opts.biochemical || nucleosideComposition(g.atoms) ? { smiles: RDK.canonicalSmiles(mb) } : {}),
+    ...(opts.biochemical || nucleosideComposition(g.atoms) ||
+      (g.atoms.length>=16 && st.atoms.length>=4 && g.atoms.filter(a=>a.el==='O').length>=7 &&
+        g.atoms.every(a=>a.el==='C'||a.el==='O')) ? { smiles: RDK.canonicalSmiles(mb) } : {}),
     input: {
-      atoms: g.atoms.map((a) => ({ el: a.el, h: a.h || 0, charge: a.charge || 0, iso: a.iso || 0, rad: a.rad || 0, origin: { docId: a.docId ?? null } })),
+      atoms: g.atoms.map((a) => ({ el: a.el, h: a.h || 0, charge: a.charge || 0, iso: a.iso || 0, rad: a.rad || 0, ...(groupId && grouped.includes(a.docId)?{relativeSite:true}:{}), origin: { docId: a.docId ?? null } })),
       bonds: g.bonds.map((b) => ({ a: b.a, b: b.b, order: b.order })),
       cip: { atoms: st.atoms, bonds: st.bonds },
-      unknownStereo: g.bonds.some((b) => b.stereo === 'wavy' || b.stereo === 'either'),
+      unknownStereo: !chelateResonance && g.bonds.some((b) => b.stereo === 'wavy' || b.stereo === 'either'),
+      ...(chelateResonance ? { chelateResonance:true } : {}),
       stereoUnits: units,
       ...(ptGeometry ? { squarePlanar: ptGeometry } : {}),
       ...(groupId ? { relativeConfiguration: true } : {}),
+      ...(equivalentRingPair?{equivalentRingPair}:{}),
     },
   };
 }
@@ -422,7 +474,7 @@ export class Namer {
   }
 
   nameGroup(doc, group, lang, { biochemical = false } = {}) {
-    const began = Date.now(), prepared = namingSnapshot(doc, group);
+    const began = Date.now(), prepared = namingSnapshot(doc, group,{polymer:!biochemical});
     if (!prepared.snapshot) return Promise.resolve({ ok: false, reason: prepared.reason });
     return this.request({ ...prepared, lang, prepare: true, biochemical }, began);
   }

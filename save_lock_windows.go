@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -58,7 +59,7 @@ func resolveSaveTarget(path string) (saveTarget, error) {
 	if err != nil && err != windows.ERROR_INVALID_PARAMETER && err != windows.ERROR_INVALID_FUNCTION && err != windows.ERROR_NOT_SUPPORTED && err != windows.ERROR_INVALID_LEVEL {
 		return saveTarget{}, err
 	}
-	name, err := longSaveName(abs)
+	name, err := longSaveName(abs, h, flags&1 != 0)
 	if err != nil {
 		return saveTarget{}, err
 	}
@@ -74,7 +75,75 @@ func resolveSaveTarget(path string) (saveTarget, error) {
 	return saveTarget{path: path, key: parent + "\x00" + name}, nil
 }
 
-func longSaveName(abs string) (string, error) {
+func longSaveName(abs string, parent windows.Handle, sensitive bool) (string, error) {
+	return longSaveNameWith(abs, windows.GetLongPathName, time.Sleep, func(p *uint16) string {
+		return pendingSaveName(parent, sensitive, p, filepath.Base(abs))
+	})
+}
+
+// During the interval between marking a file for deletion and closing
+// the last handle, GetLongPathName can map STATUS_DELETE_PENDING to
+// ERROR_ACCESS_DENIED. Distinguish it from an actual permissions error.
+// Only consult the directory entry for a literal, direct child. Opening
+// relative to the existing parent with FILE_OPEN requests attributes
+// alone, with no creation, replacement, or reparse point traversal.
+func pendingSaveName(parent windows.Handle, sensitive bool, path *uint16, leaf string) string {
+	if leaf == "" || strings.ContainsAny(leaf, "*/?\\:<>\"|") || strings.TrimRight(leaf, ". ") != leaf {
+		return ""
+	}
+	u, err := windows.NewNTUnicodeString(leaf)
+	if err != nil {
+		return ""
+	}
+	oa := windows.OBJECT_ATTRIBUTES{RootDirectory: parent, ObjectName: u}
+	oa.Length = uint32(unsafe.Sizeof(oa))
+	if !sensitive {
+		oa.Attributes = windows.OBJ_CASE_INSENSITIVE
+	}
+	var h windows.Handle
+	var status windows.IO_STATUS_BLOCK
+	err = windows.NtCreateFile(&h, windows.FILE_READ_ATTRIBUTES, &oa, &status, nil, 0,
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+		windows.FILE_OPEN, windows.FILE_NON_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT, 0, 0)
+	if err == nil {
+		windows.CloseHandle(h)
+		return ""
+	}
+	if err != windows.STATUS_DELETE_PENDING {
+		return ""
+	}
+
+	var data windows.Win32finddata
+	search, err := windows.FindFirstFile(path, &data)
+	if err != nil {
+		return ""
+	}
+	windows.FindClose(search)
+	if data.FileAttributes&(windows.FILE_ATTRIBUTE_DIRECTORY|windows.FILE_ATTRIBUTE_REPARSE_POINT) != 0 {
+		return ""
+	}
+	long := windows.UTF16ToString(data.FileName[:])
+	short := windows.UTF16ToString(data.AlternateFileName[:])
+	if long == "" || long == "." || long == ".." || filepath.Base(long) != long {
+		return ""
+	}
+	if leaf == long || (short != "" && leaf == short) {
+		return long
+	}
+	if !sensitive {
+		key, err := upperSaveName(leaf)
+		full, err1 := upperSaveName(long)
+		alt, err2 := upperSaveName(short)
+		if err == nil && err1 == nil && err2 == nil && (key == full || short != "" && key == alt) {
+			return long
+		}
+	}
+	return ""
+}
+
+// Keep retry state local to this lookup. Other windows, including a
+// second save to an unrelated folder, must not inherit the delay.
+func longSaveNameWith(abs string, lookup func(*uint16, *uint16, uint32) (uint32, error), wait func(time.Duration), pending func(*uint16) string) (string, error) {
 	name := filepath.Base(abs)
 	p, err := windows.UTF16PtrFromString(abs)
 	if err != nil {
@@ -83,13 +152,30 @@ func longSaveName(abs string) (string, error) {
 	// MOVEFILE_REPLACE_EXISTING with the short spelling may install the
 	// replacement *under the 8.3 name* and delete the visible long name.
 	buf := make([]uint16, 260)
+	retries := 0
 	for {
-		n, err := windows.GetLongPathName(p, &buf[0], uint32(len(buf)))
+		n, err := lookup(p, &buf[0], uint32(len(buf)))
 		if os.IsNotExist(err) {
 			break
 		}
 		if err != nil {
-			return "", err
+			if err == windows.ERROR_ACCESS_DENIED && pending != nil {
+				if entry := pending(p); entry != "" {
+					name = entry
+					break
+				}
+			}
+			// Lookup precedes the entry lock. During a concurrent unlink
+			// GetLongPathName can report ACCESS_DENIED instead of NOT_FOUND.
+			// Retry the lookup, never switch to an unverified alias.
+			// Cap each interval at 64 ms and the total scheduled
+			// wait at 447 ms. Permanent errors keep their original code.
+			if !isTransientFSError(err) || retries >= 12 {
+				return "", err
+			}
+			wait(time.Millisecond << min(retries, 6))
+			retries++
+			continue
 		}
 		if n < uint32(len(buf)) {
 			name = filepath.Base(windows.UTF16ToString(buf[:n]))
@@ -142,9 +228,9 @@ func lockSaveKey(key string) (func(), error) {
 		runtime.UnlockOSThread()
 		windows.CloseHandle(h)
 		if status == uint32(windows.WAIT_TIMEOUT) {
-			return nil, fmt.Errorf("等待其他 OpenDraw 窗口完成操作超时，请稍后再试")
+			return nil, pageErrorf("file.wait", "等待其他 OpenDraw 窗口完成操作超时，请稍后再试")
 		}
-		return nil, fmt.Errorf("无法锁定文档 (%d): %v", status, err)
+		return nil, pageErrorf("file.lock", "无法锁定文档 (%d): %v", status, err)
 	}
 	return func() {
 		windows.ReleaseMutex(h)

@@ -1,0 +1,38 @@
+L0361a|3-甲亚基氧杂环己烷-2-酮|3-methylideneoxan-2-one
+L0912a|3-(苄氧基)氧杂环丁烷|3-(benzyloxy)oxetane
+L0058a|5-溴-1-甲亚基茚满|5-bromo-1-methylideneindane
+L0075a|二(噻吩-2-基甲基)硫醚|bis(thiophen-2-ylmethyl) sulfide
+L0138a|(氧杂环丁烷-3-基)(苯基)甲酮|oxetan-3-yl(phenyl)methanone
+L0394a|3-重氮基氧杂环戊烷-2-酮|3-diazooxolan-2-one
+L0532a|[4-(环丙基甲氧基)苯基]甲醇|[4-(cyclopropylmethoxy)phenyl]methanol
+L0890a|1-(环丙基甲基)环丙烷-1-甲酸|1-(cyclopropylmethyl)cyclopropane-1-carboxylic acid
+L0023a|(氧杂环己烷-4-基)(噻吩-3-基)甲酮|oxan-4-yl(thiophen-3-yl)methanone
+L0295a|苯甲酸硫杂环丁烷-3-基酯|thietan-3-yl benzoate
+L0478a|3-(环己基乙炔基)-1,3-噁唑烷-2-酮|3-(cyclohexylethynyl)-1,3-oxazolidin-2-one
+L0715a|1-环丙基-3-苯基丙-1-酮|1-cyclopropyl-3-phenylpropan-1-one
+L0878a|苯基(噻吩-3-基)甲酮|phenyl(thiophen-3-yl)methanone
+L0253a|二(吡啶-4-基甲基)胺|bis(pyridin-4-ylmethyl)amine
+L0247a|2-环丙基异吲哚啉|2-cyclopropylisoindoline
+L0362a|N-苄基噻吩-2-甲酰胺|N-benzylthiophene-2-carboxamide
+L0407a|1-(3-环己基-2-甲基丙基)哌啶|1-(3-cyclohexyl-2-methylpropyl)piperidine
+L0622a|2-甲基氧杂环丙烷-2-甲酸苯酯|phenyl 2-methyloxirane-2-carboxylate
+L0851a|1-(氧杂环戊烷-2-基)-3-苯基丙-1-酮|1-(oxolan-2-yl)-3-phenylpropan-1-one
+L0057a|1-(萘-2-基)环丁-1-醇|1-(naphthalen-2-yl)cyclobutan-1-ol
+L0327a|1-(吗啉-4-基)-3-苯基丙-1-酮|1-(morpholin-4-yl)-3-phenylpropan-1-one
+L0406a|吗啉-4-甲酸苄酯|benzyl morpholine-4-carboxylate
+L0463a|(2R)-2-环己基环己-1-酮|(2R)-2-cyclohexylcyclohexan-1-one
+L0926a|2-(吡咯烷-1-基甲基)-1,3-苯并噻唑|2-(pyrrolidin-1-ylmethyl)-1,3-benzothiazole
+L0254a|3-(环己基羰基)环戊-1-酮|3-(cyclohexylcarbonyl)cyclopentan-1-one
+L0593a|2-(环己基硫基)-1,3-苯并噻唑|2-(cyclohexylsulfanyl)-1,3-benzothiazole
+I0089a|2-[1-(吡咯烷-1-基)乙基]苯酚|2-[1-(pyrrolidin-1-yl)ethyl]phenol
+I0089b|[(2S)-1-苄基吡咯烷-2-基]甲醇|[(2S)-1-benzylpyrrolidin-2-yl]methanol
+I0102a|2-乙基-3-苯基环丁-2-烯-1-酮|2-ethyl-3-phenylcyclobut-2-en-1-one
+I0102b|2-甲基-3-(2-甲基苯基)环丁-2-烯-1-酮|2-methyl-3-(2-methylphenyl)cyclobut-2-en-1-one
+S0032a|(1E)-1,4-二(3-甲基苯基)丁-1-烯-3-炔|(1E)-1,4-bis(3-methylphenyl)but-1-en-3-yne
+S0032b|(1Z)-1,4-二(3-甲基苯基)丁-1-烯-3-炔|(1Z)-1,4-bis(3-methylphenyl)but-1-en-3-yne
+S0038a|N-{[(2S)-5-氧亚基氧杂环戊烷-2-基]甲基}苯甲酰胺|N-{[(2S)-5-oxooxolan-2-yl]methyl}benzamide
+S0038b|N-{[(2R)-5-氧亚基氧杂环戊烷-2-基]甲基}苯甲酰胺|N-{[(2R)-5-oxooxolan-2-yl]methyl}benzamide
+S0040a|(2R,5S)-2-甲基-5-(苯基乙炔基)氧杂环戊烷|(2R,5S)-2-methyl-5-(phenylethynyl)oxolane
+S0040b|(2S,5S)-2-甲基-5-(苯基乙炔基)氧杂环戊烷|(2S,5S)-2-methyl-5-(phenylethynyl)oxolane
+S0054a|(1R,2R)-2-苯基环丁-1-醇|(1R,2R)-2-phenylcyclobutan-1-ol
+S0054b|(1S,2R)-2-苯基环丁-1-醇|(1S,2R)-2-phenylcyclobutan-1-ol

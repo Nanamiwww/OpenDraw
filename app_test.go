@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bytes"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	neturl "net/url"
@@ -31,6 +34,19 @@ func TestPubchemURLOK(t *testing.T) {
 	}
 }
 
+// Even if the redirect rule regresses, no request may leave this fixture.
+type redirectFixture struct {
+	endpoint string
+	next     http.RoundTripper
+}
+
+func (f redirectFixture) RoundTrip(r *http.Request) (*http.Response, error) {
+	if r.URL.Scheme+"://"+r.URL.Host != f.endpoint {
+		return nil, errors.New("attempted to leave loopback fixture")
+	}
+	return f.next.RoundTrip(r)
+}
+
 // A redirect away from PubChem is not followed (the rule FetchText uses).
 func TestFetchRedirectRefused(t *testing.T) {
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -38,6 +54,7 @@ func TestFetchRedirectRefused(t *testing.T) {
 	}))
 	defer srv.Close()
 	client := srv.Client()
+	client.Transport = redirectFixture{srv.URL, client.Transport}
 	client.CheckRedirect = pubchemRedirect
 	_, err := client.Get(srv.URL)
 	if err == nil || !strings.Contains(err.Error(), "已停止") {
@@ -52,8 +69,81 @@ func TestFetchRedirectRefused(t *testing.T) {
 	}
 }
 
+func TestImportedDrawingNeedsNativeGrant(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("LOCALAPPDATA", dir)
+	t.Setenv("XDG_CACHE_HOME", dir)
+	a := &App{}
+	for name, content := range map[string]string{
+		"sketch.CDXML":  "<CDXML><page/></CDXML>",
+		"scheme.rsmi":   "CC=O.O>>CC(O)O",
+		"scheme.RXN":    "$RXN\n",
+		"ethanol.InChI": "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3\n",
+	} {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := a.ReadFile(path); err == nil {
+			t.Fatal("unexpected read without a native grant")
+		}
+		file, err := a.readUserFile(path, true)
+		if err != nil || file.Text != content || file.Name != name {
+			t.Fatalf("selected %s: %v", name, err)
+		}
+		if _, err = a.ReadFile(path); err != nil {
+			t.Fatalf("reopen %s: %v", name, err)
+		}
+	}
+	if _, err := a.readUserFile(filepath.Join(dir, "unrelated.xml"), true); err == nil {
+		t.Fatal("arbitrary XML must not be an input type")
+	}
+	// The common browser/desktop decoder honours only the XML declaration.
+	legacy := []byte("<?xml version=\"1.0\" encoding=\"windows-1252\"?><CDXML><t>caf\xe9</t></CDXML>")
+	for _, name := range []string{"legacy.CDXML", "not-xml.chemdoc"} {
+		input := filepath.Join(dir, name)
+		if err := os.WriteFile(input, legacy, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		f, err := a.readUserFile(input, true)
+		if name == "not-xml.chemdoc" {
+			if err == nil {
+				t.Fatal("invalid native text must not pass via CDXML decoding")
+			}
+			continue
+		}
+		if err != nil || f.Text != "" || f.Data != base64.StdEncoding.EncodeToString(legacy) {
+			t.Fatalf("host changed XML file bytes: %v", err)
+		}
+	}
+	// ChemDraw's binary format reaches the page byte for byte
+	binary := append([]byte("VjCD0100\x04\x03\x02\x01"), 0, 0xFF, 0xFE, 0x80, 0, 0, 0, 0, 0, 0, 0, 0x80, 0, 0, 0, 0, 0, 0)
+	for name, data := range map[string][]byte{"a.cdx": binary, "b.CDX": binary, "text.cdx": []byte("<CDXML/>")} {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		file, err := a.readUserFile(path, true)
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		got, err := base64.StdEncoding.DecodeString(file.Data)
+		if isCDX(data) != (file.Text == "") || (isCDX(data) && (err != nil || !bytes.Equal(got, data))) || (!isCDX(data) && file.Text != string(data)) {
+			t.Fatalf("%s: %+v", name, file)
+		}
+	}
+}
+
+func TestExportFormats(t *testing.T) {
+	for name, want := range map[string]string{"a.cdx": ".cdx", "a.PDF": ".pdf", "a.tif": ".tif", "a.tiff": ".tif", "a.cdxml": ".cdxml", "a.exe": "", "a": ""} {
+		if got := saveFormat(name); got != want {
+			t.Errorf("%s: %q, want %q", name, got, want)
+		}
+	}
+}
+
 // Reading a file the page names grants nothing; a chosen file is granted and
-// remembered (only .chemdoc) across sessions; a path that differs only in
+// remembered across sessions; a path that differs only in
 // letter case counts only when it is the same file.
 func TestGrantOnlyChosen(t *testing.T) {
 	dir := t.TempDir()

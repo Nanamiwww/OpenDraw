@@ -10,6 +10,8 @@ package w32
 import (
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 // LISTVIEW parts
@@ -58,7 +60,7 @@ type HTHEME HANDLE
 
 var (
 	// Library
-	libuxtheme uintptr
+	libuxtheme = windows.NewLazySystemDLL("uxtheme.dll")
 
 	// Functions
 	closeThemeData      uintptr
@@ -70,16 +72,12 @@ var (
 )
 
 func Init() {
-	// Library
-	libuxtheme = MustLoadLibrary("uxtheme.dll")
-
-	// Functions
-	closeThemeData = MustGetProcAddress(libuxtheme, "CloseThemeData")
-	drawThemeBackground = MustGetProcAddress(libuxtheme, "DrawThemeBackground")
-	drawThemeText = MustGetProcAddress(libuxtheme, "DrawThemeText")
-	getThemeTextExtent = MustGetProcAddress(libuxtheme, "GetThemeTextExtent")
-	openThemeData = MustGetProcAddress(libuxtheme, "OpenThemeData")
-	setWindowTheme = MustGetProcAddress(libuxtheme, "SetWindowTheme")
+	closeThemeData = libuxtheme.NewProc("CloseThemeData").Addr()
+	drawThemeBackground = libuxtheme.NewProc("DrawThemeBackground").Addr()
+	drawThemeText = libuxtheme.NewProc("DrawThemeText").Addr()
+	getThemeTextExtent = libuxtheme.NewProc("GetThemeTextExtent").Addr()
+	openThemeData = libuxtheme.NewProc("OpenThemeData").Addr()
+	setWindowTheme = libuxtheme.NewProc("SetWindowTheme").Addr()
 }
 
 func CloseThemeData(hTheme HTHEME) HRESULT {

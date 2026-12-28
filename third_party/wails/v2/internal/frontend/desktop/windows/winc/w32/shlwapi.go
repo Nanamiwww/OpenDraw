@@ -3,12 +3,13 @@
 package w32
 
 import (
-	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
-	modshlwapi = syscall.NewLazyDLL("shlwapi.dll")
+	modshlwapi = windows.NewLazySystemDLL("shlwapi.dll")
 
 	procSHCreateMemStream = modshlwapi.NewProc("SHCreateMemStream")
 )

@@ -16,34 +16,37 @@ var logLevelMap = map[byte]logger.LogLevel{
 
 func (d *Dispatcher) processLogMessage(message string) (string, error) {
 	if len(message) < 3 {
-		return "", errors.New("Invalid Log Message: " + message)
+		return "", errors.New("Invalid Log Message: ")
 	}
 
+	if len(message) > 8192 {
+		return "", errors.New("page log limit")
+	}
 	messageText := message[2:]
 
 	switch message[1] {
 	case 'T':
-		d.log.Trace(messageText)
+		d.log.Trace("%s", messageText)
 	case 'P':
 		d.log.Print(messageText)
 	case 'D':
-		d.log.Debug(messageText)
+		d.log.Debug("%s", messageText)
 	case 'I':
-		d.log.Info(messageText)
+		d.log.Info("%s", messageText)
 	case 'W':
-		d.log.Warning(messageText)
+		d.log.Warning("%s", messageText)
 	case 'E':
-		d.log.Error(messageText)
+		d.log.Error("%s", messageText)
 	case 'F':
-		d.log.Fatal(messageText)
+		return "", errors.New("page cannot terminate the host logger")
 	case 'S':
 		loglevel, exists := logLevelMap[message[2]]
 		if !exists {
-			return "", errors.New("Invalid Set Log Level Message: " + message)
+			return "", errors.New("Invalid Set Log Level Message: ")
 		}
 		d.log.SetLogLevel(loglevel)
 	default:
-		return "", errors.New("Invalid Log Message: " + message)
+		return "", errors.New("Invalid Log Message: ")
 	}
 	return "", nil
 }

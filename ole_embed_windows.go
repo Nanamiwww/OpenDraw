@@ -212,7 +212,7 @@ wait:
 	// start), let the container go without changing the document
 	_ = oleFinish(false)
 	if err == errBrowserExited {
-		notifyBrowserExit(true)
+		app.notifyBrowserExit(true)
 		return 1
 	}
 	return 0
@@ -260,6 +260,15 @@ func embedDone() {
 	if h := embedHostW; h != nil {
 		h.done()
 	}
+}
+
+func embedAdvance(session string, seq uint64) error {
+	if s := oleSrv; s != nil {
+		if e := s.current(); e != nil {
+			return e.advance(session, seq)
+		}
+	}
+	return errNoObject
 }
 
 func embedSync(doc, emf []byte, metadata ...EmbedPayload) error {

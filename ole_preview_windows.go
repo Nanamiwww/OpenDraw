@@ -265,15 +265,22 @@ func joinPreviewDual(src, converted []byte, chars []uint16) ([]byte, error) {
 // No window, screen capture, clipboard, registry or Office call occurs here.
 // A failed or unsupported conversion keeps the input representation intact.
 func smoothOlePreview(src []byte) []byte {
+	chosen, _ := selectOlePreview(src)
+	return chosen
+}
+
+// Record the outcome of the same conversion that supplied the bytes.
+// A second Windows graphics call is not evidence for the first call.
+func selectOlePreview(src []byte) ([]byte, error) {
 	if len(src) == 0 || emfPlusDual(src) {
-		return src
+		return src, nil
 	}
 	b, err := convertOlePreview(src)
 	if err != nil {
 		oleLog("preview: keeping original EMF: %v", err)
-		return src
+		return src, err
 	}
-	return b
+	return b, nil
 }
 
 func convertOlePreview(src []byte) ([]byte, error) {

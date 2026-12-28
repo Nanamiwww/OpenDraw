@@ -46,21 +46,9 @@ func (d *Dispatcher) processSystemCall(payload callMessage, sender frontend.Fron
 		return sender.WindowIsFullscreen(), nil
 	case "Environment":
 		return runtime.Environment(d.ctx), nil
-	case "ClipboardGetText":
-		t, err := sender.ClipboardGetText()
-		return t, err
-	case "ClipboardSetText":
-		if len(payload.Args) < 1 {
-			return false, errors.New("empty argument, cannot set clipboard")
-		}
-		var arg string
-		if err := json.Unmarshal(payload.Args[0], &arg); err != nil {
-			return false, err
-		}
-		if err := sender.ClipboardSetText(arg); err != nil {
-			return false, err
-		}
-		return true, nil
+	case "ClipboardGetText", "ClipboardSetText":
+		// Application clipboard methods enforce bounds and preserve rich data.
+		return nil, errors.New("generic clipboard command unavailable")
 	case "InitializeNotifications":
 		err := sender.InitializeNotifications()
 		return nil, err

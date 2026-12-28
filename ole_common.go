@@ -15,10 +15,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"regexp"
 	"sort"
 	"strings"
 	"unicode/utf16"
+	"unicode/utf8"
 )
 
 const (
@@ -58,12 +60,14 @@ type OleReg struct {
 // (oleCheck) – on one test machine another program's view of the same
 // user's registry differed from this program's.
 type OleState struct {
-	Supported  bool   // Windows desktop
-	Registered bool   // some OpenDraw is registered
-	Path       string // the registered program (the other one, if they differ)
-	Current    bool   // ... and it is this one, for 64-bit and 32-bit Office
-	Missing    bool   // ... and it no longer exists
-	ReadError  string // incomplete read is unknown, never a verified match
+	Supported   bool           // Windows desktop
+	Registered  bool           // some OpenDraw is registered
+	Path        string         // the registered program (the other one, if they differ)
+	Current     bool           // ... and it is this one, for 64-bit and 32-bit Office
+	Missing     bool           // ... and it no longer exists
+	ReadProblem *nativeProblem `json:",omitempty"`
+	ReadError   string         // incomplete read is unknown, never a verified match
+	Redirected  bool           // TreatAs or an alternate ServerExecutable
 	// ... and it is the registration for all users: this user has none, in
 	// either registry view
 	FromMachine bool
@@ -71,12 +75,8 @@ type OleState struct {
 	// the user (no split token: UAC off, or the built-in Administrator) – for
 	// the details; it decides MachineToo only
 	Elevated bool
-	// enabling and disabling change the registration for all users too:
-	// Elevated with UAC on (the built-in Administrator without approval
-	// mode). Microsoft documents that COM ignores per-user registrations for
-	// processes above medium integrity; with UAC off a test machine showed
-	// otherwise, with UAC on it is untested – and there, every program of this
-	// user having full rights, pointing HKLM at the user's folder is no risk.
+	// The UI may explicitly offer machine scope on an unsplit elevated
+	// desktop with UAC on and a protected local installation.
 	MachineToo bool
 	// only this program was started "as administrator" (UAC on): its own COM
 	// requests may be answered differently from a normally started Office's,
@@ -106,12 +106,14 @@ type OleProbe struct {
 	ClientPID    int    `json:",omitempty"` // the isolated activation client
 	ProbeID      string `json:",omitempty"` // binds the child report to this invocation
 	Bits         int
-	OK           bool   // a program answered
-	Exe          string // that program ("" if it could not be told)
-	Version      string // its version
-	Current      bool   // it is this program
-	Error        string // why nothing answered
-	FromRegistry bool   // nothing was started: what the registry names
+	OK           bool           // a program answered
+	Exe          string         // that program ("" if it could not be told)
+	Version      string         // its version
+	LegacyBuild  string         `json:",omitempty"` // fingerprint of a known, unnumbered release
+	Current      bool           // it is this program
+	Problem      *nativeProblem `json:",omitempty"`
+	Error        string         // why nothing answered
+	FromRegistry bool           // nothing was started: what the registry names
 	// not started for this bitness: what the registry names, or – when it
 	// names the same program for both – the other bitness's result
 	Inferred bool
@@ -279,7 +281,7 @@ func oleSummarize(st *OleState) {
 // Machine registration shares ProgID keys across the two Windows views.
 func machineRegistrationToDisable(st OleState) (bool, error) {
 	if st.ReadError != "" {
-		return false, fmt.Errorf("无法核对双击编辑关联，请重新检查后停用：%s", strings.TrimSpace(st.ReadError))
+		return false, pageErrorf("office.verify", "无法核对双击编辑关联，请重新检查后停用：%s", strings.TrimSpace(st.ReadError))
 	}
 	return st.MachineToo && st.MachineSelf, nil
 }
@@ -315,10 +317,13 @@ type OlePayload struct {
 
 func decodeDrawing(doc, emf64 string) ([]byte, []byte, error) {
 	if len(doc) > oleMaxDoc {
-		return nil, nil, errors.New("绘图太大")
+		return nil, nil, pageErrorf("drawing.large", "绘图太大")
+	}
+	if len(emf64) > base64.StdEncoding.EncodedLen(oleMaxEMF) {
+		return nil, nil, pageErrorf("office.imageSize", "图片太大")
 	}
 	if doc != "" && !json.Valid([]byte(doc)) {
-		return nil, nil, errors.New("结构数据不是有效的 JSON")
+		return nil, nil, pageErrorf("drawing.json", "结构数据不是有效的 JSON")
 	}
 	// The limit includes the envelope header and closing brace.
 	if _, err := makeEnvelope([]byte(doc)); err != nil {
@@ -329,11 +334,11 @@ func decodeDrawing(doc, emf64 string) ([]byte, []byte, error) {
 		return nil, nil, err
 	}
 	if len(emf) > oleMaxEMF {
-		return nil, nil, errors.New("图片太大")
+		return nil, nil, pageErrorf("office.imageSize", "图片太大")
 	}
 	if len(emf) > 0 {
-		if _, _, ok := emfFrame(emf); !ok {
-			return nil, nil, errors.New("图片不是有效的 EMF")
+		if !validOLEPreview(emf) {
+			return nil, nil, pageErrorf("drawing.emf", "图片不是有效的 EMF")
 		}
 	}
 	return []byte(doc), emf, nil
@@ -352,37 +357,79 @@ func envelopePrefix(version string) []byte {
 	return append(prefix, `,"doc":`...)
 }
 
+// Older standalone readers check the file format before opening a drawing.
+// Older OLE servers only decode the outer stream and pass its doc straight
+// to the editor. They can therefore mistake a protected drawing for a new,
+// empty object. Use a tagged JSON tuple only for such objects. A legacy Go
+// reader then fails at IPersistStorage.Load, before acquiring the document.
+// The inner envelope, program version and ordinary OLE streams stay intact.
+const featureMarker = "OpenDraw.Document"
+const featureStart = `["OpenDraw.Document",`
+
+func needsFeatureReader(doc []byte) bool {
+	var meta struct {
+		Format string `json:"format"`
+	}
+	return bytes.Contains(doc, []byte(featureMarker)) && json.Unmarshal(doc, &meta) == nil && meta.Format == featureMarker
+}
+
 func makeEnvelope(doc []byte) ([]byte, error) {
 	if len(doc) > oleMaxDoc {
-		return nil, errors.New("绘图太大")
+		return nil, pageErrorf("drawing.large", "绘图太大")
 	}
 	if len(doc) == 0 {
 		doc = []byte("null")
 	}
 	if !json.Valid(doc) {
-		return nil, errors.New("结构数据不是有效的 JSON")
+		return nil, pageErrorf("drawing.json", "结构数据不是有效的 JSON")
 	}
 	// RawMessage passed through json.Marshal would compact the drawing and
 	// HTML-escape its SMILES arrows, ampersands, and label text. This is a
 	// JSON storage stream: keep the complete validated drawing verbatim.
 	prefix := envelopePrefix(AppVersion)
-	if len(doc) > oleMaxDoc-len(prefix)-1 {
-		return nil, errors.New("绘图封装后太大")
+	suffix := "}"
+	if needsFeatureReader(doc) {
+		prefix = append([]byte(featureStart), prefix...)
+		suffix = "}]"
 	}
-	b := make([]byte, 0, len(prefix)+len(doc)+1)
+	if len(doc) > oleMaxDoc-len(prefix)-len(suffix) {
+		return nil, pageErrorf("office.envelopeSize", "绘图封装后太大")
+	}
+	b := make([]byte, 0, len(prefix)+len(doc)+len(suffix))
 	b = append(b, prefix...)
 	b = append(b, doc...)
-	return append(b, '}'), nil
+	return append(b, suffix...), nil
+}
+
+// Share the exact framing and validation rules between object loading and
+// diagnostics. The returned body excludes only the optional feature tag.
+func parseOLEEnvelope(b []byte) (oleEnvelope, []byte, error) {
+	if len(b) > oleMaxDoc {
+		return oleEnvelope{}, nil, pageErrorf("office.envelopeSize", "绘图封装后太大")
+	}
+	body := bytes.TrimSpace(b)
+	guarded := len(body) > 0 && body[0] == '['
+	if guarded {
+		if !bytes.HasPrefix(body, []byte(featureStart)) || body[len(body)-1] != ']' {
+			return oleEnvelope{}, nil, pageErrorf("drawing.json", "结构数据不是有效的 JSON")
+		}
+		body = bytes.TrimSpace(body[len(featureStart) : len(body)-1])
+	}
+	var e oleEnvelope
+	if err := json.Unmarshal(body, &e); err != nil {
+		return oleEnvelope{}, nil, pageErrorf("drawing.read", "对象中的结构数据无法读取：%v", err)
+	}
+	if guarded && (e.App != "OpenDraw" || e.Version == "" || !needsFeatureReader(e.Doc)) {
+		return oleEnvelope{}, nil, pageErrorf("drawing.json", "结构数据不是有效的 JSON")
+	}
+	return e, body, nil
 }
 
 // readEnvelope returns the drawing stored in an object (nil for an empty one).
 func readEnvelope(b []byte) ([]byte, error) {
-	if len(b) > oleMaxDoc {
-		return nil, errors.New("绘图封装后太大")
-	}
-	var e oleEnvelope
-	if err := json.Unmarshal(b, &e); err != nil {
-		return nil, fmt.Errorf("对象中的结构数据无法读取：%v", err)
+	e, body, err := parseOLEEnvelope(b)
+	if err != nil {
+		return nil, err
 	}
 	if len(e.Doc) == 0 || string(e.Doc) == "null" {
 		return nil, nil
@@ -390,7 +437,6 @@ func readEnvelope(b []byte) ([]byte, error) {
 	// Unmarshal's RawMessage drops whitespace around the JSON value. For
 	// our own envelope layout recover it, including across product versions.
 	// Other valid envelopes can order or space their members independently.
-	body := bytes.TrimSpace(b)
 	if e.App == "OpenDraw" && len(body) > 0 {
 		if raw, ok := bytes.CutPrefix(body[:len(body)-1], envelopePrefix(e.Version)); ok &&
 			len(raw) != len(e.Doc) && bytes.Equal(bytes.TrimSpace(raw), e.Doc) {
@@ -425,11 +471,11 @@ func emfFrame(emf []byte) (cx, cy int32, ok bool) {
 	t := int32(binary.LittleEndian.Uint32(emf[28:]))
 	r := int32(binary.LittleEndian.Uint32(emf[32:]))
 	b := int32(binary.LittleEndian.Uint32(emf[36:]))
-	cx, cy = r-l, b-t
-	if cx <= 0 || cy <= 0 {
+	width, height := int64(r)-int64(l), int64(b)-int64(t)
+	if width <= 0 || height <= 0 || width > math.MaxInt32 || height > math.MaxInt32 {
 		return 0, 0, false
 	}
-	return cx, cy, true
+	return int32(width), int32(height), true
 }
 
 func wideZ(s string) []byte {
@@ -503,28 +549,46 @@ func oleRegistryRoots() []string {
 	return []string{`CLSID\` + oleCLSID, oleProgID, oleProgIDNoVer}
 }
 
-// serverPath extracts the program from a LocalServer32 value
-// ("C:\path\OpenDraw.exe" with or without quotes and arguments).
+// Only an unambiguous local executable with an optional legacy embedding
+// flag. A directory may itself have a name ending in ".exe".
 func serverPath(v string) string {
+	if strings.ContainsAny(v, "\x00\r\n") {
+		return ""
+	}
 	v = strings.TrimSpace(v)
+	path, args := v, ""
 	if strings.HasPrefix(v, `"`) {
-		if i := strings.Index(v[1:], `"`); i >= 0 {
-			return v[1 : 1+i]
+		var found bool
+		path, args, found = strings.Cut(v[1:], `"`)
+		if !found || args != "" && args[0] != ' ' && args[0] != '\t' {
+			return ""
 		}
-		return strings.Trim(v, `"`)
+	} else if pos := strings.IndexAny(v, " \t"); pos >= 0 {
+		path, args = v[:pos], v[pos:]
 	}
-	if i := strings.Index(strings.ToLower(v), ".exe"); i >= 0 {
-		return v[:i+4]
+	args = strings.TrimSpace(args)
+	if args != "" && !isEmbeddingArg(args) {
+		return ""
 	}
-	return v
+	if len(path) < 8 || !((path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z')) ||
+		path[1:3] != `:\` || strings.ContainsAny(path[2:], "\":/\t") || !strings.EqualFold(path[len(path)-4:], ".exe") {
+		return ""
+	}
+	for _, part := range strings.Split(path[3:], `\`) {
+		if part == "" || strings.HasSuffix(part, ".") || strings.HasSuffix(part, " ") {
+			return ""
+		}
+	}
+	return path
 }
 
 // docSummary describes a stored drawing in a few words (for the checks
 // that read objects back from Word / PowerPoint files): element counts of
 // the drawn atoms (no implicit hydrogens) and record names.
 func docSummary(doc []byte) (string, error) {
-	var d struct {
-		Atoms []struct {
+	type outline struct {
+		Format string `json:"format"`
+		Atoms  []struct {
 			El    string `json:"el"`
 			Label string `json:"label"`
 		} `json:"atoms"`
@@ -532,8 +596,19 @@ func docSummary(doc []byte) (string, error) {
 			Name string `json:"name"`
 		} `json:"records"`
 	}
-	if err := json.Unmarshal(doc, &d); err != nil {
+	var header struct {
+		outline
+		Drawing *outline `json:"drawing"`
+	}
+	if err := json.Unmarshal(doc, &header); err != nil {
 		return "", err
+	}
+	d := &header.outline
+	if d.Format == featureMarker {
+		d = header.Drawing
+		if d == nil || d.Format != "StructureStudio" || d.Atoms == nil {
+			return "", fmt.Errorf("对象中缺少有效的 OpenDraw 图稿")
+		}
 	}
 	count := map[string]int{}
 	for _, a := range d.Atoms {
@@ -577,8 +652,8 @@ func isEmbeddingArg(a string) bool {
 // envelopeVersion tells which OpenDraw version wrote a stored object ("" if
 // the stream cannot be read).
 func envelopeVersion(b []byte) string {
-	var e oleEnvelope
-	if json.Unmarshal(b, &e) != nil {
+	e, _, err := parseOLEEnvelope(b)
+	if err != nil {
 		return ""
 	}
 	return e.Version
@@ -758,6 +833,34 @@ type regValue struct {
 // with everything below it, nil where it is absent.
 type hiveSnapshot map[string]*regTree
 
+// Reject an unrepresentable name before changing even the first hive.
+// A default value legitimately has an empty name.
+func validateHiveSnapshot(s hiveSnapshot) error {
+	var check func(*regTree) bool
+	check = func(t *regTree) bool {
+		if t == nil || t.Name == "" || !utf8.ValidString(t.Name) || strings.ContainsAny(t.Name, "\x00\\") {
+			return false
+		}
+		for _, v := range t.Values {
+			if !utf8.ValidString(v.Name) || strings.IndexByte(v.Name, 0) >= 0 {
+				return false
+			}
+		}
+		for _, sub := range t.Keys {
+			if !check(sub) {
+				return false
+			}
+		}
+		return true
+	}
+	for _, tree := range s {
+		if tree != nil && !check(tree) {
+			return errors.New("无法安全恢复原有注册项名称")
+		}
+	}
+	return nil
+}
+
 func snapKey(view uint32, root string) string { return fmt.Sprintf("%d|%s", view, root) }
 
 // snapshotText writes a snapshot out in a fixed order (one line per key and
@@ -796,6 +899,7 @@ func snapshotText(s hiveSnapshot) string {
 // hiveChange is one registry hive that enabling or disabling changes: what
 // is there is read first, so that it can be put back exactly.
 type hiveChange struct {
+	Machine bool   // registration scope, independent of wording
 	Prefix  string // starts the error: which settings could not be changed
 	Name    string // those settings, for "恢复原设置失败（…）"
 	Read    func() (hiveSnapshot, error)
@@ -821,8 +925,11 @@ func changeHives(hs []hiveChange) error {
 	snaps := make([]hiveSnapshot, len(hs))
 	for i, h := range hs {
 		s, err := h.Read()
+		if err == nil {
+			err = validateHiveSnapshot(s)
+		}
 		if err != nil {
-			return fmt.Errorf("%s无法读取原设置：%v", h.Prefix, err)
+			return registryFailure(h, fmt.Errorf("%s无法读取原设置：%v", h.Prefix, err), err, true, true)
 		}
 		snaps[i] = s
 	}
@@ -834,7 +941,7 @@ func changeHives(hs []hiveChange) error {
 					rerr = fmt.Errorf("（%s）：%v", hs[j].Name, e)
 				}
 			}
-			return restoreFailed(fmt.Errorf("%s%v", h.Prefix, err), rerr)
+			return registryFailure(h, restoreFailed(fmt.Errorf("%s%v", h.Prefix, err), rerr), err, false, rerr == nil)
 		}
 	}
 	return nil
@@ -855,6 +962,9 @@ func restoreFailed(err, restoreErr error) error {
 // otherwise OpenDraw's keys are removed, written again from s, and read
 // back: only an exact match counts.
 func restoreSnapshot(s hiveSnapshot, read func() (hiveSnapshot, error), remove func() error, write func(hiveSnapshot) error) error {
+	if err := validateHiveSnapshot(s); err != nil {
+		return err
+	}
 	want := snapshotText(s)
 	if cur, err := read(); err == nil && snapshotText(cur) == want {
 		return nil
@@ -870,7 +980,7 @@ func restoreSnapshot(s hiveSnapshot, read func() (hiveSnapshot, error), remove f
 			return e
 		}
 	}
-	return errors.New("恢复后与原设置不一致")
+	return pageErrorf("office.restoreMismatch", "恢复后与原设置不一致")
 }
 
 // wmfRecords counts the records of a Windows metafile (the bits of an
@@ -904,10 +1014,10 @@ func wmfRecords(b []byte) (total, drawing int, ok bool) {
 		0x0922: true, // BITBLT
 		0x041F: true, // SETPIXEL
 	}
-	for off := hdr; off+6 <= len(b); {
-		size := int(binary.LittleEndian.Uint32(b[off:])) * 2
+	for off := hdr; len(b)-off >= 6; {
+		words := binary.LittleEndian.Uint32(b[off:])
 		fn := binary.LittleEndian.Uint16(b[off+4:])
-		if size < 6 || off+size > len(b) {
+		if words < 3 || uint64(words) > uint64(len(b)-off)/2 {
 			return total, drawing, false
 		}
 		total++
@@ -917,7 +1027,7 @@ func wmfRecords(b []byte) (total, drawing int, ok bool) {
 		if draws[fn] {
 			drawing++
 		}
-		off += size
+		off += int(words) * 2
 	}
 	return total, drawing, false
 }

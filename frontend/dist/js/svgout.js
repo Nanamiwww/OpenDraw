@@ -21,8 +21,9 @@ function textRotation(it) {
 function textAttributes(it, colorMap) {
   const style = (it.italic ? ' font-style="italic"' : '') + (it.bold ? ' font-weight="bold"' : '');
   const fill = escapeXml(safeColor(colorMap ? colorMap(it.c) : it.c));
+  const width = it.textLength > 0 && Number.isFinite(it.textLength) ? ' textLength="' + f(it.textLength) + '" lengthAdjust="spacingAndGlyphs"' : '';
   return 'x="' + f(it.x) + '" y="' + f(it.y) + '" font-family="' + escapeXml(fontStack(it.font)) +
-    '" font-size="' + f(it.size) + '"' + style + ' fill="' + fill + '"';
+    '" font-size="' + f(it.size) + '"' + style + width + ' fill="' + fill + '"';
 }
 
 export function itemToSvg(it, colorMap = null) {
@@ -43,6 +44,11 @@ export function itemToSvg(it, colorMap = null) {
     }
     case 'text':
       return '<text ' + textAttributes(it, colorMap) + textRotation(it) + ' xml:space="preserve">' + escapeXml(it.s) + '</text>';
+    case 'path': {
+      const d = it.d.map(([k, ...v]) => k + v.map(f).join(' ')).join('');
+      const stroke = it.stroke ? ` stroke="${col(it.stroke)}" stroke-width="${f(it.w || 0.1)}" stroke-linecap="${cap(it.cap)}" stroke-linejoin="round"` : '';
+      return `<path d="${d}" fill="${it.fill ? col(it.fill) : 'none'}"${stroke}/>`;
+    }
     case 'circle': {
       const stroke = it.stroke ? ` stroke="${col(it.stroke)}" stroke-width="${f(it.w || 0.5)}"` : '';
       return `<circle cx="${f(it.cx)}" cy="${f(it.cy)}" r="${f(it.r)}" fill="${it.fill ? col(it.fill) : 'none'}"${stroke}/>`;
@@ -52,13 +58,42 @@ export function itemToSvg(it, colorMap = null) {
   }
 }
 
+// Reuse only the span of an individual atom label on a large canvas.
+// A line can gain or lose runs between frames, so grouping, rotation,
+// captions and arrow conditions always follow the current display list.
+function spanMarkup(r, colorMap, labels) {
+  const saved = labels?.get(r);
+  if (saved && saved.x === r.x && saved.y === r.y && saved.font === r.font &&
+      saved.size === r.size && saved.bold === r.bold && saved.italic === r.italic &&
+      saved.c === r.c && saved.s === r.s && saved.textLength === r.textLength) return saved.xml;
+  const xml = '<tspan ' + textAttributes(r, colorMap) + '>' + escapeXml(r.s) + '</tspan>';
+  if (labels && typeof r.textLine === 'string' && r.textLine.startsWith('atom:')) {
+    const { x, y, font, size, bold, italic, c, s, textLength } = r;
+    labels.set(r, { x, y, font, size, bold, italic, c, s, textLength, xml });
+  }
+  return xml;
+}
+
 // One entry per top-level SVG element. Keep rich text and its tspans together.
-function svgElements(items, colorMap) {
+function svgElements(items, colorMap, cache=null, grouped=false) {
   const nodes = [];
+  let current, first=0;
+  // Keep consecutive parts of one editable object together, without
+  // exposing document IDs or changing stacking order. A complete text
+  // line with rich spans already counts as a single SVG element.
+  const finish=()=>{
+    if (current!=null && nodes.length-first>1) {
+      nodes[first]='<g>'+nodes[first];
+      nodes[nodes.length-1]+='</g>';
+    }
+    first=nodes.length;
+  };
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
+    if (grouped && it.ref!==current) {finish();current=it.ref;}
     if (it.t !== 'text' || it.textLine == null) {
-      const xml=itemToSvg(it, colorMap);
+      let xml=cache?.items.get(it);
+      if(xml==null){xml=itemToSvg(it, colorMap);cache?.items.set(it,xml);}
       if (xml) nodes.push(xml);
       continue;
     }
@@ -67,13 +102,14 @@ function svgElements(items, colorMap) {
     let s = '<text xml:space="preserve"' + rotation + '>';
     do {
       const r = items[i];
-      s += '<tspan ' + textAttributes(r, colorMap) + '>' + escapeXml(r.s) + '</tspan>';
+      s += spanMarkup(r, colorMap, cache?.labels);
       const next = items[i + 1];
       if (next?.t !== 'text' || next.textLine !== it.textLine || textRotation(next) !== rotation) break;
       i++;
     } while (true);
     nodes.push(s + '</text>');
   }
+  if (grouped) finish();
   return nodes;
 }
 
@@ -84,9 +120,14 @@ export function itemsToSvg(items, colorMap = null) {
 // Only the editor owns this layer. Dragging usually moves a few bonds and
 // labels far apart in drawing order. Parse all changes together, then swap
 // their exact nodes. Size changes and broad edits use the full renderer.
-const drawnLayers=new WeakMap();
-export function drawSvgLayer(layer, items) {
-  const nodes=svgElements(items,null), previous=drawnLayers.get(layer);
+const drawnLayers=new WeakMap(),screenMarkup=new WeakMap();
+export function drawSvgLayer(layer, items, colorMap = null) {
+  // Scene primitives of unchanged components are immutable between moves.
+  // The cache is screen-only. Re-encode whenever the ink mapping changes.
+  let cache=screenMarkup.get(layer);
+  if(items.length>800&&cache?.map!==colorMap)
+    screenMarkup.set(layer,cache={map:colorMap,items:new WeakMap(),labels:new WeakMap()});
+  const nodes=svgElements(items,colorMap,items.length>800?cache:null), previous=drawnLayers.get(layer);
   if (previous && previous.length===nodes.length && layer.childElementCount===nodes.length) {
     const changes=[], limit=Math.min(160,Math.ceil(nodes.length/5));
     for (let i=0; i<nodes.length && changes.length<=limit; i++) {
@@ -116,7 +157,13 @@ export function svgDocument(items, bbox, opts = {}) {
   const bg = opts.background ? `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${escapeXml(safeColor(opts.background, '#fff'))}"/>` : '';
   const title = opts.title ? `<title>${escapeXml(opts.title)}</title>` : '';
   const desc = opts.desc ? `<desc>${escapeXml(opts.desc)}</desc>` : '';
-  const sw = opts.pixelWidth ? `${Math.round(opts.pixelWidth)}` : `${f(w)}pt`;
-  const sh = opts.pixelHeight ? `${Math.round(opts.pixelHeight)}` : `${f(h)}pt`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${sw}" height="${sh}" viewBox="${f(x)} ${f(y)} ${f(w)} ${f(h)}">${title}${desc}${bg}<g>${itemsToSvg(items, opts.colorMap)}</g></svg>\n`;
+  // Scale the physical viewport only. Text remains selectable in document coordinates.
+  const outputScale = opts.outputScale ?? 1;
+  const sw = opts.pixelWidth ? `${Math.round(opts.pixelWidth)}` : `${f(w * outputScale)}pt`;
+  const sh = opts.pixelHeight ? `${Math.round(opts.pixelHeight)}` : `${f(h * outputScale)}pt`;
+  // Standalone vector editors can select a whole arrow, a hashed wedge
+  // or a caption directly. The live editor keeps its flat per-node cache.
+  const body=opts.groupObjects ? svgElements(items,opts.colorMap,null,true).join('') :
+    '<g>'+itemsToSvg(items,opts.colorMap)+'</g>';
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${sw}" height="${sh}" viewBox="${f(x)} ${f(y)} ${f(w)} ${f(h)}">${title}${desc}${bg}${body}</svg>\n`;
 }

@@ -78,17 +78,42 @@ export function conflictingSolvateRecord(doc, atomIds, { partialTransfer = false
   });
 }
 
+const divisor=(a,b)=>b?divisor(b,a%b):a;
+// Decimal input is exact (e.g. 1.25); no approximation of a variable
+// occupancy or of a repeating fraction. Convert by integer arithmetic.
+function quantity(s){
+  if(!/^(?:0|[1-9]\d?)(?:\.\d{1,4})?$/.test(s))return;
+  const [a,b='']=s.split('.'),n=Number(a+b),d=10**b.length;
+  if(n<=0||n>23*d)return;
+  const f=divisor(n,d);
+  return [n/f,d/f];
+}
+export function crystalRatio(value){
+  const s=String(value).trim();
+  if(!s||s.length>48)return;
+  if(/^[1-9](?:\/[1-9]){1,3}$/.test(s))return s;
+  const parts=s.split(/\s*[:：]\s*/).map(quantity);
+  if(parts.length<2||parts.length>4||parts.some(v=>!v))return;
+  const d=parts.reduce((m,[,b])=>m*b/divisor(m,b),1);
+  const counts=parts.map(([a,b])=>a*(d/b)),g=counts.reduce(divisor);
+  if(counts.some(n=>n/g>9)||counts.reduce((a,b)=>a+b)/g>12)return;
+  return counts.map(n=>n/g).join('/');
+}
+
 export function parseSolvate(value) {
   if (typeof value !== 'string' || value.length > 120) return null;
   const gcd = (a, b) => b ? gcd(b, a % b) : a;
   const terms = [];
   let hosts = 1;
   for (const field of value.split(';')) {
-    const m = /^([a-z0-9,-]+) ([1-9]|1\d|2[0-3])(?:\/([2-9]|1\d|2[0-3]))?$/.exec(field.trim());
+    const m = /^([a-z0-9,-]+) (\d+(?:\.\d+)?)(?:\/([2-9]|1\d|2[0-3]))?$/.exec(field.trim());
     if (!m) return null;
     const solvent = solventAliases.get(m[1]) || m[1];
     if (!SOLVENTS.has(solvent) || terms.some(t => t.solvent === solvent)) return null;
-    const n = Number(m[2]), d = Number(m[3] || 1);
+    const q=quantity(m[2]);
+    if(!q||(m[3]&&m[2].includes('.')))return null;
+    const [n,d]=m[3]?[q[0],Number(m[3])]:q;
+    if(n>23||d>23)return null;
     if (gcd(n, d) !== 1) return null;
     hosts = hosts * d / gcd(hosts, d);
     terms.push({ solvent, n, d });

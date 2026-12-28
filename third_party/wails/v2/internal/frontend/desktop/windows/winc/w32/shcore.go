@@ -3,12 +3,13 @@
 package w32
 
 import (
-	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
-	modshcore = syscall.NewLazyDLL("shcore.dll")
+	modshcore = windows.NewLazySystemDLL("shcore.dll")
 
 	procGetDpiForMonitor = modshcore.NewProc("GetDpiForMonitor")
 )

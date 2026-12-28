@@ -62,7 +62,7 @@ for (const [i, key] of sections.entries()) {
 // The showcase uses systematic names for all three structures, including ATP.
 const showcase = [
   {
-    zh: '10-苯基-2,7-二(4,4,5,5-四甲基-1,3,2-二氧杂硼杂环戊烷-2-基)-10H-螺[吖啶-9,9′-芴]',
+    zh: '10-苯基-2,7-二(4,4,5,5-四甲基-1,3,2-二氧硼杂环戊烷-2-基)-10H-螺[吖啶-9,9′-芴]',
     en: '10-phenyl-2,7-bis(4,4,5,5-tetramethyl-1,3,2-dioxaborolan-2-yl)-10H-spiro[acridine-9,9′-fluorene]',
   },
   {
@@ -70,7 +70,7 @@ const showcase = [
     en: 'bis(2,2′:6′,2″-terpyridine-κ³N,N′,N″)iron(II) dichloride',
   },
   {
-    zh: '三磷酸四氢-O⁵-{[(2R,3S,4R,5R)-5-(6-氨基-9H-嘌呤-9-基)-3,4-二羟基氧杂环戊-2-基]甲基}酯',
+    zh: '三磷酸四氢-O⁵-{[(2R,3S,4R,5R)-5-(6-氨基-9H-嘌呤-9-基)-3,4-二羟基氧杂环戊烷-2-基]甲基}酯',
     en: 'O⁵-[(2R,3S,4R,5R)-5-(6-amino-9H-purin-9-yl)-3,4-dihydroxyoxolan-2-yl]methyl tetrahydrogen triphosphate',
   },
 ];

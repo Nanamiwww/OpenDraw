@@ -58,3 +58,103 @@ export function halometalate(graph, refuse) {
     style: 'ate', charge, inorganic: true, halometalate: true,
   };
 }
+
+// A six-coordinate [Bi-3] with six ordinary bonds exceeds the
+// valence accepted by RDKit. Also recognize Bi(III) with six halide
+// donors. Only the temporary naming graph uses a single-bond form.
+export function bismuthHalide(graph,refuse){
+  const {at}=graph;
+  const centre=at.findIndex(a=>a.el==='Bi');
+  if(centre<0||at.length!==7||at[centre].charge!==3||at[centre].h||at[centre].nb.length!==6)return;
+  if(!at.every((a,i)=>i===centre?a.nb.every(b=>b.o===9&&!b.donates):
+    halides.has(a.el)&&a.charge===-1&&!a.h&&a.nb.length===1&&a.nb[0].o===9&&a.nb[0].donates&&a.nb[0].to===centre))return;
+  const atoms=at.map((a,i)=>({...a,charge:i===centre?-3:0,nb:a.nb.map(b=>({...b,o:1}))}));
+  const label=halometalate({...graph,at:atoms},refuse);
+  if(label)return {...label,dativeComplex:true};
+}
+
+// Inverse of the single-bond representation above. The dative
+// coordination reader gets first choice for a free complex. For salts,
+// match the entire shell and balance one kind of counterion. A formula
+// or a terminal "(III)" on its own is never a coordination pattern.
+const counterions=[
+  ['Li','lithium','锂',1],['Na','sodium','钠',1],['K','potassium','钾',1],
+  ['Rb','rubidium','铷',1],['Cs','caesium','铯',1],['Ag','silver','银',1],
+  ['Mg','magnesium','镁',2],['Ca','calcium','钙',2],['Sr','strontium','锶',2],
+  ['Ba','barium','钡',2],['Zn','zinc','锌',2],['Al','aluminium','铝',3],['NH4','ammonium','铵',1]
+];
+const halideTokens=[new Map(),new Map()];
+for(const [el,words] of halides){
+  for(let lang=0;lang<2;lang++){
+    const digits=lang?['','','二','三','四','五','六']:['','','di','tri','tetra','penta','hexa'];
+    for(let n=1;n<=6;n++)halideTokens[lang].set(digits[n]+words[lang],{el,n});
+  }
+}
+function ligandsOf(word,zh){
+  const found=[],seen=new Set();
+  const tokens=halideTokens[zh?1:0];
+  while(word&&found.length<6){
+    let match;
+    for(const [term,item]of tokens)if(word.startsWith(term)){match=[term,item];break;}
+    if(!match)return;
+    const [term,{el,n}]=match;
+    if(seen.has(el)||found.length+n>6)return;
+    seen.add(el);
+    found.push(...Array(n).fill(el));
+    word=word.slice(term.length);
+    if(zh&&word){
+      if(!/^[·⋅]./.test(word))return;
+      word=word.slice(1);
+    }
+  }
+  if(!word)return found;
+}
+export function readHalometalate(text){
+  if(text.length>512)return;
+  const zh=text.includes('合');
+  let body=text.trim().replace(/\s+/g,' '),cation=null,nPrefix=1,mPrefix=1;
+  if(zh){
+    if(body.endsWith('酸根离子'))body=body.slice(0,-4);
+    else{
+      cation=counterions.find(x=>body.endsWith('酸'+x[2]));
+      if(!cation)return;
+      body=body.slice(0,-1-cation[2].length);
+    }
+  }else{
+    body=body.toLowerCase().replace(/^aluminum /,'aluminium ').replace(/^cesium /,'caesium ');
+    const head=/^([a-z]+) (.+)$/.exec(body);
+    if(head){
+      const c=/^(di|tri)?([a-z]+)$/.exec(head[1]);
+      cation=counterions.find(x=>x[1]===c[2]);
+      if(!cation)return;
+      nPrefix=c[1]?c[1]==='di'?2:3:1;
+      body=head[2];
+      const mult=/^(bis|tris) *([([{])(.+)([)\]}])$/.exec(body);
+      if(mult){
+        if('([{'.indexOf(mult[2])!==')]}'.indexOf(mult[4]))return;
+        mPrefix=mult[1]==='bis'?2:3;
+        body=mult[3].trim();
+      }
+    }
+  }
+  const state=/\((I|II|III|IV)\)$/i.exec(body);
+  if(!state)return;
+  const oxidation=roman.indexOf(state[1].toUpperCase());
+  body=body.slice(0,state.index);
+  for(const [symbol,spec]of metals){
+    const tail=zh?'合'+spec.zh:spec.en;
+    if(!body.endsWith(tail))continue;
+    const ligands=ligandsOf(body.slice(0,-tail.length),zh);
+    if(!ligands||!spec.sites.some(x=>x.count===ligands.length&&x.oxidation===oxidation))continue;
+    const q=ligands.length-oxidation;
+    if(q<1)return;
+    const anion=symbol==='Bi'?'[Bi+3]'+ligands.map(a=>'(<-['+a+'-])').join('')
+      :'['+symbol+'-'+(q===1?'':q)+']'+ligands.slice(1).map(a=>'('+a+')').join('')+ligands[0];
+    if(!cation)return anion;
+    const div=q===cation[3]?q:1; // charges in this table are 1, 2 or 3
+    const n=q/div,m=cation[3]/div;
+    if(!zh&&(nPrefix!==n||mPrefix!==m))return;
+    const ion='['+cation[0]+'+'+(cation[3]===1?'':cation[3])+']';
+    return [...Array(n).fill(ion),...Array(m).fill(anion)].join('.');
+  }
+}

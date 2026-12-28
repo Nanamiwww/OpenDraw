@@ -1,30 +1,31 @@
 name: 命名问题 / Naming issue
-description: 提交一个可公开的最小结构和预期名称
+description: 提交公开结构和预期名称 / Report a naming or parsing issue
 title: "[Naming] "
 body:
   - type: dropdown
     id: entry
     attributes:
-      label: 从哪里调用命名功能？
+      label: 使用入口 / Entry point
       options:
-        - 桌面版
+        - 桌面版 / Desktop
         - MCP
-        - 桌面版和 MCP 均可复现
+        - 桌面版和 MCP 均可复现 / Both
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: OpenDraw 版本、规则号和命名模式
+      label: OpenDraw 版本、规则号、命名模式与语言 / Version, rule revision, mode and language
       description: 请注明系统命名（systematic）或生化专用名（biochemical），以及出现问题的语言。
-      placeholder: 1.0.43 / 20 / 系统命名 / 中文
+      placeholder: 2.0.0 (2301) / 22 / 系统命名 / 中文
     validations:
       required: true
   - type: textarea
     id: structure
     attributes:
-      label: 脱敏后的最小复现结构与步骤
+      label: 公开示例与复现步骤 / Minimal public example and steps
       description: |
+        Preserve charge, bond type and stereochemistry. Remove private data and tokens.
         请提供可公开的最小 SMILES、结构文件或画法，保留复现所需的电荷、键型和构型。
         桌面版请注明命名方式和选区。MCP 请给出工具名、格式、结构和 mode。批量命名只需提供能复现问题的行，删除敏感字段。
         提交前请删除未公开的研究内容、个人资料、本机路径和密钥。
@@ -33,14 +34,14 @@ body:
   - type: textarea
     id: actual
     attributes:
-      label: 实际名称或提示
+      label: 实际名称或提示 / Actual output
       description: 请粘贴完整输出。若两个入口的结果不同，请分开列出。
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: 预期名称和依据
+      label: 预期名称和依据 / Expected output and references
       description: 请写明预期名称或提示，并附命名规则条款、公开文献或可核对的结构与名称出处。
     validations:
       required: true

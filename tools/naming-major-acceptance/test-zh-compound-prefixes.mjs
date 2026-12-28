@@ -38,7 +38,7 @@ const examples = [
   ['O=C(OCCCl)OCCF', '2-chloroethyl 2-fluoroethyl carbonate', '碳酸(2-氯乙基)(2-氟乙基)酯'],
   ['COC(=O)OCCCl', '2-chloroethyl methyl carbonate', '碳酸(2-氯乙基)甲基酯'],
   ['COC(=O)O[13CH3]', '(¹³C)methyl methyl carbonate', '碳酸[(¹³C)甲基]甲基酯'],
-  ['CCOC(=O)OCc1ccccc1', 'benzyl ethyl carbonate', '碳酸苯甲基乙基酯'],
+  ['CCOC(=O)OCc1ccccc1', 'benzyl ethyl carbonate', '碳酸苄基乙基酯'],
   ['O=C(OC(C)C)Nc1ccccc1', 'propan-2-yl phenylcarbamate', 'N-苯基氨基甲酸(丙-2-基)酯'],
   ['NCCOC(=O)NC', '2-aminoethyl methylcarbamate', 'N-甲基氨基甲酸(2-氨基乙基)酯'],
 ];

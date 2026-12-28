@@ -1,0 +1,25 @@
+const probe=require('./browser-local.cjs'),assert=require('node:assert/strict'),fs=require('node:fs');
+probe(async({p,frame})=>{
+ const open=async label=>{await p.evaluate(label=>a.ui.menuActions().find(it=>it.label===label+'…').run(),label);await frame()};
+ const sample=fs.readFileSync('examples/reaction-worksheet.chemdoc','utf8');
+ await p.evaluate(t=>a.loadFileData({Name:'reaction.chemdoc',Text:t}),sample);await frame();
+ await open('检查反应路线');
+ await require('./format-check.cjs')(p,p.locator('.dialog select.format-picker'),2);
+ assert.match(await p.locator('.step-list').innerText(),/已存计量表.*元素与电荷守恒/);
+ await p.locator('.step-buttons button').first().click();await frame();
+ assert.equal(await p.evaluate(()=>a.editor.sel.arrows.size),1);
+ await p.evaluate(()=>a.editor.clearSelection());await open('反应模板');
+ const count=async()=>p.evaluate(()=>a.doc.arrows.size),b=p.locator('.scheme-edit button'),choices=p.locator('.route-templates');
+ await p.locator('.scheme-edit input').fill('Test route');await b.first().click();await frame();
+ assert.equal(await choices.locator('option').count(),5);
+ const snapshot=await p.evaluate(()=>localStorage.getItem('ss.routeTemplates'));
+ assert(!/measurements|notebook|yieldLinks/.test(snapshot));
+ await p.locator('.dialog .dfoot .primary').click();await frame();
+ assert.equal(await count(),2);
+ assert.equal(await p.evaluate(()=>a.doc.measurements.size),4);
+ await p.evaluate(()=>a.history.undo());assert.equal(await count(),1);
+ await open('反应模板');await choices.selectOption({label:'Test route'});await b.last().click();
+ assert.equal(await choices.locator('option').count(),4);
+ await p.keyboard.press('Escape');await frame();
+ console.log('Reaction review, locate, local templates, reuse, undo and project isolation passed.');
+},{width:920,height:600}).catch(e=>{console.error(e);process.exitCode=1});

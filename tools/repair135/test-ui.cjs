@@ -9,7 +9,7 @@ const hashFiles = () => Object.fromEntries(['css/app.css','index.html',...fs.rea
 const result = { scope: 'Headless actual frontend layout and real pointer/keyboard workflows; synthetic documents. Device scale is browser-only, not Windows DPI validation.', source, tests: [], errors: [], sourceBefore: hashFiles() };
 let server, browser, context, page, origin;
 async function fresh(viewport={width:1366,height:850}, density=1) {
-  await context?.close(); context=await browser.newContext({viewport,deviceScaleFactor:density});
+  await context?.close(); context=await browser.newContext({locale:'zh-CN',viewport,deviceScaleFactor:density});
   await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   page=await context.newPage();page.setDefaultTimeout(5000);page.on('pageerror',e=>result.errors.push(e.message));
   await page.goto(origin);await page.waitForFunction(()=>window.__app?.ui?.insToggle);

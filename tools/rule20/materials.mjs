@@ -35,8 +35,8 @@ for (const [el,en,zh,azole] of [['Se','selen','硒','selena'],['Te','tellur','�
     ]) add(x+ring,a+e,b+z);
     for (const [x,e,z] of [['C','methyl','甲'],['CC','ethyl','乙'],['CCC','propyl','丙']])
       add(x+'OC(=O)'+ring,e+' '+a+'carboxylate',b+'甲酸'+z+'酯');
-    for (const [x,e,z] of [['O=[N+]([O-])','nitro','硝基'],['O=C=N','isocyanato','异氰酸基'],
-        ['S=C=N','isothiocyanato','异硫氰酸基'],['CS','(methylsulfanyl)','(甲基硫基)'],
+    for (const [x,e,z] of [['O=[N+]([O-])','nitro','硝基'],['O=C=N','isocyanato','异氰氧基'],
+        ['S=C=N','isothiocyanato','异氰硫基'],['CS','(methylsulfanyl)','(甲基硫基)'],
         ['CS(=O)','(methylsulfinyl)','(甲基亚磺酰基)'],['CS(=O)(=O)','(methylsulfonyl)','(甲基磺酰基)']])
       add(x+ring,k+'-'+e+'-'+eng,k+'-'+z+'-'+cn);
   }
@@ -52,7 +52,7 @@ for (const [a,b,loc,e,z] of [[1,0,'5','oxide','氧化物'],[2,0,'5,5','dioxide',
     [1,1,'5,10','dioxide','二氧化物'],[2,1,'5,5,10','trioxide','三氧化物'],
     [2,2,'5,5,10,10','tetraoxide','四氧化物']]) {
   const s='S1'+'(=O)'.repeat(a)+'c2ccccc2S'+'(=O)'.repeat(b)+'c2ccccc21';
-  add(s,'thianthrene '+loc+'-'+e,'噻蒽 '+loc+'-'+z);
+  add(s,'thianthrene '+loc+'-'+e,'二硫杂蒽 '+loc+'-'+z);
 }
 for (const [atom,group,cn] of [['o','furo','呋喃'],['[se]','selenopheno','硒吩'],
     ['[te]','telluropheno','碲吩'],['s','thieno','噻吩'],['','benzo','苯']]) {
@@ -78,8 +78,10 @@ for (const [atom,group,cn] of [['o','furo','呋喃'],['[se]','selenopheno','硒�
   }
 }
 
+// CCS §6.3.6, pp. 194–195. Former R20 exclusion, now a positive.
+add('C[Se][Se][Se]C','dimethyltriselane','二甲基三硒烷');
 export const negatives=[
-  ['C[Se]OCC'],['C[Se][Se][Se]C'],['C[TeH]'],['[Se+]1(C)CCNC1'],
+  ['C[Se]OCC'],['C[TeH]'],['[Se+]1(C)CCNC1'],
   ['O=[Se]1c2ccccc2C(=O)c2ccccc21'],['[Se]1C=NC=C1[Hg]Cl'],
   ['C1CC[Se](=O)CC1'],['C1CC[Te](=O)CC1'],['CC1([Si](C)(C)C)CCC[Se]1'],
 ];

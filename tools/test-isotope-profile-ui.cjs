@@ -1,0 +1,44 @@
+const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs/promises');
+const out=process.env.OD_GUIDE_PROOF;
+require('./browser-local.cjs')(async({p,frame})=>{
+ const dlg=p.locator('.rx-dialog'),view=dlg.locator('.rx-chart'),rows=dlg.locator('.rx-data tbody tr');
+ const select=name=>dlg.locator('select[aria-label="'+name+'"]');
+ const grab=async(label,file)=>{
+  const saver=p.waitForEvent('download');
+  await dlg.getByRole('button',{name:label,exact:true}).click();
+  const d=await saver;if(out)await d.saveAs(path.join(out,'isotopes-'+file));
+  return fs.readFile(await d.path(),'utf8');
+ };
+ const shot=async file=>{if(out)await dlg.screenshot({path:path.join(out,'isotopes-'+file+'.png')});};
+ await p.evaluate(()=>{
+  io.addMolToDoc(a.doc,io.smilesToMol('Cn1cnc2c1c(=O)n(C)c(=O)n2C'));a.editor.fit();a.ui.refresh();
+ });
+ await p.locator('#menubar button').getByText('分析',{exact:true}).click();
+ await p.locator('#popups .mi-label').getByText('同位素质谱预测…',{exact:true}).click();
+ await rows.first().waitFor();
+ const shape=select('谱形'),res=select('分辨率');
+ await res.selectOption('30000');await select('最低相对强度').selectOption('0.01');await frame();
+ assert.equal(await rows.count(),4);
+ assert.match(await rows.nth(1).innerText(),/196\.0901\s+10\.3\s+4\s+¹³C/);
+ await shape.selectOption('profile');await frame();await rows.nth(1).dblclick();await frame();
+ assert.equal(await view.locator('path[data-resolution="30000"]').count(),1);
+ for(const nuclide of ['¹³C','¹⁵N','²H','¹⁷O'])assert.ok((await dlg.locator('.rx-signal').innerText()).includes(nuclide));
+ await shot('caffeine');
+ const svg=await grab('导出 SVG…','profile.svg'),tsv=await grab('导出 TSV…','profile.tsv');
+ assert.ok(svg.includes('data-resolution="30000"')&&svg.includes('高斯峰')&&!/NaN|Infinity/.test(svg));
+ assert.match(tsv,/196\.090145\t196\.084686\d+\t¹⁵N/);assert.match(tsv,/196\.090145\t196\.091006\d+\t¹³C/);
+ const rep=await grab('导出峰分析…','report.svg');assert.match(rep,/¹³C/);
+ await shape.selectOption('fine');await frame();
+ assert.ok(await res.isDisabled());assert.ok(await rows.count()>8);
+ assert.equal(await view.locator('path[data-resolution]').count(),0);
+ assert.match(await rows.nth(1).innerText(),/196\.084687\s+1\.5\s+¹⁵N/);
+ assert.match(await rows.nth(2).innerText(),/196\.091007\s+8\.7\s+¹³C/);
+ const exact=await grab('导出 TSV…','individual.tsv');
+ assert.ok(!exact.includes('30000')&&exact.includes('同位素分量'));
+ await shot('components');
+ await shape.selectOption('centroid');await frame();assert.ok(await res.isEnabled());
+ await res.selectOption('500000');await frame();assert.ok(await rows.count()>7);
+ await p.setViewportSize({width:940,height:635});await frame();
+ assert.ok(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ console.log('Caffeine: 4 centroid peaks, mixed 13C/15N/2H/17O, profile view/zoom, SVG, report, components, TSV and higher resolution passed.');
+},{width:1210,height:770}).catch(e=>{console.error(e);process.exitCode=1});

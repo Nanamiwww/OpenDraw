@@ -6,10 +6,16 @@ export function depictionQuality(mol) {
   const { atoms: a, bonds: b } = mol;
   if (!a.length || a.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y))) return Infinity;
   const length = e => Math.hypot(a[e.a].x - a[e.b].x, a[e.a].y - a[e.b].y);
-  const scale = median(b.map(length)) || 1;
+  const covalent=b.filter(e=>e.order!==9);
+  const scale = median((covalent.length?covalent:b).map(length)) || 1;
   const points = a.map(p => ({ x: p.x / scale, y: p.y / scale }));
   let score = 0;
-  for (const e of b) score += 20 * (length(e) / scale - 1) ** 2;
+  for (const e of b) {
+    const d=length(e)/scale;
+    // Dative arrows can span extra space around a metal label. Penalising
+    // them as ordinary bonds would favour collapsed or crossing chelates.
+    score+=e.order===9 && d>1 ? .15*(d-1)**2+1.2*Math.max(0,d-3.25)**2 : 20*(d-1)**2;
+  }
   // Nonbonded atom crowding and atoms falling onto unrelated bonds.
   const adjacent = new Set(b.map(e => [Math.min(e.a, e.b), Math.max(e.a, e.b)].join(':')));
   for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {

@@ -17,11 +17,12 @@ import (
 	"unsafe"
 
 	"github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc/w32"
+	"golang.org/x/sys/windows"
 )
 
 var (
-	user32                 = syscall.NewLazyDLL("user32.dll")
-	gdi32                  = syscall.NewLazyDLL("gdi32.dll")
+	user32                 = windows.NewLazySystemDLL("user32.dll")
+	gdi32                  = windows.NewLazySystemDLL("gdi32.dll")
 	procGetIconInfo        = user32.NewProc("GetIconInfo")
 	procDeleteObject       = gdi32.NewProc("DeleteObject")
 	procGetObject          = gdi32.NewProc("GetObjectW")
@@ -31,14 +32,14 @@ var (
 	procDeleteDC           = gdi32.NewProc("DeleteDC")
 )
 
-func init() {
-	// Validate DLL loads at initialization time to surface missing APIs early
+func checkIconModules() error {
 	if err := user32.Load(); err != nil {
-		panic(fmt.Sprintf("failed to load user32.dll: %v", err))
+		return fmt.Errorf("failed to load user32.dll: %w", err)
 	}
 	if err := gdi32.Load(); err != nil {
-		panic(fmt.Sprintf("failed to load gdi32.dll: %v", err))
+		return fmt.Errorf("failed to load gdi32.dll: %w", err)
 	}
+	return nil
 }
 
 // ICONINFO mirrors the Win32 ICONINFO struct

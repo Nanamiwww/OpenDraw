@@ -22,14 +22,17 @@ export function nameCarbonothio(G,lang,api) {
   }
   if (!centers.length || centers.length>2) return null;
   const covered=new Set(centers.flatMap(c=>[c.id,c.terminal]));
-  // Keep these fallbacks limited to carbon-bound alkyl/aryl and haloalkyl
-  // residues. No other functional group can silently lose seniority.
+  // Carbon-bound alkyl and aryl residues may carry halogens or an ether
+  // between two carbons. Exclude free OH, acyl O and additional senior
+  // functional groups which would need a different parent.
   function arm(root,from) {
     if (at[root].el!=='C' || covered.has(root)) return null;
     let sub;
     try { sub=api.sub(G,root,from); }
     catch (error) { if (api.isRefusal(error)) return null; throw error; }
-    if (!sub.zh || !sub.atoms.every(i=>organic(at[i]) && !covered.has(i))) return null;
+    const ether=i=>at[i].el==='O' && simple(at[i]) && !at[i].h && at[i].nb.length===2 &&
+      at[i].nb.every(b=>b.o===1 && at[b.to].el==='C' && !covered.has(b.to));
+    if (!sub.zh || !sub.atoms.every(i=>(organic(at[i]) || ether(i)) && !covered.has(i))) return null;
     for (const i of sub.atoms) covered.add(i);
     return sub;
   }
@@ -98,10 +101,22 @@ export function nameCarbonothio(G,lang,api) {
     const link=x.nb.find(b=>b.to!==c.id);
     if (link.o!==1) return null;
     const sub=arm(link.to,n.other);
-    if (!sub || covered.size!==at.length || !api.ester(sub)) return null;
+    if (!sub || covered.size!==at.length) return null;
+    // Keep the attachment element outside the parentheses of an
+    // independently numbered organyl residue (CCS 2017 pp.229–230).
+    const simpleWord=api.ester(sub),complex=!simpleWord&&(sub.hasLoc||sub.compound);
+    if(!simpleWord&&!complex)return null;
     const loc=count===1?x.el+'-':'';
-    return result(lang==='en'?loc+sub.en+' '+prefix.en+en+'ate':zh+(loc?'-'+loc:'')+api.ester(sub)+'酯');
+    const alcohol=complex?api.enclose(sub.en):sub.en;
+    return result(lang==='en'?loc+alcohol+' '+prefix.en+en+'ate':
+      zh+(loc?'-'+loc:'')+(simpleWord||api.enclose(sub.zh))+'酯');
   }
+
+  // CCS 2017 p.223. With three sulfurs no O/S locant is
+  // needed. Do not infer the proton positions of a mixed acid.
+  if(c.oxo==='S'&&at.length===4&&c.singles.every(i=>at[i].el==='S'&&
+      simple(at[i])&&at[i].nb.length===1&&at[i].h===1))
+    return result(lang==='zh'?'三硫代碳酸':'trithiocarbonic acid');
 
   // A single ester plus an explicit acid hydrogen or one counter-ion site.
   const end=c.singles.find(i=>at[i].nb.length===1);
@@ -117,7 +132,8 @@ export function nameCarbonothio(G,lang,api) {
   const n=[x.el,y.el,c.oxo].filter(e=>e==='S').length;
   if (!n && !ion) return null;
   const loc=n ? y.el+'-' : '';
-  const en=loc+sub.en+' '+['carbon','carbonothio','carbonodithio','carbonotrithio'][n]+(ion?'ate':'ic acid');
+  const h=!ion&&n===1&&y.el==='S';
+  const en=loc+sub.en+(h?' hydrogen ':' ')+['carbon','carbonothio','carbonodithio','carbonotrithio'][n]+(ion||h?'ate':'ic acid');
   const zh=loc+sub.zh+['','硫代','二硫代','三硫代'][n]+'碳酸';
   return result(lang==='en'?en:zh,ion,ion?zh:null);
 }

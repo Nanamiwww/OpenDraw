@@ -13,18 +13,18 @@ const halides = [['F','fluoride','氟化'],['Cl','chloride','氯化'],['Br','bro
 const cases = [];
 for (const [r,en,zh] of arms) {
   cases.push([r+'[Li]', en+'lithium', zh+'锂']);
-  for (const [x,word,han] of halides) cases.push([r+'[Mg]'+x, en+'magnesium '+word, zh+han+'镁']);
+  for (const [x,word,han] of halides) cases.push([r+'[Mg]'+x, en+'magnesium '+word, han+zh+'镁']);
 }
 // The roots in these symmetrical examples can be read in either direction.
 for (const [r,en,zh] of arms) {
   cases.push([r+'[Mg]'+r, 'di'+en+'magnesium', '二'+zh+'镁'],
     [r+'[Zn]'+r, 'di'+en+'zinc', '二'+zh+'锌'],
-    [r+'[Sn]('+r+')('+r+')'+r, 'tetra'+en+'stannane', '四'+zh+'锡'],
+    [r+'[Sn]('+r+')('+r+')'+r, 'tetra'+en+'stannane', '四'+zh+'锡烷'],
     [r+'[Se]'+r, 'di'+en+' selenide', '二'+zh+'硒醚'],
     [r+'[Se][Se]'+r, 'di'+en+' diselenide', '二'+zh+'二硒醚']);
 }
-cases.push(['Fc1ccc([Mg]Cl)cc1','(4-fluorophenyl)magnesium chloride','(4-氟苯基)氯化镁'],
-  ['CC(C)[Mg]Cl','(propan-2-yl)magnesium chloride','(丙-2-基)氯化镁']);
+cases.push(['Fc1ccc([Mg]Cl)cc1','(4-fluorophenyl)magnesium chloride','氯化(4-氟苯基)镁'],
+  ['CC(C)[Mg]Cl','(propan-2-yl)magnesium chloride','氯化(丙-2-基)镁']);
 
 const rt = await createRuntime(), seen = new Set();
 for (const [s,en] of [
@@ -52,12 +52,17 @@ for (const [smiles,en,zh] of cases) {
 for (const [s,en,zh] of [
   ['C[Mg]CC','ethyl(methyl)magnesium','乙基(甲基)镁'],
   ['C[Zn]CC','ethyl(methyl)zinc','乙基(甲基)锌'],
-  ['C[Sn](C)(C)CC','ethyltrimethylstannane','乙基(三甲基)锡'],
+  ['C[Sn](C)(C)CC','ethyltrimethylstannane','乙基(三甲基)锡烷'],
   ['C[Se]CC','ethyl methyl selenide','乙基甲基硒醚'],
   ['C[Se][Se]CC','ethyl methyl diselenide','乙基甲基二硒醚'],
+  ['C[Se][Se][Se]C','dimethyltriselane','二甲基三硒烷'],
+  // Former exclusions, now covered by the mixed alkoxide rules in 21.
+  ['C[Mg]OCC','ethoxy(methyl)magnesium','乙氧基(甲基)镁'],
+  ['C[Zn]OCC','ethoxy(methyl)zinc','乙氧基(甲基)锌'],
+  ['C[Sn](C)(C)OCC','ethoxytrimethylstannane','乙氧基(三甲基)锡烷'],
 ]) for (const [lang,expect] of Object.entries({en,zh})) assert.equal(rt.name(s,lang).name,expect,s);
-const excluded = ['[Li+].[CH2-]C','C[Mg]OCC','C[Zn]OCC','C[Sn](C)(C)OCC','C[Se]OCC',
-  'C[Se][Se]OCC','C[Se][Se][Se]C','C[Mg]O','[6Li]C','C[Mg][81Br]','[13CH3][Li]'];
+const excluded = ['[Li+].[CH2-]C','C[Se]OCC',
+  'C[Se][Se]OCC','C[Mg]O','[6Li]C','C[Mg][81Br]','[13CH3][Li]'];
 for (const smiles of excluded) {
   const {input} = rt.input(smiles);
   assert(input,smiles);

@@ -9,7 +9,7 @@ const dist = path.resolve(__dirname, '../frontend/dist');
 const origin = 'http://opendraw.test';
 
 async function check(browser, name, text, native, blocker = '') {
-  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const context = await browser.newContext({locale:'zh-CN', serviceWorkers: 'block' });
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   try {
@@ -41,7 +41,7 @@ async function check(browser, name, text, native, blocker = '') {
       else a.ui.openModal('Settings', document.createElement('div'), [{ label: 'OK' }]);
     }, blocker);
     release();
-    await page.waitForFunction(async () => (await import('./js/rdkit.js')).rdkitReady());
+    await require('./browser-local.cjs').until(page,async () => (await import('./js/rdkit.js')).rdkitReady());
     if (blocker) {
       if (blocker === 'settings') {
         await page.evaluate(() => {

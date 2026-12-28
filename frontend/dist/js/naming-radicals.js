@@ -15,7 +15,7 @@ const namedStates = [
   ['C[N+:2]1c2ccccc2Sc2ccccc21','10-methyl-10H-phenothiazine radical cation','10-甲基-10H-吩噻嗪自由基阳离子'],
   ['[CH2:2]c1ccc([CH2:2])cc1','benzene-1,4-diylbis(methyl radical)','1,4-苯二基双(甲基自由基)'],
   ['[CH2:2]c1cccc([CH2:2])c1','benzene-1,3-diylbis(methyl radical)','1,3-苯二基双(甲基自由基)'],
-].map(([s,en,zh])=>({pattern:chemicalPattern(s),en,zh}));
+].map(([s,en,zh])=>({pattern:chemicalPattern(s),smiles:s.replaceAll(':2]',']'),en,zh}));
 
 const proxyl = [];
 for(const [branch,en,zh] of [['','',''],['(O)','hydroxy','羟基'],['(N)','amino','氨基'],
@@ -24,7 +24,7 @@ for(const [branch,en,zh] of [['','',''],['(O)','hydroxy','羟基'],['(N)','amino
     const n=isotope?'[15N]':'N', label=isotope?'(1-¹⁵N)':'';
     const name=en==='oxo'?'2,2,5,5-tetramethyl-3-oxo':(en?'3-'+en+'-':'')+'2,2,5,5-tetramethyl';
     const nameZh=en==='oxo'?'2,2,5,5-四甲基-3-氧代':(zh?'3-'+zh+'-':'')+'2,2,5,5-四甲基';
-    proxyl.push({pattern:chemicalPattern('CC1(C)CC'+branch+'C(C)(C)'+n+'1[O:2]'),
+    proxyl.push({smiles:'CC1(C)CC'+branch+'C(C)(C)'+n+'1[O]',pattern:chemicalPattern('CC1(C)CC'+branch+'C(C)(C)'+n+'1[O:2]'),
       en:name+label+'pyrrolidin-1-oxyl',zh:'('+nameZh+label+'吡咯烷-1-基)氧基自由基',chiral:!!branch&&en!=='oxo'});
   }
 }
@@ -50,7 +50,8 @@ const tempoRows = [
   const prefix = afterMethyl ? methyl + '-4-' + en : (en ? '4-' + en + '-' : '') + methyl;
   const methylZh = '2,2,6,6-四甲基';
   const prefixZh = afterMethyl ? methylZh + '-4-' + zh : (zh ? '4-' + zh + '-' : '') + methylZh;
-  return { graph:{atoms,bonds}, en:prefix + 'piperidin-1-oxyl', zh:'(' + prefixZh + '哌啶-1-基)氧基自由基' };
+  const branch=chain.length?'('+chain.map(([el,,order])=>(order===2?'=':'')+el).join('')+')':'';
+  return { smiles:'CC1(C)CC'+branch+'CC(C)(C)N1[O]', graph:{atoms,bonds}, en:prefix + 'piperidin-1-oxyl', zh:'(' + prefixZh + '哌啶-1-基)氧基自由基' };
 });
 
 const total = a => a.h + a.nb.reduce((s,e) => s + e.o, 0);
@@ -217,4 +218,30 @@ export function nameRadical(G, lang, { matchGraph, nameParent, refuse }) {
   }
   const neutral = nameParent(parent,lang);
   return { name:neutral.name + (lang === 'zh' ? '自由基阴离子' : ' radical anion'), zv:neutral.zv };
+}
+
+// The same curated whole structures in both directions. Return the
+// valence-deficient SMILES atom, never the private pattern map number.
+const stateNames=new Map();
+for(const {smiles,en,zh} of [...namedStates,...proxyl,...tempoRows]){
+  stateNames.set(en.toLowerCase(),smiles);
+  stateNames.set(zh.toLowerCase(),smiles);
+}
+for(const {smiles,en,zh} of tempoRows){
+  for(const name of [en.toLowerCase(),zh])
+    stateNames.set(name.replace(/piperidin|哌啶/,'(1-¹⁵N)$&').toLowerCase(),smiles.replace('N1[O]','[15N]1[O]'));
+}
+export function spinStructure(text){
+  // Short aminoxyl spelling in the lookup box. Resolve only complete
+  // listed radicals and keep the systematic name on the canvas.
+  const name=text.trim().replace(/\(1-15N\)/gi,'(1-¹⁵N)')
+    .replace(/^((?:\(3[RS]\)-)?)(.+(?:哌啶|吡咯烷)-1)-氧自由基$/,'$1($2-基)氧基自由基');
+  const plain=stateNames.get(name.toLowerCase());
+  if(plain)return plain;
+  const match=/^\(3([RS])\)-(.+)$/.exec(name);
+  if(!match)return null;
+  const entry=proxyl.find(t=>t.chiral&&(t.en.toLowerCase()===match[2].toLowerCase()||t.zh===match[2]));
+  // At C3 the non-carbon substituent precedes C2, C4 and H in CIP
+  // order for each of the listed derivatives, including 15N forms.
+  return entry?.smiles.replace('CC(',match[1]==='R'?'C[C@@H](':'C[C@H](')||null;
 }

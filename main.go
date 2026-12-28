@@ -18,33 +18,59 @@ var assets embed.FS
 var errBrowserExited = errors.New("WebView2 主进程已退出")
 
 func main() {
+	app := NewApp()
+	releaseProgram := app.holdProgram()
 	if code, ok := runOleCommand(os.Args[1:]); ok {
 		os.Exit(code)
 	}
-	app := NewApp()
 	for _, a := range os.Args[1:] {
 		if isEmbeddingArg(a) {
 			os.Exit(runEmbedded(app))
 		}
 	}
-	if err := runWails(app, false); err != nil {
+	err := runWails(app, false)
+	releaseProgram()
+	if updateErr := app.finishUpdate(err == nil); updateErr != nil {
+		println("OpenDraw update:", updateErr.Error())
+	}
+	if err != nil {
 		if errors.Is(err, errBrowserExited) {
-			notifyBrowserExit(false)
+			app.notifyBrowserExit(false)
 			os.Exit(1)
 		}
 		println("Error:", err.Error())
 	}
 }
 
+// A recovery restart can try software rendering without writing to the
+// user's preferences, changing the system WebView2 policy or retrying an
+// embedded object. Consume the marker before creating any child processes.
+const recoveryGraphics = "OPENDRAW_RECOVERY_SOFTWARE"
+
+func takeRecoveryGraphics(embedded bool, args []string) bool {
+	flag := os.Getenv(recoveryGraphics)
+	_ = os.Unsetenv(recoveryGraphics)
+	return !embedded && len(args) == 0 && flag == "1"
+}
+
 // runWails opens the window; embedded: started by Word / PowerPoint, the
 // window stays hidden until the page shows the object's drawing.
 func runWails(app *App, embedded bool) error {
+	defer app.finishComputations()
+	app.SetDialogLanguage(bootstrapDialogLanguage())
+	webViewMessages := app.dialogText().WebView
 	dataDir := ""
 	if base, err := os.UserConfigDir(); err == nil {
 		// the data folder keeps its pre-rename name: settings, saved templates
 		// and custom styles of earlier versions stay where they are
 		dataDir = filepath.Join(base, "StructureStudio", "WebView2")
 	}
+	// An Office activation cannot replay a document after a browser
+	// exit. Start a new embedded session in software mode. All live
+	// editors sharing this profile use the first window's options.
+	retrySoftware := app.recoveryRenderer(embedded, os.Args[1:])
+	software, releaseRenderer := shareRenderer(dataDir, embedded || retrySoftware)
+	defer releaseRenderer()
 	// The failure notification runs on the UI thread after the message loop.
 	// Display recovery options only after Wails has closed the window and
 	// stopped any active diagnostics.
@@ -59,18 +85,26 @@ func runWails(app *App, embedded bool) error {
 		BackgroundColour: &options.RGBA{R: 245, G: 247, B: 249, A: 255},
 		AssetServer:      &assetserver.Options{Assets: assets},
 		OnStartup:        app.startup,
+		ErrorFormatter:   app.formatPageError,
 		OnBeforeClose:    app.beforeClose,
 		OnShutdown:       app.shutdown,
 		Bind:             []interface{}{app},
 		DragAndDrop:      &options.DragAndDrop{EnableFileDrop: true, DisableWebViewDrop: true},
 		Windows: &windows.Options{
 			OnWebView2BrowserExit: func() { browserExited = true },
-			DLLSearchPaths:        windows.DLLSearchDefaultDirs,
+			DLLSearchPaths:        windows.DLLSearchSystem32,
 			IsZoomControlEnabled:  false,
 			DisablePinchZoom:      true,
 			WebviewUserDataPath:   dataDir,
+			WebviewGpuIsDisabled:  software,
 			Theme:                 windows.Light,
 			CustomTheme: &windows.ThemeSettings{
+				DarkModeTitleBar:           windows.RGB(36, 42, 49),
+				DarkModeTitleBarInactive:   windows.RGB(36, 42, 49),
+				DarkModeTitleText:          windows.RGB(230, 235, 240),
+				DarkModeTitleTextInactive:  windows.RGB(172, 184, 196),
+				DarkModeBorder:             windows.RGB(62, 72, 83),
+				DarkModeBorderInactive:     windows.RGB(62, 72, 83),
 				LightModeTitleBar:          windows.RGB(245, 247, 249),
 				LightModeTitleBarInactive:  windows.RGB(245, 247, 249),
 				LightModeTitleText:         windows.RGB(36, 48, 59),
@@ -78,19 +112,7 @@ func runWails(app *App, embedded bool) error {
 				LightModeBorder:            windows.RGB(213, 219, 225),
 				LightModeBorderInactive:    windows.RGB(213, 219, 225),
 			},
-			Messages: &windows.Messages{
-				InstallationRequired: "运行本程序需要 Microsoft Edge WebView2 运行库。点击“确定”将自动下载安装（静默安装，请稍候）。",
-				UpdateRequired:       "需要更新 Microsoft Edge WebView2 运行库。点击“确定”将自动下载安装（静默安装，请稍候）。",
-				MissingRequirements:  "缺少运行库",
-				Webview2NotInstalled: "未安装 WebView2 运行库",
-				Error:                "错误",
-				FailedToInstall:      "运行库安装失败，请重试，或手动安装 Microsoft Edge WebView2 运行库。",
-				DownloadPage:         "本程序需要 WebView2 运行库。点击“确定”打开下载页面。最低版本：",
-				PressOKToInstall:     "点击“确定”安装。",
-				ContactAdmin:         "本程序需要 WebView2 运行库，请联系系统管理员安装。",
-				InvalidFixedWebview2: "指定的 WebView2 运行库无效。",
-				WebView2ProcessCrash: "WebView2 进程崩溃，需要重新启动程序。",
-			},
+			Messages: &webViewMessages,
 		},
 	})
 	if browserExited {

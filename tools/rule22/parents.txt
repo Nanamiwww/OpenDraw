@@ -1,0 +1,359 @@
+# English parent | Chinese parent. See docs/naming-144-r22.md for rule bases.
+21H,23H-porphyrin|21H,23H-卟啉
+5,10,15,20-tetraaza-21H,23H-porphyrin|5,10,15,20-四氮杂-21H,23H-卟啉
+2,3,7,8-tetrahydro-21H,23H-porphyrin|2,3,7,8-四氢-21H,23H-卟啉
+5,10,15-triaza-21H,23H-porphyrin|5,10,15-三氮杂-21H,23H-卟啉
+5,10-diaza-21H,23H-porphyrin|5,10-二氮杂-21H,23H-卟啉
+5,15-diaza-21H,23H-porphyrin|5,15-二氮杂-21H,23H-卟啉
+5-aza-21H,23H-porphyrin|5-氮杂-21H,23H-卟啉
+1,3-thiazol-2(3H)-imine|1,3-噻唑-2(3H)-亚胺
+1,3-thiazolidin-2-imine|1,3-噻唑烷-2-亚胺
+2-imino-1,3-thiazolidin-4-one|2-氨亚基-1,3-噻唑烷-4-酮
+1,3,4-thiadiazol-2(3H)-imine|1,3,4-噻二唑-2(3H)-亚胺
+1H-tetrazol-5(4H)-imine|1H-四唑-5(4H)-亚胺
+1,2,4-triazolidine-3,5-diimine|1,2,4-三唑烷-3,5-二亚胺
+1,3,5-triazinane-2,4-diimine|1,3,5-三嗪烷-2,4-二亚胺
+1,3,5-triazinane-2,4,6-triimine|1,3,5-三嗪烷-2,4,6-三亚胺
+2,3,5,6,8,9-hexahydrobenzo[b][1,4,7,10]tetraoxacyclododecine|2,3,5,6,8,9-六氢苯并[b][1,4,7,10]四氧杂环十二碳熳
+11,12,14,15-tetrahydrodibenzo[b,e][1,4,7,10]tetraoxacyclododecine|11,12,14,15-四氢二苯并[b,e][1,4,7,10]四氧杂环十二碳熳
+6,7,14,15-tetrahydrodibenzo[b,h][1,4,7,10]tetraoxacyclododecine|6,7,14,15-四氢二苯并[b,h][1,4,7,10]四氧杂环十二碳熳
+2,3,5,6,8,9,11,12-octahydrobenzo[b][1,4,7,10,13]pentaoxacyclopentadecine|2,3,5,6,8,9,11,12-八氢苯并[b][1,4,7,10,13]五氧杂环十五碳熳
+11,12,14,15,17,18-hexahydrodibenzo[b,e][1,4,7,10,13]pentaoxacyclopentadecine|11,12,14,15,17,18-六氢二苯并[b,e][1,4,7,10,13]五氧杂环十五碳熳
+6,7,14,15,17,18-hexahydrodibenzo[b,h][1,4,7,10,13]pentaoxacyclopentadecine|6,7,14,15,17,18-六氢二苯并[b,h][1,4,7,10,13]五氧杂环十五碳熳
+2,3,5,6,8,9,11,12,14,15-decahydrobenzo[b][1,4,7,10,13,16]hexaoxacyclooctadecine|2,3,5,6,8,9,11,12,14,15-十氢苯并[b][1,4,7,10,13,16]六氧杂环十八碳熳
+11,12,14,15,17,18,20,21-octahydrodibenzo[b,e][1,4,7,10,13,16]hexaoxacyclooctadecine|11,12,14,15,17,18,20,21-八氢二苯并[b,e][1,4,7,10,13,16]六氧杂环十八碳熳
+6,7,14,15,17,18,20,21-octahydrodibenzo[b,h][1,4,7,10,13,16]hexaoxacyclooctadecine|6,7,14,15,17,18,20,21-八氢二苯并[b,h][1,4,7,10,13,16]六氧杂环十八碳熳
+6,7,9,10,17,18,20,21-octahydrodibenzo[b,k][1,4,7,10,13,16]hexaoxacyclooctadecine|6,7,9,10,17,18,20,21-八氢二苯并[b,k][1,4,7,10,13,16]六氧杂环十八碳熳
+2,3,5,6,8,9,11,12,14,15,17,18-dodecahydrobenzo[b][1,4,7,10,13,16,19]heptaoxacyclohenicosine|2,3,5,6,8,9,11,12,14,15,17,18-十二氢苯并[b][1,4,7,10,13,16,19]七氧杂环二十一碳熳
+11,12,14,15,17,18,20,21,23,24-decahydrodibenzo[b,e][1,4,7,10,13,16,19]heptaoxacyclohenicosine|11,12,14,15,17,18,20,21,23,24-十氢二苯并[b,e][1,4,7,10,13,16,19]七氧杂环二十一碳熳
+6,7,14,15,17,18,20,21,23,24-decahydrodibenzo[b,h][1,4,7,10,13,16,19]heptaoxacyclohenicosine|6,7,14,15,17,18,20,21,23,24-十氢二苯并[b,h][1,4,7,10,13,16,19]七氧杂环二十一碳熳
+6,7,9,10,17,18,20,21,23,24-decahydrodibenzo[b,k][1,4,7,10,13,16,19]heptaoxacyclohenicosine|6,7,9,10,17,18,20,21,23,24-十氢二苯并[b,k][1,4,7,10,13,16,19]七氧杂环二十一碳熳
+2,3,5,6,8,9,11,12,14,15,17,18,20,21-tetradecahydrobenzo[b][1,4,7,10,13,16,19,22]octaoxacyclotetracosine|2,3,5,6,8,9,11,12,14,15,17,18,20,21-十四氢苯并[b][1,4,7,10,13,16,19,22]八氧杂环二十四碳熳
+11,12,14,15,17,18,20,21,23,24,26,27-dodecahydrodibenzo[b,e][1,4,7,10,13,16,19,22]octaoxacyclotetracosine|11,12,14,15,17,18,20,21,23,24,26,27-十二氢二苯并[b,e][1,4,7,10,13,16,19,22]八氧杂环二十四碳熳
+6,7,14,15,17,18,20,21,23,24,26,27-dodecahydrodibenzo[b,h][1,4,7,10,13,16,19,22]octaoxacyclotetracosine|6,7,14,15,17,18,20,21,23,24,26,27-十二氢二苯并[b,h][1,4,7,10,13,16,19,22]八氧杂环二十四碳熳
+6,7,9,10,17,18,20,21,23,24,26,27-dodecahydrodibenzo[b,k][1,4,7,10,13,16,19,22]octaoxacyclotetracosine|6,7,9,10,17,18,20,21,23,24,26,27-十二氢二苯并[b,k][1,4,7,10,13,16,19,22]八氧杂环二十四碳熳
+6,7,9,10,12,13,20,21,23,24,26,27-dodecahydrodibenzo[b,n][1,4,7,10,13,16,19,22]octaoxacyclotetracosine|6,7,9,10,12,13,20,21,23,24,26,27-十二氢二苯并[b,n][1,4,7,10,13,16,19,22]八氧杂环二十四碳熳
+2-selanylidene-1,3-thiazolidin-4-one|2-硒亚基-1,3-噻唑烷-4-酮
+2-imino-1,3-thiazolidin-4-thione|2-氨亚基-1,3-噻唑烷-4-硫酮
+1,3-thiazol-2(3H)-selone|1,3-噻唑-2(3H)-硒酮
+1,3-thiazolidin-2-selone|1,3-噻唑烷-2-硒酮
+1,3-benzothiazol-2(3H)-selone|1,3-苯并噻唑-2(3H)-硒酮
+1,3-thiazolidine-2,4-diselone|1,3-噻唑烷-2,4-二硒酮
+1,3-thiazolidine-4,5-diselone|1,3-噻唑烷-4,5-二硒酮
+1,3-benzothiazol-2(3H)-imine|1,3-苯并噻唑-2(3H)-亚胺
+1,3-thiazolidine-2,4-diimine|1,3-噻唑烷-2,4-二亚胺
+1,3-thiazolidine-4,5-diimine|1,3-噻唑烷-4,5-二亚胺
+2-imino-1,3-oxazolidin-4-one|2-氨亚基-1,3-噁唑烷-4-酮
+2-selanylidene-1,3-oxazolidin-4-one|2-硒亚基-1,3-噁唑烷-4-酮
+2-imino-1,3-oxazolidin-4-thione|2-氨亚基-1,3-噁唑烷-4-硫酮
+1,3-oxazol-2(3H)-selone|1,3-噁唑-2(3H)-硒酮
+1,3-oxazolidin-2-selone|1,3-噁唑烷-2-硒酮
+1,3-benzoxazol-2(3H)-selone|1,3-苯并噁唑-2(3H)-硒酮
+1,3-oxazolidine-2,4-diselone|1,3-噁唑烷-2,4-二硒酮
+1,3-oxazolidine-4,5-diselone|1,3-噁唑烷-4,5-二硒酮
+1,3-oxazol-2(3H)-imine|1,3-噁唑-2(3H)-亚胺
+1,3-oxazolidin-2-imine|1,3-噁唑烷-2-亚胺
+1,3-benzoxazol-2(3H)-imine|1,3-苯并噁唑-2(3H)-亚胺
+1,3-oxazolidine-2,4-diimine|1,3-噁唑烷-2,4-二亚胺
+1,3-oxazolidine-4,5-diimine|1,3-噁唑烷-4,5-二亚胺
+2-imino-1,3-selenazolidin-4-one|2-氨亚基-1,3-硒唑烷-4-酮
+2-selanylidene-1,3-selenazolidin-4-one|2-硒亚基-1,3-硒唑烷-4-酮
+2-imino-1,3-selenazolidin-4-thione|2-氨亚基-1,3-硒唑烷-4-硫酮
+1,3-selenazol-2(3H)-selone|1,3-硒唑-2(3H)-硒酮
+1,3-selenazolidin-2-selone|1,3-硒唑烷-2-硒酮
+1,3-benzoselenazol-2(3H)-selone|1,3-苯并硒唑-2(3H)-硒酮
+1,3-selenazolidine-2,4-diselone|1,3-硒唑烷-2,4-二硒酮
+1,3-selenazolidine-4,5-diselone|1,3-硒唑烷-4,5-二硒酮
+1,3-selenazol-2(3H)-imine|1,3-硒唑-2(3H)-亚胺
+1,3-selenazolidin-2-imine|1,3-硒唑烷-2-亚胺
+1,3-benzoselenazol-2(3H)-imine|1,3-苯并硒唑-2(3H)-亚胺
+1,3-selenazolidine-2,4-diimine|1,3-硒唑烷-2,4-二亚胺
+1,3-selenazolidine-4,5-diimine|1,3-硒唑烷-4,5-二亚胺
+2-imino-1,3-tellurazolidin-4-one|2-氨亚基-1,3-碲唑烷-4-酮
+2-selanylidene-1,3-tellurazolidin-4-one|2-硒亚基-1,3-碲唑烷-4-酮
+2-imino-1,3-tellurazolidin-4-thione|2-氨亚基-1,3-碲唑烷-4-硫酮
+1,3-tellurazol-2(3H)-selone|1,3-碲唑-2(3H)-硒酮
+1,3-tellurazolidin-2-selone|1,3-碲唑烷-2-硒酮
+1,3-benzotellurazol-2(3H)-selone|1,3-苯并碲唑-2(3H)-硒酮
+1,3-tellurazolidine-2,4-diselone|1,3-碲唑烷-2,4-二硒酮
+1,3-tellurazolidine-4,5-diselone|1,3-碲唑烷-4,5-二硒酮
+1,3-tellurazol-2(3H)-imine|1,3-碲唑-2(3H)-亚胺
+1,3-tellurazolidin-2-imine|1,3-碲唑烷-2-亚胺
+1,3-benzotellurazol-2(3H)-imine|1,3-苯并碲唑-2(3H)-亚胺
+1,3-tellurazolidine-2,4-diimine|1,3-碲唑烷-2,4-二亚胺
+1,3-tellurazolidine-4,5-diimine|1,3-碲唑烷-4,5-二亚胺
+2-imino-imidazolidin-4-one|2-氨亚基-咪唑烷-4-酮
+2-selanylidene-imidazolidin-4-one|2-硒亚基-咪唑烷-4-酮
+2-imino-imidazolidin-4-thione|2-氨亚基-咪唑烷-4-硫酮
+1H-imidazol-2(3H)-selone|1H-咪唑-2(3H)-硒酮
+imidazolidin-2-selone|咪唑烷-2-硒酮
+1H-benzoimidazol-2(3H)-selone|1H-苯并咪唑-2(3H)-硒酮
+imidazolidine-2,4-diselone|咪唑烷-2,4-二硒酮
+imidazolidine-4,5-diselone|咪唑烷-4,5-二硒酮
+1H-imidazol-2(3H)-imine|1H-咪唑-2(3H)-亚胺
+imidazolidin-2-imine|咪唑烷-2-亚胺
+1H-benzoimidazol-2(3H)-imine|1H-苯并咪唑-2(3H)-亚胺
+imidazolidine-2,4-diimine|咪唑烷-2,4-二亚胺
+imidazolidine-4,5-diimine|咪唑烷-4,5-二亚胺
+dibenzo[f,i]quinazoline|二苯并[f,i]喹唑啉
+dibenzo[f,i]cinnoline|二苯并[f,i]噌啉
+1H-phosphole 1-sulfide|1H-磷杂环戊熳 1-硫化物
+1H-phosphole 1-selenide|1H-磷杂环戊熳 1-硒化物
+1H-benzo[b]phosphole 1-oxide|1H-苯并[b]磷杂环戊熳 1-氧化物
+1H-benzo[b]phosphole 1-sulfide|1H-苯并[b]磷杂环戊熳 1-硫化物
+1H-benzo[b]phosphole 1-selenide|1H-苯并[b]磷杂环戊熳 1-硒化物
+1H-arsole|1H-砷杂环戊熳
+1H-arsole 1-oxide|1H-砷杂环戊熳 1-氧化物
+1H-arsole 1-sulfide|1H-砷杂环戊熳 1-硫化物
+1H-arsole 1-selenide|1H-砷杂环戊熳 1-硒化物
+1H-benzo[b]arsole|1H-苯并[b]砷杂环戊熳
+1H-benzo[b]arsole 1-oxide|1H-苯并[b]砷杂环戊熳 1-氧化物
+1H-benzo[b]arsole 1-sulfide|1H-苯并[b]砷杂环戊熳 1-硫化物
+1H-benzo[b]arsole 1-selenide|1H-苯并[b]砷杂环戊熳 1-硒化物
+1H-stibole|1H-锑杂环戊熳
+1H-stibole 1-oxide|1H-锑杂环戊熳 1-氧化物
+1H-stibole 1-sulfide|1H-锑杂环戊熳 1-硫化物
+1H-stibole 1-selenide|1H-锑杂环戊熳 1-硒化物
+1H-benzo[b]stibole|1H-苯并[b]锑杂环戊熳
+1H-benzo[b]stibole 1-oxide|1H-苯并[b]锑杂环戊熳 1-氧化物
+1H-benzo[b]stibole 1-sulfide|1H-苯并[b]锑杂环戊熳 1-硫化物
+1H-benzo[b]stibole 1-selenide|1H-苯并[b]锑杂环戊熳 1-硒化物
+5H-dibenzo[b,d]stibole 5-sulfide|5H-二苯并[b,d]锑杂环戊熳 5-硫化物
+5H-dibenzo[b,d]stibole 5-selenide|5H-二苯并[b,d]锑杂环戊熳 5-硒化物
+1H-bismole|1H-铋杂环戊熳
+1H-bismole 1-oxide|1H-铋杂环戊熳 1-氧化物
+1H-bismole 1-sulfide|1H-铋杂环戊熳 1-硫化物
+1H-bismole 1-selenide|1H-铋杂环戊熳 1-硒化物
+1H-benzo[b]bismole|1H-苯并[b]铋杂环戊熳
+1H-benzo[b]bismole 1-oxide|1H-苯并[b]铋杂环戊熳 1-氧化物
+1H-benzo[b]bismole 1-sulfide|1H-苯并[b]铋杂环戊熳 1-硫化物
+1H-benzo[b]bismole 1-selenide|1H-苯并[b]铋杂环戊熳 1-硒化物
+5H-dibenzo[b,d]bismole 5-sulfide|5H-二苯并[b,d]铋杂环戊熳 5-硫化物
+5H-dibenzo[b,d]bismole 5-selenide|5H-二苯并[b,d]铋杂环戊熳 5-硒化物
+selenophene 1-oxide|硒吩 1-氧化物
+selenophene 1,1-dioxide|硒吩 1,1-二氧化物
+1-benzoselenophene 1-oxide|1-苯并硒吩 1-氧化物
+1-benzoselenophene 1,1-dioxide|1-苯并硒吩 1,1-二氧化物
+2,3-dihydro-1-benzoselenophene 1-oxide|2,3-二氢-1-苯并硒吩 1-氧化物
+2,3-dihydro-1-benzoselenophene 1,1-dioxide|2,3-二氢-1-苯并硒吩 1,1-二氧化物
+tellurophene 1-oxide|碲吩 1-氧化物
+tellurophene 1,1-dioxide|碲吩 1,1-二氧化物
+1-benzotellurophene 1-oxide|1-苯并碲吩 1-氧化物
+1-benzotellurophene 1,1-dioxide|1-苯并碲吩 1,1-二氧化物
+2,3-dihydro-1-benzotellurophene 1-oxide|2,3-二氢-1-苯并碲吩 1-氧化物
+2,3-dihydro-1-benzotellurophene 1,1-dioxide|2,3-二氢-1-苯并碲吩 1,1-二氧化物
+spiro[cyclooctane-1,9′-fluorene]|螺[环辛烷-1,9′-芴]
+spiro[cyclooctane-1,9′-xanthene]|螺[环辛烷-1,9′-呫吨]
+spiro[cyclooctane-1,9′-thioxanthene]|螺[环辛烷-1,9′-硫杂蒽]
+spiro[cyclopropane-1,9′-selenoxanthene]|螺[环丙烷-1,9′-硒杂蒽]
+spiro[cyclobutane-1,9′-selenoxanthene]|螺[环丁烷-1,9′-硒杂蒽]
+spiro[cyclopentane-1,9′-selenoxanthene]|螺[环戊烷-1,9′-硒杂蒽]
+spiro[cyclohexane-1,9′-selenoxanthene]|螺[环己烷-1,9′-硒杂蒽]
+spiro[cycloheptane-1,9′-selenoxanthene]|螺[环庚烷-1,9′-硒杂蒽]
+spiro[cyclooctane-1,9′-selenoxanthene]|螺[环辛烷-1,9′-硒杂蒽]
+spiro[piperidine-4,9′-selenoxanthene]|螺[哌啶-4,9′-硒杂蒽]
+spiro[pyrrolidine-3,9′-selenoxanthene]|螺[吡咯烷-3,9′-硒杂蒽]
+spiro[oxetane-3,9′-selenoxanthene]|螺[氧杂环丁烷-3,9′-硒杂蒽]
+spiro[oxane-4,9′-selenoxanthene]|螺[氧杂环己烷-4,9′-硒杂蒽]
+spiro[cyclopropane-1,9′-telluroxanthene]|螺[环丙烷-1,9′-碲杂蒽]
+spiro[cyclobutane-1,9′-telluroxanthene]|螺[环丁烷-1,9′-碲杂蒽]
+spiro[cyclopentane-1,9′-telluroxanthene]|螺[环戊烷-1,9′-碲杂蒽]
+spiro[cyclohexane-1,9′-telluroxanthene]|螺[环己烷-1,9′-碲杂蒽]
+spiro[cycloheptane-1,9′-telluroxanthene]|螺[环庚烷-1,9′-碲杂蒽]
+spiro[cyclooctane-1,9′-telluroxanthene]|螺[环辛烷-1,9′-碲杂蒽]
+spiro[piperidine-4,9′-telluroxanthene]|螺[哌啶-4,9′-碲杂蒽]
+spiro[pyrrolidine-3,9′-telluroxanthene]|螺[吡咯烷-3,9′-碲杂蒽]
+spiro[oxetane-3,9′-telluroxanthene]|螺[氧杂环丁烷-3,9′-碲杂蒽]
+spiro[oxane-4,9′-telluroxanthene]|螺[氧杂环己烷-4,9′-碲杂蒽]
+spiro[cyclooctane-1,1′-indene]|螺[环辛烷-1,1′-茚]
+spiro[cyclooctane-1,3′-indol]-2′(1′H)-one|螺[环辛烷-1,3′-吲哚]-2′(1′H)-酮
+spiro[cyclooctane-1,1′-isoindol]-3′(2′H)-one|螺[环辛烷-1,1′-异吲哚]-3′(2′H)-酮
+# Bridged hydrides and phanes
+pentahelicene|五螺旋烃
+hexahelicene|六螺旋烃
+heptahelicene|七螺旋烃
+octahelicene|八螺旋烃
+nonahelicene|九螺旋烃
+decahelicene|十螺旋烃
+undecahelicene|十一螺旋烃
+dodecahelicene|十二螺旋烃
+tridecahelicene|十三螺旋烃
+tetradecahelicene|十四螺旋烃
+pentadecahelicene|十五螺旋烃
+hexadecahelicene|十六螺旋烃
+1,3(1,4)-dibenzenacyclopentaphane|1,3(1,4)-二苯杂环五蕃
+1,3(1,4)-dibenzenacyclohexaphane|1,3(1,4)-二苯杂环六蕃
+1,3(1,4)-dibenzenacycloheptaphane|1,3(1,4)-二苯杂环七蕃
+1,3(1,4)-dibenzenacyclooctaphane|1,3(1,4)-二苯杂环八蕃
+1,3(1,4)-dibenzenacyclononaphane|1,3(1,4)-二苯杂环九蕃
+1,3(1,4)-dibenzenacyclodecaphane|1,3(1,4)-二苯杂环十蕃
+1,4(1,4)-dibenzenacyclohexaphane|1,4(1,4)-二苯杂环六蕃
+1,4(1,4)-dibenzenacycloheptaphane|1,4(1,4)-二苯杂环七蕃
+1,4(1,4)-dibenzenacyclooctaphane|1,4(1,4)-二苯杂环八蕃
+1,4(1,4)-dibenzenacyclononaphane|1,4(1,4)-二苯杂环九蕃
+1,4(1,4)-dibenzenacyclodecaphane|1,4(1,4)-二苯杂环十蕃
+1,4(1,4)-dibenzenacycloundecaphane|1,4(1,4)-二苯杂环十一蕃
+1,5(1,4)-dibenzenacyclooctaphane|1,5(1,4)-二苯杂环八蕃
+1,5(1,4)-dibenzenacyclononaphane|1,5(1,4)-二苯杂环九蕃
+1,5(1,4)-dibenzenacyclodecaphane|1,5(1,4)-二苯杂环十蕃
+1,5(1,4)-dibenzenacycloundecaphane|1,5(1,4)-二苯杂环十一蕃
+1,5(1,4)-dibenzenacyclododecaphane|1,5(1,4)-二苯杂环十二蕃
+1,6(1,4)-dibenzenacyclodecaphane|1,6(1,4)-二苯杂环十蕃
+1,6(1,4)-dibenzenacycloundecaphane|1,6(1,4)-二苯杂环十一蕃
+1,6(1,4)-dibenzenacyclododecaphane|1,6(1,4)-二苯杂环十二蕃
+1,6(1,4)-dibenzenacyclotridecaphane|1,6(1,4)-二苯杂环十三蕃
+1,7(1,4)-dibenzenacyclododecaphane|1,7(1,4)-二苯杂环十二蕃
+1,7(1,4)-dibenzenacyclotridecaphane|1,7(1,4)-二苯杂环十三蕃
+1,7(1,4)-dibenzenacyclotetradecaphane|1,7(1,4)-二苯杂环十四蕃
+1,8(1,4)-dibenzenacyclotetradecaphane|1,8(1,4)-二苯杂环十四蕃
+1,8(1,4)-dibenzenacyclopentadecaphane|1,8(1,4)-二苯杂环十五蕃
+9,10-dihydro-9,10-ethenoanthracene|9,10-二氢-9,10-乙烯桥蒽
+1,4-dihydro-1,4-ethenoanthracene|1,4-二氢-1,4-乙烯桥蒽
+1,4-dihydro-1,4-ethenonaphthalene|1,4-二氢-1,4-乙烯桥萘
+9,10-dihydro-9,10-ethenophenanthrene|9,10-二氢-9,10-乙烯桥菲
+1,4-dihydro-1,4-ethenophenanthrene|1,4-二氢-1,4-乙烯桥菲
+5,12-dihydro-5,12-methanotetracene|5,12-二氢-5,12-甲桥并四苯
+5,12-dihydro-5,12-ethanotetracene|5,12-二氢-5,12-乙桥并四苯
+5,12-dihydro-5,12-ethenotetracene|5,12-二氢-5,12-乙烯桥并四苯
+5,12-dihydro-5,12-propanotetracene|5,12-二氢-5,12-丙桥并四苯
+5,12-dihydro-5,12-epoxytetracene|5,12-二氢-5,12-氧桥并四苯
+5,12-dihydro-5,12-epithiotetracene|5,12-二氢-5,12-硫桥并四苯
+1,4-dihydro-1,4-methanotetracene|1,4-二氢-1,4-甲桥并四苯
+1,4-dihydro-1,4-ethanotetracene|1,4-二氢-1,4-乙桥并四苯
+1,4-dihydro-1,4-ethenotetracene|1,4-二氢-1,4-乙烯桥并四苯
+1,4-dihydro-1,4-propanotetracene|1,4-二氢-1,4-丙桥并四苯
+1,4-dihydro-1,4-epoxytetracene|1,4-二氢-1,4-氧桥并四苯
+1,4-dihydro-1,4-epithiotetracene|1,4-二氢-1,4-硫桥并四苯
+6,13-dihydro-6,13-methanopentacene|6,13-二氢-6,13-甲桥并五苯
+6,13-dihydro-6,13-ethanopentacene|6,13-二氢-6,13-乙桥并五苯
+6,13-dihydro-6,13-ethenopentacene|6,13-二氢-6,13-乙烯桥并五苯
+6,13-dihydro-6,13-propanopentacene|6,13-二氢-6,13-丙桥并五苯
+6,13-dihydro-6,13-epoxypentacene|6,13-二氢-6,13-氧桥并五苯
+6,13-dihydro-6,13-epithiopentacene|6,13-二氢-6,13-硫桥并五苯
+1,4-dihydro-1,4-methanopentacene|1,4-二氢-1,4-甲桥并五苯
+1,4-dihydro-1,4-ethanopentacene|1,4-二氢-1,4-乙桥并五苯
+1,4-dihydro-1,4-ethenopentacene|1,4-二氢-1,4-乙烯桥并五苯
+1,4-dihydro-1,4-propanopentacene|1,4-二氢-1,4-丙桥并五苯
+1,4-dihydro-1,4-epoxypentacene|1,4-二氢-1,4-氧桥并五苯
+1,4-dihydro-1,4-epithiopentacene|1,4-二氢-1,4-硫桥并五苯
+1,4-dihydro-1,4-methanoacridine|1,4-二氢-1,4-甲桥吖啶
+1,4-dihydro-1,4-ethanoacridine|1,4-二氢-1,4-乙桥吖啶
+1,4-dihydro-1,4-ethenoacridine|1,4-二氢-1,4-乙烯桥吖啶
+1,4-dihydro-1,4-propanoacridine|1,4-二氢-1,4-丙桥吖啶
+1,4-dihydro-1,4-epoxyacridine|1,4-二氢-1,4-氧桥吖啶
+1,4-dihydro-1,4-epithioacridine|1,4-二氢-1,4-硫桥吖啶
+1,8-hexanonaphthalene|1,8-己桥萘
+1,8-heptanonaphthalene|1,8-庚桥萘
+1,8-octanonaphthalene|1,8-辛桥萘
+1,8-butanoanthracene|1,8-丁桥蒽
+1,8-pentanoanthracene|1,8-戊桥蒽
+1,8-hexanoanthracene|1,8-己桥蒽
+1,8-heptanoanthracene|1,8-庚桥蒽
+1,8-octanoanthracene|1,8-辛桥蒽
+1,9-hexanoanthracene|1,9-己桥蒽
+1,9-heptanoanthracene|1,9-庚桥蒽
+1,9-octanoanthracene|1,9-辛桥蒽
+4,5-pentanophenanthrene|4,5-戊桥菲
+4,5-hexanophenanthrene|4,5-己桥菲
+4,5-heptanophenanthrene|4,5-庚桥菲
+4,5-octanophenanthrene|4,5-辛桥菲
+1H-1,3-propanocyclobuta[a]indene|1H-1,3-丙桥环丁熳并[a]茚
+cyclopropa[de]anthracene|环丙熳并[de]蒽
+5H-cyclodeca[de]indeno[1,2,3-hi]hexacene|5H-环癸熳并[de]茚并[1,2,3-hi]并六苯
+1,7-ethano[4,1,2]benzoxadiazine|1,7-乙桥[4,1,2]苯并氧二氮杂环己熳
+2,6:5,7-dimethanoindeno[7,1-bc]furan|2,6:5,7-二甲桥茚并[7,1-bc]呋喃
+naphtho[1,8-cd][1,2]oxathiole 2,2-dioxide|萘并[1,8-cd][1,2]氧硫杂环戊熳-2,2-二氧化物
+naphtho[1,8-cd][1,2]oxathiole 2-oxide|萘并[1,8-cd][1,2]氧硫杂环戊熳-2-氧化物
+2H-naphtho[1,8-cd]isothiazole 1,1-dioxide|2H-萘并[1,8-cd]异噻唑-1,1-二氧化物
+1H,1′H-2,2′-spirobi[naphthalene]|1H,1′H-2,2′-螺二[萘]
+1H,1′H-2,2′-spirobi[naphthalen]-1-one|1H,1′H-2,2′-螺二[萘]-1-酮
+# Additional numbered hydrocarbon systems, CCS appendix 3-1.
+tetraphenylene|联四苯叉
+heptaphene|七芬
+heptacene|并七苯
+pyranthrene|锥苯
+ovalene|卵苯
+# Larger fused and cyclic arene parents (CCS appendix, pp. 450–453).
+pentaphenylene|联五苯叉
+hexaphenylene|联六苯叉
+heptaphenylene|联七苯叉
+octacene|并八苯
+octaphene|八芬
+octaphenylene|联八苯叉
+nonacene|并九苯
+nonaphene|九芬
+nonaphenylene|联九苯叉
+decacene|并十苯
+decaphene|十芬
+decaphenylene|联十苯叉
+undecacene|并十一苯
+undecaphene|十一芬
+undecaphenylene|联十一苯叉
+dodecacene|并十二苯
+dodecaphene|十二芬
+dodecaphenylene|联十二苯叉
+tridecacene|并十三苯
+tridecaphene|十三芬
+tridecaphenylene|联十三苯叉
+tetradecacene|并十四苯
+tetradecaphene|十四芬
+tetradecaphenylene|联十四苯叉
+pentadecacene|并十五苯
+pentadecaphene|十五芬
+pentadecaphenylene|联十五苯叉
+hexadecacene|并十六苯
+hexadecaphene|十六芬
+hexadecaphenylene|联十六苯叉
+tetranaphthylene|联四萘叉
+pentanaphthylene|联五萘叉
+# Additional bridges. Nitrogen and oxygen wording follows CCS §3.5.5.2.
+9,10-dihydro-9,10-epiiminoanthracene|9,10-二氢-9,10-氨桥蒽
+9,10-dihydro-9,10-epidioxyanthracene|9,10-二氢-9,10-过氧桥蒽
+9,10-dihydro-9,10-epidithioanthracene|9,10-二氢-9,10-二硫桥蒽
+9,10-dihydro-9,10-diazanoanthracene|9,10-二氢-9,10-二氨桥蒽
+1,4-dihydro-1,4-epiiminoanthracene|1,4-二氢-1,4-氨桥蒽
+1,4-dihydro-1,4-epidioxyanthracene|1,4-二氢-1,4-过氧桥蒽
+1,4-dihydro-1,4-epidithioanthracene|1,4-二氢-1,4-二硫桥蒽
+1,4-dihydro-1,4-diazanoanthracene|1,4-二氢-1,4-二氨桥蒽
+1,4-dihydro-1,4-epiminonaphthalene|1,4-二氢-1,4-亚氨桥萘
+1,4-dihydro-1,4-epidioxynaphthalene|1,4-二氢-1,4-过氧桥萘
+1,4-dihydro-1,4-epidithionaphthalene|1,4-二氢-1,4-二硫桥萘
+1,4-dihydro-1,4-diazanonaphthalene|1,4-二氢-1,4-二氨桥萘
+5,12-dihydro-5,12-epiiminotetracene|5,12-二氢-5,12-氨桥并四苯
+5,12-dihydro-5,12-epidioxytetracene|5,12-二氢-5,12-过氧桥并四苯
+5,12-dihydro-5,12-epidithiotetracene|5,12-二氢-5,12-二硫桥并四苯
+5,12-dihydro-5,12-diazanotetracene|5,12-二氢-5,12-二氨桥并四苯
+1,4-dihydro-1,4-epiiminotetracene|1,4-二氢-1,4-氨桥并四苯
+1,4-dihydro-1,4-epidioxytetracene|1,4-二氢-1,4-过氧桥并四苯
+1,4-dihydro-1,4-epidithiotetracene|1,4-二氢-1,4-二硫桥并四苯
+1,4-dihydro-1,4-diazanotetracene|1,4-二氢-1,4-二氨桥并四苯
+6,13-dihydro-6,13-epiiminopentacene|6,13-二氢-6,13-氨桥并五苯
+6,13-dihydro-6,13-epidioxypentacene|6,13-二氢-6,13-过氧桥并五苯
+6,13-dihydro-6,13-epidithiopentacene|6,13-二氢-6,13-二硫桥并五苯
+6,13-dihydro-6,13-diazanopentacene|6,13-二氢-6,13-二氨桥并五苯
+1,4-dihydro-1,4-epiiminopentacene|1,4-二氢-1,4-氨桥并五苯
+1,4-dihydro-1,4-epidioxypentacene|1,4-二氢-1,4-过氧桥并五苯
+1,4-dihydro-1,4-epidithiopentacene|1,4-二氢-1,4-二硫桥并五苯
+1,4-dihydro-1,4-diazanopentacene|1,4-二氢-1,4-二氨桥并五苯
+1,4-dihydro-1,4-epiiminoacridine|1,4-二氢-1,4-氨桥吖啶
+1,4-dihydro-1,4-epidioxyacridine|1,4-二氢-1,4-过氧桥吖啶
+1,4-dihydro-1,4-epidithioacridine|1,4-二氢-1,4-二硫桥吖啶
+1,4-dihydro-1,4-diazanoacridine|1,4-二氢-1,4-二氨桥吖啶
+9,10-dihydro-9,10-epiiminoacridine|9,10-二氢-9,10-氨桥吖啶
+9,10-dihydro-9,10-epidioxyacridine|9,10-二氢-9,10-过氧桥吖啶
+9,10-dihydro-9,10-epidithioacridine|9,10-二氢-9,10-二硫桥吖啶
+9,10-dihydro-9,10-methanoacridine|9,10-二氢-9,10-甲桥吖啶
+9,10-dihydro-9,10-ethanoacridine|9,10-二氢-9,10-乙桥吖啶
+9,10-dihydro-9,10-ethenoacridine|9,10-二氢-9,10-乙烯桥吖啶
+9,10-dihydro-9,10-propanoacridine|9,10-二氢-9,10-丙桥吖啶
+9,10-dihydro-9,10-epoxyacridine|9,10-二氢-9,10-氧桥吖啶
+9,10-dihydro-9,10-epithioacridine|9,10-二氢-9,10-硫桥吖啶
+# NBN family. DOI 10.1021/jacs.4c06997 supporting information, pp.7–8.
+# The O, S and Se variants are skeletal replacements, not reported samples.
+8H,9H-8,9-diaza-8a-borabenzo[fg]tetracene|8H,9H-8,9-二氮杂-8a-硼杂苯并[fg]并四苯
+8,9-dioxa-8a-borabenzo[fg]tetracene|8,9-二氧杂-8a-硼杂苯并[fg]并四苯
+8,9-dithia-8a-borabenzo[fg]tetracene|8,9-二硫杂-8a-硼杂苯并[fg]并四苯
+9H-8-oxa-9-aza-8a-borabenzo[fg]tetracene|9H-8-氧杂-9-氮杂-8a-硼杂苯并[fg]并四苯
+9H-8-thia-9-aza-8a-borabenzo[fg]tetracene|9H-8-硫杂-9-氮杂-8a-硼杂苯并[fg]并四苯
+8-oxa-9-thia-8a-borabenzo[fg]tetracene|8-氧杂-9-硫杂-8a-硼杂苯并[fg]并四苯
+8,9-diselena-8a-borabenzo[fg]tetracene|8,9-二硒杂-8a-硼杂苯并[fg]并四苯

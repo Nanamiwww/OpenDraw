@@ -58,8 +58,15 @@ func TestConcurrentRecoveryUpdatesKeepMetadataAndDrawingTogether(t *testing.T) {
 	if after, err := a.RecoveryGet(id); err != nil || after != doc {
 		t.Fatal("metadata-only update changed document")
 	}
-	if err := a.RecoveryDelete(id); err != nil {
+	// The opaque fixture above has no UI identity. Publish its contents
+	// with a real sidecar and delete only the exact enumerated pair.
+	const meta = `{"id":"concurrent-fixture","session":"concurrent","t":1,"t0":1}`
+	if err := a.RecoveryPut(id, meta, doc); err != nil {
 		t.Fatal(err)
+	}
+	row := recoveryNamedRow(t, a, meta, doc)
+	if ok, err := a.RecoveryChange(id, row, ""); err != nil || !ok {
+		t.Fatal("observed deletion failed", err)
 	}
 	if items, err := a.RecoveryList(); err != nil || len(items) != 0 {
 		t.Fatal("recovery delete left entry", items, err)

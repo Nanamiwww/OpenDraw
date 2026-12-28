@@ -35,7 +35,16 @@ for(const[name,s]of compounds)test(name,()=>{
  const q1=depictionQuality(parseMolfile(mb(d)));assert(q1<=q0+.05);const snap=JSON.stringify(d.toJSON()),r2=cleanDocument(d,d.fragments());assert.equal(r2.changed,0,'second cleanup changed again: '+JSON.stringify(r2));assert.equal(JSON.stringify(d.toJSON()),snap);
  return{...r,qualityBefore:q0,qualityAfter:q1};
 });
-test('screenshot-spiro-algorithm-fix',()=>{const d=make(compounds[0][1]),q0=depictionQuality(parseMolfile(mb(d)));const r=cleanDocument(d,d.fragments()),m=parseMolfile(mb(d)),q1=depictionQuality(m);assert.equal(r.changed,1);assert(r.methods.includes('CoordGen'));assert(q1<q0);const lengths=m.bonds.map(b=>Math.hypot(m.atoms[b.a].x-m.atoms[b.b].x,m.atoms[b.a].y-m.atoms[b.b].y));assert(Math.max(...lengths)/Math.min(...lengths)<1.02,'the original compressed benzene must have uniform bond lengths');return{...r,q0,q1,bondLengthRatio:Math.max(...lengths)/Math.min(...lengths)};});
+// Exercise the original compressed drawing even when SMILES import already
+// corrects its geometry before committing it to the canvas.
+test('screenshot-spiro-algorithm-fix',()=>{
+ const s=compounds[0][1],d=new Doc();
+ IO.addMolToDoc(d,parseMolfile(R.smilesToMolblock(s),{smilesDepiction:true}));
+ const q0=depictionQuality(parseMolfile(mb(d)));const r=cleanDocument(d,d.fragments()),m=parseMolfile(mb(d)),q1=depictionQuality(m);assert.equal(r.changed,1);assert(r.methods.includes('CoordGen'));assert(q1<q0);const lengths=m.bonds.map(b=>Math.hypot(m.atoms[b.a].x-m.atoms[b.b].x,m.atoms[b.a].y-m.atoms[b.b].y));assert(Math.max(...lengths)/Math.min(...lengths)<1.02,'the original compressed benzene must have uniform bond lengths');const fresh=make(s);
+ assert.equal(identity(fresh),identity(d));
+ assert(depictionQuality(parseMolfile(mb(fresh)))<=q1+.001);
+ assert.equal(cleanDocument(fresh,fresh.fragments()).changed,0);
+ return{...r,q0,q1,bondLengthRatio:Math.max(...lengths)/Math.min(...lengths)};});
 test('salt-label-gap',()=>{const d=make(compounds[0][1]);cleanDocument(d,d.fragments());const scene=buildScene(d),boxes=d.fragments().map(f=>atomsBox(d,scene,f));for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert(a.x2+3<b.x1||b.x2+3<a.x1||a.y2+3<b.y1||b.y2+3<a.y1);}return boxes;});
 test('unrelated-selection-protected',()=>{const d=make('CCCC.CC'),fr=d.fragments();for(const a of d.atoms.values())delete a.rec;distort(d);const untouched=JSON.stringify(fr[1].map(id=>d.atoms.get(id)));const r=cleanDocument(d,[fr[0]]);assert.equal(JSON.stringify(fr[1].map(id=>d.atoms.get(id))),untouched);assert.equal(cleanupGroups(d,[fr[0]]).length,1);return r;});
 test('salt-selection-joins-record',()=>{const d=make(compounds[0][1]);assert.equal(cleanupGroups(d,[d.fragments()[0]])[0].length,d.atoms.size);});

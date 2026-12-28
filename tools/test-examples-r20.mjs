@@ -1,6 +1,7 @@
 // Run from any location. Independently check the two bundled drawings,
 // their reference records, and the names printed in the user guide.
 import { readFileSync } from 'node:fs';
+import {currentExample} from './rule22/revisions.mjs';
 import assert from 'node:assert/strict';
 import { createRuntime } from './naming-major-acceptance/runtime.mjs';
 import { namingGroups, namingInputGroup } from '../frontend/dist/js/namer.js';
@@ -11,7 +12,7 @@ import { Doc } from '../frontend/dist/js/model.js';
 
 const runtime=await createRuntime();
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
-const examples=JSON.parse(read('rule20/showcase.json'));
+const examples=JSON.parse(read('rule20/showcase.json')).map(currentExample);
 const guide=read('../docs/naming-143.md');
 assert.equal(examples.length,8);
 for (const bio of [false,true]) {

@@ -10,7 +10,9 @@ const root=path.resolve(__dirname,'../frontend/dist'),sha=b=>crypto.createHash('
 const extraOraclePath=path.resolve(__dirname,'../testdata/ole/naming-major-extra-independent-gold.json'),extraOracleBytes=fs.readFileSync(extraOraclePath),extraOracle=JSON.parse(extraOracleBytes);
 assert.equal(extraOracle.schema,1);
 assert.deepEqual(extraOracle.rows.map(c=>c.id),['P3-central-monoester','diphosphate-explicit31P','mixed-two-P-retained-PH1']);
-const cases=[
+const referenceCases=currentExample=>[
+ ...require('./rule22/showcase.json').map(row=>({...row,id:'22-'+row.id})),
+ ...require('./rule21/showcase.json').map(currentExample).map(row=>({...row,id:'21-'+row.id})),
  ...require('./rule20/showcase.json'),
  {id:'19-organomagnesium',smiles:'Cl[Mg]c1ccccc1',en:'phenylmagnesium chloride',zh:'苯基氯化镁'},
  {id:'19-selenium-ring',smiles:'N=1[Se]N=C2C1C=CC=C2',en:'2,1,3-benzoselenadiazole',zh:'2,1,3-苯并硒二唑'},
@@ -105,13 +107,15 @@ function assertChemicalFields(d, c) {
 // preparation, including the newly split ion/PB/ring rules. A six-file
 // subset would let a changed imported naming module reuse stale evidence.
 const sourceHashes=()=>Object.fromEntries(fs.readdirSync(path.join(root,'js')).filter(f=>f.endsWith('.js')).sort().map(f=>[f,sha(fs.readFileSync(path.join(root,'js',f)))]));
-const result={scope:'B + Windows Go in-memory OLE, not a native EXE or Office acceptance. Inputs captured from actual App.generateNames and App.embedPayload. All nonlocal browser requests blocked.',mode,expectedProduct:{version:'1.0.43',rule:20},bridgeScope:'Session/EditSeq transport encoding is intercepted separately; no host activation or native clipboard.',independentExtraGold:{file:'testdata/ole/naming-major-extra-independent-gold.json',sha256:sha(extraOracleBytes),cases:extraOracle.rows},sourceHashes:sourceHashes(),rows:[],errors:[]};
+const result={scope:'B + Windows Go in-memory OLE, not a native EXE or Office acceptance. Inputs captured from actual App.generateNames and App.embedPayload. All nonlocal browser requests blocked.',mode,expectedProduct:{version:'2.0.0',rule:22},bridgeScope:'Session/EditSeq transport encoding is intercepted separately; no host activation or native clipboard.',independentExtraGold:{file:'testdata/ole/naming-major-extra-independent-gold.json',sha256:sha(extraOracleBytes),cases:extraOracle.rows},sourceHashes:sourceHashes(),rows:[],errors:[]};
 let browser,context,server,origin;
 (async()=>{
+ const {currentExample}=await import('./rule22/revisions.mjs');
+ const cases=referenceCases(currentExample).map(currentExample);
  server=http.createServer((req,res)=>{const url=new URL(req.url,'http://local'),f=path.resolve(root,decodeURIComponent(url.pathname).replace(/^\/+/, '')||'index.html');if(!f.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.wasm')?'application/wasm':f.endsWith('.css')?'text/css':'text/html');res.end(b);});});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({channel:'msedge',headless:true,chromiumSandbox:true,args:['--disable-gpu','--no-first-run']});
- context=await browser.newContext({viewport:{width:1280,height:850}});
+ context=await browser.newContext({locale:'zh-CN',viewport:{width:1280,height:850}});
  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  await context.addInitScript(()=>{window.go={main:{App:{EmbedState:async()=>({Active:false}),GetStartupFile:async()=>null,OfficeDiagState:async()=>({}),SetDirty:()=>{}}}};});
  const page=await context.newPage();page.on('pageerror',e=>result.errors.push(e.message));await page.goto(origin);await page.waitForFunction(()=>window.__app?.ui?.toolButtons?.length);
@@ -138,16 +142,19 @@ let browser,context,server,origin;
    assert(row.names.every(n=>n.source?.key&&n.source?.topo&&n.source?.geo&&((c.relative || c.geometry || c.claim) ? !n.source.smi : n.source.smi)),c.id);
    assertChemicalFields(JSON.parse(row.json),c);
    if(c.solvate)assert(row.names.every(n=>n.source.solvate===c.solvate));
-   assert(row.names.every(n=>n.version===20&&n.engine==='OpenDraw 1.0.43'));
+   assert(row.names.every(n=>n.version===22&&n.engine==='OpenDraw 2.0.0'));
    assert.equal(row.bridge.length,2);assert(row.bridge.every(b=>b.request.Session==='memory-capture-'+c.id&&Number.isSafeInteger(b.request.EditSeq)&&b.request.Doc===row.json&&b.request.EMF===row.emfBase64));
    row.jsonSHA256=sha(row.json);row.emfSHA256=sha(Buffer.from(row.emfBase64,'base64'));result.rows.push(row);
   }
  }else{
   if(!returned)throw Error('reload requires actual Go roundtrip JSON');
   const native=JSON.parse(fs.readFileSync(returned,'utf8'));assert.equal(native.scope,'Windows Go in-memory IStorage roundtrip from captured actual frontend payload');
+  assert.deepEqual(native.sourceHashes,result.sourceHashes,'frontend changed between native processing and page reload');
+  assert.deepEqual(native.rows.map(r=>r.id),cases.map(c=>c.id),'incomplete or reordered native response');
   for(const r of native.rows){
    const c=cases.find(c=>c.id===r.id);assert(c,'unknown Go roundtrip case');
    assert.equal(sha(r.json),r.jsonSHA256,'native document bytes changed');
+   assert.equal(sha(Buffer.from(r.emfBase64,'base64')),r.emfSHA256,'native preview bytes changed');
    const reloaded=await page.evaluate(async row=>{
     const {Doc}=await import('./js/model.js'),{nameStale}=await import('./js/identity.js'),{backend}=await import('./js/backend.js');
     // Exercise actual embedded loading, with native operations intercepted.
@@ -165,7 +172,7 @@ let browser,context,server,origin;
   }
   assert.equal(result.rows.length,cases.length);
  }
- result.sourceHashesAfter=sourceHashes();result.sourceChanged=Object.keys(result.sourceHashes).filter(k=>result.sourceHashes[k]!==result.sourceHashesAfter[k]);assert.deepEqual(result.sourceChanged,[]);
+ result.sourceHashesAfter=sourceHashes();result.sourceChanged=[...new Set([...Object.keys(result.sourceHashes),...Object.keys(result.sourceHashesAfter)])].filter(k=>result.sourceHashes[k]!==result.sourceHashesAfter[k]);assert.deepEqual(result.sourceChanged,[]);
  assert.equal(result.errors.length,0);fs.writeFileSync(path.join(out,mode==='capture'?'frontend-payload.json':'frontend-reload-results.json'),JSON.stringify(result,null,2));
  console.log(JSON.stringify({mode,structures:result.rows.length,pageErrors:result.errors.length,scope:result.scope}));
 })().catch(e=>{result.error=e.stack;fs.writeFileSync(path.join(out,'failure.json'),JSON.stringify(result,null,2));console.error(e.stack);process.exitCode=1;}).finally(async()=>{await context?.close();await browser?.close();await new Promise(r=>server?.close(r));});

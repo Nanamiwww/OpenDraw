@@ -32,7 +32,7 @@ func mustStringToUTF16Ptr(input string) *uint16 {
 }
 
 func getBranding() string {
-	var modBranding = syscall.NewLazyDLL("winbrand.dll")
+	var modBranding = windows.NewLazySystemDLL("winbrand.dll")
 	var brandingFormatString = modBranding.NewProc("BrandingFormatString")
 
 	windowsLong := mustStringToUTF16Ptr("%WINDOWS_LONG%\x00")

@@ -18,7 +18,7 @@ const cases = [
   ['[O]c1ccc([O-])cc1', 'cyclohexa-2,5-diene-1,4-dione radical anion', '环己-2,5-二烯-1,4-二酮自由基阴离子'],
   ['[O-][C]1C=CC(=O)C=C1', 'cyclohexa-2,5-diene-1,4-dione radical anion', '环己-2,5-二烯-1,4-二酮自由基阴离子'],
   ['O=C1C=CC(=O)C=C1', 'cyclohexa-2,5-diene-1,4-dione', '环己-2,5-二烯-1,4-二酮'],
-  ['[O-]c1ccc([O-])cc1', 'benzene-1,4-bis(olate)', '苯-1,4-二酚根离子'],
+  ['[O-]c1ccc([O-])cc1', 'benzene-1,4-bis(olate)', '苯-1,4-双酚根离子'],
   ['CCN1[C]([O-])c2cc(Br)c3c4c(cc(I)c(c24)C1=O)C(=O)N(C)C3=O',
    '4-bromo-7-ethyl-9-iodo-2-methylbenzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetrone radical anion',
    '4-溴-7-乙基-9-碘-2-甲基苯并[lmn][3,8]菲咯啉-1,3,6,8(2H,7H)-四酮自由基阴离子'],

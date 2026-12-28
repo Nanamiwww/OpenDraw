@@ -4,11 +4,12 @@ package application
 
 import (
 	"fmt"
-	"syscall"
+
+	"golang.org/x/sys/windows"
 )
 
 func applicationInit() error {
-	status, r, err := syscall.NewLazyDLL("user32.dll").NewProc("SetProcessDPIAware").Call()
+	status, r, err := windows.NewLazySystemDLL("user32.dll").NewProc("SetProcessDPIAware").Call()
 	if status == 0 {
 		return fmt.Errorf("exit status %d: %v %v", status, r, err)
 	}

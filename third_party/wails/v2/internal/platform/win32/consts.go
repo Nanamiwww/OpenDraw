@@ -12,10 +12,10 @@ import (
 )
 
 var (
-	modKernel32         = syscall.NewLazyDLL("kernel32.dll")
+	modKernel32         = windows.NewLazySystemDLL("kernel32.dll")
 	procGetModuleHandle = modKernel32.NewProc("GetModuleHandleW")
 
-	moduser32                         = syscall.NewLazyDLL("user32.dll")
+	moduser32                         = windows.NewLazySystemDLL("user32.dll")
 	procRegisterClassEx               = moduser32.NewProc("RegisterClassExW")
 	procLoadIcon                      = moduser32.NewProc("LoadIconW")
 	procLoadCursor                    = moduser32.NewProc("LoadCursorW")
@@ -41,13 +41,13 @@ var (
 	procCreateAcceleratorTable        = moduser32.NewProc("CreateAcceleratorTableW")
 	procTranslateAccelerator          = moduser32.NewProc("TranslateAcceleratorW")
 
-	modshell32          = syscall.NewLazyDLL("shell32.dll")
+	modshell32          = windows.NewLazySystemDLL("shell32.dll")
 	procShellNotifyIcon = modshell32.NewProc("Shell_NotifyIconW")
 
-	moddwmapi                 = syscall.NewLazyDLL("dwmapi.dll")
+	moddwmapi                 = windows.NewLazySystemDLL("dwmapi.dll")
 	procDwmSetWindowAttribute = moddwmapi.NewProc("DwmSetWindowAttribute")
 
-	moduxtheme         = syscall.NewLazyDLL("uxtheme.dll")
+	moduxtheme         = windows.NewLazySystemDLL("uxtheme.dll")
 	procSetWindowTheme = moduxtheme.NewProc("SetWindowTheme")
 
 	AllowDarkModeForWindow func(HWND, bool) uintptr
@@ -84,18 +84,18 @@ func Init() {
 	if IsWindowsVersionAtLeast(10, 0, 18334) {
 
 		// AllowDarkModeForWindow is only available on Windows 10+
-		uxtheme, err := windows.LoadLibrary("uxtheme.dll")
-		if err == nil {
-			procAllowDarkModeForWindow, err := windows.GetProcAddressByOrdinal(uxtheme, uintptr(133))
-			if err == nil {
-				AllowDarkModeForWindow = func(hwnd HWND, allow bool) uintptr {
-					var allowInt int32
-					if allow {
-						allowInt = 1
-					}
-					ret, _, _ := syscall.SyscallN(procAllowDarkModeForWindow, uintptr(hwnd), uintptr(allowInt))
-					return ret
+		if err := moduxtheme.Load(); err != nil {
+			return
+		}
+		uxtheme := windows.Handle(moduxtheme.Handle())
+		if procAllowDarkModeForWindow, err := windows.GetProcAddressByOrdinal(uxtheme, uintptr(133)); err == nil {
+			AllowDarkModeForWindow = func(hwnd HWND, allow bool) uintptr {
+				var allowInt int32
+				if allow {
+					allowInt = 1
 				}
+				ret, _, _ := syscall.SyscallN(procAllowDarkModeForWindow, uintptr(hwnd), uintptr(allowInt))
+				return ret
 			}
 		}
 

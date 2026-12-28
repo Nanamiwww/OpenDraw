@@ -77,11 +77,13 @@ func testEMF(label string, cx, cy int32) []byte {
 	}
 	defer procDeleteEnhMetaFile.Call(hemf)
 	n, _, _ := procGetEnhMetaFileBits.Call(hemf, 0, 0)
-	if n == 0 {
+	if n == 0 || n > oleMaxEMF {
 		return nil
 	}
 	b := make([]byte, n)
-	procGetEnhMetaFileBits.Call(hemf, n, uintptr(unsafe.Pointer(&b[0])))
+	if got, _, _ := procGetEnhMetaFileBits.Call(hemf, n, uintptr(unsafe.Pointer(&b[0]))); got != n {
+		return nil
+	}
 	return b
 }
 
@@ -159,7 +161,7 @@ func diagnosticContainerName(site uintptr) string {
 		return ""
 	}
 	var mk uintptr
-	hr := comInvoke(comMethod(site, 4), site, 3, 1, uintptr(unsafe.Pointer(&mk)))
+	hr := callContainer(site, 4, 3, 1, uintptr(unsafe.Pointer(&mk)))
 	if failed(hr) || mk == 0 {
 		return ""
 	}
@@ -191,7 +193,7 @@ func (h *wailsHost) diagnosticEdit(hostDoc, had string) bool {
 	if obj == nil || (!isDiagnosticHost(hostDoc, token) && !isDiagnosticHost(diagnosticContainerName(obj.site), token)) {
 		return false
 	}
-	s.t.do(func() {
+	err := s.t.do(func() {
 		h.mu.Lock()
 		stillOurs := h.info.HostDoc == hostDoc && h.info.Doc == had && !h.ended
 		h.mu.Unlock()
@@ -209,7 +211,7 @@ func (h *wailsHost) diagnosticEdit(hostDoc, had string) bool {
 		}
 		obj.shutdown(closeByWindow)
 	})
-	return true
+	return err == nil
 }
 
 // ---------------------------------------------------------------- reports
@@ -430,8 +432,12 @@ var vtTestSite = vtable(9, func(v []uintptr) {
 		}
 		defer comRelease(ps)
 		hr, _, _ = procOleSave.Call(ps, s.stg, 1)
-		comInvoke(comMethod(ps, 8), ps, 0) // SaveCompleted(NULL)
-		stgCommit(s.stg)
+		if !failed(hr) {
+			hr = stgCommit(s.stg)
+		}
+		if !failed(hr) {
+			hr = comInvoke(comMethod(ps, 8), ps, 0) // SaveCompleted(NULL)
+		}
 		if failed(hr) {
 			s.saveErr = hr
 			return hr
@@ -619,6 +625,11 @@ func runOleSelftest(path string) int {
 		r.live, _ = os.Create(path + selftestProgressExt)
 	}
 	st := oleStatus()
+	if st.ReadError != "" {
+		r.add("读取双击编辑关联", false, "无法确认登记状态，未启动或重新登记")
+		r.Extra = OleCheck{State: st}
+		return r.write(path)
+	}
 	if st.AdminSelf {
 		// started "as administrator" with UAC on: its own COM requests may be
 		// answered differently from those of the Word / PowerPoint the user runs
@@ -887,6 +898,37 @@ var (
 	framePartRe = regexp.MustCompile(`^(ppt/slides/slide\d+\.xml|word/document\.xml)$`)
 )
 
+const (
+	inspectMaxEntries  = 16384
+	inspectMaxPart     = 64 << 20
+	inspectMaxExpanded = 256 << 20
+)
+
+// Only the OOXML parts the offline inspector actually reads count
+// against the decompression budget. Never parse a truncated prefix.
+type inspectBudget struct{ left uint64 }
+
+func (budget *inspectBudget) read(f *zip.File) ([]byte, error) {
+	n := f.UncompressedSize64
+	if n > inspectMaxPart || n > budget.left {
+		return nil, fmt.Errorf("Office 检查内容超过大小限制")
+	}
+	rc, err := f.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer rc.Close()
+	b, err := io.ReadAll(io.LimitReader(rc, int64(n)+1))
+	if err != nil {
+		return nil, err
+	}
+	if uint64(len(b)) != n {
+		return nil, fmt.Errorf("Office 部件长度不一致")
+	}
+	budget.left -= n
+	return b, nil
+}
+
 func runOleInspect(file, path string) int {
 	r := newReport()
 	var objs []inspectedObject
@@ -895,6 +937,10 @@ func runOleInspect(file, path string) int {
 		return r.write(path)
 	}
 	defer zr.Close()
+	if len(zr.File) > inspectMaxEntries {
+		r.add("读取 Office 文件", false, "部件数量超过限制")
+		return r.write(path)
+	}
 	t, err := sta()
 	if err != nil {
 		r.add("OLE 初始化", false, err.Error())
@@ -902,25 +948,32 @@ func runOleInspect(file, path string) int {
 	}
 	var media []string // the pictures Office stored (an OLE object's picture is one of these)
 	// where the file shows the objects (PowerPoint: on which slide size)
-	readPart := func(f *zip.File) []byte {
-		rc, err := f.Open()
+	budget := inspectBudget{left: inspectMaxExpanded}
+	readPart := func(f *zip.File) ([]byte, bool) {
+		b, err := budget.read(f)
 		if err != nil {
-			return nil
+			r.add("读取 Office 部件", false, "%s", err.Error())
 		}
-		defer rc.Close()
-		b, _ := io.ReadAll(io.LimitReader(rc, 64<<20))
-		return b
+		return b, err == nil
 	}
 	var slideW, slideH int64
 	for _, f := range zr.File {
 		if f.Name == "ppt/presentation.xml" {
-			slideW, slideH = slideSize(readPart(f))
+			data, ok := readPart(f)
+			if !ok {
+				return r.write(path)
+			}
+			slideW, slideH = slideSize(data)
 		}
 	}
 	var frames []fileFrame
 	for _, f := range zr.File {
 		if framePartRe.MatchString(f.Name) {
-			frames = append(frames, officeFrames(f.Name, readPart(f), slideW, slideH)...)
+			data, ok := readPart(f)
+			if !ok {
+				return r.write(path)
+			}
+			frames = append(frames, officeFrames(f.Name, data, slideW, slideH)...)
 		}
 	}
 	for _, f := range zr.File {
@@ -931,18 +984,11 @@ func runOleInspect(file, path string) int {
 			continue
 		}
 		o := inspectedObject{Part: f.Name}
-		rc, err := f.Open()
-		var b []byte
-		if err == nil {
-			b, err = io.ReadAll(io.LimitReader(rc, 64<<20))
-			rc.Close()
+		b, ok := readPart(f)
+		if !ok {
+			return r.write(path)
 		}
-		if err != nil {
-			o.Error = err.Error()
-			objs = append(objs, o)
-			continue
-		}
-		_ = t.call(func() error {
+		if err = t.call(func() error {
 			stg, err := openMemStorage(b)
 			if err != nil {
 				o.Error = err.Error()
@@ -950,7 +996,9 @@ func runOleInspect(file, path string) int {
 			}
 			defer comRelease(stg)
 			var cls windows.GUID
-			procReadClassStg.Call(stg, uintptr(unsafe.Pointer(&cls)))
+			if hr, _, _ := procReadClassStg.Call(stg, uintptr(unsafe.Pointer(&cls))); failed(hr) {
+				return hrErr("ReadClassStg", hr)
+			}
 			o.Class = cls.String()
 			if cls != clsidOpenDraw {
 				return nil
@@ -973,7 +1021,10 @@ func runOleInspect(file, path string) int {
 				o.CacheWidth, o.CacheHeight, o.CacheData = p.Width, p.Height, p.Describe()
 			}
 			return nil
-		})
+		}); err != nil {
+			r.add("检查嵌入对象", false, "%s", err.Error())
+			return r.write(path)
+		}
 		objs = append(objs, o)
 	}
 	n := 0

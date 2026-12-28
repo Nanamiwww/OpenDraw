@@ -14,7 +14,7 @@ function moduleHashes() { const crypto = require('crypto'); return Object.fromEn
 R.sourceModulesBefore = moduleHashes();
 let browser, context, page, server, origin;
 async function fresh({ cold = false } = {}) {
-  await context?.close(); context = await browser.newContext({ viewport: { width: 1346, height: 854 } });
+  await context?.close(); context = await browser.newContext({locale:'zh-CN', viewport: { width: 1346, height: 854 } });
   await context.route('**/*', r => cold && /RDKit_minimal\.(?:js|wasm)(?:[?#]|$)/.test(r.request().url()) ? r.abort() : r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
   await context.addInitScript(() => { window.go = { main: { App: { EmbedState: async () => ({ Active: false }), GetStartupFile: async () => null, OfficeDiagState: async () => ({}), SetDirty: () => {} } } }; });
   page = await context.newPage(); page.on('pageerror', e => R.pageErrors.push(e.message));

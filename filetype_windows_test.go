@@ -46,6 +46,9 @@ func TestFileAssociationPlan135(t *testing.T) {
 }
 
 func TestFileAssociationRegistration135(t *testing.T) {
+	if os.Getenv("OPENDRAW_SYSTEM_REGISTRY_TEST") != "I_ACCEPT_ISOLATED_VM_ONLY" {
+		t.Skip("writes a real HKCU test key, see docs/native-test-safety.md")
+	}
 	// All paths, even Software/Classes, live UNDER a unique test key.
 	name := fmt.Sprintf("pid%d-%d", os.Getpid(), time.Now().UnixNano())
 	parent := `Software\OpenDrawFileAssociationTests`
@@ -183,6 +186,9 @@ func TestFileAssociationRegistration135(t *testing.T) {
 }
 
 func TestFileAssociationsEmbeddedGuard135(t *testing.T) {
+	if os.Getenv("OPENDRAW_SYSTEM_ASSOCIATION_GUARD_TEST") != "I_ACCEPT_ISOLATED_VM_ONLY" {
+		t.Skip("a failed guard could register a real handler or open Settings, see docs/native-test-safety.md")
+	}
 	a := &App{embedded: true}
 	if _, e := a.ConfigureFileAssociations([]string{".chemdoc"}, false); e == nil {
 		t.Fatal("embedded registration")

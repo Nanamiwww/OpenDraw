@@ -1,3 +1,4 @@
+import {currentExample} from './rule22/revisions.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRuntime} from './naming-major-acceptance/runtime.mjs';
@@ -132,7 +133,7 @@ function both(d) {
     return r.name;
   });
 }
-const pdi=JSON.parse(readFileSync(new URL('./fixtures/material-parent-pairs.json',import.meta.url))).find(r=>r.id==='PDI-1100');
+const pdi=JSON.parse(readFileSync(new URL('./fixtures/material-parent-pairs.json',import.meta.url))).map(currentExample).find(r=>r.id==='PDI-1100');
 const forms=drawings(pdi.s,['C']);
 assert.equal(forms.length,9);
 const canonical=runtime.canonical(pdi.s);

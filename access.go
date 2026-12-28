@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,8 +12,8 @@ import (
 )
 
 // Only native file choices (dialog, startup argument and drop) grant access.
-// Remember readable formats across restarts for the recent-files menu;
-// SaveFile further restricts silent writes to the native document format.
+// Remember readable formats across restarts for the recent-files menu.
+// This list never grants a silent save. See file_scope.go for that proof.
 //
 // Paths are compared as written (absolute, cleaned); one that differs only in
 // letter case counts only when it is the very same file (os.SameFile), since
@@ -37,13 +36,13 @@ func readTrusted() []string {
 	if err != nil {
 		return nil
 	}
-	file, err := os.Open(f)
+	unpin, err := holdFileParents(f)
 	if err != nil {
 		return nil
 	}
-	defer file.Close()
-	b, err := io.ReadAll(io.LimitReader(file, (1<<20)+1))
-	if err != nil || len(b) > 1<<20 {
+	defer unpin()
+	b, err := readRegularBounded(f, 1<<20, nil)
+	if err != nil {
 		return nil
 	}
 	var list []string
@@ -52,8 +51,8 @@ func readTrusted() []string {
 	}
 	out := list[:0]
 	for _, p := range list {
-		if p != "" && filepath.IsAbs(p) && len(out) < trustedMax {
-			out = append(out, p)
+		if g := absoluteFilePath(p); g != "" && readableExt[strings.ToLower(filepath.Ext(g))] && len(out) < trustedMax {
+			out = append(out, g)
 		}
 	}
 	return out
@@ -61,21 +60,43 @@ func readTrusted() []string {
 
 // rememberTrusted puts p at the front of the list on disk.
 func rememberTrusted(p string) {
+	_ = changeTrusted(p)
+}
+
+// ClearTrustedFiles revokes historical reads without changing an open
+// tab's current-session grants or making any change to its backing file.
+func (a *App) ClearTrustedFiles() error { return changeTrusted("") }
+
+func changeTrusted(p string) error {
 	trustedMu.Lock()
 	defer trustedMu.Unlock()
 	f, err := trustedFile()
-	if err != nil || os.MkdirAll(filepath.Dir(f), 0o700) != nil {
-		return
+	if err != nil {
+		return err
+	}
+	if err := ensureLocalCacheDir(filepath.Dir(f)); err != nil {
+		return err
+	}
+	unpin, err := holdFileParents(f)
+	if err != nil {
+		return err
+	}
+	defer unpin()
+	if p != "" && (absoluteFilePath(p) == "" || !readableExt[strings.ToLower(filepath.Ext(p))]) {
+		return errSaveMetadata
 	}
 	target, err := resolveSaveTarget(f)
 	if err != nil {
-		return
+		return err
 	}
 	release, err := lockSaveKey("trusted-files:" + target.key)
 	if err != nil {
-		return
+		return err
 	}
 	defer release()
+	if p == "" {
+		return writeReplace(f, []byte("[]"))
+	}
 	list := []string{p}
 	for _, q := range readTrusted() {
 		if q != p && len(list) < trustedMax {
@@ -83,9 +104,17 @@ func rememberTrusted(p string) {
 		}
 	}
 	b, err := json.Marshal(list)
-	if err == nil {
-		_ = writeReplace(f, b)
+	if err != nil {
+		return err
 	}
+	for len(b) > 1<<20 && len(list) > 1 {
+		list = list[:len(list)-1]
+		b, err = json.Marshal(list)
+		if err != nil {
+			return err
+		}
+	}
+	return writeReplace(f, b)
 }
 
 // grantPath: the form a path is granted and compared in ("" if unusable).
@@ -97,7 +126,7 @@ func grantPath(p string) string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Clean(abs)
+	return absoluteFilePath(abs)
 }
 
 // sameGrantedPath: q is p, or (differing in letter case only) the very same file.
@@ -116,7 +145,7 @@ func sameGrantedPath(p, q string) bool {
 // grant: the user chose this file (dialog, start-up argument, drop).
 func (a *App) grant(p string) {
 	g := grantPath(p)
-	if g == "" {
+	if g == "" || !readableExt[strings.ToLower(filepath.Ext(g))] {
 		return
 	}
 	a.mu.Lock()
@@ -125,18 +154,20 @@ func (a *App) grant(p string) {
 	}
 	a.approved[g] = true
 	a.mu.Unlock()
-	if readableExt[strings.ToLower(filepath.Ext(g))] {
-		rememberTrusted(g)
-	}
+	rememberTrusted(g)
 }
 
-// May be read by path. The silent-save caller also checks the document type.
+// May be read by absolute path. This result is never a write capability.
 func (a *App) isApproved(p string) bool {
-	g := grantPath(p)
+	g := absoluteFilePath(p)
 	if g == "" {
 		return false
 	}
 	a.mu.Lock()
+	if _, ok := a.approved[g]; ok {
+		a.mu.Unlock()
+		return true
+	}
 	var mine []string
 	for q := range a.approved {
 		mine = append(mine, q)
@@ -188,8 +219,8 @@ func droppedPaths(data []interface{}) []string {
 	}
 	out := make([]string, 0, len(paths))
 	for _, p := range paths {
-		if p != "" && filepath.IsAbs(p) && !strings.ContainsAny(p, "\r\n") {
-			out = append(out, p)
+		if g := absoluteFilePath(p); g != "" && readableExt[strings.ToLower(filepath.Ext(g))] {
+			out = append(out, g)
 		}
 	}
 	return out

@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"encoding/base64"
+	"io"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -43,6 +44,25 @@ func repair129Wait(t *testing.T, f func() bool) {
 	t.Fatal("test schedule did not reach the required state")
 }
 
+// Observe the staged contents without competing with the rename under test.
+// os.ReadFile on Windows omits FILE_SHARE_DELETE. It can both block MoveFileEx
+// and transiently fail itself while the first transaction is trying to rename.
+func readStagedSave(path string) ([]byte, error) {
+	name, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return nil, err
+	}
+	h, err := windows.CreateFile(name, windows.GENERIC_READ,
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+		nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
+	if err != nil {
+		return nil, err
+	}
+	f := os.NewFile(uintptr(h), path)
+	defer f.Close()
+	return io.ReadAll(f)
+}
+
 func TestRepair129ConcurrentSave(t *testing.T) {
 	base := t.TempDir()
 	t.Setenv("LOCALAPPDATA", base)
@@ -79,8 +99,11 @@ func TestRepair129ConcurrentSave(t *testing.T) {
 				}
 			}()
 			ca, cb := make(chan answer, 1), make(chan answer, 1)
+			// Two explicitly confirmed destinations exercise the FIFO writer.
+			// A silent overwrite now requires an observed revision, covered by
+			// TestDocumentRevisionProcesses and TestSessionReceiptScope.
 			go func() {
-				p, err := a.SaveFile(SaveRequest{Path: path, Data: `{"marker":"FIRST"}`})
+				p, err := a.commitSave(path, SaveRequest{Path: path, Data: `{"marker":"FIRST"}`})
 				ca <- answer{p, err}
 			}()
 			var firstTemp string
@@ -89,12 +112,12 @@ func TestRepair129ConcurrentSave(t *testing.T) {
 				if len(files) != 1 {
 					return false
 				}
-				data, _ := os.ReadFile(files[0])
+				data, _ := readStagedSave(files[0])
 				firstTemp = files[0]
 				return string(data) == `{"marker":"FIRST"}`
 			})
 			go func() {
-				p, err := b.SaveFile(SaveRequest{Path: path, Data: `{"marker":"SECOND"}`})
+				p, err := b.commitSave(path, SaveRequest{Path: path, Data: `{"marker":"SECOND"}`})
 				cb <- answer{p, err}
 			}()
 			repair129Wait(t, func() bool {
@@ -103,7 +126,7 @@ func TestRepair129ConcurrentSave(t *testing.T) {
 				q := saveTargets.queues[target.key]
 				return q != nil && q.users == 2
 			})
-			got, readErr := os.ReadFile(firstTemp)
+			got, readErr := readStagedSave(firstTemp)
 			if readErr != nil {
 				t.Fatalf("could not inspect first transaction's temporary file: %v", readErr)
 			}
@@ -143,7 +166,10 @@ func TestRepair129SaveFailureAndIndependentTarget(t *testing.T) {
 	foreign := path + ".sstmp"
 	os.WriteFile(foreign, []byte("FOREIGN"), 0600)
 	a := &App{}
-	a.grant(path)
+	fd, err := a.readUserFile(path, true)
+	if err != nil {
+		t.Fatal(err)
+	}
 	a.grant(other)
 	u, _ := windows.UTF16PtrFromString(path)
 	h, err := windows.CreateFile(u, windows.GENERIC_READ, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE, nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
@@ -152,12 +178,15 @@ func TestRepair129SaveFailureAndIndependentTarget(t *testing.T) {
 	}
 	defer windows.CloseHandle(h)
 	done := make(chan error, 1)
-	go func() { _, err := a.SaveFile(SaveRequest{Path: path, Data: "SHOULD-FAIL"}); done <- err }()
+	go func() {
+		_, err := a.SaveFile(SaveRequest{Path: path, ExpectedRevisions: []DocumentReceipt{{path, fd.Revision}}, Data: "SHOULD-FAIL"})
+		done <- err
+	}()
 	repair129Wait(t, func() bool {
 		files, _ := filepath.Glob(filepath.Join(dir, ".opendraw-save-*.sstmp"))
 		return len(files) == 1
 	})
-	if _, err = a.SaveFile(SaveRequest{Path: other, Data: "OTHER"}); err != nil {
+	if _, err = a.commitSave(other, SaveRequest{Path: other, Data: "OTHER"}); err != nil {
 		t.Fatal("unrelated target blocked", err)
 	}
 	if err = <-done; err == nil {
@@ -186,7 +215,7 @@ func TestRepair129SaveLongTargetName(t *testing.T) {
 	path := filepath.Join(dir, strings.Repeat("L", 235)+".chemdoc")
 	a := &App{}
 	a.grant(path)
-	if _, err := a.SaveFile(SaveRequest{Path: path, Data: "LONG-NAME-CONTROL"}); err != nil {
+	if _, err := a.commitSave(path, SaveRequest{Path: path, Data: "LONG-NAME-CONTROL"}); err != nil {
 		t.Fatal(err)
 	}
 	if b, err := os.ReadFile(path); err != nil || string(b) != "LONG-NAME-CONTROL" {

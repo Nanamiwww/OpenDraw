@@ -8,7 +8,7 @@
 // (A module of its own: naming-fusion.js imports naming-rings.js.)
 
 import { describeRing, matchTemplate, RingRefusal, bk, boundedFusedPB } from './naming-rings.js';
-import { fusionTemplate } from './naming-fusion.js';
+import { fusionTemplate, interiorLocants } from './naming-fusion.js';
 import { vonBaeyer, polySpiro } from './naming-vb.js';
 import { compositeSpiro, shortBridgedFused } from './naming-rings-major.js';
 import { chargedFused } from './naming-charged-rings.js';
@@ -52,7 +52,8 @@ function extended(sys, ctx) {
   // fused (ortho- and peri-fused) by fusion nomenclature
   const pbFused=boundedFusedPB(sys,at);
   if (!ext || pbFused) {
-    const T = fusionTemplate(atoms, rnb, el);
+    const raw = fusionTemplate(atoms, rnb, el, ctx.legacyConnections);
+    const T = !ctx.legacyConnections && raw&&!raw.refuse ? interiorLocants(raw) : raw;
     if (T && !T.refuse) {
       const maps = matchTemplate(T, atoms, rnb, el);
       if (maps.length) {
@@ -70,7 +71,11 @@ function extended(sys, ctx) {
     // (a bridged system with isolated double bonds keeps its von Baeyer name
     // with ene endings – tricyclo[5.2.1.0²,⁶]deca-3,8-diene; one with a
     // benzene ring is a bridged fused system, P-25.4 – not here)
-    if (V.fusedPair && !allSingle && hasBenzene(atoms, rnb, ordR)) return { refuse: '含苯环的桥连稠环（如三蝶烯、吗啡烷骨架，需桥连稠环命名法），当前命名规则暂不支持' };
+    if (V.fusedPair && !allSingle && hasBenzene(atoms, rnb, ordR)) {
+      const extended=!ctx.legacyConnections&&shortBridgedFused(sys,ctx,true);
+      if(extended)return extended;
+      return { refuse: '含苯环的桥连稠环（如三蝶烯、吗啡烷骨架，需桥连稠环命名法），当前命名规则暂不支持' };
+    }
     if (atoms.some((a) => rnb.get(a).some((b) => ordR(a, b) === 3))) return { refuse: '环内含叁键，当前命名规则暂不支持' };
     const retainedStem = V.retained?.en === 'cubane' && allSingle ? { en: 'cub', zh: '立方' } : null;
     return { ...rs, kind: 'vb', style: 'ene', repl: hetero, stem: V.stem, numberings: V.numberings, zv: true, retainedStem };

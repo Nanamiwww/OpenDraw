@@ -57,12 +57,12 @@ for (const [s, en, zh] of amino.slice(1)) {
   cases.push([s.replace(/@@?/g, tag => tag === '@' ? '@@' : '@'), en.replace('L-', 'D-'), zh.replace('L-', 'D-')]);
 }
 cases.push(
-  ['NCC(=O)N[C@@H](C)C(=O)O', 'glycyl-L-alanine', '甘氨酰-L-丙氨酸'],
-  ['C[C@H](N)C(=O)NCC(=O)O', 'L-alanylglycine', 'L-丙氨酰甘氨酸'],
+  ['NCC(=O)N[C@@H](C)C(=O)O', 'glycyl-L-alanine', '甘氨酰丙氨酸'],
+  ['C[C@H](N)C(=O)NCC(=O)O', 'L-alanylglycine', '丙氨酰甘氨酸'],
   ['NCC(=O)NCC(=O)NCC(=O)O', 'glycylglycylglycine', '甘氨酰甘氨酰甘氨酸'],
-  ['N[C@@H](C)C(=O)NCC(=O)N[C@H](CO)C(=O)O', 'L-alanylglycyl-D-serine', 'L-丙氨酰甘氨酰-D-丝氨酸'],
-  ['N[C@@H](CC(O)=O)C(=O)N[C@@H](CO)C(O)=O', 'L-α-aspartyl-L-serine', 'L-α-门冬氨酰-L-丝氨酸'],
-  ['N[C@@H](CC(O)=O)C(=O)N[C@@H](Cc1ccccc1)C(=O)OC', 'methyl L-α-aspartyl-L-phenylalaninate', 'L-α-门冬氨酰-L-苯丙氨酸甲酯'],
+  ['N[C@@H](C)C(=O)NCC(=O)N[C@H](CO)C(=O)O', 'L-alanylglycyl-D-serine', '丙氨酰甘氨酰-D-丝氨酸'],
+  ['N[C@@H](CC(O)=O)C(=O)N[C@@H](CO)C(O)=O', 'L-α-aspartyl-L-serine', 'α-门冬氨酰丝氨酸'],
+  ['N[C@@H](CC(O)=O)C(=O)N[C@@H](Cc1ccccc1)C(=O)OC', 'methyl L-α-aspartyl-L-phenylalaninate', 'α-门冬氨酰苯丙氨酸甲酯'],
   ['CC(=O)N[C@@H](CO)C(=O)OC', 'methyl N-acetyl-L-serinate', 'N-乙酰-L-丝氨酸甲酯'],
   ['CC(=O)NCC(=O)N', 'N²-acetylglycinamide', 'N²-乙酰甘氨酰胺'],
   ['CC(C)(C)OC(=O)NCC(=O)NCC(=O)OCC', 'ethyl N-(tert-butoxycarbonyl)glycylglycinate', 'N-(叔丁氧羰基)甘氨酰甘氨酸乙酯'],
@@ -70,7 +70,7 @@ cases.push(
   ['[NH3+]CC(=O)N[C@H](C)C(=O)[O-]', 'glycyl-D-alanine zwitterion', '甘氨酰-D-丙氨酸两性离子'],
   // Earlier scope boundaries which acquired checked names in the next rule.
   ['NCC(=O)NCC(=O)NCC(=O)NCC(=O)O','glycylglycylglycylglycine','甘氨酰甘氨酰甘氨酰甘氨酸'],
-  ['O=C1NCC(=O)NC1','cyclo(glycylglycyl)','环(甘氨酰甘氨酰)'],
+  ['O=C1NCC(=O)NC1','cyclo(glycylglycyl)','环-(甘氨酰-甘氨酰-)'],
   ['C[C@H](O)[C@H](N)C(O)=O','L-allothreonine','L-别苏氨酸'],
   ['CC[C@@H](C)[C@@H](C(=O)O)N','L-alloisoleucine','L-别异亮氨酸'],
   ['OC[C@H]1O[C@H](O)[C@H](OC)[C@@H](O)[C@@H]1O','2-O-methyl-α-D-glucopyranose','2-O-甲基-α-D-吡喃葡萄糖'],
@@ -84,7 +84,11 @@ function fromDrawing(doc) {
 }
 
 const identities = new Set();
+import { readName } from '../frontend/dist/js/opsin.js';
+import { readFile as bytesForReader } from 'node:fs/promises';
+const fromChinese=name=>readName(name,file=>bytesForReader(new URL('../frontend/dist/lib/opsin/'+file,import.meta.url)));
 for (const [s, en, zh] of cases) {
+  assert.equal(runtime.canonical((await fromChinese(zh)).smiles),runtime.canonical(s),zh);
   const doc = loadMol(smilesToMol(s));
   const reordered = JSON.parse(JSON.stringify(doc.toJSON()));
   reordered.atoms.reverse(); reordered.bonds.reverse();

@@ -6,7 +6,7 @@ const dist = path.resolve(__dirname, '../frontend/dist');
 const origin = 'http://opendraw.test';
 
 async function run(browser, desktop) {
-  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const context = await browser.newContext({locale:'zh-CN', serviceWorkers: 'block' });
   try {
     await context.route('**/*', route => {
       const url = new URL(route.request().url());

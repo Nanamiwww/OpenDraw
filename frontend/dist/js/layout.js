@@ -3,6 +3,8 @@
 
 import { v, DEG, TAU, normAngle } from './util.js';
 import { perfectMatching } from './smiles.js';
+import { ringObject } from './graphics.js';
+import { setEnd, takeFreePlace } from './label-ends.js';
 
 export const MERGE_TOL = 0.22; // × bond length
 
@@ -11,14 +13,21 @@ export function neighborAngles(doc, aid) {
   return doc.neighbors(aid).map(({ atom }) => Math.atan2(atom.y - a.y, atom.x - a.x));
 }
 
-// Direction for a new bond from an existing atom (ChemDraw-like defaults).
-export function newBondAngle(doc, aid) {
+// In priority order. A terminal atom may have two equally regular
+// continuations. The second one is useful when the first is occupied.
+export function newBondAngles(doc, aid, order = 1) {
   const a = doc.atoms.get(aid);
   const nbrs = doc.neighbors(aid);
-  if (!nbrs.length) return -30 * DEG;
+  if (!nbrs.length) return [-30 * DEG];
   if (nbrs.length === 1) {
     const N = nbrs[0].atom;
     const theta = Math.atan2(a.y - N.y, a.x - N.x); // incoming direction
+    // Respect a deliberately linear sp carbon at either end of a triple
+    // bond and at the centre of a cumulene. Keep ordinary zigzag growth
+    // for single/double combinations, pseudo-atoms and coordination bonds.
+    const before = nbrs[0].bond.order;
+    if (a.el === 'C' && !a.label && !a.cdElements && before+order===4 &&
+        before>=1 && before<=3 && Math.hypot(a.x-N.x,a.y-N.y)>1e-6) return [theta];
     const c1 = theta + 60 * DEG, c2 = theta - 60 * DEG;
     const others = doc.neighbors(N.id).filter((x) => x.atom.id !== aid).map((x) => x.atom);
     const bl = Math.hypot(a.x - N.x, a.y - N.y) || 1;
@@ -27,13 +36,17 @@ export function newBondAngle(doc, aid) {
     if (others.length) {
       // zigzag: go to the side away from the previous atom
       const M = others[0];
-      return v.dist(p1, M) >= v.dist(p2, M) ? c1 : c2;
+      return v.dist(p1, M) >= v.dist(p2, M) ? [c1,c2] : [c2,c1];
     }
     const s1 = Math.cos(c1), s2 = Math.cos(c2);
-    if (Math.abs(s1 - s2) > 1e-6) return s1 > s2 ? c1 : c2;
-    return Math.sin(c1) < Math.sin(c2) ? c1 : c2;
+    const first=Math.abs(s1-s2)>1e-6 ? s1>s2 : Math.sin(c1)<Math.sin(c2);
+    return first ? [c1,c2] : [c2,c1];
   }
-  return largestGapBisector(nbrs.map(({ atom }) => Math.atan2(atom.y - a.y, atom.x - a.x)));
+  return [largestGapBisector(nbrs.map(({ atom }) => Math.atan2(atom.y - a.y, atom.x - a.x)))];
+}
+
+export function newBondAngle(doc,aid,order=1) {
+  return newBondAngles(doc,aid,order)[0];
 }
 
 export function largestGapBisector(angles) {
@@ -165,9 +178,8 @@ export function polygonThrough(center, A, B, n) {
 }
 
 // ring of size n containing atom A, pointing away from its substituents
-export function ringOnAtom(doc, aid, n, bl) {
+export function ringOnAtom(doc, aid, n, bl, dir = freeDirection(doc, aid)) {
   const A = doc.atoms.get(aid);
-  const dir = freeDirection(doc, aid);
   const R = circumradius(n, bl);
   const center = v.add(A, v.mul(dir, R));
   const a0 = Math.atan2(A.y - center.y, A.x - center.x);
@@ -293,7 +305,22 @@ export function tplAtomPlain(ta) {
 export function tplAtomFits(ta, a) {
   if (tplAtomPlain(ta)) return true;
   return (ta.el || 'C') === a.el && (ta.charge || 0) === (a.charge || 0) && (ta.iso || 0) === (a.iso || 0)
-    && (ta.label || null) === (a.label || null) && (ta.rad || 0) === (a.rad || 0) && (ta.hc ?? null) === (a.hc ?? null);
+    && (ta.label || null) === (a.label || null) && (ta.rad || 0) === (a.rad || 0) && (ta.hc ?? null) === (a.hc ?? null)
+    && (ta.nick === a.nick || JSON.stringify(ta.nick) === JSON.stringify(a.nick));
+}
+
+// What a saved template keeps of an atom beside its element, charge and place,
+// and the fills and circles of its rings.
+export function dressTplAtom(at, ta) {
+  for (const k of ['label', 'iso', 'rad', 'cshow', 'nick', 'lp', 'color', 'hl']) if (ta[k]) at[k] = ta[k];
+  if (ta.hc != null) at.hc = ta.hc;
+  if (ta.hc>0 && ta.valenceH===ta.hc) at.valenceH=ta.hc;
+}
+export function dressTplRings(doc, tpl, map) {
+  for (const r of tpl.rings || []) {
+    const atoms = r.atoms.map((i) => map[i]);
+    if (!ringObject(doc, atoms)) doc.addGraphic('ring', { ...r, atoms });
+  }
 }
 
 // Fuse a ring template onto an existing bond. Uses the template's own fusion
@@ -301,7 +328,7 @@ export function tplAtomFits(ta, a) {
 // that fits; null when there is none (chain templates have no ring edge).
 // Placements where another template atom would land on an existing atom of a
 // different kind are skipped too, as merging would drop one of them.
-export function tplOnBond(doc, tpl, bond, bl) {
+export function tplOnBond(doc, tpl, bond, bl, preferSide = 0) {
   if (tpl.fuse === false) return null; // cages: drawn overlapping when fused
   const A = doc.atoms.get(bond.a), B = doc.atoms.get(bond.b);
   const [di, dj] = tpl.attachBond || [0, 1];
@@ -339,6 +366,7 @@ export function tplOnBond(doc, tpl, bond, bl) {
         // score: clashes with existing atoms (excluding the shared bond)
         let score = penalty, clash = false;
         const cen = placed.reduce((s, q) => ({ x: s.x + q.x / placed.length, y: s.y + q.y / placed.length }), { x: 0, y: 0 });
+        if (preferSide && v.cross(v.sub(B,A),v.sub(cen,A))*preferSide < -1e-8) continue;
         const r = bl * 1.2 * 1.25;
         for (const a of near) {
           const d = Math.hypot(a.x - cen.x, a.y - cen.y);
@@ -396,12 +424,7 @@ export function mergeTemplate(doc, tpl, placed, forced = {}, opts = {}) {
     // its own atom rather than merged away; the caller reports it
     if (hit) unmerged++;
     const at = doc.addAtom(p.x, p.y, { el: ta.el || 'C', charge: ta.charge || 0 });
-    if (ta.label) at.label = ta.label;
-    // saved user templates may carry isotopes, radicals, fixed H counts, shown carbons
-    if (ta.iso) at.iso = ta.iso;
-    if (ta.rad) at.rad = ta.rad;
-    if (ta.hc != null) at.hc = ta.hc;
-    if (ta.cshow) at.cshow = true;
+    dressTplAtom(at, ta);
     if (opts.sid) at.sid = opts.sid;
     map[k] = at.id;
     created.add(at.id);
@@ -417,6 +440,10 @@ export function mergeTemplate(doc, tpl, placed, forced = {}, opts = {}) {
     const bd = doc.addBond(A, B, { order: opts.saturate ? 1 : tb.order || 1, stereo: stereo || '' });
     if (bd && opts.sid) bd.sid = opts.sid;
     if (bd && tb.dbl) bd.dbl = opts.mirror ? ({ left: 'right', right: 'left' }[tb.dbl] || tb.dbl) : tb.dbl;
+    if (bd && tb.color) bd.color = tb.color;
+    if (bd && tb.hl) bd.hl = tb.hl;
+    if (bd && tb.ends) for (const [k, place, along] of tb.ends) setEnd(bd, map[k], place, along);
+    if (bd) takeFreePlace(doc, bd, [A, B].filter((id) => existingIds.has(id)));
     if (bd) newBonds.push({ bond: bd, tplBond: tb, existed: false });
   }
   if (opts.kekuleRing) applyKekuleRing(doc, map, opts.kekuleRing);
@@ -424,6 +451,7 @@ export function mergeTemplate(doc, tpl, placed, forced = {}, opts = {}) {
     const shares = map.some((id) => existingIds.has(id));
     if (!(shares && tpl.bonds.some((b) => b.order === 2) && rekekulizeMerged(doc, tpl, map, preDouble))) fixDoubleBondClashes(doc, newBonds);
   }
+  dressTplRings(doc, tpl, map);
   return { map, created: [...created], bonds: newBonds.map((x) => x.bond.id), unmerged };
 }
 
@@ -494,11 +522,13 @@ export function applyKekuleRing(doc, map, ringIdx) {
 }
 
 // a merged template must not give an atom two double bonds from different sources
+// (its own sulfonyl, azide or allene has two at one atom)
 function fixDoubleBondClashes(doc, newBonds) {
+  const own = new Set(newBonds.filter((x) => !x.existed).map((x) => x.bond.id));
   for (const { bond, existed } of newBonds) {
     if (existed || bond.order !== 2) continue;
     for (const end of [bond.a, bond.b]) {
-      const others = doc.bondIdsOf(end).map((id) => doc.bonds.get(id)).filter((b) => b.id !== bond.id && (b.order === 2 || b.order === 3));
+      const others = doc.bondIdsOf(end).map((id) => doc.bonds.get(id)).filter((b) => !own.has(b.id) && (b.order === 2 || b.order === 3));
       if (others.length) { bond.order = 1; if (bond.stereo === 'either') bond.stereo = ''; break; }
     }
   }

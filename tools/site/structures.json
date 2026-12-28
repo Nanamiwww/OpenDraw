@@ -1,0 +1,2233 @@
+[
+  {
+    "id": "spiro",
+    "source": "examples/naming/showcase.chemdoc",
+    "index": 0,
+    "formula": "C43H43B2NO4",
+    "sha256": "965fc7fd819b0110574a2fa188aee7071380f3751333d5dc1824c4db80ca5ed1",
+    "view": [
+      25.291,
+      86.919,
+      185.418,
+      126.161
+    ],
+    "ink": "<line x1=\"179.024\" y1=\"101.685\" x2=\"183.474\" y2=\"115.38\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"183.474\" y1=\"115.38\" x2=\"174.467\" y2=\"117.294\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"183.474\" y1=\"115.38\" x2=\"196.629\" y2=\"109.523\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"190.674\" y1=\"127.851\" x2=\"183.474\" y2=\"115.38\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"168.852\" y1=\"123.478\" x2=\"168.398\" y2=\"127.794\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"184.437\" y1=\"134.777\" x2=\"190.674\" y2=\"127.851\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"190.674\" y1=\"127.851\" x2=\"202.324\" y2=\"119.386\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"190.674\" y1=\"127.851\" x2=\"200.31\" y2=\"138.552\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"172.318\" y1=\"134.67\" x2=\"176.324\" y2=\"136.453\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"163.644\" y1=\"135.143\" x2=\"155.412\" y2=\"139.895\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"155.412\" y1=\"139.895\" x2=\"142.941\" y2=\"132.696\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"152.82\" y1=\"141.392\" x2=\"142.941\" y2=\"135.689\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"155.412\" y1=\"154.295\" x2=\"155.412\" y2=\"139.895\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"142.941\" y1=\"132.696\" x2=\"130.471\" y2=\"139.896\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"142.941\" y1=\"161.495\" x2=\"155.412\" y2=\"154.295\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"142.941\" y1=\"158.502\" x2=\"152.82\" y2=\"152.799\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"130.47\" y1=\"154.295\" x2=\"142.941\" y2=\"161.495\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"130.471\" y1=\"139.896\" x2=\"130.47\" y2=\"154.295\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"133.063\" y1=\"141.392\" x2=\"133.062\" y2=\"152.799\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"130.47\" y1=\"154.295\" x2=\"122.281\" y2=\"159.024\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"117.999\" y1=\"132.695\" x2=\"130.471\" y2=\"139.896\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"113.719\" y1=\"159.024\" x2=\"105.529\" y2=\"154.296\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"118\" y1=\"166.611\" x2=\"117.999\" y2=\"175.895\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"105.529\" y1=\"154.296\" x2=\"93.058\" y2=\"161.496\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"102.937\" y1=\"152.799\" x2=\"93.058\" y2=\"158.503\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"105.529\" y1=\"139.895\" x2=\"105.529\" y2=\"154.296\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"117.999\" y1=\"175.895\" x2=\"105.529\" y2=\"183.095\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"117.999\" y1=\"178.888\" x2=\"108.121\" y2=\"184.592\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"130.471\" y1=\"183.096\" x2=\"117.999\" y2=\"175.895\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"105.529\" y1=\"183.095\" x2=\"105.529\" y2=\"197.496\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"130.47\" y1=\"197.496\" x2=\"130.471\" y2=\"183.096\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"127.878\" y1=\"195.999\" x2=\"127.879\" y2=\"184.592\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"118\" y1=\"204.696\" x2=\"130.47\" y2=\"197.496\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"105.529\" y1=\"197.496\" x2=\"118\" y2=\"204.696\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"108.121\" y1=\"195.999\" x2=\"118\" y2=\"201.703\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"93.058\" y1=\"161.496\" x2=\"80.587\" y2=\"154.295\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"93.058\" y1=\"132.695\" x2=\"105.529\" y2=\"139.895\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"93.058\" y1=\"135.688\" x2=\"102.937\" y2=\"141.392\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"105.529\" y1=\"139.895\" x2=\"117.999\" y2=\"132.695\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"80.587\" y1=\"139.895\" x2=\"93.058\" y2=\"132.695\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"117.999\" y1=\"132.695\" x2=\"130.671\" y2=\"120.023\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"105.327\" y1=\"120.023\" x2=\"117.999\" y2=\"132.695\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"130.671\" y1=\"120.023\" x2=\"144.943\" y2=\"121.944\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"132.5\" y1=\"117.654\" x2=\"143.805\" y2=\"119.176\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"125.199\" y1=\"106.703\" x2=\"130.671\" y2=\"120.023\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"91.056\" y1=\"121.944\" x2=\"105.327\" y2=\"120.023\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"92.194\" y1=\"119.176\" x2=\"103.499\" y2=\"117.654\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"110.799\" y1=\"106.703\" x2=\"105.327\" y2=\"120.023\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"82.257\" y1=\"110.545\" x2=\"91.056\" y2=\"121.944\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"125.199\" y1=\"106.703\" x2=\"110.799\" y2=\"106.703\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"110.799\" y1=\"106.703\" x2=\"102\" y2=\"95.304\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"107.833\" y1=\"107.102\" x2=\"100.863\" y2=\"98.073\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><g><line x1=\"133.999\" y1=\"95.304\" x2=\"125.199\" y2=\"106.703\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"135.136\" y1=\"98.073\" x2=\"128.166\" y2=\"107.102\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"102\" y1=\"95.304\" x2=\"87.729\" y2=\"97.225\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"87.729\" y1=\"97.225\" x2=\"82.257\" y2=\"110.545\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"89.558\" y1=\"99.595\" x2=\"85.223\" y2=\"110.146\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"148.27\" y1=\"97.225\" x2=\"133.999\" y2=\"95.304\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"153.742\" y1=\"110.545\" x2=\"148.27\" y2=\"97.225\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"150.776\" y1=\"110.146\" x2=\"146.441\" y2=\"99.595\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"144.943\" y1=\"121.944\" x2=\"153.742\" y2=\"110.545\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><g><line x1=\"80.587\" y1=\"154.295\" x2=\"80.587\" y2=\"139.895\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"83.179\" y1=\"152.799\" x2=\"83.179\" y2=\"141.392\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/></g><line x1=\"80.587\" y1=\"139.895\" x2=\"72.355\" y2=\"135.142\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"63.681\" y1=\"134.669\" x2=\"59.675\" y2=\"136.453\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"67.147\" y1=\"123.478\" x2=\"67.601\" y2=\"127.794\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"51.562\" y1=\"134.777\" x2=\"45.326\" y2=\"127.85\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"52.526\" y1=\"115.38\" x2=\"61.532\" y2=\"117.294\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"45.326\" y1=\"127.85\" x2=\"52.526\" y2=\"115.38\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"52.526\" y1=\"115.38\" x2=\"39.37\" y2=\"109.523\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"52.526\" y1=\"115.38\" x2=\"56.975\" y2=\"101.684\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"45.326\" y1=\"127.85\" x2=\"35.69\" y2=\"138.552\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><line x1=\"45.326\" y1=\"127.85\" x2=\"33.676\" y2=\"119.386\" stroke=\"#000000\" stroke-width=\"0.77\" stroke-linecap=\"round\"/><text xml:space=\"preserve\"><tspan x=\"165.771\" y=\"121.704\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"9.3\" fill=\"#000000\">O</tspan></text><text xml:space=\"preserve\"><tspan x=\"177.421\" y=\"141.881\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"9.3\" fill=\"#000000\">O</tspan></text><text xml:space=\"preserve\"><tspan x=\"164.781\" y=\"136.025\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"9.3\" fill=\"#000000\">B</tspan></text><text xml:space=\"preserve\"><tspan x=\"114.642\" y=\"164.825\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"9.3\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"65.014\" y=\"136.024\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"9.3\" fill=\"#000000\">B</tspan></text><text xml:space=\"preserve\"><tspan x=\"51.343\" y=\"141.881\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"9.3\" fill=\"#000000\">O</tspan></text><text xml:space=\"preserve\"><tspan x=\"62.993\" y=\"121.703\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"9.3\" fill=\"#000000\">O</tspan></text>",
+    "parts": {
+      "zh": [
+        {
+          "text": ""
+        },
+        {
+          "text": "10-",
+          "key": "locant",
+          "layer": 0
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "苯基",
+          "key": "sub",
+          "layer": 1
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "2,7-",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "二(4,4,5,5-四甲基-1,3,2-二氧硼杂环戊烷-2-基)",
+          "key": "sub",
+          "layer": 3
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "10H",
+          "key": "locant",
+          "layer": 0
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "螺[吖啶-9,9′-芴]",
+          "key": "parent",
+          "layer": 4
+        },
+        {
+          "text": ""
+        }
+      ],
+      "en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "10-",
+          "key": "locant",
+          "layer": 0
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "phenyl",
+          "key": "sub",
+          "layer": 1
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "2,7-",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "bis(4,4,5,5-tetramethyl-1,3,2-dioxaborolan-2-yl)",
+          "key": "sub",
+          "layer": 3
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "10H",
+          "key": "locant",
+          "layer": 0
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "spiro[acridine-9,9′-fluorene]",
+          "key": "parent",
+          "layer": 4
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "layers": [
+      {
+        "atoms": [
+          [
+            118,
+            161.495
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            117.999,
+            175.895
+          ],
+          [
+            105.529,
+            183.095
+          ],
+          [
+            130.471,
+            183.096
+          ],
+          [
+            105.529,
+            197.496
+          ],
+          [
+            130.47,
+            197.496
+          ],
+          [
+            118,
+            204.696
+          ]
+        ],
+        "bonds": [
+          [
+            117.999,
+            175.895,
+            105.529,
+            183.095
+          ],
+          [
+            130.471,
+            183.096,
+            117.999,
+            175.895
+          ],
+          [
+            105.529,
+            183.095,
+            105.529,
+            197.496
+          ],
+          [
+            130.47,
+            197.496,
+            130.471,
+            183.096
+          ],
+          [
+            118,
+            204.696,
+            130.47,
+            197.496
+          ],
+          [
+            105.529,
+            197.496,
+            118,
+            204.696
+          ]
+        ]
+      },
+      {
+        "atoms": [
+          [
+            155.412,
+            139.895
+          ],
+          [
+            80.587,
+            139.895
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            167.883,
+            132.695
+          ],
+          [
+            169.389,
+            118.374
+          ],
+          [
+            181.038,
+            138.552
+          ],
+          [
+            183.474,
+            115.38
+          ],
+          [
+            190.674,
+            127.851
+          ],
+          [
+            179.024,
+            101.685
+          ],
+          [
+            196.629,
+            109.523
+          ],
+          [
+            202.324,
+            119.386
+          ],
+          [
+            200.31,
+            138.552
+          ],
+          [
+            68.116,
+            132.695
+          ],
+          [
+            54.961,
+            138.552
+          ],
+          [
+            66.611,
+            118.374
+          ],
+          [
+            45.326,
+            127.85
+          ],
+          [
+            52.525,
+            115.38
+          ],
+          [
+            35.69,
+            138.552
+          ],
+          [
+            33.676,
+            119.386
+          ],
+          [
+            39.37,
+            109.523
+          ],
+          [
+            56.975,
+            101.684
+          ]
+        ],
+        "bonds": [
+          [
+            179.024,
+            101.685,
+            183.474,
+            115.38
+          ],
+          [
+            183.474,
+            115.38,
+            169.389,
+            118.374
+          ],
+          [
+            183.474,
+            115.38,
+            196.629,
+            109.523
+          ],
+          [
+            190.674,
+            127.851,
+            183.474,
+            115.38
+          ],
+          [
+            169.389,
+            118.374,
+            167.883,
+            132.695
+          ],
+          [
+            181.038,
+            138.552,
+            190.674,
+            127.851
+          ],
+          [
+            190.674,
+            127.851,
+            202.324,
+            119.386
+          ],
+          [
+            190.674,
+            127.851,
+            200.31,
+            138.552
+          ],
+          [
+            167.883,
+            132.695,
+            181.038,
+            138.552
+          ],
+          [
+            68.116,
+            132.695,
+            54.961,
+            138.552
+          ],
+          [
+            66.611,
+            118.374,
+            68.116,
+            132.695
+          ],
+          [
+            54.961,
+            138.552,
+            45.326,
+            127.85
+          ],
+          [
+            52.525,
+            115.38,
+            66.611,
+            118.374
+          ],
+          [
+            45.326,
+            127.85,
+            52.525,
+            115.38
+          ],
+          [
+            52.525,
+            115.38,
+            39.37,
+            109.523
+          ],
+          [
+            52.525,
+            115.38,
+            56.975,
+            101.684
+          ],
+          [
+            45.326,
+            127.85,
+            35.69,
+            138.552
+          ],
+          [
+            45.326,
+            127.85,
+            33.676,
+            119.386
+          ]
+        ]
+      },
+      {
+        "atoms": [
+          [
+            142.941,
+            132.696
+          ],
+          [
+            144.943,
+            121.944
+          ],
+          [
+            155.412,
+            139.895
+          ],
+          [
+            153.742,
+            110.545
+          ],
+          [
+            155.412,
+            154.295
+          ],
+          [
+            148.27,
+            97.225
+          ],
+          [
+            142.941,
+            161.495
+          ],
+          [
+            133.999,
+            95.304
+          ],
+          [
+            130.47,
+            154.295
+          ],
+          [
+            125.199,
+            106.703
+          ],
+          [
+            110.799,
+            106.703
+          ],
+          [
+            93.058,
+            161.496
+          ],
+          [
+            102,
+            95.304
+          ],
+          [
+            80.587,
+            154.295
+          ],
+          [
+            87.729,
+            97.225
+          ],
+          [
+            80.587,
+            139.895
+          ],
+          [
+            82.257,
+            110.545
+          ],
+          [
+            93.058,
+            132.695
+          ],
+          [
+            91.056,
+            121.944
+          ],
+          [
+            105.529,
+            139.895
+          ],
+          [
+            105.327,
+            120.023
+          ],
+          [
+            117.999,
+            132.695
+          ],
+          [
+            130.471,
+            139.896
+          ],
+          [
+            130.671,
+            120.023
+          ],
+          [
+            118,
+            161.495
+          ],
+          [
+            105.529,
+            154.296
+          ]
+        ],
+        "bonds": [
+          [
+            155.412,
+            139.895,
+            142.941,
+            132.696
+          ],
+          [
+            155.412,
+            154.295,
+            155.412,
+            139.895
+          ],
+          [
+            142.941,
+            132.696,
+            130.471,
+            139.896
+          ],
+          [
+            142.941,
+            161.495,
+            155.412,
+            154.295
+          ],
+          [
+            130.47,
+            154.295,
+            142.941,
+            161.495
+          ],
+          [
+            130.471,
+            139.896,
+            130.47,
+            154.295
+          ],
+          [
+            130.47,
+            154.295,
+            118,
+            161.495
+          ],
+          [
+            117.999,
+            132.695,
+            130.471,
+            139.896
+          ],
+          [
+            118,
+            161.495,
+            105.529,
+            154.296
+          ],
+          [
+            105.529,
+            154.296,
+            93.058,
+            161.496
+          ],
+          [
+            105.529,
+            139.895,
+            105.529,
+            154.296
+          ],
+          [
+            93.058,
+            161.496,
+            80.587,
+            154.295
+          ],
+          [
+            93.058,
+            132.695,
+            105.529,
+            139.895
+          ],
+          [
+            105.529,
+            139.895,
+            117.999,
+            132.695
+          ],
+          [
+            80.587,
+            139.895,
+            93.058,
+            132.695
+          ],
+          [
+            117.999,
+            132.695,
+            130.671,
+            120.023
+          ],
+          [
+            105.327,
+            120.023,
+            117.999,
+            132.695
+          ],
+          [
+            130.671,
+            120.023,
+            144.943,
+            121.944
+          ],
+          [
+            125.199,
+            106.703,
+            130.671,
+            120.023
+          ],
+          [
+            91.056,
+            121.944,
+            105.327,
+            120.023
+          ],
+          [
+            110.799,
+            106.703,
+            105.327,
+            120.023
+          ],
+          [
+            82.257,
+            110.545,
+            91.056,
+            121.944
+          ],
+          [
+            125.199,
+            106.703,
+            110.799,
+            106.703
+          ],
+          [
+            110.799,
+            106.703,
+            102,
+            95.304
+          ],
+          [
+            133.999,
+            95.304,
+            125.199,
+            106.703
+          ],
+          [
+            102,
+            95.304,
+            87.729,
+            97.225
+          ],
+          [
+            87.729,
+            97.225,
+            82.257,
+            110.545
+          ],
+          [
+            148.27,
+            97.225,
+            133.999,
+            95.304
+          ],
+          [
+            153.742,
+            110.545,
+            148.27,
+            97.225
+          ],
+          [
+            144.943,
+            121.944,
+            153.742,
+            110.545
+          ],
+          [
+            80.587,
+            154.295,
+            80.587,
+            139.895
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fluorene",
+    "source": "examples/name-links.chemdoc",
+    "index": 0,
+    "formula": "C29H40Br2",
+    "sha256": "4ee688a5cc3780bcac2cadcc87a6ea9e2a46ed30bf436eff30b1286beaedb4af",
+    "view": [
+      -62.456,
+      -73.523,
+      124.912,
+      147.047
+    ],
+    "ink": "<line x1=\"43.011\" y1=\"46.91\" x2=\"35.37\" y2=\"48.535\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"35.37\" y1=\"48.535\" x2=\"25.735\" y2=\"37.833\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"32.443\" y1=\"49.157\" x2=\"24.81\" y2=\"40.68\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"30.921\" y1=\"62.23\" x2=\"35.37\" y2=\"48.535\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"25.735\" y1=\"37.833\" x2=\"11.65\" y2=\"40.827\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"16.836\" y1=\"65.223\" x2=\"30.921\" y2=\"62.23\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"17.761\" y1=\"62.377\" x2=\"28.918\" y2=\"60.005\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"7.2\" y1=\"54.522\" x2=\"16.836\" y2=\"65.223\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-7.2\" y1=\"54.523\" x2=\"7.2\" y2=\"54.522\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"11.65\" y1=\"40.827\" x2=\"7.2\" y2=\"54.522\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"13.653\" y1=\"43.051\" x2=\"10.128\" y2=\"53.9\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><g><line x1=\"-16.835\" y1=\"65.223\" x2=\"-7.2\" y2=\"54.523\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-17.76\" y1=\"62.377\" x2=\"-10.128\" y2=\"53.9\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"-7.2\" y1=\"54.523\" x2=\"-11.65\" y2=\"40.828\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"11.65\" y1=\"40.827\" x2=\"0\" y2=\"32.363\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"32.363\" x2=\"-11.65\" y2=\"40.828\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"32.363\" x2=\"-9.636\" y2=\"21.662\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"32.363\" x2=\"9.636\" y2=\"21.662\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"-11.65\" y1=\"40.828\" x2=\"-25.735\" y2=\"37.833\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-13.653\" y1=\"43.052\" x2=\"-24.81\" y2=\"40.68\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"-9.636\" y1=\"21.662\" x2=\"-5.185\" y2=\"7.966\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"9.636\" y1=\"21.662\" x2=\"5.186\" y2=\"7.967\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"5.186\" y1=\"7.967\" x2=\"14.821\" y2=\"-2.735\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"14.821\" y1=\"-2.735\" x2=\"10.372\" y2=\"-16.43\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"10.372\" y1=\"-16.43\" x2=\"20.007\" y2=\"-27.131\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"20.007\" y1=\"-27.131\" x2=\"15.557\" y2=\"-40.827\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"15.557\" y1=\"-40.827\" x2=\"25.193\" y2=\"-51.528\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"25.193\" y1=\"-51.528\" x2=\"20.743\" y2=\"-65.223\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-5.185\" y1=\"7.966\" x2=\"-14.821\" y2=\"-2.735\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-14.821\" y1=\"-2.735\" x2=\"-10.371\" y2=\"-16.43\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-10.371\" y1=\"-16.43\" x2=\"-20.007\" y2=\"-27.131\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-20.007\" y1=\"-27.131\" x2=\"-15.557\" y2=\"-40.826\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-15.557\" y1=\"-40.826\" x2=\"-25.192\" y2=\"-51.527\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-25.192\" y1=\"-51.527\" x2=\"-20.742\" y2=\"-65.223\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-25.735\" y1=\"37.833\" x2=\"-35.37\" y2=\"48.535\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"-35.37\" y1=\"48.535\" x2=\"-30.92\" y2=\"62.23\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-32.443\" y1=\"49.157\" x2=\"-28.918\" y2=\"60.005\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"-35.37\" y1=\"48.535\" x2=\"-43.011\" y2=\"46.91\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"-30.92\" y1=\"62.23\" x2=\"-16.835\" y2=\"65.223\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><text xml:space=\"preserve\"><tspan x=\"44.456\" y=\"49.12\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">Br</tspan></text><text xml:space=\"preserve\"><tspan x=\"-54.456\" y=\"49.12\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">Br</tspan></text>",
+    "parts": {
+      "zh": [
+        {
+          "text": ""
+        },
+        {
+          "text": "2,7-",
+          "key": "locant",
+          "layer": 0
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "二溴",
+          "key": "sub",
+          "layer": 1
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "9,9-",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "二辛基",
+          "key": "sub",
+          "layer": 3
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "9H",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "芴",
+          "key": "parent",
+          "layer": 4
+        },
+        {
+          "text": ""
+        }
+      ],
+      "en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "2,7-",
+          "key": "locant",
+          "layer": 0
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "dibromo",
+          "key": "sub",
+          "layer": 1
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "9,9-",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "dioctyl",
+          "key": "sub",
+          "layer": 3
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "9H",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "fluorene",
+          "key": "parent",
+          "layer": 4
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "layers": [
+      {
+        "atoms": [
+          [
+            35.37,
+            48.535
+          ],
+          [
+            -35.37,
+            48.535
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            49.456,
+            45.54
+          ],
+          [
+            -49.456,
+            45.54
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            0,
+            32.363
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            -9.636,
+            21.662
+          ],
+          [
+            -5.185,
+            7.966
+          ],
+          [
+            -14.821,
+            -2.735
+          ],
+          [
+            -10.371,
+            -16.43
+          ],
+          [
+            -20.007,
+            -27.131
+          ],
+          [
+            -15.557,
+            -40.826
+          ],
+          [
+            -25.192,
+            -51.527
+          ],
+          [
+            -20.742,
+            -65.223
+          ],
+          [
+            9.636,
+            21.662
+          ],
+          [
+            5.186,
+            7.967
+          ],
+          [
+            14.821,
+            -2.735
+          ],
+          [
+            10.372,
+            -16.43
+          ],
+          [
+            20.007,
+            -27.131
+          ],
+          [
+            15.557,
+            -40.827
+          ],
+          [
+            25.193,
+            -51.528
+          ],
+          [
+            20.743,
+            -65.223
+          ]
+        ],
+        "bonds": [
+          [
+            -9.636,
+            21.662,
+            -5.185,
+            7.966
+          ],
+          [
+            9.636,
+            21.662,
+            5.186,
+            7.967
+          ],
+          [
+            5.186,
+            7.967,
+            14.821,
+            -2.735
+          ],
+          [
+            14.821,
+            -2.735,
+            10.372,
+            -16.43
+          ],
+          [
+            10.372,
+            -16.43,
+            20.007,
+            -27.131
+          ],
+          [
+            20.007,
+            -27.131,
+            15.557,
+            -40.827
+          ],
+          [
+            15.557,
+            -40.827,
+            25.193,
+            -51.528
+          ],
+          [
+            25.193,
+            -51.528,
+            20.743,
+            -65.223
+          ],
+          [
+            -5.185,
+            7.966,
+            -14.821,
+            -2.735
+          ],
+          [
+            -14.821,
+            -2.735,
+            -10.371,
+            -16.43
+          ],
+          [
+            -10.371,
+            -16.43,
+            -20.007,
+            -27.131
+          ],
+          [
+            -20.007,
+            -27.131,
+            -15.557,
+            -40.826
+          ],
+          [
+            -15.557,
+            -40.826,
+            -25.192,
+            -51.527
+          ],
+          [
+            -25.192,
+            -51.527,
+            -20.742,
+            -65.223
+          ]
+        ]
+      },
+      {
+        "atoms": [
+          [
+            25.735,
+            37.833
+          ],
+          [
+            35.37,
+            48.535
+          ],
+          [
+            30.921,
+            62.23
+          ],
+          [
+            16.836,
+            65.223
+          ],
+          [
+            7.2,
+            54.522
+          ],
+          [
+            -7.2,
+            54.523
+          ],
+          [
+            -16.835,
+            65.223
+          ],
+          [
+            -30.92,
+            62.23
+          ],
+          [
+            -35.37,
+            48.535
+          ],
+          [
+            -25.735,
+            37.833
+          ],
+          [
+            -11.65,
+            40.828
+          ],
+          [
+            0,
+            32.363
+          ],
+          [
+            11.65,
+            40.827
+          ]
+        ],
+        "bonds": [
+          [
+            35.37,
+            48.535,
+            25.735,
+            37.833
+          ],
+          [
+            30.921,
+            62.23,
+            35.37,
+            48.535
+          ],
+          [
+            25.735,
+            37.833,
+            11.65,
+            40.827
+          ],
+          [
+            16.836,
+            65.223,
+            30.921,
+            62.23
+          ],
+          [
+            7.2,
+            54.522,
+            16.836,
+            65.223
+          ],
+          [
+            -7.2,
+            54.523,
+            7.2,
+            54.522
+          ],
+          [
+            11.65,
+            40.827,
+            7.2,
+            54.522
+          ],
+          [
+            -16.835,
+            65.223,
+            -7.2,
+            54.523
+          ],
+          [
+            -7.2,
+            54.523,
+            -11.65,
+            40.828
+          ],
+          [
+            11.65,
+            40.827,
+            0,
+            32.363
+          ],
+          [
+            0,
+            32.363,
+            -11.65,
+            40.828
+          ],
+          [
+            -11.65,
+            40.828,
+            -25.735,
+            37.833
+          ],
+          [
+            -25.735,
+            37.833,
+            -35.37,
+            48.535
+          ],
+          [
+            -35.37,
+            48.535,
+            -30.92,
+            62.23
+          ],
+          [
+            -30.92,
+            62.23,
+            -16.835,
+            65.223
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "boron",
+    "source": "examples/nbn-series.chemdoc",
+    "index": 0,
+    "formula": "C34H43B3N2O4",
+    "sha256": "f88f2ed7348ec9f90b6dcb747cc0ffa8ea94e5612df149e35c8437e2f8cba066",
+    "view": [
+      58.001,
+      -95.381,
+      133.996,
+      146.682
+    ],
+    "ink": "<line x1=\"125.001\" y1=\"28.601\" x2=\"110.601\" y2=\"28.601\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"125.001\" y1=\"28.601\" x2=\"139.401\" y2=\"28.6\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"125.001\" y1=\"28.601\" x2=\"125.001\" y2=\"43.001\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"125.001\" y1=\"28.601\" x2=\"125\" y2=\"14.201\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"125\" y1=\"14.201\" x2=\"112.529\" y2=\"7.001\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"125\" y1=\"14.201\" x2=\"137.471\" y2=\"7\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"125\" y1=\"11.208\" x2=\"134.879\" y2=\"5.504\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><g><line x1=\"112.529\" y1=\"7.001\" x2=\"112.529\" y2=\"-7.399\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"115.121\" y1=\"5.505\" x2=\"115.121\" y2=\"-5.903\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"137.471\" y1=\"-7.4\" x2=\"137.471\" y2=\"7\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"125\" y1=\"-14.599\" x2=\"137.471\" y2=\"-7.4\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"125\" y1=\"-11.606\" x2=\"134.879\" y2=\"-5.903\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"137.471\" y1=\"-7.4\" x2=\"149.942\" y2=\"-14.6\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"112.529\" y1=\"-7.399\" x2=\"125\" y2=\"-14.599\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"125\" y1=\"-23.62\" x2=\"125\" y2=\"-14.599\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"149.942\" y1=\"-14.6\" x2=\"162.413\" y2=\"-7.401\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"152.534\" y1=\"-16.097\" x2=\"162.413\" y2=\"-10.394\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"149.942\" y1=\"-14.6\" x2=\"149.942\" y2=\"-29\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"162.413\" y1=\"-7.401\" x2=\"174.884\" y2=\"-14.601\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"162.412\" y1=\"-36.2\" x2=\"149.942\" y2=\"-29\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"162.412\" y1=\"-33.207\" x2=\"152.534\" y2=\"-27.504\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"149.942\" y1=\"-29\" x2=\"142.054\" y2=\"-33.554\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"174.883\" y1=\"-29\" x2=\"162.412\" y2=\"-36.2\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"162.412\" y1=\"-36.2\" x2=\"162.412\" y2=\"-45.221\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"132.887\" y1=\"-33.553\" x2=\"129.376\" y2=\"-31.527\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"120.624\" y1=\"-31.526\" x2=\"117.113\" y2=\"-33.553\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"107.945\" y1=\"-33.553\" x2=\"100.058\" y2=\"-28.999\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"100.058\" y1=\"-28.999\" x2=\"87.587\" y2=\"-36.199\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"97.466\" y1=\"-27.502\" x2=\"87.587\" y2=\"-33.206\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"100.058\" y1=\"-14.599\" x2=\"100.058\" y2=\"-28.999\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"87.587\" y1=\"-36.199\" x2=\"75.116\" y2=\"-28.999\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"87.587\" y1=\"-36.199\" x2=\"87.587\" y2=\"-45.219\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"87.587\" y1=\"-7.398\" x2=\"100.058\" y2=\"-14.599\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"87.587\" y1=\"-10.391\" x2=\"97.466\" y2=\"-16.096\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"100.058\" y1=\"-14.599\" x2=\"112.529\" y2=\"-7.399\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"75.116\" y1=\"-14.598\" x2=\"87.587\" y2=\"-7.398\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"75.116\" y1=\"-28.999\" x2=\"75.116\" y2=\"-14.598\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"77.708\" y1=\"-27.502\" x2=\"77.708\" y2=\"-16.095\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"91.693\" y1=\"-53.582\" x2=\"94.78\" y2=\"-55.826\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"80.393\" y1=\"-55.826\" x2=\"83.481\" y2=\"-53.582\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"97.616\" y1=\"-64.052\" x2=\"94.787\" y2=\"-72.759\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"80.386\" y1=\"-72.759\" x2=\"77.557\" y2=\"-64.052\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"94.787\" y1=\"-72.759\" x2=\"80.386\" y2=\"-72.759\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"80.386\" y1=\"-72.759\" x2=\"66.301\" y2=\"-75.752\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"80.386\" y1=\"-72.759\" x2=\"81.891\" y2=\"-87.08\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"94.787\" y1=\"-72.759\" x2=\"93.281\" y2=\"-87.08\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"94.787\" y1=\"-72.759\" x2=\"108.872\" y2=\"-75.753\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><line x1=\"174.884\" y1=\"-14.601\" x2=\"174.883\" y2=\"-29\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"172.291\" y1=\"-16.097\" x2=\"172.291\" y2=\"-27.504\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g><line x1=\"166.518\" y1=\"-53.584\" x2=\"169.605\" y2=\"-55.827\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"155.218\" y1=\"-55.827\" x2=\"158.306\" y2=\"-53.584\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"172.441\" y1=\"-64.053\" x2=\"169.612\" y2=\"-72.76\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"155.211\" y1=\"-72.76\" x2=\"152.382\" y2=\"-64.053\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"169.612\" y1=\"-72.76\" x2=\"155.211\" y2=\"-72.76\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"155.211\" y1=\"-72.76\" x2=\"141.126\" y2=\"-75.754\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"155.211\" y1=\"-72.76\" x2=\"156.716\" y2=\"-87.081\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"169.612\" y1=\"-72.76\" x2=\"168.106\" y2=\"-87.081\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"169.612\" y1=\"-72.76\" x2=\"183.697\" y2=\"-75.755\" stroke=\"#000000\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><g><text xml:space=\"preserve\"><tspan x=\"133.861\" y=\"-32.62\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"133.861\" y=\"-41.82\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">H</tspan></text></g><text xml:space=\"preserve\"><tspan x=\"121.665\" y=\"-25.42\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">B</tspan></text><g><text xml:space=\"preserve\"><tspan x=\"108.919\" y=\"-32.62\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"108.919\" y=\"-41.82\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">H</tspan></text></g><text xml:space=\"preserve\"><tspan x=\"84.252\" y=\"-47.019\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">B</tspan></text><text xml:space=\"preserve\"><tspan x=\"95.347\" y=\"-55.484\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">O</tspan></text><text xml:space=\"preserve\"><tspan x=\"72.047\" y=\"-55.483\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">O</tspan></text><text xml:space=\"preserve\"><tspan x=\"159.077\" y=\"-47.021\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">B</tspan></text><text xml:space=\"preserve\"><tspan x=\"170.172\" y=\"-55.485\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">O</tspan></text><text xml:space=\"preserve\"><tspan x=\"146.872\" y=\"-55.485\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10\" fill=\"#000000\">O</tspan></text>",
+    "parts": {
+      "zh": [
+        {
+          "text": ""
+        },
+        {
+          "text": "2-",
+          "key": "locant",
+          "layer": 0
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "叔丁基",
+          "key": "sub",
+          "layer": 1
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "7,10-",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "二(4,4,5,5-四甲基-1,3,2-二氧硼杂环戊烷-2-基)",
+          "key": "sub",
+          "layer": 3
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "8H,9H",
+          "key": "locant",
+          "layer": 4
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "8,9-二氮杂-8a-硼杂苯并[fg]并四苯",
+          "key": "parent",
+          "layer": 5
+        },
+        {
+          "text": ""
+        }
+      ],
+      "en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "2-",
+          "key": "locant",
+          "layer": 0
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "tert-butyl",
+          "key": "sub",
+          "layer": 1
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "7,10-",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "bis(4,4,5,5-tetramethyl-1,3,2-dioxaborolan-2-yl)",
+          "key": "sub",
+          "layer": 3
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "8H,9H",
+          "key": "locant",
+          "layer": 4
+        },
+        {
+          "text": "-"
+        },
+        {
+          "text": "8,9-diaza-8a-borabenzo[fg]tetracene",
+          "key": "parent",
+          "layer": 5
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "layers": [
+      {
+        "atoms": [
+          [
+            125,
+            14.201
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            125.001,
+            28.601
+          ],
+          [
+            110.601,
+            28.601
+          ],
+          [
+            139.401,
+            28.6
+          ],
+          [
+            125.001,
+            43.001
+          ]
+        ],
+        "bonds": [
+          [
+            125.001,
+            28.601,
+            110.601,
+            28.601
+          ],
+          [
+            125.001,
+            28.601,
+            139.401,
+            28.6
+          ],
+          [
+            125.001,
+            28.601,
+            125.001,
+            43.001
+          ]
+        ]
+      },
+      {
+        "atoms": [
+          [
+            162.412,
+            -36.2
+          ],
+          [
+            87.587,
+            -36.199
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            162.412,
+            -50.601
+          ],
+          [
+            174.062,
+            -59.065
+          ],
+          [
+            150.762,
+            -59.065
+          ],
+          [
+            155.211,
+            -72.76
+          ],
+          [
+            169.612,
+            -72.76
+          ],
+          [
+            141.126,
+            -75.754
+          ],
+          [
+            156.716,
+            -87.081
+          ],
+          [
+            168.106,
+            -87.081
+          ],
+          [
+            183.697,
+            -75.755
+          ],
+          [
+            87.587,
+            -50.599
+          ],
+          [
+            99.237,
+            -59.064
+          ],
+          [
+            75.937,
+            -59.063
+          ],
+          [
+            80.386,
+            -72.759
+          ],
+          [
+            94.787,
+            -72.759
+          ],
+          [
+            66.301,
+            -75.752
+          ],
+          [
+            81.891,
+            -87.08
+          ],
+          [
+            93.281,
+            -87.08
+          ],
+          [
+            108.872,
+            -75.753
+          ]
+        ],
+        "bonds": [
+          [
+            87.587,
+            -50.599,
+            99.237,
+            -59.064
+          ],
+          [
+            75.937,
+            -59.063,
+            87.587,
+            -50.599
+          ],
+          [
+            99.237,
+            -59.064,
+            94.787,
+            -72.759
+          ],
+          [
+            80.386,
+            -72.759,
+            75.937,
+            -59.063
+          ],
+          [
+            94.787,
+            -72.759,
+            80.386,
+            -72.759
+          ],
+          [
+            80.386,
+            -72.759,
+            66.301,
+            -75.752
+          ],
+          [
+            80.386,
+            -72.759,
+            81.891,
+            -87.08
+          ],
+          [
+            94.787,
+            -72.759,
+            93.281,
+            -87.08
+          ],
+          [
+            94.787,
+            -72.759,
+            108.872,
+            -75.753
+          ],
+          [
+            162.412,
+            -50.601,
+            174.062,
+            -59.065
+          ],
+          [
+            150.762,
+            -59.065,
+            162.412,
+            -50.601
+          ],
+          [
+            174.062,
+            -59.065,
+            169.612,
+            -72.76
+          ],
+          [
+            155.211,
+            -72.76,
+            150.762,
+            -59.065
+          ],
+          [
+            169.612,
+            -72.76,
+            155.211,
+            -72.76
+          ],
+          [
+            155.211,
+            -72.76,
+            141.126,
+            -75.754
+          ],
+          [
+            155.211,
+            -72.76,
+            156.716,
+            -87.081
+          ],
+          [
+            169.612,
+            -72.76,
+            168.106,
+            -87.081
+          ],
+          [
+            169.612,
+            -72.76,
+            183.697,
+            -75.755
+          ]
+        ]
+      },
+      {
+        "atoms": [
+          [
+            137.471,
+            -36.2
+          ],
+          [
+            112.529,
+            -36.2
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            112.529,
+            7.001
+          ],
+          [
+            125,
+            14.201
+          ],
+          [
+            137.471,
+            7
+          ],
+          [
+            137.471,
+            -7.4
+          ],
+          [
+            149.942,
+            -14.6
+          ],
+          [
+            162.413,
+            -7.401
+          ],
+          [
+            174.884,
+            -14.601
+          ],
+          [
+            174.883,
+            -29
+          ],
+          [
+            162.412,
+            -36.2
+          ],
+          [
+            149.942,
+            -29
+          ],
+          [
+            137.471,
+            -36.2
+          ],
+          [
+            125,
+            -29
+          ],
+          [
+            112.529,
+            -36.2
+          ],
+          [
+            100.058,
+            -28.999
+          ],
+          [
+            87.587,
+            -36.199
+          ],
+          [
+            75.116,
+            -28.999
+          ],
+          [
+            75.116,
+            -14.598
+          ],
+          [
+            87.587,
+            -7.398
+          ],
+          [
+            100.058,
+            -14.599
+          ],
+          [
+            112.529,
+            -7.399
+          ],
+          [
+            125,
+            -14.599
+          ]
+        ],
+        "bonds": [
+          [
+            125,
+            14.201,
+            112.529,
+            7.001
+          ],
+          [
+            125,
+            14.201,
+            137.471,
+            7
+          ],
+          [
+            112.529,
+            7.001,
+            112.529,
+            -7.399
+          ],
+          [
+            137.471,
+            -7.4,
+            137.471,
+            7
+          ],
+          [
+            125,
+            -14.599,
+            137.471,
+            -7.4
+          ],
+          [
+            137.471,
+            -7.4,
+            149.942,
+            -14.6
+          ],
+          [
+            112.529,
+            -7.399,
+            125,
+            -14.599
+          ],
+          [
+            125,
+            -29,
+            125,
+            -14.599
+          ],
+          [
+            149.942,
+            -14.6,
+            162.413,
+            -7.401
+          ],
+          [
+            149.942,
+            -14.6,
+            149.942,
+            -29
+          ],
+          [
+            162.413,
+            -7.401,
+            174.884,
+            -14.601
+          ],
+          [
+            162.412,
+            -36.2,
+            149.942,
+            -29
+          ],
+          [
+            149.942,
+            -29,
+            137.471,
+            -36.2
+          ],
+          [
+            174.883,
+            -29,
+            162.412,
+            -36.2
+          ],
+          [
+            137.471,
+            -36.2,
+            125,
+            -29
+          ],
+          [
+            125,
+            -29,
+            112.529,
+            -36.2
+          ],
+          [
+            112.529,
+            -36.2,
+            100.058,
+            -28.999
+          ],
+          [
+            100.058,
+            -28.999,
+            87.587,
+            -36.199
+          ],
+          [
+            100.058,
+            -14.599,
+            100.058,
+            -28.999
+          ],
+          [
+            87.587,
+            -36.199,
+            75.116,
+            -28.999
+          ],
+          [
+            87.587,
+            -7.398,
+            100.058,
+            -14.599
+          ],
+          [
+            100.058,
+            -14.599,
+            112.529,
+            -7.399
+          ],
+          [
+            75.116,
+            -14.598,
+            87.587,
+            -7.398
+          ],
+          [
+            75.116,
+            -28.999,
+            75.116,
+            -14.598
+          ],
+          [
+            174.884,
+            -14.601,
+            174.883,
+            -29
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "metal",
+    "source": "examples/rule-21.chemdoc",
+    "index": 2,
+    "formula": "C66H48N6Ru2+",
+    "sha256": "7529e5fe6becc622c4d3548c7612acf379dfc3d4ed898dd8aae1da9739a63c4b",
+    "view": [
+      -158.052,
+      -134.236,
+      316.105,
+      280.334
+    ],
+    "ink": "<g><line x1=\"-21.67\" y1=\"28.395\" x2=\"-4.822\" y2=\"6.319\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-9.581\" y1=\"9.052\" x2=\"-4.822\" y2=\"6.319\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-6.203\" y1=\"11.63\" x2=\"-4.822\" y2=\"6.319\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"21.67\" y1=\"28.395\" x2=\"4.822\" y2=\"6.319\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"6.203\" y1=\"11.63\" x2=\"4.822\" y2=\"6.319\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"9.581\" y1=\"9.052\" x2=\"4.822\" y2=\"6.319\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"-13.757\" y1=\"-32.966\" x2=\"-2.61\" y2=\"-6.253\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-2.597\" y1=\"-11.742\" x2=\"-2.61\" y2=\"-6.253\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-6.519\" y1=\"-10.105\" x2=\"-2.61\" y2=\"-6.253\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"-35.931\" y1=\"4.634\" x2=\"-9.34\" y2=\"1.205\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-14.631\" y1=\"-0.256\" x2=\"-9.34\" y2=\"1.205\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-14.087\" y1=\"3.96\" x2=\"-9.34\" y2=\"1.205\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"35.931\" y1=\"4.634\" x2=\"9.34\" y2=\"1.205\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"14.087\" y1=\"3.96\" x2=\"9.34\" y2=\"1.205\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"14.631\" y1=\"-0.256\" x2=\"9.34\" y2=\"1.205\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"13.757\" y1=\"-32.966\" x2=\"2.61\" y2=\"-6.253\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"6.519\" y1=\"-10.105\" x2=\"2.61\" y2=\"-6.253\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"2.597\" y1=\"-11.742\" x2=\"2.61\" y2=\"-6.253\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"-30.733\" y1=\"34.482\" x2=\"-47.093\" y2=\"37.751\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-29.957\" y1=\"38.365\" x2=\"-44.076\" y2=\"41.186\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-11\" y1=\"49.968\" x2=\"-21.591\" y2=\"37.912\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"47.094\" y1=\"37.751\" x2=\"30.733\" y2=\"34.482\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"44.076\" y1=\"41.186\" x2=\"29.957\" y2=\"38.365\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"21.591\" y1=\"37.912\" x2=\"11\" y2=\"49.968\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-14.45\" y1=\"-43.991\" x2=\"-9.146\" y2=\"-59.66\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-18.201\" y1=\"-45.261\" x2=\"-13.63\" y2=\"-58.764\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-37.773\" y1=\"-34.51\" x2=\"-21.413\" y2=\"-37.779\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-56.24\" y1=\"21.909\" x2=\"-45.649\" y2=\"9.853\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-57.706\" y1=\"17.578\" x2=\"-48.624\" y2=\"7.24\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-43.47\" y1=\"0.211\" x2=\"-48.773\" y2=\"-15.458\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"45.649\" y1=\"9.853\" x2=\"56.24\" y2=\"21.909\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"48.624\" y1=\"7.24\" x2=\"57.706\" y2=\"17.578\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"48.773\" y1=\"-15.458\" x2=\"43.47\" y2=\"0.211\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"9.146\" y1=\"-59.66\" x2=\"14.45\" y2=\"-43.991\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"13.63\" y1=\"-58.764\" x2=\"18.201\" y2=\"-45.261\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"21.413\" y1=\"-37.779\" x2=\"37.773\" y2=\"-34.51\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"23.666\" y1=\"-76.187\" x2=\"9.146\" y2=\"-59.66\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"48.773\" y1=\"-15.458\" x2=\"37.773\" y2=\"-34.51\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"37.773\" y1=\"-34.51\" x2=\"52.293\" y2=\"-51.038\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"36.307\" y1=\"-38.841\" x2=\"47.809\" y2=\"-51.934\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"70.347\" y1=\"-19.768\" x2=\"48.773\" y2=\"-15.458\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"68.881\" y1=\"-15.437\" x2=\"51.791\" y2=\"-12.022\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"52.293\" y1=\"-51.038\" x2=\"45.24\" y2=\"-71.877\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"45.24\" y1=\"-71.877\" x2=\"59.76\" y2=\"-88.404\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"45.24\" y1=\"-71.877\" x2=\"23.666\" y2=\"-76.187\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"42.222\" y1=\"-68.441\" x2=\"25.132\" y2=\"-71.856\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"59.76\" y1=\"-88.404\" x2=\"52.706\" y2=\"-109.243\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"62.778\" y1=\"-91.84\" x2=\"57.19\" y2=\"-108.347\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"81.333\" y1=\"-84.094\" x2=\"59.76\" y2=\"-88.404\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"52.706\" y1=\"-109.243\" x2=\"67.226\" y2=\"-125.771\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"95.853\" y1=\"-100.622\" x2=\"81.333\" y2=\"-84.094\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"91.369\" y1=\"-101.518\" x2=\"79.867\" y2=\"-88.425\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"88.8\" y1=\"-121.46\" x2=\"95.853\" y2=\"-100.622\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"67.226\" y1=\"-125.771\" x2=\"88.8\" y2=\"-121.46\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"68.692\" y1=\"-121.44\" x2=\"85.782\" y2=\"-118.025\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"84.867\" y1=\"-3.241\" x2=\"70.347\" y2=\"-19.768\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"77.813\" y1=\"17.598\" x2=\"84.867\" y2=\"-3.241\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"74.795\" y1=\"14.163\" x2=\"80.383\" y2=\"-2.345\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"84.867\" y1=\"-3.241\" x2=\"106.441\" y2=\"-7.551\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"56.24\" y1=\"21.909\" x2=\"77.813\" y2=\"17.598\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"106.441\" y1=\"-7.551\" x2=\"120.961\" y2=\"8.976\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"110.924\" y1=\"-8.447\" x2=\"122.427\" y2=\"4.645\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"113.494\" y1=\"-28.39\" x2=\"106.441\" y2=\"-7.551\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"120.961\" y1=\"8.977\" x2=\"142.534\" y2=\"4.666\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"135.068\" y1=\"-32.701\" x2=\"113.494\" y2=\"-28.39\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"133.601\" y1=\"-28.369\" x2=\"116.512\" y2=\"-24.955\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"149.588\" y1=\"-16.173\" x2=\"135.068\" y2=\"-32.701\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"142.534\" y1=\"4.666\" x2=\"149.588\" y2=\"-16.173\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"139.516\" y1=\"1.23\" x2=\"145.104\" y2=\"-15.277\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-77.813\" y1=\"17.598\" x2=\"-56.24\" y2=\"21.909\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-37.773\" y1=\"-34.51\" x2=\"-48.773\" y2=\"-15.458\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-48.773\" y1=\"-15.458\" x2=\"-70.347\" y2=\"-19.768\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-51.791\" y1=\"-12.022\" x2=\"-68.881\" y2=\"-15.437\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"-52.293\" y1=\"-51.038\" x2=\"-37.773\" y2=\"-34.51\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-47.809\" y1=\"-51.934\" x2=\"-36.307\" y2=\"-38.841\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-70.347\" y1=\"-19.768\" x2=\"-84.867\" y2=\"-3.241\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-84.867\" y1=\"-3.241\" x2=\"-106.44\" y2=\"-7.551\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-84.867\" y1=\"-3.241\" x2=\"-77.813\" y2=\"17.598\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-80.383\" y1=\"-2.345\" x2=\"-74.795\" y2=\"14.163\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"-106.44\" y1=\"-7.551\" x2=\"-120.96\" y2=\"8.976\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-110.924\" y1=\"-8.447\" x2=\"-122.427\" y2=\"4.645\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-113.494\" y1=\"-28.39\" x2=\"-106.44\" y2=\"-7.551\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-120.96\" y1=\"8.977\" x2=\"-142.534\" y2=\"4.666\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-135.067\" y1=\"-32.701\" x2=\"-113.494\" y2=\"-28.39\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-133.601\" y1=\"-28.369\" x2=\"-116.512\" y2=\"-24.955\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-149.587\" y1=\"-16.173\" x2=\"-135.067\" y2=\"-32.701\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-142.534\" y1=\"4.666\" x2=\"-149.587\" y2=\"-16.173\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-139.516\" y1=\"1.23\" x2=\"-145.104\" y2=\"-15.277\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-45.24\" y1=\"-71.877\" x2=\"-52.293\" y2=\"-51.038\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-23.666\" y1=\"-76.187\" x2=\"-45.24\" y2=\"-71.877\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-25.132\" y1=\"-71.856\" x2=\"-42.222\" y2=\"-68.441\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-45.24\" y1=\"-71.877\" x2=\"-59.76\" y2=\"-88.404\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-9.146\" y1=\"-59.66\" x2=\"-23.666\" y2=\"-76.187\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-59.76\" y1=\"-88.404\" x2=\"-52.706\" y2=\"-109.243\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-62.778\" y1=\"-91.84\" x2=\"-57.19\" y2=\"-108.347\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-81.333\" y1=\"-84.094\" x2=\"-59.76\" y2=\"-88.404\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-52.706\" y1=\"-109.243\" x2=\"-67.226\" y2=\"-125.771\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-95.853\" y1=\"-100.622\" x2=\"-81.333\" y2=\"-84.094\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-91.369\" y1=\"-101.518\" x2=\"-79.867\" y2=\"-88.425\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-88.8\" y1=\"-121.46\" x2=\"-95.853\" y2=\"-100.622\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-67.226\" y1=\"-125.771\" x2=\"-88.8\" y2=\"-121.46\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-68.692\" y1=\"-121.44\" x2=\"-85.782\" y2=\"-118.025\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"54.147\" y1=\"58.589\" x2=\"47.094\" y2=\"37.751\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-11\" y1=\"49.968\" x2=\"11\" y2=\"49.968\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"11\" y1=\"49.968\" x2=\"18.054\" y2=\"70.807\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"15.484\" y1=\"50.864\" x2=\"21.071\" y2=\"67.371\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"-18.053\" y1=\"70.807\" x2=\"-11\" y2=\"49.968\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-21.071\" y1=\"67.371\" x2=\"-15.484\" y2=\"50.864\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"18.054\" y1=\"70.807\" x2=\"39.627\" y2=\"75.117\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"39.627\" y1=\"75.117\" x2=\"46.681\" y2=\"95.956\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"39.627\" y1=\"75.117\" x2=\"54.147\" y2=\"58.589\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"38.161\" y1=\"70.786\" x2=\"49.663\" y2=\"57.693\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><g><line x1=\"46.681\" y1=\"95.956\" x2=\"68.254\" y2=\"100.267\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"48.147\" y1=\"100.287\" x2=\"65.236\" y2=\"103.702\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"32.161\" y1=\"112.484\" x2=\"46.681\" y2=\"95.956\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"68.254\" y1=\"100.267\" x2=\"75.308\" y2=\"121.105\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"39.214\" y1=\"133.322\" x2=\"32.161\" y2=\"112.484\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"42.232\" y1=\"129.887\" x2=\"36.645\" y2=\"113.38\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"60.788\" y1=\"137.633\" x2=\"39.214\" y2=\"133.322\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"75.308\" y1=\"121.105\" x2=\"60.788\" y2=\"137.633\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"70.824\" y1=\"120.209\" x2=\"59.322\" y2=\"133.302\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-39.627\" y1=\"75.117\" x2=\"-18.053\" y2=\"70.807\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-54.147\" y1=\"58.589\" x2=\"-39.627\" y2=\"75.117\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-49.663\" y1=\"57.693\" x2=\"-38.161\" y2=\"70.786\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-39.627\" y1=\"75.117\" x2=\"-46.681\" y2=\"95.956\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-47.093\" y1=\"37.751\" x2=\"-54.147\" y2=\"58.589\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-46.681\" y1=\"95.956\" x2=\"-68.254\" y2=\"100.267\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-48.147\" y1=\"100.287\" x2=\"-65.236\" y2=\"103.702\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-32.161\" y1=\"112.484\" x2=\"-46.681\" y2=\"95.956\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-68.254\" y1=\"100.267\" x2=\"-75.308\" y2=\"121.105\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-39.214\" y1=\"133.322\" x2=\"-32.161\" y2=\"112.484\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-42.232\" y1=\"129.887\" x2=\"-36.645\" y2=\"113.38\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><line x1=\"-60.788\" y1=\"137.633\" x2=\"-39.214\" y2=\"133.322\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><g><line x1=\"-75.308\" y1=\"121.105\" x2=\"-60.788\" y2=\"137.633\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/><line x1=\"-70.824\" y1=\"120.209\" x2=\"-59.322\" y2=\"133.302\" stroke=\"#000000\" stroke-width=\"0.93\" stroke-linecap=\"round\"/></g><text xml:space=\"preserve\"><tspan x=\"-6.837\" y=\"3.831\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10.7\" fill=\"#000000\">Ru</tspan><tspan x=\"8.654\" y=\"-6.376\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"7.704\" fill=\"#000000\">2+</tspan></text><text xml:space=\"preserve\"><tspan x=\"-29.383\" y=\"37.271\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10.7\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"21.657\" y=\"37.271\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10.7\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"-20.063\" y=\"-34.99\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10.7\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"-45.583\" y=\"9.212\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10.7\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"37.857\" y=\"9.212\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10.7\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"12.337\" y=\"-34.99\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"10.7\" fill=\"#000000\">N</tspan></text>",
+    "parts": {
+      "zh": [
+        {
+          "text": "三(4,4′-二苯基-2,2′-联吡啶-"
+        },
+        {
+          "text": "κ²N,N′",
+          "key": "donors",
+          "layer": 0
+        },
+        {
+          "text": ")合钌(II)离子"
+        }
+      ],
+      "en": [
+        {
+          "text": "tris(4,4′-diphenyl-2,2′-bipyridine-"
+        },
+        {
+          "text": "κ²N,N′",
+          "key": "donors",
+          "layer": 0
+        },
+        {
+          "text": ")ruthenium(II)"
+        }
+      ]
+    },
+    "layers": [
+      {
+        "atoms": [
+          [
+            -25.52,
+            33.44
+          ],
+          [
+            25.52,
+            33.44
+          ],
+          [
+            -16.2,
+            -38.821
+          ],
+          [
+            -41.72,
+            5.381
+          ],
+          [
+            41.72,
+            5.381
+          ],
+          [
+            16.2,
+            -38.821
+          ]
+        ],
+        "bonds": [
+          [
+            -25.52,
+            33.44,
+            0,
+            0
+          ],
+          [
+            25.52,
+            33.44,
+            0,
+            0
+          ],
+          [
+            -16.2,
+            -38.821,
+            0,
+            0
+          ],
+          [
+            -41.72,
+            5.381,
+            0,
+            0
+          ],
+          [
+            41.72,
+            5.381,
+            0,
+            0
+          ],
+          [
+            16.2,
+            -38.821,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cyclic",
+    "source": "examples/naming/peptide.chemdoc",
+    "index": 1,
+    "formula": "C22H20N4O2",
+    "sha256": "f9331986a875a8fe9af8a8a7fd80ada9001c2c665626295f8ad49a4d07198d21",
+    "view": [
+      268.908,
+      47.616,
+      172.184,
+      92.313
+    ],
+    "ink": "<g><line x1=\"341.755\" y1=\"64.101\" x2=\"347.051\" y2=\"73.274\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"344.031\" y1=\"62.86\" x2=\"349.296\" y2=\"71.978\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><line x1=\"347.799\" y1=\"71.978\" x2=\"357.639\" y2=\"71.978\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"340.599\" y1=\"84.448\" x2=\"347.799\" y2=\"71.978\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"364.549\" y1=\"76.047\" x2=\"369.4\" y2=\"84.448\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"345.53\" y1=\"92.989\" x2=\"340.599\" y2=\"84.448\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"338.199\" y1=\"84.068\" x2=\"338.199\" y2=\"84.828\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"butt\"/><line x1=\"335.799\" y1=\"84.068\" x2=\"335.799\" y2=\"84.828\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"butt\"/><line x1=\"333.399\" y1=\"83.948\" x2=\"333.399\" y2=\"84.948\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"butt\"/><line x1=\"330.999\" y1=\"83.782\" x2=\"330.999\" y2=\"85.115\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"butt\"/><line x1=\"328.599\" y1=\"83.615\" x2=\"328.599\" y2=\"85.282\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"butt\"/><line x1=\"326.199\" y1=\"83.448\" x2=\"326.199\" y2=\"85.448\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"butt\"/></g><line x1=\"362.2\" y1=\"96.92\" x2=\"352.36\" y2=\"96.92\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"326.199\" y1=\"84.448\" x2=\"318.999\" y2=\"96.92\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"318.999\" y1=\"96.92\" x2=\"324.856\" y2=\"110.075\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"317.397\" y1=\"99.694\" x2=\"321.722\" y2=\"109.409\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><line x1=\"304.678\" y1=\"98.425\" x2=\"318.999\" y2=\"96.92\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"324.856\" y1=\"110.075\" x2=\"317.532\" y2=\"116.67\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"293.977\" y1=\"88.789\" x2=\"304.678\" y2=\"98.425\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"293.354\" y1=\"91.717\" x2=\"301.831\" y2=\"99.35\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><line x1=\"304.678\" y1=\"98.425\" x2=\"301.685\" y2=\"112.51\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"280.281\" y1=\"93.239\" x2=\"293.977\" y2=\"88.789\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"310.217\" y1=\"117.436\" x2=\"301.685\" y2=\"112.51\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"301.685\" y1=\"112.51\" x2=\"287.989\" y2=\"116.96\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"299.46\" y1=\"110.508\" x2=\"288.611\" y2=\"114.032\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><line x1=\"287.989\" y1=\"116.96\" x2=\"277.288\" y2=\"107.324\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"277.288\" y1=\"107.324\" x2=\"280.281\" y2=\"93.239\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"280.134\" y1=\"106.399\" x2=\"282.506\" y2=\"95.242\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><line x1=\"369.4\" y1=\"84.448\" x2=\"362.2\" y2=\"96.92\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"360.703\" y1=\"96.92\" x2=\"366.028\" y2=\"106.143\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"362.948\" y1=\"95.624\" x2=\"368.328\" y2=\"104.943\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><polygon points=\"369.4,84.448 383.8,85.448 383.8,83.448 369.4,84.448\" fill=\"#000000\" stroke=\"#000000\" stroke-width=\"0.38\" stroke-linejoin=\"round\"/><line x1=\"383.8\" y1=\"84.448\" x2=\"391\" y2=\"96.92\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"391\" y1=\"96.92\" x2=\"385.143\" y2=\"110.075\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"392.602\" y1=\"99.694\" x2=\"388.277\" y2=\"109.409\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><line x1=\"405.321\" y1=\"98.425\" x2=\"391\" y2=\"96.92\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"385.143\" y1=\"110.075\" x2=\"392.467\" y2=\"116.67\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"416.022\" y1=\"88.789\" x2=\"405.321\" y2=\"98.425\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"416.645\" y1=\"91.717\" x2=\"408.168\" y2=\"99.35\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><line x1=\"405.321\" y1=\"98.425\" x2=\"408.315\" y2=\"112.51\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"429.718\" y1=\"93.239\" x2=\"416.022\" y2=\"88.789\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"399.783\" y1=\"117.436\" x2=\"408.315\" y2=\"112.51\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"408.315\" y1=\"112.51\" x2=\"422.011\" y2=\"116.96\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"410.54\" y1=\"110.508\" x2=\"421.389\" y2=\"114.032\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><line x1=\"422.011\" y1=\"116.96\" x2=\"432.712\" y2=\"107.324\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><g><line x1=\"432.712\" y1=\"107.324\" x2=\"429.718\" y2=\"93.239\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/><line x1=\"429.866\" y1=\"106.4\" x2=\"427.494\" y2=\"95.242\" stroke=\"#000000\" stroke-width=\"0.76\" stroke-linecap=\"round\"/></g><text xml:space=\"preserve\"><tspan x=\"337.41\" y=\"62.443\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">O</tspan></text><text xml:space=\"preserve\"><tspan x=\"359.239\" y=\"74.913\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">N</tspan><tspan x=\"365.16\" y=\"74.913\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">H</tspan></text><text xml:space=\"preserve\"><tspan x=\"338.919\" y=\"99.855\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">H</tspan><tspan x=\"344.839\" y=\"99.855\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">N</tspan></text><g><text xml:space=\"preserve\"><tspan x=\"311.195\" y=\"122.646\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"311.195\" y=\"130.19\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">H</tspan></text></g><text xml:space=\"preserve\"><tspan x=\"366.21\" y=\"112.326\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">O</tspan></text><g><text xml:space=\"preserve\"><tspan x=\"392.884\" y=\"122.646\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">N</tspan></text><text xml:space=\"preserve\"><tspan x=\"392.884\" y=\"130.19\" font-family=\"Arial, Helvetica, &quot;Liberation Sans&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, SimSun-ExtB, SimSun-ExtG, sans-serif\" font-size=\"8.2\" fill=\"#000000\">H</tspan></text></g>",
+    "parts": {
+      "zh": [
+        {
+          "text": "("
+        },
+        {
+          "text": "3R",
+          "key": "descriptor",
+          "layer": 0
+        },
+        {
+          "text": ","
+        },
+        {
+          "text": "6S",
+          "key": "descriptor",
+          "layer": 1
+        },
+        {
+          "text": ")-"
+        },
+        {
+          "text": "3,6-",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "二[(1H-吲哚-3-基)甲基]",
+          "key": "sub",
+          "layer": 3
+        },
+        {
+          "text": "哌嗪-2,5-二酮"
+        }
+      ],
+      "en": [
+        {
+          "text": "("
+        },
+        {
+          "text": "3R",
+          "key": "descriptor",
+          "layer": 0
+        },
+        {
+          "text": ","
+        },
+        {
+          "text": "6S",
+          "key": "descriptor",
+          "layer": 1
+        },
+        {
+          "text": ")-"
+        },
+        {
+          "text": "3,6-",
+          "key": "locant",
+          "layer": 2
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "bis[(1H-indol-3-yl)methyl]",
+          "key": "sub",
+          "layer": 3
+        },
+        {
+          "text": "piperazine-2,5-dione"
+        }
+      ]
+    },
+    "layers": [
+      {
+        "atoms": [
+          [
+            340.599,
+            84.448
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            369.4,
+            84.448
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            340.599,
+            84.448
+          ],
+          [
+            369.4,
+            84.448
+          ]
+        ],
+        "bonds": []
+      },
+      {
+        "atoms": [
+          [
+            326.199,
+            84.448
+          ],
+          [
+            318.999,
+            96.92
+          ],
+          [
+            324.856,
+            110.075
+          ],
+          [
+            304.678,
+            98.425
+          ],
+          [
+            314.155,
+            119.71
+          ],
+          [
+            293.977,
+            88.789
+          ],
+          [
+            301.685,
+            112.51
+          ],
+          [
+            280.281,
+            93.239
+          ],
+          [
+            287.989,
+            116.96
+          ],
+          [
+            277.288,
+            107.324
+          ],
+          [
+            383.8,
+            84.448
+          ],
+          [
+            391,
+            96.92
+          ],
+          [
+            385.143,
+            110.075
+          ],
+          [
+            405.321,
+            98.425
+          ],
+          [
+            395.844,
+            119.71
+          ],
+          [
+            416.022,
+            88.789
+          ],
+          [
+            408.315,
+            112.51
+          ],
+          [
+            429.718,
+            93.239
+          ],
+          [
+            422.011,
+            116.96
+          ],
+          [
+            432.712,
+            107.324
+          ]
+        ],
+        "bonds": [
+          [
+            326.199,
+            84.448,
+            318.999,
+            96.92
+          ],
+          [
+            318.999,
+            96.92,
+            324.856,
+            110.075
+          ],
+          [
+            304.678,
+            98.425,
+            318.999,
+            96.92
+          ],
+          [
+            324.856,
+            110.075,
+            314.155,
+            119.71
+          ],
+          [
+            293.977,
+            88.789,
+            304.678,
+            98.425
+          ],
+          [
+            304.678,
+            98.425,
+            301.685,
+            112.51
+          ],
+          [
+            280.281,
+            93.239,
+            293.977,
+            88.789
+          ],
+          [
+            314.155,
+            119.71,
+            301.685,
+            112.51
+          ],
+          [
+            301.685,
+            112.51,
+            287.989,
+            116.96
+          ],
+          [
+            287.989,
+            116.96,
+            277.288,
+            107.324
+          ],
+          [
+            277.288,
+            107.324,
+            280.281,
+            93.239
+          ],
+          [
+            383.8,
+            84.448,
+            391,
+            96.92
+          ],
+          [
+            391,
+            96.92,
+            385.143,
+            110.075
+          ],
+          [
+            405.321,
+            98.425,
+            391,
+            96.92
+          ],
+          [
+            385.143,
+            110.075,
+            395.844,
+            119.71
+          ],
+          [
+            416.022,
+            88.789,
+            405.321,
+            98.425
+          ],
+          [
+            405.321,
+            98.425,
+            408.315,
+            112.51
+          ],
+          [
+            429.718,
+            93.239,
+            416.022,
+            88.789
+          ],
+          [
+            395.844,
+            119.71,
+            408.315,
+            112.51
+          ],
+          [
+            408.315,
+            112.51,
+            422.011,
+            116.96
+          ],
+          [
+            422.011,
+            116.96,
+            432.712,
+            107.324
+          ],
+          [
+            432.712,
+            107.324,
+            429.718,
+            93.239
+          ]
+        ]
+      }
+    ]
+  }
+]

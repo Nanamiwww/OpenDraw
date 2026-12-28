@@ -21,14 +21,14 @@ for (const [i,stem] of ['ethane','propane','butane','pentane','hexane','heptane'
 for (const [s,e,z] of chains) {
   for (const [X,xt,xz] of [['Cl','chloro','氯'],['Br','bromo','溴']]) {
     for (const [sym,metal,zh] of [['Zn','zinc','锌'],['Cd','cadmium','镉']])
-      add(s+'['+sym+']'+X,(e<xt?e+'('+xt+')':xt+'('+e+')')+metal,z+'基'+xz+'化'+zh);
+      add(s+'['+sym+']'+X,(e<xt?e+'('+xt+')':xt+'('+e+')')+metal,xz+'化'+z+'基'+zh);
     for (const [sym,metal,zh] of [['Al','aluminium','铝'],['Ga','gallium','镓'],['In','indium','铟']]) {
-      add(s+'['+sym+']('+s+')'+X,(e<xt?'di'+e+'('+xt+')':xt+'di'+e)+metal,'二'+z+'基'+xz+'化'+zh);
-      add(s+'['+sym+']('+X+')'+X,(e<xt?e+'di'+xt:'di'+xt+'('+e+')')+metal,z+'基二'+xz+'化'+zh);
+      add(s+'['+sym+']('+s+')'+X,(e<xt?'di'+e+'('+xt+')':xt+'di'+e)+metal,xz+'化二'+z+'基'+zh);
+      add(s+'['+sym+']('+X+')'+X,(e<xt?e+'di'+xt:'di'+xt+'('+e+')')+metal,'二'+xz+'化'+z+'基'+zh);
     }
     for (const [sym,metal,zh] of [['Sn','stannane','锡'],['Ge','germane','锗']]) {
-      add(s+'['+sym+']('+s+')('+X+')'+X,(e<xt?'di'+e+'di'+xt:'di'+xt+'di'+e)+metal,'二'+z+'基二'+xz+'化'+zh);
-      add(s+'['+sym+']('+X+')('+X+')'+X,(e<xt?e+'tri'+xt:'tri'+xt+'('+e+')')+metal,z+'基三'+xz+'化'+zh);
+      add(s+'['+sym+']('+s+')('+X+')'+X,(e<xt?'di'+e+'di'+xt:'di'+xt+'di'+e)+metal,(e<xt?'二'+z+'基(二'+xz+')':'二'+xz+'(二'+z+'基)')+zh+'烷');
+      add(s+'['+sym+']('+X+')('+X+')'+X,(e<xt?e+'tri'+xt:'tri'+xt+'('+e+')')+metal,(e<xt?z+'基(三'+xz+')':'三'+xz+'('+z+'基)')+zh+'烷');
     }
   }
   add(s+'[Cd]'+s,'di'+e+'cadmium','二'+z+'基镉');
@@ -40,7 +40,7 @@ for (const [s,e,z] of chains) {
     add(s+a+'c1ccccc1',(e<'phenyl'?e+' phenyl':'phenyl '+e)+' '+w+'ide',(e<'phenyl'?z+'基苯基':'苯基'+z+'基')+cn+'醚');
   }
 }
-add('CC[Sn](C)(C)C','ethyltrimethylstannane','乙基(三甲基)锡');
+add('CC[Sn](C)(C)C','ethyltrimethylstannane','乙基(三甲基)锡烷');
 add('CC[Zn]C','ethyl(methyl)zinc','乙基(甲基)锌');
 for (const [s,e,z] of chains) {
   for (const [M,en,zh] of [['Na','sodium','钠'],['K','potassium','钾'],['Li','lithium','锂']]) {

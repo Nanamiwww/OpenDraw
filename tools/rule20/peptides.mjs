@@ -34,7 +34,7 @@ for (const [cap,n,z] of [['C=O','formyl','甲酰'],['C(=O)CC','propanoyl','丙�
 for (const [s,e,z] of [['CN','N¹-methyl','N¹-甲基'],['CCN','N¹-ethyl','N¹-乙基'],
     ['CN(C)','N¹,N¹-dimethyl','N¹,N¹-二甲基'],['c1ccccc1CN','N¹-benzyl','N¹-苄基']]) {
   add(s+'C(=O)[C@H](C)N',e+'-L-alaninamide',z+'-L-丙氨酰胺');
-  add(s+'C(=O)CNC(=O)[C@H](C)N','L-alanyl-'+e+'glycinamide','L-丙氨酰-'+z+'甘氨酰胺');
+  add(s+'C(=O)CNC(=O)[C@H](C)N','L-alanyl-'+e+'glycinamide','丙氨酰-'+z+'甘氨酰胺');
 }
 // The ring N and the exocyclic amide N are distinct sites. Include the
 // free nitrogen, acylated proline, and a peptide ending in prolinamide.
@@ -49,7 +49,7 @@ for (const [tail,e,z] of [['CN','N-methyl','N-甲基'],['CCN','N-ethyl','N-乙�
       add(chain,name,cn);
       if(stem==='prolin') {
         add(chain+'C(C)=O','N¹-acetyl-'+name,'N¹-乙酰-'+cn);
-        add(chain+'C(=O)CN','glycyl-'+name,'甘氨酰-'+cn);
+        add(chain+'C(=O)CN','glycyl-'+name,'甘氨酰-'+cn.replace('-L-',''));
       }
     }
   }
@@ -62,9 +62,9 @@ for (const [alcohol,e,z] of [['CO','methyl','甲'],['CCO','ethyl','乙'],['CCCO'
       add(alcohol+'C(=O)[C'+st+'H]('+side+')N','1-'+e+' '+n+'-hydrogen '+series+acid,series+cn+' 1-'+z+'酯');
   }
 }
-add('O=C1N[C@@H](CC(C)C)C(=O)NCC(=O)N[C@@H](C)1','cyclo(glycyl-L-alanyl-L-leucyl)','环(甘氨酰-L-丙氨酰-L-亮氨酰)');
-add('O=C1N[C@@H](C)C(=O)NCC(=O)N[C@@H](CC(C)C)1','cyclo(glycyl-L-leucyl-L-alanyl)','环(甘氨酰-L-亮氨酰-L-丙氨酰)');
-for (let n=2;n<=12;n++) add('N1CC(=O)'+'NCC(=O)'.repeat(n-2)+'NCC1=O','cyclo('+'glycyl'.repeat(n)+')','环('+'甘氨酰'.repeat(n)+')');
+add('O=C1N[C@@H](CC(C)C)C(=O)NCC(=O)N[C@@H](C)1','cyclo(glycyl-L-alanyl-L-leucyl)','环-(甘氨酰-丙氨酰-亮氨酰-)');
+add('O=C1N[C@@H](C)C(=O)NCC(=O)N[C@@H](CC(C)C)1','cyclo(glycyl-L-leucyl-L-alanyl)','环-(甘氨酰-亮氨酰-丙氨酰-)');
+for (let n=2;n<=12;n++) add('N1CC(=O)'+'NCC(=O)'.repeat(n-2)+'NCC1=O','cyclo('+'glycyl'.repeat(n)+')','环-('+'甘氨酰-'.repeat(n)+')');
 for (let n=9;n<=16;n++) add('NCC(=O)'.repeat(n)+'O','glycyl'.repeat(n-1)+'glycine','甘氨酰'.repeat(n-1)+'甘氨酸');
 export const negatives=[
   'NC(C)C(=O)O','NC(CCCN)C(=O)O','N[C@@H]([C@@H](OC)C)C(=O)O',

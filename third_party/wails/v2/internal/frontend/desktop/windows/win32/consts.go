@@ -3,7 +3,7 @@
 package win32
 
 import (
-	"syscall"
+	"golang.org/x/sys/windows"
 
 	"github.com/wailsapp/wails/v2/internal/system/operatingsystem"
 )
@@ -13,7 +13,7 @@ type HANDLE uintptr
 type HMONITOR HANDLE
 
 var (
-	moduser32                      = syscall.NewLazyDLL("user32.dll")
+	moduser32                      = windows.NewLazySystemDLL("user32.dll")
 	procSystemParametersInfo       = moduser32.NewProc("SystemParametersInfoW")
 	procGetWindowLong              = moduser32.NewProc("GetWindowLongW")
 	procSetClassLong               = moduser32.NewProc("SetClassLongW")
@@ -31,16 +31,16 @@ var (
 	procSetClipboardData           = moduser32.NewProc("SetClipboardData")
 )
 var (
-	moddwmapi                        = syscall.NewLazyDLL("dwmapi.dll")
+	moddwmapi                        = windows.NewLazySystemDLL("dwmapi.dll")
 	procDwmSetWindowAttribute        = moddwmapi.NewProc("DwmSetWindowAttribute")
 	procDwmExtendFrameIntoClientArea = moddwmapi.NewProc("DwmExtendFrameIntoClientArea")
 )
 var (
-	modwingdi            = syscall.NewLazyDLL("gdi32.dll")
+	modwingdi            = windows.NewLazySystemDLL("gdi32.dll")
 	procCreateSolidBrush = modwingdi.NewProc("CreateSolidBrush")
 )
 var (
-	kernel32           = syscall.NewLazyDLL("kernel32")
+	kernel32           = windows.NewLazySystemDLL("kernel32.dll")
 	kernelGlobalAlloc  = kernel32.NewProc("GlobalAlloc")
 	kernelGlobalFree   = kernel32.NewProc("GlobalFree")
 	kernelGlobalLock   = kernel32.NewProc("GlobalLock")

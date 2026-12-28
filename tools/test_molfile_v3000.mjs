@@ -150,8 +150,11 @@ for (const [na, nb, fmt] of [[999, 998, 'V2000'], [1000, 999, 'V3000'], [500, 10
   const got = m.atoms.slice(0, 6).map((a) => a.label);
   const want = ['Pol ymer', "R'", 'Ar', 'A', 'Pd"x', 'Y'];
   check(JSON.stringify(got) === JSON.stringify(want) && m.atoms.length === 1000 && m.bonds.length === 999, 'V3000 自由文字标签读回（与元素同名的经单原子缩写 S-group 保留）', JSON.stringify(got));
-  const r = RD.get_mol(mb, JSON.stringify({ sanitize: false, removeHs: false }));
-  check(!!r && JSON.parse(r.get_json()).molecules[0].atoms.length === 1000, 'RDKit 读取带标签和 S-group 的 V3000');
+  // (a shorter chain for RDKit: its recursion overflows on this one, see RDKIT_DEPTH_LIMIT)
+  const short = graph(300, 299);
+  for (let i = 0; i < 6; i++) Object.assign(short.atoms[i], { dummy: true, alias: want[i], el: '*' });
+  const r = RD.get_mol(writeMolfile(short, { bondLength: BL, version: 'V3000' }), JSON.stringify({ sanitize: false, removeHs: false }));
+  check(!!r && JSON.parse(r.get_json()).molecules[0].atoms.length === 300, 'RDKit 读取带标签和 S-group 的 V3000');
   r?.delete();
 }
 
@@ -428,8 +431,13 @@ M  END
     try { const r = parseChemText(mb + '$$$$\n' + v2('CCN') + '$$$$\n'); if (r.mols.length !== 1 || r.skipped.length !== 1 || r.skipped[0].n !== 1 || !/SAL/.test(r.skipped[0].reason)) info = `读入 ${r.mols.length} 条：${JSON.stringify(r.skipped)}`; } catch (e) { info = e.message; }
     check(!info, '缩写 S-group 引用不存在的原子：拒绝该记录，保留有效后续记录及错误编号', info);
   }
-  // R-group query files and reactions are refused, not read in part
+  // Never read just the first component of a container.
   for (const [label, text] of [['Rgfile', '$MDL  REV  1\n$MOL\n$HDR\n\n\n\n$END HDR\n$CTAB\n' + v2('C[*:1]').split('\n').slice(3).join('\n') + '$END CTAB\n$RGP\n  1\n$CTAB\n' + v2('C').split('\n').slice(3).join('\n') + '$END CTAB\n$END RGP\n$END MOL\n'], ['RXN', '$RXN\n\n      RDKit\n\n  1  1\n$MOL\n' + v2('CC=O') + '$MOL\n' + v2('CCO')]]) {
+    if (label === 'RXN') {
+      const rx = parseChemText(text);
+      check(rx.kind === 'rxn' && rx.reaction.reactants.length === 1 && rx.reaction.products.length === 1 && !rx.mols.length, 'RXN 作为完整反应读取');
+      continue;
+    }
     let msg = '';
     try { parseChemText(text); } catch (e) { msg = e.message; }
     check(/R 基团查询文件|反应文件/.test(msg), `${label} 明确拒绝，不只读第一个结构`, msg || '被读入了');
@@ -539,6 +547,11 @@ M  END
     // in 6-membered chelate rings, still drawn plain; a ring N labelled NMe too
     const d = new Doc(); addMolToDoc(d, smilesToMol(porphine), {});
     const ns = [...d.atoms.values()].filter((a) => a.el === 'N');
+    // (RDKit 2026 leaves these bonds unmarked; files written earlier mark them)
+    const near = (id, el) => [...d.bonds.values()].filter((b) => b.a === id || b.b === id).map((b) => d.atoms.get(b.a === id ? b.b : b.a)).filter((a) => !el || a.el === el);
+    const meso = (id) => !near(id, 'N').length && near(id).length === 2 && near(id).every((a) => near(a.id, 'N').length);
+    for (const b of d.bonds.values()) if (b.order === 2 && (meso(b.a) || meso(b.b))) b.stereo = 'either';
+    d.touch();
     const cx = ns.reduce((t, a) => t + a.x, 0) / 4, cy = ns.reduce((t, a) => t + a.y, 0) / 4;
     const zn = d.addAtom(cx, cy, { el: 'Zn' });
     for (const n of ns) { d.addBond(n.id, zn.id, { order: 1 }); n.hc = 0; }

@@ -9,7 +9,7 @@ const hashFiles = () => Object.fromEntries(['css/app.css','index.html',...fs.rea
 const result = { scope: 'Headless actual frontend layout and real pointer/keyboard workflows; synthetic documents. Device scale is browser-only, not Windows DPI validation.', source, tests: [], errors: [], sourceBefore: hashFiles() };
 let server, browser, context, page, origin;
 async function fresh(viewport={width:1366,height:850}, density=1) {
-  await context?.close(); context=await browser.newContext({viewport,deviceScaleFactor:density});
+  await context?.close(); context=await browser.newContext({locale:'zh-CN',viewport,deviceScaleFactor:density});
   await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   page=await context.newPage();page.setDefaultTimeout(5000);page.on('pageerror',e=>result.errors.push(e.message));
   await page.goto(origin);await page.waitForFunction(()=>window.__app?.ui?.insToggle);
@@ -48,7 +48,7 @@ async function test(name,fn){try{await fresh();const detail=await fn();result.te
   await test('first-startup-once-and-opt-in',async()=>{
     await setup();await page.evaluate(()=>__app.ui.offerStartupSettings());
     assert.equal(await page.getByRole('dialog').count(),0);
-    await button('默认应用…').click();await page.getByRole('dialog').waitFor();
+    await button('设置默认应用…').click();await page.getByRole('dialog').waitFor();
     assert.equal(await page.locator('.fileassoc input:checked').count(),1);assert.equal(await page.locator('.fileassoc input:checked').getAttribute('data-extensions'),'.chemdoc');
     assert.deepEqual(await page.evaluate(()=>({calls:assoc.calls,opens:assoc.opens})),{calls:[],opens:0});
     await button('暂不设置').click();await page.evaluate(()=>__app.ui.offerStartupSettings());assert.equal(await page.getByRole('dialog').count(),0);
@@ -77,7 +77,35 @@ async function test(name,fn){try{await fresh();const detail=await fn();result.te
   await test('machine-registration-unavailable-without-elevation',async()=>{
     await open();await page.evaluate(()=>go.main.App.FileAssociationStatus=async()=>({Supported:true,CanRegisterMachine:false,Types:assoc.rows}));await button('重新检查').click();
     await page.getByText('列表中没有 OpenDraw？',{exact:true}).click();assert.equal(await page.locator('[data-all-users]').isEnabled(),false);
-    await page.getByText('需要时，可用管理员权限启动 OpenDraw，再勾选此项。',{exact:true}).waitFor();
+    await page.getByText('为所有用户登记需当前登录账户的管理员权限，程序须在本机受保护的目录中。默认应用仍需在 Windows 中确认。',{exact:true}).waitFor();
+  });
+  for (const [code, message] of [
+    ['registration.identity', '无法确认与当前桌面使用同一账户。请用当前登录账户重新启动 OpenDraw。'],
+    ['registration.location', '无法确认程序所在位置受保护。请将程序安装到本机受保护的目录，或仅为当前用户登记。'],
+  ]) await test('machine-registration-refusal-' + code, async () => {
+    await open();
+    await page.getByText('列表中没有 OpenDraw？', {exact:true}).click();
+    const machine = page.locator('[data-all-users]');
+    await machine.check();
+    await page.evaluate(failure => {
+      const app = go.main.App, configure = app.ConfigureFileAssociations;
+      app.ConfigureFileAssociations = async (exts, allUsers) => {
+        if (!allUsers) return configure(exts, allUsers);
+        assoc.scopes.push(allUsers);
+        throw {code:failure, unchanged:true};
+      };
+    }, code);
+    await button('设置默认应用').click();
+    await page.getByText('未完成：' + message, {exact:true}).waitFor();
+    assert.deepEqual(await page.evaluate(() => [assoc.scopes, assoc.settingScopes]), [[true], []]);
+    assert.equal(await machine.isChecked(), true);
+    assert.equal(await button('设置默认应用').isEnabled(), true);
+    if (code === 'registration.location') {
+      await machine.uncheck();
+      await button('设置默认应用').click();
+      await page.waitForFunction(() => assoc.opens === 1);
+      assert.deepEqual(await page.evaluate(() => [assoc.scopes, assoc.settingScopes]), [[true, false], [false]]);
+    }
   });
   await test('selection-change-recomputes-confirmed-summary',async()=>{
     await open();await page.evaluate(()=>assoc.rows[0].Current=true);await button('重新检查').click();
@@ -99,9 +127,9 @@ async function test(name,fn){try{await fresh();const detail=await fn();result.te
   });
   await test('startup-waits-for-existing-dialog',async()=>{
     await setup();await page.evaluate(()=>{__app.ui.openModal('正在编辑',document.createElement('div'),[{label:'完成编辑'}]);__app.ui.offerStartupSettings()});await frame();await page.getByRole('heading',{name:'正在编辑'}).waitFor();assert.equal(await page.evaluate(()=>__app.settings.fileAssociationsSeen),false);
-    await button('完成编辑').click();await button('默认应用…').waitFor();
+    await button('完成编辑').click();await button('设置默认应用…').waitFor();
     assert.equal(await page.getByRole('dialog').count(),0);
-    await button('默认应用…').click();await page.getByRole('heading',{name:'默认打开方式',exact:true}).waitFor();
+    await button('设置默认应用…').click();await page.getByRole('heading',{name:'默认打开方式',exact:true}).waitFor();
   });
   await test('one-startup-notice-does-not-take-focus-or-block-close',async()=>{
     await setup();await page.setViewportSize({width:770,height:648});
@@ -117,7 +145,7 @@ async function test(name,fn){try{await fresh();const detail=await fn();result.te
       return [document.activeElement===focus,document.querySelectorAll('.setup-notice').length,
         [...bar.querySelectorAll('button')].map(b=>b.textContent),inside,bar.scrollWidth<=bar.clientWidth];
     });
-    assert.deepEqual(r,[true,1,['双击编辑…','默认应用…','关闭'],true,true]);
+    assert.deepEqual(r,[true,1,['配置双击编辑…','设置默认应用…','关闭'],true,true]);
     await page.locator('.setup-notice').evaluate(t=>Promise.all(t.getAnimations().map(a=>a.finished)));
     await screenshot('startup-settings');
     await page.evaluate(()=>__app.requestClose());
@@ -144,9 +172,9 @@ async function test(name,fn){try{await fresh();const detail=await fn();result.te
     await page.evaluate(()=>reply({Supported:true,Registered:true,Current:false}));await frame();
     assert.equal(await page.locator('.nw-dialog').count(),1);
     assert.equal(await page.locator('.setup-notice').count(),0);
-    await page.keyboard.press('Escape');await button('默认应用…').waitFor();
+    await page.keyboard.press('Escape');await button('设置默认应用…').waitFor();
     assert.equal(await page.locator('.setup-notice, [role=dialog]').count(),1);
-    assert.equal(await button('双击编辑…').count(),0);
+    assert.equal(await button('配置双击编辑…').count(),0);
     assert.equal(await page.getByRole('dialog').count(),0);
     assert.deepEqual(await page.evaluate(()=>[assoc.calls,assoc.opens]),[[],0]);
   });
@@ -158,7 +186,7 @@ async function test(name,fn){try{await fresh();const detail=await fn();result.te
       go.main.App.OleRegisterCurrentUser=async()=>writeCount++;
       await __app.ui.offerStartupSettings();
     });
-    await button('双击编辑…').click();await frame();
+    await button('配置双击编辑…').click();await frame();
     assert.deepEqual(await page.evaluate(()=>[writeCount,readCount,assoc.calls,assoc.opens]),[0,2,[],0]);
     assert.equal(await page.locator('.setup-notice, [role=dialog]').count(),0);
     await page.getByText('Word / PPT 已关联当前版本',{exact:true}).waitFor();
@@ -169,7 +197,7 @@ async function test(name,fn){try{await fresh();const detail=await fn();result.te
       go.main.App.OleRegisterCurrentUser=async()=>writes++;
       await __app.ui.offerStartupSettings();
     });
-    await button('双击编辑…').click();await button('改用当前版本').waitFor();
+    await button('配置双击编辑…').click();await button('改用当前版本').waitFor();
     await button('暂不修改').click();
     assert.deepEqual(await page.evaluate(()=>[writes,assoc.calls,assoc.opens]),[0,[],0]);
     assert.equal(await page.locator('.setup-notice, [role=dialog]').count(),0);

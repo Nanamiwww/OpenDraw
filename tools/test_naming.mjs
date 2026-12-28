@@ -34,20 +34,35 @@ const { nameStructure } = await mod('naming.js');
 const legacyReview = JSON.parse(fs.readFileSync(path.join(here,'fixtures/legacy128-assertion-upgrades.json'),'utf8'));
 const legacyUpgrades = new Map(legacyReview.rows.filter(x=>x.kind!=='retained-refusal').map(x=>[x.smiles,x]));
 // Historical tables remain intact. These two changes have explicit current
-// references: the Chinese acid-oxygen target and the bounded cation refusal.
+// references: the Chinese acid-oxygen target and CCS 2017 p.265 (-ylium).
 const current135=JSON.parse(fs.readFileSync(path.join(here,'repair135/naming-reference-current.json'),'utf8')).cases.find(x=>x.id==='C-acid-O18-carbonyl');
 legacyUpgrades.set(current135.smiles,{id:current135.id,expected:{en:{status:'name',name:current135.en},zh:{status:'name',name:current135.zh}}});
-legacyUpgrades.set('C[C+](C)C',{id:'135-specific-cation-boundary',expected:{en:{status:'refuse',reasonRegex:'^此类碳正离子仅支持呫吨 9 位带正电荷的结构$'},zh:{status:'refuse',reasonRegex:'^此类碳正离子仅支持呫吨 9 位带正电荷的结构$'}}});
-for(const x of JSON.parse(fs.readFileSync(path.join(here,'repair137/legacy-scope-upgrades.json'),'utf8')).rows)legacyUpgrades.set(x.smiles,{id:'137-explicit-scope',expected:{...(x.en?{en:{status:'name',name:x.en}}:{}),zh:{status:'name',name:x.zh}}});
+legacyUpgrades.set('C[C+](C)C',{id:'144-saturated-ylium',expected:{en:{status:'name',name:'2-methylpropan-2-ylium'},zh:{status:'name',name:'2-甲基丙-2-基正离子'}}});
+for(const x of JSON.parse(fs.readFileSync(path.join(here,'repair137/legacy-scope-upgrades.json'),'utf8')).rows)legacyUpgrades.set(x.smiles,{id:'137-explicit-scope',expected:{...(x.en?{en:{status:'name',name:x.en}}:{}),zh:{status:'name',name:x.zh.replace('十六酰氧基','十六烷酰氧基')}}});
 for (const [smiles,en,zh] of [
   ['CC(=O)[O-].CC(=O)[O-].[Fe+2]','iron(II) acetate','乙酸铁(II)'],
-  ['N','ammonia','氨'], ['NN','hydrazine','肼'], ['OO','hydrogen peroxide','过氧化氢'],
+  ['N','ammonia','氨'], ['NN','hydrazine','肼'], ['OO','hydrogen peroxide','过氧化氢'], ['COOOC','1,3-dimethyltrioxidane','1,3-二甲基丙氧烷'],
 ]) legacyUpgrades.set(smiles,{id:'143-inorganic',expected:{en:{status:'name',name:en},zh:{status:'name',name:zh}}});
+// CCS 2017 pp. 145 and 229–231. The old English-only cases also
+// have a Chinese name once the ester sites / carbamimidoyl are explicit.
+for(const [smiles,en,zh] of [
+  ['CC(=O)NC(N)=N','N-carbamimidoylacetamide','N-甲脒基乙酰胺'],
+  ['CCOC(=O)C(CC(C)C(=O)OC)C(=O)OCC','1,1-diethyl 3-methyl butane-1,1,3-tricarboxylate','丁-1,1,3-三甲酸-1,1-二乙-3-甲酯'],
+]) legacyUpgrades.set(smiles,{id:'144-acyl-substituents',expected:{en:{status:'name',name:en},zh:{status:'name',name:zh}}});
 const expectedUpgrade = (row,lang,result) => {
   const expected=row.expected[lang];
   return expected.status==='name' ? result.ok&&result.name===expected.name
     : !result.ok&&new RegExp(expected.reasonRegex).test(result.reason||'');
 };
+// CCS 2017 §5.3.3 pp. 159–160. A longer chain and a heterocycle.
+// Keep historical shortened references intact. CCS 2017 pp. 424–425.
+for (const [smiles,zh] of [
+  ['OCC1CCCO1','(氧杂环戊烷-2-基)甲醇'],
+  ['[14CH2]1CCSC1c1ccncc1','4-[(3-¹⁴C)硫杂环戊烷-2-基]吡啶'],
+  ['CC1(C)OB(OC1(C)C)c1ccc(N)cc1','4-(4,4,5,5-四甲基-1,3,2-二氧硼杂环戊烷-2-基)苯胺']
+]) legacyUpgrades.set(smiles,{id:'144-saturated-substituents',expected:{zh:{status:'name',name:zh}}});
+legacyUpgrades.set('CCCCCCCC1CCCCN1',{id:'144-ring-chain-amine',expected:{zh:{status:'name',name:'1-(哌啶-2-基)庚烷'}}});
+legacyUpgrades.set('CCCCCCCCc1ccccn1',{id:'144-ring-chain',expected:{zh:{status:'name',name:'1-(吡啶-2-基)辛烷'}}});
 // P-64.2.2.4 / CCS 2017 section 6.4.3: the old refusal is now a named ketene.
 legacyUpgrades.set('C=C=O', { id: '140-ketene', expected: {
   en: { status: 'name', name: 'ethenone' }, zh: { status: 'name', name: '乙烯酮' },
@@ -80,7 +95,7 @@ const show = (r) => (r.ok ? r.name : `✗ ${r.reason}`);
 
 // [SMILES, English, Chinese (null: refused for Chinese only)]
 const NAMES = [
-  ['C', 'methane', '甲烷'], ['CC(C)C', '2-methylpropane', '2-甲基丙烷'], ['CC(C)(C)C', '2,2-dimethylpropane', '2,2-二甲基丙烷'],
+  ['C', 'methane', '甲烷'], ['C[CH2]', 'ethyl radical', '乙基自由基'], ['CC(C)C', '2-methylpropane', '2-甲基丙烷'], ['CC(C)(C)C', '2,2-dimethylpropane', '2,2-二甲基丙烷'],
   ['CCCCCCCCCCCC', 'dodecane', '十二烷'], ['CCC(C(C)C)C(C)CC', '3-ethyl-2,4-dimethylhexane', '3-乙基-2,4-二甲基己烷'],
   ['C=C', 'ethene', '乙烯'], ['CC=C', 'propene', '丙烯'], ['CCC=C', 'but-1-ene', '丁-1-烯'], ['C/C=C/C', '(2E)-but-2-ene', '(E)-丁-2-烯'],
   ['C/C=C\\C', '(2Z)-but-2-ene', '(Z)-丁-2-烯'], ['C=CC=C', 'buta-1,3-diene', '丁-1,3-二烯'], ['CC(=C)C=C', '2-methylbuta-1,3-diene', '2-甲基丁-1,3-二烯'],
@@ -111,7 +126,7 @@ const NAMES = [
   ['CCN(CC)CC', 'N,N-diethylethanamine', 'N,N-二乙基乙胺'], ['CCN(C)CCC', 'N-ethyl-N-methylpropan-1-amine', 'N-乙基-N-甲基丙-1-胺'],
   ['Nc1ccccc1', 'aniline', '苯胺'], ['CNc1ccccc1', 'N-methylaniline', 'N-甲基苯胺'], ['Cc1ccc(N)cc1', '4-methylaniline', '4-甲基苯胺'],
   ['Nc1ccc(N)cc1', 'benzene-1,4-diamine', '苯-1,4-二胺'], ['NCCN', 'ethane-1,2-diamine', '乙-1,2-二胺'], ['NCc1ccccc1', '1-phenylmethanamine', '1-苯基甲胺'],
-  ['NCCO', '2-aminoethan-1-ol', '2-氨基乙-1-醇'], ['CCN(CC)CCO', '2-(diethylamino)ethan-1-ol', '2-(二乙氨基)乙-1-醇'], ['NC(CO)(CO)CO', '2-amino-2-(hydroxymethyl)propane-1,3-diol', '2-氨基-2-(羟基甲基)丙-1,3-二醇'],
+  ['NCCO', '2-aminoethan-1-ol', '2-氨基乙-1-醇'], ['CCN(CC)CCO', '2-(diethylamino)ethan-1-ol', '2-(二乙氨基)乙-1-醇'], ['NC(CO)(CO)CO', '2-amino-2-(hydroxymethyl)propane-1,3-diol', '2-氨基-2-(羟甲基)丙-1,3-二醇'],
   ['CCCCCCCCCCNc1ccccc1', 'N-decylaniline', 'N-苯基癸-1-胺'],
   // aldehydes, ketones
   ['C=O', 'formaldehyde', '甲醛'], ['CC=O', 'acetaldehyde', '乙醛'], ['CC(C)C=O', '2-methylpropanal', '2-甲基丙醛'], ['O=CCCC=O', 'butanedial', '丁二醛'],
@@ -134,11 +149,11 @@ const NAMES = [
   ['C[C@H](N)C(=O)O', '(2S)-2-aminopropanoic acid', '(S)-2-氨基丙酸'], ['N[C@@H](CCC(=O)O)C(=O)O', '(2S)-2-aminopentanedioic acid', '(S)-2-氨基戊二酸'],
   ['OC(=O)[C@@H](O)[C@H](O)C(=O)O', '(2S,3S)-2,3-dihydroxybutanedioic acid', '(2S,3S)-2,3-二羟基丁二酸'], ['FC(F)(F)C(F)(F)C(F)(F)C(=O)O', 'heptafluorobutanoic acid', '七氟丁酸'],
   ['CC(C)Cc1ccc(C(C)C(=O)O)cc1', '2-[4-(2-methylpropyl)phenyl]propanoic acid', '2-[4-(2-甲基丙基)苯基]丙酸'],
-  ['CC(=O)Oc1ccccc1C(=O)O', '2-(acetyloxy)benzoic acid', '2-(乙酰氧基)苯甲酸'], ['OC(=O)c1ccc(C(=O)OC)cc1', '4-(methoxycarbonyl)benzoic acid', '4-(甲氧羰基)苯甲酸'],
+  ['CC(=O)Oc1ccccc1C(=O)O', '2-(acetyloxy)benzoic acid', '2-(乙酰氧基)苯甲酸'], ['OC(=O)c1ccc(C(=O)OC)cc1', 'methyl hydrogen benzene-1,4-dicarboxylate', '苯-1,4-二甲酸氢甲酯'],
   ['OC(=O)c1ccc(C(N)=O)cc1', '4-carbamoylbenzoic acid', '4-(氨基羰基)苯甲酸'], ['OC(=O)c1ccc(CC(=O)O)cc1', '4-(carboxymethyl)benzoic acid', '4-(羧基甲基)苯甲酸'],
   ['OC(=O)c1ccc(NC(C)=O)cc1', '4-acetamidobenzoic acid', '4-乙酰氨基苯甲酸'], ['OC(=O)c1ccc(N(C)C)cc1', '4-(dimethylamino)benzoic acid', '4-(二甲氨基)苯甲酸'],
   ['OC(=O)c1ccc(C(C)=O)cc1', '4-acetylbenzoic acid', '4-乙酰基苯甲酸'], ['OC(=O)CCC#N', '3-cyanopropanoic acid', '3-氰基丙酸'],
-  ['COC(=O)CCC(=O)O', '4-methoxy-4-oxobutanoic acid', '4-甲氧基-4-氧亚基丁酸'], ['OC(=O)CCC(N)=O', '4-amino-4-oxobutanoic acid', '4-氨基-4-氧亚基丁酸'],
+  ['COC(=O)CCC(=O)O', 'methyl hydrogen butanedioate', '丁二酸氢甲酯'], ['OC(=O)CCC(N)=O', '4-amino-4-oxobutanoic acid', '4-氨基-4-氧亚基丁酸'],
   ['OC(=O)C(=O)c1ccccc1', 'oxo(phenyl)acetic acid', '氧亚基(苯基)乙酸'],
   // esters
   ['CC(=O)OC', 'methyl acetate', '乙酸甲酯'], ['CC(=O)OCC', 'ethyl acetate', '乙酸乙酯'], ['O=COC', 'methyl formate', '甲酸甲酯'], ['COC(=O)c1ccccc1', 'methyl benzoate', '苯甲酸甲酯'],
@@ -174,7 +189,7 @@ const NAMES = [
   ['OC(=O)C(F)(F)F', 'trifluoroacetic acid', '三氟乙酸'], ['OC(=O)c1c(F)c(F)c(F)c(F)c1F', 'pentafluorobenzoic acid', '五氟苯甲酸'], ['FC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(=O)O', 'nonafluoropentanoic acid', '九氟戊酸'],
   ['OCC(O)C(O)CO', 'butane-1,2,3,4-tetrol', '丁-1,2,3,4-四醇'], ['Oc1c(O)c(O)c(O)c(O)c1O', 'benzenehexol', '苯六酚'], ['Nc1cc(N)c(N)cc1N', 'benzene-1,2,4,5-tetramine', '苯-1,2,4,5-四胺'],
   ['CC(=O)C(=O)C(=O)C(=O)C', 'hexane-2,3,4,5-tetrone', '己-2,3,4,5-四酮'], ['C=CC=CC=CC=C', 'octa-1,3,5,7-tetraene', '辛-1,3,5,7-四烯'],
-  ['COCCOCCOCCOCCOCCOCCO', '2-[2-(2-{2-[2-(2-methoxyethoxy)ethoxy]ethoxy}ethoxy)ethoxy]ethan-1-ol', '2-[2-(2-{2-[2-(2-甲氧基乙氧基)乙氧基]乙氧基}乙氧基)乙氧基]乙-1-醇'],
+  ['COCCOCCOCCOCCOCCOCCO', '3,6,9,12,15,18-hexaoxanonadecan-1-ol', '3,6,9,12,15,18-六氧杂十九烷-1-醇'],
   ['CCC=C1CCCCC1', 'propylidenecyclohexane', '(丙-1-亚基)环己烷'], ['CCC=C(CCCC)CCCC', '5-propylidenenonane', '5-(丙-1-亚基)壬烷'],
   ['O=COc1ccc(cc1)C(=O)O', '4-(formyloxy)benzoic acid', '4-(甲酰氧基)苯甲酸'], ['CCCCCCCCC=CC', 'undec-2-ene', '十一碳-2-烯'], ['C1CCCCCC=CCCCC1', 'cyclododecene', '环十二碳烯'],
   ['CC=C=CC', 'penta-2,3-diene', '戊-2,3-二烯'], ['C=C=C=C(C)C', '4-methylpenta-1,2,3-triene', '4-甲基戊-1,2,3-三烯'],
@@ -238,7 +253,7 @@ const HET_NAMES = [
   ['OCCn1cncn1', '2-(1H-1,2,4-triazol-1-yl)ethan-1-ol', '2-(1H-1,2,4-三唑-1-基)乙-1-醇'], ['OCCn1nncc1', '2-(1H-1,2,3-triazol-1-yl)ethan-1-ol', '2-(1H-1,2,3-三唑-1-基)乙-1-醇'],
   ['OCCn1nccn1', '2-(2H-1,2,3-triazol-2-yl)ethan-1-ol', '2-(2H-1,2,3-三唑-2-基)乙-1-醇'], ['NCCc1c[nH]cn1', '2-(1H-imidazol-4-yl)ethan-1-amine', '2-(1H-咪唑-4-基)乙-1-胺'],
   ['NCCc1cnc[nH]1', '2-(1H-imidazol-5-yl)ethan-1-amine', '2-(1H-咪唑-5-基)乙-1-胺'], ['OCC1CCCO1', '(oxolan-2-yl)methanol', '(氧杂环戊-2-基)甲醇'],
-  ['OCc1cccc(CO)n1', '[6-(hydroxymethyl)pyridin-2-yl]methanol', '[6-(羟基甲基)吡啶-2-基]甲醇'], ['OCCOc1ccccn1', '2-[(pyridin-2-yl)oxy]ethan-1-ol', '2-[(吡啶-2-基)氧基]乙-1-醇'],
+  ['OCc1cccc(CO)n1', '[6-(hydroxymethyl)pyridin-2-yl]methanol', '[6-(羟甲基)吡啶-2-基]甲醇'], ['OCCOc1ccccn1', '2-[(pyridin-2-yl)oxy]ethan-1-ol', '2-[(吡啶-2-基)氧基]乙-1-醇'],
   ['OC(=O)C(N)Cc1c[nH]cn1', '2-amino-3-(1H-imidazol-4-yl)propanoic acid', '2-氨基-3-(1H-咪唑-4-基)丙酸'],
   // esters: the heterocycle in the acid part (Chinese for the alcohol part refused, as before)
   ['CCOC(=O)c1cccnc1', 'ethyl pyridine-3-carboxylate', '吡啶-3-甲酸乙酯'], ['COC(=O)c1cccn1C', 'methyl 1-methyl-1H-pyrrole-2-carboxylate', '1-甲基-1H-吡咯-2-甲酸甲酯'],
@@ -274,13 +289,13 @@ const NAMES_V5 = [
   ['c1ccc(cc1)-c1ccc(cc1)-c1ccc(cc1)-c1ccccc1', '1,1′:4′,1″:4″,1‴-quaterphenyl', '1,1′:4′,1″:4″,1‴-四联苯'],
   ['BrC(Cl)Cl', 'bromodi(chloro)methane', '溴二氯甲烷'],
   // (a multiplier before a Chinese name that begins with a numeral: in
-  // parentheses, or 二十二基 would read as docosyl)
-  ['CCCCCCCCCCCCN(CCCCCCCCCCCC)CCCCCCCCCCCC', 'N,N-didodecyldodecan-1-amine', 'N,N-二(十二基)十二-1-胺'],
-  ['CCCCCCCCCCCCCCCC(=O)OCC(COC(=O)CCCCCCCCCCCCCCC)OC(=O)CCCCCCCCCCCCCCC', 'propane-1,2,3-triyl trihexadecanoate', '丙-1,2,3-三醇三(十六酸)酯'],
-  ['CCCCCCCCCCCCCCCC(=O)[O-].CCCCCCCCCCCCCCCC(=O)[O-].[Ca+2]', 'calcium dihexadecanoate', '二(十六酸)钙'],
-  ['O=C(OCCCCCCCCCCCC)c1ccccc1C(=O)OCCCCCCCCCCCC', 'didodecyl benzene-1,2-dicarboxylate', '苯-1,2-二甲酸二(十二基)酯'],
-  ['CCCCCCCCCCCOP(=O)(OCCCCCCCCCCC)OCCCCCCCCCCC', 'triundecyl phosphate', '磷酸三(十一基)酯'],
-  ['CCCCCCCCCCCC[Si](CCCCCCCCCCCC)(Cl)Cl', 'dichlorodi(dodecyl)silane', '二氯[二(十二基)]硅烷'],
+  // parentheses, or 二十二烷基 would read as docosyl)
+  ['CCCCCCCCCCCCN(CCCCCCCCCCCC)CCCCCCCCCCCC', 'N,N-didodecyldodecan-1-amine', 'N,N-二(十二烷基)十二烷-1-胺'],
+  ['CCCCCCCCCCCCCCCC(=O)OCC(COC(=O)CCCCCCCCCCCCCCC)OC(=O)CCCCCCCCCCCCCCC', 'propane-1,2,3-triyl trihexadecanoate', '丙-1,2,3-三醇三(十六烷酸)酯'],
+  ['CCCCCCCCCCCCCCCC(=O)[O-].CCCCCCCCCCCCCCCC(=O)[O-].[Ca+2]', 'calcium dihexadecanoate', '二(十六烷酸)钙'],
+  ['O=C(OCCCCCCCCCCCC)c1ccccc1C(=O)OCCCCCCCCCCCC', 'didodecyl benzene-1,2-dicarboxylate', '苯-1,2-二甲酸二(十二烷基)酯'],
+  ['CCCCCCCCCCCOP(=O)(OCCCCCCCCCCC)OCCCCCCCCCCC', 'triundecyl phosphate', '磷酸三(十一烷基)酯'],
+  ['CCCCCCCCCCCC[Si](CCCCCCCCCCCC)(Cl)Cl', 'dichlorodi(dodecyl)silane', '二氯[二(十二烷基)]硅烷'],
 ];
 // 1.0.25: N–N, N–O, O–O, S–S compounds (Blue Book P-63.3, P-63.4, P-65.1.4,
 // P-66.3, P-68.3.1, P-68.4 examples; Chinese CCS 2017 pp. 46, 173–175, 184,
@@ -312,7 +327,7 @@ const NAMES_V6 = [
   ['CN=NCC(=O)O', '(methyldiazenyl)acetic acid', '(甲基乙氮烯基)乙酸'],
   ['CNO', 'N-hydroxymethanamine', 'N-甲基羟胺'], ['CN(C)O', 'N-hydroxy-N-methylmethanamine', 'N,N-二甲基羟胺'], ['ONc1ccccc1', 'N-hydroxyaniline', 'N-苯基羟胺'],
   ['CON', 'O-methylhydroxylamine', 'O-甲基羟胺'], ['NOc1ccccc1', 'O-phenylhydroxylamine', 'O-苯基羟胺'], ['CNOC', 'N-methoxymethanamine', 'N,O-二甲基羟胺'],
-  ['CC(=O)ONC', '1-[(methylamino)oxy]ethan-1-one', 'O-乙酰-N-甲基羟胺'], ['ONc1ccc(O)cc1', '4-(hydroxyamino)phenol', '4-(羟基氨基)苯酚'],
+  ['CC(=O)ONC', 'O-acetyl-N-methylhydroxylamine', 'O-乙酰-N-甲基羟胺'], ['ONc1ccc(O)cc1', '4-(hydroxyamino)phenol', '4-(羟基氨基)苯酚'],
   ['NCCON', '2-(aminooxy)ethan-1-amine', '2-(氨基氧基)乙-1-胺'], ['CNON', 'N-(aminooxy)methanamine', 'N-(氨基氧基)甲胺'],
   ['ON1CCCCC1', 'piperidin-1-ol', '哌啶-1-醇'], ['NN1CCCC1', 'pyrrolidin-1-amine', '吡咯烷-1-胺'], ['CON(C)C(C)=O', 'N-methoxy-N-methylacetamide', 'N-甲氧基-N-甲基乙酰胺'],
   ['CCOOC', '(methylperoxy)ethane', '(甲基过氧基)乙烷'], ['CC(C)OOC', '2-(methylperoxy)propane', '2-(甲基过氧基)丙烷'], ['CCOOc1ccccc1', '(ethylperoxy)benzene', '(乙基过氧基)苯'],
@@ -333,7 +348,7 @@ const NAMES_V6 = [
   ['CCn1cc[n+](C)c1', '1-ethyl-3-methyl-1H-imidazol-3-ium', '1-乙基-3-甲基-1H-咪唑-3-正离子'], ['C1CC[N+](C)(C)CC1', '1,1-dimethylpiperidin-1-ium', '1,1-二甲基哌啶-1-正离子'],
   ['CC=[NH+]C', 'N-methylethaniminium', 'N-甲基乙烷亚铵'], ['[NH3+]CC[NH3+]', 'ethane-1,2-bis(aminium)', '乙-1,2-二铵'],
   ['CC(C)[O-]', 'propan-2-olate', '丙-2-醇根离子'], ['C[O-]', 'methoxide', '甲醇根离子'], ['[O-]S(=O)(=O)c1ccccc1', 'benzenesulfonate', '苯磺酸根离子'],
-  ['OC(=O)CCCCC(=O)[O-]', '5-carboxypentanoate', '5-羧基戊酸根离子'], ['[O-]c1ccccc1[O-]', 'benzene-1,2-bis(olate)', '苯-1,2-二酚根离子'],
+  ['OC(=O)CCCCC(=O)[O-]', 'hydrogen hexanedioate', '己二酸氢根离子'], ['[O-]c1ccccc1[O-]', 'benzene-1,2-bis(olate)', '苯-1,2-双酚根离子'],
   ['[NH3+]CC(=O)[O-]', 'azaniumylacetate', '铵基乙酸根离子'], ['C[N+](C)(C)CC(=O)[O-]', '(trimethylazaniumyl)acetate', '(三甲基铵基)乙酸根离子'],
   ['C[n+]1ccccc1C(=O)[O-]', '1-methylpyridin-1-ium-2-carboxylate', '1-甲基吡啶-1-正离子-2-甲酸根离子'],
   ['CC(=O)[O-].[Na+]', 'sodium acetate', '乙酸钠'], ['CC(=O)[O-].CC(=O)[O-].[Ca+2]', 'calcium diacetate', '二乙酸钙'],
@@ -341,11 +356,11 @@ const NAMES_V6 = [
   ['C[NH3+].[Cl-]', 'methanaminium chloride', '氯化甲铵'], ['C[NH3+].C[NH3+].[O-]S(=O)(=O)[O-]', 'bis(methanaminium) sulfate', null],
   ['CCn1cc[n+](C)c1.F[B-](F)(F)F', '1-ethyl-3-methyl-1H-imidazol-3-ium tetrafluoroborate', '四氟硼酸 1-乙基-3-甲基-1H-咪唑-3-正离子'],
   ['C[O-].[Na+]', 'sodium methoxide', '甲醇钠'], ['CN.Cl', 'methanamine hydrochloride', '甲胺盐酸盐(1/1)'], ['NCCN.Cl.Cl', 'ethane-1,2-diamine dihydrochloride', '乙-1,2-二胺盐酸盐(1/2)'],
-  ['C[NH2+]c1ccccc1.[Br-]', 'N-methylanilinium bromide', '溴化-N-甲基苯铵'], ['OC(=O)CCC(=O)[O-].[K+]', 'potassium 3-carboxypropanoate', '3-羧基丙酸钾'],
+  ['C[NH2+]c1ccccc1.[Br-]', 'N-methylanilinium bromide', '溴化-N-甲基苯铵'], ['OC(=O)CCC(=O)[O-].[K+]', 'potassium hydrogen butanedioate', '丁二酸氢钾'],
   ['CCCC[N+](CCCC)(CCCC)CCCC.[OH-]', 'N,N,N-tributylbutan-1-aminium hydroxide', '氢氧化四丁基铵'], ['CC(=O)[O-].[NH4+]', 'ammonium acetate', '乙酸铵'],
   ['CC(=O)ON=C(C)C', '1-{[(propan-2-ylidene)amino]oxy}ethan-1-one', '1-{[(丙-2-亚基)氨基]氧基}乙-1-酮'], ['O/N=C/c1ccc(cc1)C(=O)O', '4-[(E)-(hydroxyimino)methyl]benzoic acid', '4-[(E)-(羟氨亚基)甲基]苯甲酸'],
   ['O=C(N/N=C/c1ccccc1)c1ccccc1', 'N′-[(E)-benzylidene]benzohydrazide', 'N′-[(E)-苯甲亚基]苯甲酰肼'], ['c1ccc(cc1)/C=N/N=C/c1ccccc1', '(1E,2E)-1,2-dibenzylidenehydrazine', '(1E,2E)-1,2-二苯甲亚基肼'],
-  ['CC(C)=NOCc1ccccc1', 'N-(benzyloxy)propan-2-imine', 'N-(苯甲氧基)丙烷-2-亚胺'], ['COC(=O)CCCCCCCc1ccc(cc1)C(=O)OC', 'methyl 4-(8-methoxy-8-oxooctyl)benzoate', '8-[4-(甲氧羰基)苯基]辛酸甲酯'],
+  ['CC(C)=NOCc1ccccc1', 'N-(benzyloxy)propan-2-imine', 'N-(苄氧基)丙烷-2-亚胺'], ['COC(=O)CCCCCCCc1ccc(cc1)C(=O)OC', 'methyl 4-(8-methoxy-8-oxooctyl)benzoate', '8-[4-(甲氧羰基)苯基]辛酸甲酯'],
   // 1.0.25: esters of polyols, mixed esters, esters with ester prefixes (P-65.6.3.3; CCS 2017 6.5.4.2)
   ['CC(=O)OCCOC(C)=O', 'ethane-1,2-diyl diacetate', '乙-1,2-二醇二乙酸酯'], ['CC(=O)OCC(COC(C)=O)OC(C)=O', 'propane-1,2,3-triyl triacetate', '丙-1,2,3-三醇三乙酸酯'],
   ['ClCC(=O)OCCCOC(=O)CCl', 'propane-1,3-diyl bis(chloroacetate)', '丙-1,3-二醇二(氯乙酸)酯'], ['CCCC(=O)OC(C)OC(=O)CCC', 'ethane-1,1-diyl dibutanoate', '乙-1,1-二醇二丁酸酯'],
@@ -362,7 +377,7 @@ const NAMES_V6 = [
   // Chinese ring or chain by CCS 2017 5.3.3 (as many principal groups: more atoms)
   ['O=CCCCCCCCC1CCCC(C=O)C1', '3-(8-oxooctyl)cyclohexane-1-carbaldehyde', '8-(3-甲酰基环己基)辛醛'], ['OC(CCCCCO)C1CCC(O)CC1', '1-(4-hydroxycyclohexyl)hexane-1,6-diol', '1-(4-羟基环己基)己-1,6-二醇'],
   ['O=Cc1ccc(CCCCCCC=O)cc1', '4-(7-oxoheptyl)benzaldehyde', '7-(4-甲酰基苯基)庚醛'], ['CCCCCCCCc1ccccn1', '2-octylpyridine', null], ['CCCCCCCCc1ccccc1', 'octylbenzene', null],
-  ['CC(=O)ON1C(=O)CCC1=O', '2,5-dioxopyrrolidin-1-yl acetate', '乙酸(2,5-二氧亚基吡咯烷-1-基)酯'], ['CC(=O)ON(C)C', '1-[(dimethylamino)oxy]ethan-1-one', 'O-乙酰-N,N-二甲基羟胺'], ['c1ccccc1SSc1ccccc1', '(phenyldisulfanyl)benzene', '二苯基二硫烷'], ['CCSS', 'ethanedithioperoxol', '乙基二硫烷'],
+  ['CC(=O)ON1C(=O)CCC1=O', '2,5-dioxopyrrolidin-1-yl acetate', '乙酸(2,5-二氧亚基吡咯烷-1-基)酯'], ['CC(=O)ON(C)C', 'O-acetyl-N,N-dimethylhydroxylamine', 'O-乙酰-N,N-二甲基羟胺'], ['c1ccccc1SSc1ccccc1', '(phenyldisulfanyl)benzene', '二苯基二硫烷'], ['CCSS', 'ethanedithioperoxol', '乙基二硫烷'],
   ['CSSS', 'methyltrisulfane', '甲基三硫烷'], ['CSSSC', 'dimethyltrisulfane', '二甲基三硫烷'], ['OC(=O)CSS', 'disulfanylacetic acid', '二硫烷基乙酸'],
   // 1.0.25 isotopically substituted compounds (IUPAC 2013 P-82 examples; CCS
   // 2017 ch. 9: (1-²H₁)乙醇, (2,2,2-²H₃)乙(²H)醇)
@@ -399,10 +414,11 @@ const NAMES_V6 = [
   ['CC(CC(C)(C)C)CP(=O)(O)CC(C)CC(C)(C)C', 'bis(2,4,4-trimethylpentyl)phosphinic acid', '二(2,4,4-三甲基戊基)次膦酸'], ['COP(c1ccccc1)c1ccccc1', 'methyl diphenylphosphinite', '二苯基次亚膦酸甲酯'],
   ['CCOP(OCC)c1ccccc1', 'diethyl phenylphosphonite', '苯基亚膦酸二乙酯'], ['OP(c1ccccc1)c1ccccc1', 'diphenylphosphinous acid', '二苯基次亚膦酸'], ['CCCCC(CC)COP(=O)(Oc1ccccc1)Oc1ccccc1', '2-ethylhexyl diphenyl phosphate', '磷酸(2-乙基己基)二苯基酯'],
   ['ClCCOP(=O)(OCCCl)OCCCl', 'tris(2-chloroethyl) phosphate', '磷酸三(2-氯乙基)酯'], ['CCOP(=O)(OCC)Oc1ccc(cc1)[N+](=O)[O-]', 'diethyl 4-nitrophenyl phosphate', '磷酸二乙基(4-硝基苯基)酯'],
-  ['Cc1ncc(COP(=O)(O)O)c(C=O)c1O', '(4-formyl-5-hydroxy-6-methylpyridin-3-yl)methyl dihydrogen phosphate', '磷酸二氢(4-甲酰基-5-羟基-6-甲基吡啶-3-基)甲酯'], ['CCO[P@](C)(=O)c1ccccc1', 'ethyl (S)-[methyl(phenyl)phosphinate]', '(S)-甲基(苯基)次膦酸乙酯'],
+  ['Cc1ncc(COP(=O)(O)O)c(C=O)c1O', '(4-formyl-5-hydroxy-6-methylpyridin-3-yl)methyl dihydrogen phosphate', '磷酸二氢[(4-甲酰基-5-羟基-6-甲基吡啶-3-基)甲基]酯'], ['CCO[P@](C)(=O)c1ccccc1', 'ethyl (S)-[methyl(phenyl)phosphinate]', '(S)-甲基(苯基)次膦酸乙酯'],
   ['CN(C)c1ccc(cc1)B(O)O', '[4-(dimethylamino)phenyl]boronic acid', '[4-(二甲氨基)苯基]硼酸'], ['OC(=O)c1cccc(c1)B(O)O', '3-boronobenzoic acid', '3-硼酸基苯甲酸'], ['CCCCB(O)O', 'butylboronic acid', '丁基硼酸'],
   ['CCOB(OCC)c1ccccc1', 'diethyl phenylboronate', '苯基硼酸二乙酯'], ['CCCCOB(OCCCC)OCCCC', 'tributyl borate', '硼酸三丁酯'], ['CCB(CC)CC', 'triethylborane', '三乙基硼烷'], ['OB(c1ccccc1)c1ccccc1', 'diphenylborinic acid', '二苯基次硼酸'],
-  ['NCCOB(c1ccccc1)c1ccccc1', '2-aminoethyl diphenylborinate', '二苯基次硼酸2-氨基乙酯'], ['[Na+].c1ccc(cc1)[B-](c1ccccc1)(c1ccccc1)c1ccccc1', 'sodium tetraphenylboranuide', '四苯基硼酸钠'],
+  ['O=[N+]([O-])n1cccn1','1-nitro-1H-pyrazole','1-硝基-1H-吡唑'],
+  ['NCCOB(c1ccccc1)c1ccccc1', '2-aminoethyl diphenylborinate', '二苯基次硼酸(2-氨基乙基)酯'], ['[Na+].c1ccc(cc1)[B-](c1ccccc1)(c1ccccc1)c1ccccc1', 'sodium tetraphenylboranuide', '四苯基硼酸钠'],
   ['COc1ccc(cc1)B1OC(C)(C)C(C)(C)O1', '2-(4-methoxyphenyl)-4,4,5,5-tetramethyl-1,3,2-dioxaborolane', '2-(4-甲氧基苯基)-4,4,5,5-四甲基-1,3,2-二氧硼杂环戊烷'],
   ['CC1(C)OB(OC1(C)C)c1ccc(N)cc1', '4-(4,4,5,5-tetramethyl-1,3,2-dioxaborolan-2-yl)aniline', '4-(4,4,5,5-四甲基-1,3,2-二氧硼杂环戊-2-基)苯胺'], ['c1ccc(cc1)B1C2CCCC1CCC2', '9-phenyl-9-borabicyclo[3.3.1]nonane', '9-苯基-9-硼杂二环[3.3.1]壬烷'],
   ['CB1NB(C)NB(C)N1', '2,4,6-trimethyl-1,3,5,2,4,6-triazatriborinane', '2,4,6-三甲基-1,3,5,2,4,6-三氮三硼杂环己烷'], ['CC1(C)COB(OC1)B1OCC(C)(C)CO1', '5,5,5′,5′-tetramethyl-2,2′-bi(1,3,2-dioxaborinane)', '5,5,5′,5′-四甲基-2,2′-联(1,3,2-二氧硼杂环己烷)'],
@@ -431,7 +447,7 @@ const NAMES_V4 = [
   ['OC(=O)c1ccc(cc1)-c1ccccc1', '[1,1′-biphenyl]-4-carboxylic acid', '[1,1′-联苯]-4-甲酸'], ['c1ccc(nc1)-c1ccccn1', '2,2′-bipyridine', '2,2′-联吡啶'],
   ['Cc1ccc(cc1)-c1ccc(C)cc1', '4,4′-dimethyl-1,1′-biphenyl', '4,4′-二甲基-1,1′-联苯'], ['Oc1ccc(cc1)-c1ccccc1', '[1,1′-biphenyl]-4-ol', '[1,1′-联苯]-4-酚'],
   ['c1ccc2[nH]ccc2c1', '1H-indole', '1H-吲哚'], ['Cn1ccc2ccccc21', '1-methyl-1H-indole', '1-甲基-1H-吲哚'], ['Cc1c[nH]c2ccccc12', '3-methyl-1H-indole', '3-甲基-1H-吲哚'],
-  ['Oc1ccc2[nH]ccc2c1', '1H-indol-5-ol', '1H-吲哚-5-醇'], ['N#Cc1ccc2[nH]ccc2c1', '1H-indole-5-carbonitrile', '1H-吲哚-5-甲腈'],
+  ['Oc1ccc2[nH]ccc2c1', '1H-indol-5-ol', '1H-吲哚-5-酚'], ['N#Cc1ccc2[nH]ccc2c1', '1H-indole-5-carbonitrile', '1H-吲哚-5-甲腈'],
   ['COc1ccc2[nH]cc(CCN)c2c1', '2-(5-methoxy-1H-indol-3-yl)ethan-1-amine', '2-(5-甲氧基-1H-吲哚-3-基)乙-1-胺'],
   ['O=C1Nc2ccccc2C1', '1,3-dihydro-2H-indol-2-one', '1,3-二氢-2H-吲哚-2-酮'],
   ['Cc1ccc2ccccc2c1', '2-methylnaphthalene', '2-甲基萘'], ['OC(=O)c1ccc2ccccc2c1', 'naphthalene-2-carboxylic acid', '萘-2-甲酸'],
@@ -461,7 +477,7 @@ const NAMES_V4 = [
   ['CC(=O)SCC(=O)O', '(acetylsulfanyl)acetic acid', '(乙酰硫基)乙酸'], ['CSC(=O)CCC(=O)O', '4-(methylsulfanyl)-4-oxobutanoic acid', '4-(甲硫基)-4-氧亚基丁酸'],
   ['NC(N)=N', 'guanidine', '胍'], ['CNC(N)=N', 'N-methylguanidine', 'N-甲基胍'], ['NC(N)=NC', 'N″-methylguanidine', 'N″-甲基胍'],
   ['N=C(Nc1ccccc1)Nc1ccccc1', 'N,N′-diphenylguanidine', 'N,N′-二苯基胍'], ['CN(C)C(=N)N(C)C', 'N,N,N′,N′-tetramethylguanidine', 'N,N,N′,N′-四甲基胍'],
-  ['CN(C)C(=Nc1ccccc1)N(C)C', 'N,N,N′,N′-tetramethyl-N″-phenylguanidine', 'N,N,N′,N′-四甲基-N″-苯基胍'], ['NC(=N)NCCO', 'N-(2-hydroxyethyl)guanidine', 'N-(2-羟基乙基)胍'],
+  ['CN(C)C(=Nc1ccccc1)N(C)C', 'N,N,N′,N′-tetramethyl-N″-phenylguanidine', 'N,N,N′,N′-四甲基-N″-苯基胍'], ['NC(=N)NCCO', 'N-(2-hydroxyethyl)guanidine', 'N-(2-羟乙基)胍'],
   ['N[C@@H](CCCNC(N)=N)C(=O)O', '(2S)-2-amino-5-(carbamimidoylamino)pentanoic acid', '(S)-2-氨基-5-胍基戊酸'], ['NC(N)=NCCCC(=O)O', '4-[(diaminomethylidene)amino]butanoic acid', '4-[(二氨基甲亚基)氨基]丁酸'],
   ['O=Nc1ccccc1', 'nitrosobenzene', '亚硝基苯'], ['CN(C)N=O', 'N-methyl-N-nitrosomethanamine', 'N-甲基-N-亚硝基甲胺'], ['O=NN1CCCCC1', '1-nitrosopiperidine', '1-亚硝基哌啶'],
   ['Oc1ccc(N=O)cc1', '4-nitrosophenol', '4-亚硝基苯酚'], ['CN(N=O)C(N)=O', 'N-methyl-N-nitrosourea', 'N-甲基-N-亚硝基脲'],
@@ -484,7 +500,7 @@ const NAMES_V4 = [
   ['O=C(c1ccon1)c1ccon1', 'bis(1,2-oxazol-3-yl)methanone', '二(1,2-噁唑-3-基)甲酮'], ['O=C(n1ccnc1)n1ccnc1', 'di(1H-imidazol-1-yl)methanone', '二(1H-咪唑-1-基)甲酮'],
   ['OC1CCC(CC1)C1CCCCC1', '[1,1′-bi(cyclohexan)]-4-ol', '[1,1′-联(环己烷)]-4-醇'], ['C1CCCCCNCCCC1', 'azacycloundecane', '氮杂环十一烷'],
   ['NC(=O)CCNC(N)=O', '3-(carbamoylamino)propanamide', '3-(氨基羰基氨基)丙酰胺'], ['CC(=NO)C(C)=NO', 'N²,N³-dihydroxybutane-2,3-diimine', '丁-2,3-二酮二肟'],
-  ['OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O', '(2R,3R,4S,5S,6R)-6-(hydroxymethyl)oxane-2,3,4,5-tetrol', '(2R,3R,4S,5S,6R)-6-(羟基甲基)氧杂环己-2,3,4,5-四醇'],
+  ['OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O', '(2R,3R,4S,5S,6R)-6-(hydroxymethyl)oxane-2,3,4,5-tetrol', '(2R,3R,4S,5S,6R)-6-(羟甲基)氧杂环己-2,3,4,5-四醇'],
 ];
 for (const [smi, en, zh] of NAMES_V4) NAMES.push([smi, en, zh]);
 for (const [smi, en, zh] of NAMES_V5) NAMES.push([smi, en, zh]);
@@ -517,11 +533,11 @@ for (const [smi, en, zh] of NAMES) {
 
 // refused: [SMILES or molfile, reason pattern]
 const REFUSED = [
-  ['OC(=O)C1(CCCCC1)[13C](=O)O', /同位素/], ['OP(=O)(O)CP(=O)(O)O', /多个同类/], ['CCOP(=S)(OCC)Oc1ccccc1', /硫代/], ['CCOP(=O)(Cl)OCC', /酰卤/], ['C=P(c1ccccc1)(c1ccccc1)c1ccccc1', /磷/], ['CC(=[18O])O', /同位素/], ['CC[18O]C(C)=O', /同位素/], ['C[N+](C)(C)[18O-]', /同位素/], ['CC(=O)[O-].[2H][N+]([2H])([2H])[2H]', /同位素/], ['C[CH2]', /自由基/], ['C[C+](C)C', /带电原子/], ['C[N-]C', /负离子|带电/],
+  ['OC(=O)C1(CCCCC1)[13C](=O)O', /同位素/], ['OP(=O)(O)CP(=O)(O)O', /多个同类/], ['CCOP(=S)(OCC)Oc1ccccc1', /硫代/], ['CCOP(=O)(Cl)OCC', /酰卤/], ['C=P(c1ccccc1)(c1ccccc1)c1ccccc1', /磷/], ['CC(=[18O])O', /同位素/], ['CC[18O]C(C)=O', /同位素/], ['C[N+](C)(C)[18O-]', /同位素/], ['CC(=O)[O-].[2H][N+]([2H])([2H])[2H]', /同位素/], ['C[C+](C)C', /带电原子/], ['C[N-]C', /负离子|带电/],
   ['c1ccc2cccc[n+]2c1', /带电原子|正离子/], ['CC(=O)[O-].CC(=O)[O-].[Fe+2]', /无机组分/], ['CC(=O)[O-].[Na+].[Na+]', /电荷之和/], ['CC(=O)ONNC(C)=O', /O-酰基肼|杂原子/],
-  ['NN', /不含碳/], ['O=[N+]([O-])n1cccn1', /连在杂原子上的硝基/], ['ClN1CCCCC1', /连在氮、氧等原子上的卤素/],
+  ['NN', /不含碳/], ['ClN1CCCCC1', /连在氮、氧等原子上的卤素/],
   ['ONNC', /肼、偶氮/], ['OO', /不含碳|杂原子之间/], ['C=C=O', /烯酮/], ['CC(=O)OC(=O)OC(C)=O', /酸酐|碳酸/], ['C/C=C/C=C=C=C/C', /累积双键/], ['CC=C=C=CC', /累积双键/],
-  ['N', /不含碳/], ['CC(=O)S', /硫代酸/], ['COOOC', /三个以上氧原子/], ['CC(=O)OOC(=O)OC', /碳酸衍生物的过氧酸酐/], ['CS(=O)SC', /硫/], ['CS(=O)(=O)OO', /杂原子上的过氧基/], ['CC(N)=N', /脒/], ['O=NC(C)=O', /亚硝基/],
+  ['N', /不含碳/], ['CC(=O)S', /硫代酸/], ['CC(=O)OOC(=O)OC', /碳酸衍生物的过氧酸酐/], ['CS(=O)SC', /硫/], ['CS(=O)(=O)OO', /杂原子上的过氧基/], ['CC(N)=N', /脒/], ['O=NC(C)=O', /亚硝基/],
   // a C≡N or C=O carbon with one more heteroatom (the heteroatom must not
   // silently drop out of the name: methyl cyanate is not methanenitrile)
   ['COC#N', /氰酸酯|氰胺/], ['NC#N', /氰酸酯|氰胺/], ['CN(C)C#N', /氰酸酯|氰胺/], ['ClC#N', /卤化氰/], ['N#C[N+](=O)[O-]', /硝基/],

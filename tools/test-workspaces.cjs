@@ -1,0 +1,123 @@
+const assert=require('node:assert/strict'),path=require('node:path');
+const dir=process.env.OD_GUIDE_PROOF;
+require('./browser-local.cjs')(async({p,frame,initialize})=>{
+  const key=async k=>{await p.keyboard.press(k);await frame();};
+  const shot=async k=>{if(dir)await p.screenshot({path:path.join(dir,'work-'+k+'.png'),scale:'css'});};
+  const select=async label=>{await p.evaluate(label=>{
+    const group=a.ui.menuDefs().find(m=>m.label==='视图').items.find(x=>x.label==='工作区');
+    group.sub.find(i=>i.label===label).run();
+  },label);await frame();};
+  const input=async()=>{await key('Control+i');await p.locator('.dialog textarea').fill('CN1C(=O)c2ccc3c4c(ccc(c24)C1=O)C(=O)N(C)C3=O');
+    await p.locator('.dialog .dfoot .primary').click();await frame();await key('Escape');};
+  const geometry=async()=>{
+    await key('Control+0');
+    return p.evaluate(()=>{
+      const e=a.editor,b=e.svg.getBoundingClientRect(),ins=document.getElementById('inspectorFloat').getBoundingClientRect();
+      const {x1,x2}=e.currentScene().bbox;
+      const mid=e.toScreen({x:(x1+x2)/2,y:0}).x;
+      return [b.x,b.width,ins.x,ins.width,mid,e.viewRectScreen().width,document.querySelector('.topbar').scrollWidth-innerWidth];
+    });
+  };
+  const menu=async()=>{await select('自定义工作区…');await p.locator('.workspace-edit').waitFor();};
+  const cmds=()=>p.evaluate(()=>a.ui.qbItems.map(v=>v.id));
+  const mode=selector=>p.locator('.ws-fields select').nth(selector);
+  const apply=p.locator('.dialog .dfoot .primary');
+  await input();
+  const raw=await p.evaluate(()=>JSON.stringify(a.doc.toJSON()));
+  await select('合成');let [x,w,left,wide,center,free,over]=await geometry();
+  assert(wide>200&&x+w<=left+1&&Math.abs(w/2-center)<1&&Math.abs(w-free)<1&&over<=1);
+  assert((await cmds()).includes('flow'));
+  await shot('right');
+  await select('出版');assert.equal((await geometry())[3],0);assert((await cmds()).includes('regions'));
+  await menu();await mode(0).selectOption('analysis');await mode(1).selectOption('left');
+  await mode(2).selectOption('zoom');await mode(3).selectOption('fit');
+  const row=id=>p.locator('[data-ws="'+id+'"]');
+  assert.equal(await row('find').locator('label').textContent(),'查找命令…');
+  assert.equal(await row('find').locator(':scope > span').textContent(),'Ctrl+Shift+P');
+  assert.equal(await row('copy').locator(':scope > span').textContent(),'Ctrl+C');
+  await row('style').locator('input').check();await row('style').locator('select').selectOption('F8');
+  const conflict=p.locator('.workspace-edit [role=alert]');
+  await row('settings').locator('select').selectOption('F8');
+  assert.equal(await conflict.textContent(),'F8 已被“'+(await row('style').locator('label').textContent()).replace(/…$/,'')+'”占用');
+  assert.equal(await row('settings').locator('select').inputValue(),'');
+  assert.equal(await row('style').locator('select').inputValue(),'F8');
+  await row('settings').locator('select').selectOption('Ctrl+Shift+7');
+  assert.equal(await conflict.textContent(),'');
+  await row('save').locator('input').uncheck();
+  const chip=p.locator('.ws-buttons button').last();await chip.focus();await key('ArrowLeft');
+  assert.match(await p.locator('#ws-order-hint').innerText(),/拖动.*左右方向键.*单击移除/);
+  assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('aria-describedby')),'ws-order-hint');
+  await shot('edit');await apply.click();await frame();
+  const buttons=await cmds();
+  assert(buttons.includes('style')&&!buttons.includes('save')&&buttons.at(-2)==='style');
+  [x,w,left,wide,center,free,over]=await geometry();
+  assert(wide>200&&left+wide<=x+1&&Math.abs(center-w/2)<1&&Math.abs(w-free)<1&&over<=1,JSON.stringify([x,w,left,wide,center,free,over]));
+  await shot('left');
+  await key('F8');await p.locator('.sp-compare').waitFor();await key('Escape');
+  await key('Control+Shift+7');await p.locator('.style-parameters').waitFor();
+  await key('Escape');await key('Control+Shift+p');
+  const top=p.locator('.cmd-row').first();
+  assert.match(await top.textContent(),/编辑样式参数/);assert.match(await top.textContent(),/最近使用/);
+  await shot('recent');await key('Escape');
+  assert.equal(await p.evaluate(()=>JSON.stringify(a.doc.toJSON())),raw);
+  await p.mouse.move(x+w/2,411);
+  const zoom=()=>p.evaluate(()=>a.editor.zoom);
+  const before=await zoom();
+  await p.mouse.wheel(0,155);await frame();assert((await zoom())<before);
+  await p.mouse.click(x+w/2,411,{button:'middle'});await frame();assert(Math.abs((await zoom())-before)<.0001);
+  await select('绘图');await select('分析');assert.deepEqual(await cmds(),buttons);
+  await menu();await mode(1).selectOption('hidden');await key('Escape');await frame();
+  assert.equal(await p.locator('#app').getAttribute('data-dock'),'left');
+  await p.evaluate(()=>{a.setDirty(false);});
+  await initialize();await frame();assert.deepEqual(await cmds(),buttons);
+  await input();[x,w,left,wide,center,free,over]=await geometry();assert(wide>0&&left+wide<=x+1);
+  await key('F8');await p.locator('.sp-compare').waitFor();await key('Escape');
+  await p.setViewportSize({width:780,height:610});await frame();await key('Control+0');
+  [x,w,left,wide,center,free,over]=await geometry();assert(w>=615&&center>130&&over<=1);
+  await shot('narrow');await menu();await shot('small');
+  assert(await p.evaluate(()=>[...document.querySelectorAll('.dialog,.ws-fields,.ws-list,.ws-buttons')].every(n=>n.scrollWidth<=n.clientWidth+2)));
+  await row('style').locator('select').selectOption('Ctrl+Shift+8');
+  await row('settings').locator('select').focus();await key('ArrowDown');
+  for(const [width,height] of [[780,610],[460,540],[780,610]]){
+    await p.setViewportSize({width,height});await frame();
+    assert.equal(await row('settings').locator('select').inputValue(),'Ctrl+Shift+7');
+    assert.match(await conflict.innerText(),/Ctrl\+Shift\+8.*占用/);
+    assert(await conflict.evaluate(el=>{
+      const field=document.querySelector('[data-ws=settings] select');
+      const view=document.querySelector('.dialog .dbody').getBoundingClientRect();
+      return field.getAttribute('aria-describedby')===el.id&&field.matches(':focus-visible')&&[el,field].every(n=>{
+        const r=n.getBoundingClientRect();
+        return r.height>0&&r.top>=view.top-1&&r.bottom<=view.bottom+1&&
+          n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      });
+    }));
+  }
+  await key('Escape');
+  const leaked=await p.evaluate(()=>[localStorage.getItem('opendraw.views.v1'),localStorage.getItem('opendraw.recentActions.v1')].join(' '));
+  assert(!/CN1C|\.chemdoc|Users|\.mol|编辑样式/.test(leaked));
+  const reset=async()=>{
+    await menu();
+    assert.deepEqual(await p.locator('.ws-fields select').evaluateAll(es=>es.map(e=>e.value)),['analysis','left','zoom','fit']);
+    await p.getByRole('button',{name:'恢复默认',exact:true}).click();
+    assert.deepEqual(await p.locator('.ws-fields select').evaluateAll(es=>es.map(e=>e.value)),['analysis','right','pan','pan']);
+    assert.equal(await row('style').locator('select').inputValue(),'');
+    assert.equal(await row('settings').locator('select').inputValue(),'');
+  };
+  await reset();await key('Escape');
+  assert.deepEqual(await cmds(),buttons);
+  await reset();await apply.click();await frame();
+  assert.deepEqual(await p.evaluate(()=>[a.ui.views.wheel,a.ui.views.middle,a.ui.views.keys]),['pan','pan',{}]);
+  await menu();
+  assert.deepEqual(await p.locator('.ws-fields select').evaluateAll(es=>es.map(e=>e.value)),['analysis','right','pan','pan']);
+  await key('Escape');
+  // Simulate the toolbar's editable-object choice without calling any native copy method.
+  await p.evaluate(()=>{a.ui.copyMainKind=()=>'ole'});
+  await menu();
+  assert.equal(await row('copy').locator('label').textContent(),'复制可编辑对象');
+  assert.equal(await row('copy').locator(':scope > span').textContent(),'Ctrl+J');
+  await row('copy').locator('input').check();
+  assert.equal(await p.locator('.ws-buttons [aria-label="复制可编辑对象"]').count(),1);
+  await key('Escape');
+  console.log('Workspace defaults, cancel/apply, shortcut owner, reorder hint and editable-copy label passed.');
+  console.log('Workspaces: right, hidden, left, floating at 780 px, toolbar additions and order, two shortcut types, conflicts, recents, mouse, restart passed');
+},{width:1450,height:858,scale:1.5});

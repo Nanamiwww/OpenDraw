@@ -74,7 +74,7 @@ async function verify() {
   const dist = path.resolve(__dirname, '../frontend/dist');
   const browser = await chromium.launch({channel:'chrome', headless:true, chromiumSandbox:true});
   try {
-    const ctx = await browser.newContext({hasTouch:true, viewport:{width:1280,height:800}});
+    const ctx = await browser.newContext({locale:'zh-CN',hasTouch:true, viewport:{width:1280,height:800}});
     const origin = 'http://opendraw.test';
     await ctx.route('**/*', async route => {
       const url = new URL(route.request().url());
@@ -525,7 +525,7 @@ async function verify() {
       const requests = [];
       window.go = {main:{App:{SaveDocument:async req => {
         requests.push(req);
-        if (requests.length === 1) throw Error('磁盘上的文档已修改或删除。');
+        if (requests.length === 1) throw {code:'file.changed'};
         return {Path:req.DefaultName,Revision:'copy'};
       }}}};
       let action;

@@ -6,18 +6,8 @@ import (
 	"github.com/wailsapp/wails/v2/internal/frontend"
 )
 
-// processBrowserMessage processing browser messages
-func (d *Dispatcher) processBrowserMessage(message string, sender frontend.Frontend) (string, error) {
-	if len(message) < 2 {
-		return "", errors.New("Invalid Browser Message: " + message)
-	}
-	switch message[1] {
-	case 'O':
-		url := message[3:]
-		go sender.BrowserOpenURL(url)
-	default:
-		d.log.Error("unknown Browser message: %s", message)
-	}
-
-	return "", nil
+// OpenDraw offers a host-side release action only. No page-supplied
+// protocol, resource or URL is forwarded to ShellExecute.
+func (d *Dispatcher) processBrowserMessage(_ string, _ frontend.Frontend) (string, error) {
+	return "", errors.New("browser command unavailable")
 }

@@ -1,41 +1,90 @@
+import {checkedSource,withoutSource} from './source-3d.js';
+import { crossingLevel } from './bond-crossings.js';
+import { readRegions } from './publication-data.js';
+import { tr } from './locale-core.js';
+import {readAtomData,checkDataCount} from './atom-data.js';
+import {editRules} from './edit-rules.js';
+import { readRoutePlans } from './route-plan-data.js';
+import { repeatSelection,readRepeatUnits,MAX_SRU,afterAtomEdit } from './repeat-units.js';
+import { packHistory, unpackHistory, historyBudget } from './history-pages.js';
+import {V1_ARROWS,V2_MARK,drawingVersion,fixPartialViews} from './drawing-version.js';
+import { openEnvelope, verifyReadback, checkedEditChanged, nativeInput } from './native-file.js';
+import {GRAPH_LIMITS, checkDrawingSize, checkDrawingGeometry, drawingNumber as num, GraphLimitError, nextFreeId, nextDrawingId} from './graph-limits.js';
+import { readNotebook } from './notebook-data.js';
 // Document model: atoms, bonds, free text and arrows. Coordinates are in
 // points (pt), y axis pointing down.
 
-import { defaultStyle, makeStyle, safeFontName } from './styles.js';
+import { defaultStyle, makeStyle, safeFontName, ITEM_RANGE } from './styles.js';
 import { normalizeTextRuns } from './text-runs.js';
+import { layoutText } from './caption-layout.js';
+import { readTilt } from './perspective.js';
+import { readMeasurements, documentMeasurements, assignFirstStep } from './worksheet-data.js';
+import { readYieldLinks } from './yield-status.js';
+import { conditionNormal, readParts } from './condition-parts.js';
+import { readReaction } from './reaction-source.js';
 export { normalizeTextRuns };
 import { median, bboxOfPoints, deepClone } from './util.js';
 import { isElement, MAX_ISO, MAX_ATOM_CHARGE, MAX_ATOM_H } from './elements.js';
 import { isSolvateField, parseSolvate, conflictingSolvateRecord, solvateConflictReason } from './solvate.js';
 import { isDeclarationField, requireFullDeclarations } from './record-declarations.js';
 import { isPtGeometryField, copiedPtDeclarations, isGeometryCentre, ptGeometryAt } from './pt-geometry.js';
+import { cleanNick } from './abbrev.js';
+import {keptElements,bondDetails,freeLabel} from './cdx-details.js';
+import { cleanEnds } from './label-ends.js';
+import { planMerge } from './atom-merge.js';
+import { cleanGraphic, cleanColor, graphicAtoms, graphicPoints, graphicAngle, moveGraphic, ringIntact, INK, MAX_GRAPHICS } from './graphics.js';
 
 export const FORMAT = 'StructureStudio'; // document format id, unchanged by the rename to OpenDraw
-export const FORMAT_VERSION = 1;
+// Version 2 adds drawing objects, colours, lone pairs, nicknames, groups and
+// stacking order. A drawing without them is still written as version 1, so
+// earlier programs keep opening it; with them they refuse it, not strip it.
+export const FORMAT_VERSION = 2;
 
 // ('either': a double bond of unknown cis / trans, drawn crossed; the others
 // belong to single bonds)
 export const BOND_STEREO = ['', 'wedge', 'hashw', 'hash', 'wavy', 'bold', 'dash', 'either'];
 export function definiteWedge(b) { return b.order === 1 && (b.stereo === 'wedge' || b.stereo === 'hashw'); }
 const DBL = ['auto', 'center', 'left', 'right'];
-const ARROW_KINDS = ['arrow', 'equil', 'resonance', 'retro', 'curved', 'fishhook', 'noreact', 'dashed'];
+export const ARROW_KINDS = [...V1_ARROWS, 'inhibit', 'dipole', 'block'];
+// Anchor layout is also run during pointer moves. Reuse the local bounds
+// until text or typography changes, independent of absolute position.
+const conditionBounds = new WeakMap();
+function localConditionBox(doc, t, size) {
+  const key = [t.text, size, t.font || doc.styleOf(t).captionFont, t.bold, t.italic, t.align,
+    t.chem, t.lineHeight, t.rotation, t.maxWidth, t.runs];
+  const prev = conditionBounds.get(t);
+  if (prev && key.every((v, i) => v === prev.key[i])) return prev.box;
+  const { box } = layoutText(doc, { ...t, x: 0, y: 0 });
+  conditionBounds.set(t, { key, box });
+  return box;
+}
 const SID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
-const num = (v) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e7 ? v : null);
 const int = (v, lo, hi, dflt, real = false) => {
   if (typeof v !== 'number' || !Number.isFinite(v)) return dflt;
   const x = real ? v : Math.round(v);
   return Math.min(hi, Math.max(lo, x));
 };
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : v == null ? null : null);
+export const MAX_LONE_PAIRS = 4;
+const groupId = (v) => (Number.isSafeInteger(v) && v > 0 ? v : undefined);
+const level = (v) => (Number.isSafeInteger(v) && v ? Math.max(-1e6, Math.min(1e6, v)) : undefined);
+// colour, highlight, group and stacking order, shared by every kind of object
+function cleanLook(out, o, keys) {
+  if (keys.includes('color')) { const c = cleanColor(o.color); if (c && c !== INK) out.color = c; }
+  if (keys.includes('hl')) { const c = cleanColor(o.hl); if (c) out.hl = c; }
+  if (keys.includes('grp')) { const g = groupId(o.grp); if (g) out.grp = g; }
+  if (keys.includes('z')) { const z = level(o.z); if (z) out.z = z; }
+  return out;
+}
 
 function cleanTextFormat(text,t) {
   const out={};
   const font=safeFontName(t.font,'');
   if (font) out.font=font;
   if (typeof t.color==='string' && COLOR_RE.test(t.color)) out.color=t.color;
-  if (typeof t.lineHeight==='number' && Number.isFinite(t.lineHeight) && t.lineHeight>0) out.lineHeight=int(t.lineHeight,0.5,5,1.22,true);
-  if (typeof t.maxWidth==='number' && Number.isFinite(t.maxWidth) && t.maxWidth>0) out.maxWidth=int(t.maxWidth,1,10000,1,true);
+  if (typeof t.lineHeight==='number' && Number.isFinite(t.lineHeight) && t.lineHeight>0) out.lineHeight=int(t.lineHeight,...ITEM_RANGE.lineHeight,1.22,true);
+  if (typeof t.maxWidth==='number' && Number.isFinite(t.maxWidth) && t.maxWidth>0) out.maxWidth=int(t.maxWidth,...ITEM_RANGE.textWidth,1,true);
   if (typeof t.rotation==='number' && Number.isFinite(t.rotation) && t.rotation%360) out.rotation=t.rotation%360;
   const runs=normalizeTextRuns(text,t.runs);
   if (runs.length) out.runs=runs;
@@ -44,13 +93,13 @@ function cleanTextFormat(text,t) {
 
 // molecule records (one SDF entry: name + data fields, possibly several
 // disconnected pieces such as a salt)
-export const MAX_RECORDS = 20000;
-export const MAX_FIELDS = 500; // data fields per record
-export const MAX_RECORD_NAME = 500, MAX_KEY = 100, MAX_VALUE = 100000;
+export const MAX_RECORDS = GRAPH_LIMITS.records;
+export const MAX_FIELDS = GRAPH_LIMITS.fields; // data fields per record
+export const MAX_RECORD_NAME = GRAPH_LIMITS.recordName, MAX_KEY = GRAPH_LIMITS.key, MAX_VALUE = GRAPH_LIMITS.value;
 export const MAX_ATOM_LABEL = 200;
 // import checks: what a file import could only guess or could not keep
-export const CHECK_KINDS = ['nh-guess', 'rdkit-kekule', '3d', 'sgroups', 'stereo-groups'];
-const MAX_CHECKS = 20000;
+export const CHECK_KINDS = ['nh-guess', 'rdkit-kekule', '3d', 'sgroups', 'stereo-groups', 'cdxml'];
+const MAX_CHECKS = GRAPH_LIMITS.checks;
 // eslint-disable-next-line no-control-regex
 const CTRL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
 // Keep the existing UTF-16 document limits without cutting a surrogate pair.
@@ -113,6 +162,19 @@ function cleanProps(list) {
   return out;
 }
 
+// A tracked value is part of the current record only while that exact
+// field still exists. Editing or deleting a field must not leave its old
+// contents in files or clipboard data. Preserve the original undo snapshot.
+function currentRecord(rec) {
+  const s=rec.src;
+  if(!s)return rec;
+  const present=new Set(rec.props.filter(([k,v])=>!s.vals||!Object.hasOwn(s.vals,k)||s.vals[k]===v).map(([k])=>k));
+  const fields=(s.fields||[]).filter(k=>present.has(k));
+  const src={...s,fields};
+  if(s.vals)src.vals=Object.fromEntries(fields.filter(k=>Object.hasOwn(s.vals,k)).map(k=>[k,s.vals[k]]));
+  return {...rec,src};
+}
+
 // What a record's identity (a looked-up name, identity fields) is tied to:
 // a key of the structure it described (see identity.js). Kept also with
 // nothing left to watch, as a mark that the user has taken it over.
@@ -143,6 +205,7 @@ export function cleanGen(g) {
   const s = g.src;
   if (!atoms.length || !s || typeof s !== 'object' || typeof s.key !== 'string' || !/^[0-9a-f]{16}$/.test(s.key)) return undefined;
   const src = { key: s.key };
+  if (s.polymer===true) src.polymer=true;
   if (parseSolvate(s.solvate)) src.solvate = s.solvate;
   if (typeof s.declaration === 'string' && s.declaration.length <= 200) src.declaration = s.declaration;
   for (const k of ['topo', 'geo']) if (typeof s[k] === 'string' && /^[0-9a-f]{16}$/.test(s[k])) src[k] = s[k];
@@ -170,14 +233,58 @@ function cleanCheck(c) {
   const items = [];
   for (const it of Array.isArray(c.items) ? c.items.slice(0, 8) : []) {
     if (it && CHECK_KINDS.includes(it.kind) && !items.some((x) => x.kind === it.kind)) {
-      const item = { kind: it.kind, text: typeof it.text === 'string' ? it.text.replace(CTRL_RE, '').slice(0, 300) : '' };
+      const item = { kind: it.kind, text: typeof it.text === 'string' ? it.text.replace(CTRL_RE, '').slice(0, it.kind === 'cdxml' ? 1500 : 300) : '' };
       if (it.kind === 'stereo-groups' && it.retained === true) item.retained = true;
+      if (it.kind === '3d' && Object.hasOwn(it,'source3d')) {
+        item.source3d=checkedSource(it.source3d);
+        if(!item.source3d)throw Error(tr('原始三维数据无效。'));
+      }
+      // Keep the readable fallback for older versions. Never apply a
+      // document-supplied string as a translation key or a format string.
+      if (it.kind === 'cdxml' && Array.isArray(it.notes) && it.notes.length && it.notes.length <= 96 &&
+          it.notes.every(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' &&
+            /^[a-z]{1,32}$/.test(p[0]) && (p[0] === 'left'
+              ? typeof p[1] === 'string' && p[1].length <= 40 && p[1] && !/[\u0000-\u001f\u007f]/.test(p[1])
+              : Number.isSafeInteger(p[1]) && p[1] > 0))) {
+        item.notes = it.notes.map(([key, value]) => [key, value]);
+      }
       items.push(item);
     }
   }
   const focus = Array.isArray(c.focus) ? c.focus.filter((v) => Number.isSafeInteger(v) && v > 0).slice(0, 5000) : [];
   const t = typeof c.t === 'number' && Number.isFinite(c.t) && c.t > 0 && c.t < 1e14 ? c.t : 0;
   return { id: c.id, src: typeof c.src === 'string' ? c.src.replace(CTRL_RE, '').slice(0, 260) : '', t, items, focus, done: c.done === true };
+}
+
+// These two import notes use the same focus array as enhanced stereo. For
+// them a focused wedge alone cannot establish which centre was grouped.
+const sharedStereoFocus=c=>c.items.some(i=>i.kind==='nh-guess'||i.kind==='sgroups');
+const retainedStereo=i=>i.kind==='stereo-groups'&&i.retained;
+function checkRetainedStereo(doc) {
+  const claims=new Map();
+  for(const c of doc.checks.values())if(c.items.some(retainedStereo))
+    claims.set(c.id,{c,grouped:false,wedges:new Set()});
+  if(!claims.size)return;
+  for(const a of doc.atoms.values())if(a.mdlRelative&&claims.has(a.chk))claims.get(a.chk).grouped=true;
+  // A legitimate subset can have cut the defining bond. Only a surviving
+  // narrow end with the same review link contradicts a retention claim.
+  for(const b of doc.bonds.values())if(definiteWedge(b)){
+    const a=doc.atoms.get(b.a);
+    if(!a.mdlRelative)claims.get(a.chk)?.wedges.add(a.id);
+  }
+  for(const {c,grouped,wedges} of claims.values()){
+    const affected=c.focus.filter(id=>wedges.has(id)),shared=sharedStereoFocus(c);
+    if(grouped&&(shared||!affected.length))continue;
+    if(!grouped&&!shared&&affected.length&&affected.length===c.focus.length)
+      throw Error(tr('此文件含有无法读取的数据，请保留原件并使用创建它的程序打开。'));
+    // A legacy subset may keep unrelated focus entries or a centre that
+    // was explicitly released. Preserve the surviving groups, and point
+    // review at the unresolved ones only. Never invent AND or OR.
+    delete c.items.find(retainedStereo).retained;
+    c.done=false;
+    if(grouped)c.focus=affected;
+    else if(!affected.length&&wedges.size)c.focus=[...new Set([...wedges,...c.focus])].slice(0,5000);
+  }
 }
 
 // ---------- merging records ----------
@@ -244,12 +351,56 @@ export function mergeRecordData(recs, choice = {}) {
   return { name, props, origin };
 }
 
-// Imported documents can use sparse ids right up to MAX_SAFE_INTEGER.
-// Wrap to the first free positive id, never round the next one into a collision.
-function nextFreeId(candidate, ...maps) {
-  let id = Number.isSafeInteger(candidate) && candidate > 0 ? candidate : 1;
-  while (maps.some(map => map.has(id))) id = id === Number.MAX_SAFE_INTEGER ? 1 : id + 1;
-  return id;
+// Group ids share one namespace across structures, text, arrows and shapes.
+// Reserve each id while pasting, even before its first member is inserted.
+function groupAllocator(doc) {
+  const used = new Set();
+  let cursor = 0;
+  for (const m of [doc.atoms, doc.texts, doc.arrows, doc.graphics]) for (const o of m.values()) {
+    if (groupId(o.grp)) { used.add(o.grp); cursor = Math.max(cursor, o.grp); }
+  }
+  return () => {
+    cursor = nextFreeId(cursor === Number.MAX_SAFE_INTEGER ? 1 : cursor + 1, used);
+    used.add(cursor);
+    return cursor;
+  };
+}
+
+// Interchange hints only apply while the visible item still means the same
+// thing. Project the same values into files, history, clipboard and Office.
+// Never change a live object during serialization or sanitize incoming data
+// before its protected-file readback check.
+function savedAtom(a) {
+  if(a.cdElements&&!keptElements(a)){const {cdElements,...plain}=a;a=plain;}
+  if(a.valenceH!=null&&a.valenceH!==a.hc){const {valenceH,...plain}=a;a=plain;}
+  if(a.cdAutoH!=null&&a.cdAutoH!==a.hc){const {cdAutoH,...plain}=a;a=plain;}
+  return a;
+}
+function savedBond(b) {
+  if(b.cdBond&&!bondDetails(b)){const {cdBond,...plain}=b;return plain;}
+  return b;
+}
+export const panelTag = t => !t.gen&&!t.arrowAnchor&&/^(?:[a-zA-Z]{1,3}|[1-9]\d{0,3})$/.test(t.text);
+export function editTextValue(t,value) {
+  if(t.text===value)return;
+  delete t.gen;
+  delete t.cdLabel;
+  t.text=value;
+  if(t.panelFor&&!panelTag(t))delete t.panelFor;
+}
+function savedText(t,atoms) {
+  if(t.cdLabel&&!freeLabel(t)){const {cdLabel,...visible}=t;t=visible;}
+  if(t.panelFor&&(!atoms.has(t.panelFor)||!panelTag(t))){const {panelFor,...plain}=t;return plain;}
+  return t;
+}
+function savedGraphic(g) {
+  if(g.rot!=null&&Number.isFinite(g.rot)){
+    const r=graphicAngle(g.rot);
+    if(!r){const {rot,...flat}=g;g=flat;}
+    else if(r!==g.rot)g={...g,rot:r};
+  }
+  if(g.kind==='link'&&g.cdLink&&g.style!=='dash'){const {cdLink,...plain}=g;return plain;}
+  return g;
 }
 
 export class Doc {
@@ -258,12 +409,21 @@ export class Doc {
     this.bonds = new Map();
     this.texts = new Map();
     this.arrows = new Map();
+    this.graphics = new Map(); // shapes, brackets, orbitals, ring fills … (graphics.js)
     this.arrowCaptions = new Set();
     // id -> {id, name, props: [[key, value], ...], src?}; atoms point here via `rec`
     this.records = new Map();
     // import checks: id -> {id, src, t, items: [{kind, text}], focus: [atom ids], done};
     // the imported atoms point here via `chk`
     this.checks = new Map();
+    this.measurements = new Map();
+    this.notebook = [];
+    this.regions = [];
+    this.yieldLinks = [];
+    this.repeatUnits = [];
+    this.dataGroups = [];
+    this.routePlans = [];
+    this.editRules=null;
     this.nextId = 1;
     this.style = defaultStyle();
     this.styles = Object.create(null); // per-object style overrides: sid -> style
@@ -274,23 +434,27 @@ export class Doc {
   }
 
   newId() {
-    const id = nextFreeId(this.nextId, this.atoms, this.bonds, this.texts, this.arrows);
+    const id = nextFreeId(this.nextId, this.atoms, this.bonds, this.texts, this.arrows, this.graphics);
     this.nextId = id === Number.MAX_SAFE_INTEGER ? 1 : id + 1;
     return id;
   }
   syncArrowCaptions() {
     for (const id of this.arrowCaptions) {
       const t=this.texts.get(id), anchor=t?.arrowAnchor, arrow=this.arrows.get(anchor?.id);
+      if(t?.parts&&!readParts(t))delete t.parts;
       if (!arrow) {
-        if(t)delete t.arrowAnchor;
+        if(t){delete t.arrowAnchor;delete t.parts;}
         this.arrowCaptions.delete(id);
         continue;
       }
-      const dx=arrow.x2-arrow.x1,dy=arrow.y2-arrow.y1,length=Math.hypot(dx,dy)||1;
-      const side=(anchor.side==='above'?-1:1)*(dx<0?-1:1);
+      const {x:nx,y:ny}=conditionNormal(arrow,anchor.side);
       const size=t.size||this.styleOf(t).captionSize;
-      t.x=(arrow.x1+arrow.x2)/2-side*dy/length*size*1.5;
-      t.y=(arrow.y1+arrow.y2)/2+side*dx/length*size*1.5-size*0.5;
+      const b=localConditionBox(this,t,size);
+      // Project the full caption onto the shaft normal. Wrapped lines, scripts
+      // and slanted reactions must leave room for the shaft on both sides.
+      const distance=size+Math.abs(nx)*(b.x2-b.x1)/2+Math.abs(ny)*(b.y2-b.y1)/2;
+      t.x=(arrow.x1+arrow.x2-b.x1-b.x2)/2+nx*distance;
+      t.y=(arrow.y1+arrow.y2-b.y1-b.y2)/2+ny*distance;
     }
   }
   touch() { this.syncArrowCaptions(); this._adj = null; this.chemVersion = ++this.version; }
@@ -298,6 +462,95 @@ export class Doc {
 
   outgoingWedges(id) {
     return this.bondIdsOf(id).map(bid => this.bonds.get(bid)).filter(b => b.a === id && definiteWedge(b));
+  }
+
+  // The sign and the shared ID are chemical data. Number only the labels,
+  // independently for each record and type, in document atom order.
+  // Counterions of one salt share a record. Two independent groups in
+  // that record must carry distinct numbers even on different ions.
+  stereoGroupLabels() {
+    if (this._stereoLabels?.version === this.chemVersion) return this._stereoLabels.labels;
+    const labels = new Map();
+    if (Array.from(this.atoms.values()).some(a => a.mdlRelative)) {
+      const byAtom = new Map();
+      for (const {frags} of this.recordGroups()) {
+        const counts = { and: new Map(), or: new Map() };
+        for (const frag of frags) for (const id of frag)
+          if (this.atoms.get(id).mdlRelative) byAtom.set(id, counts);
+      }
+      for (const { id, mdlRelative: group } of this.atoms.values()) {
+        if (!group) continue;
+        const nums = group > 0 ? byAtom.get(id).and : byAtom.get(id).or;
+        if (!nums.has(group)) nums.set(group, nums.size + 1);
+        labels.set(id, (group > 0 ? '&' : 'or') + nums.get(group));
+      }
+    }
+    this._stereoLabels = { version: this.chemVersion, labels };
+    return labels;
+  }
+
+  stereoCenters(ids) {
+    return [...ids].filter(id => this.atoms.has(id) && (this.atoms.get(id).mdlRelative || this.outgoingWedges(id).length));
+  }
+
+  // Called inside the inspector's ordinary edit transaction. An existing
+  // group must actually belong to the molecule being edited.
+  setStereoGroup(ids, sign, existing = 0) {
+    if (![0, 1, -1].includes(sign) || (existing && Math.sign(existing) !== sign)) return false;
+    const centers = new Set(this.stereoCenters(ids));
+    if (!centers.size) return false;
+    const parts = this.fragments().filter(f => f.some(id => centers.has(id)));
+    if (existing && (parts.length !== 1 || !parts[0].some(id => this.atoms.get(id).mdlRelative === existing))) return false;
+    const checks = new Set();
+    for (const id of centers) {
+      const a = this.atoms.get(id);
+      if (a.chk != null) checks.add(a.chk);
+      if (existing) a.mdlRelative = existing;
+      else delete a.mdlRelative;
+    }
+    if (sign && !existing) {
+      // Rebase the groups left behind first. The old ID may be that of
+      // the very atom being split off into the new group.
+      const retained = new Map();
+      for (const a of this.atoms.values()) {
+        if (a.mdlRelative) a.mdlRelative = remapStereoGroup(retained, a.mdlRelative, a.id);
+      }
+      for (const frag of parts) {
+        const created = new Map();
+        for (const id of frag) if (centers.has(id)) this.atoms.get(id).mdlRelative = remapStereoGroup(created, sign, id);
+      }
+    }
+    this.refreshStereoChecks(checks);
+    this.touch();
+    return true;
+  }
+
+  // Retire only the resolved, retained stereo note. Keep other import
+  // warnings (including lost groups), their review state and their focus.
+  refreshStereoChecks(ids) {
+    if (!ids.size) return;
+    const members = new Map();
+    for (const a of this.atoms.values()) if (ids.has(a.chk)) {
+      if (!members.has(a.chk)) members.set(a.chk, []);
+      members.get(a.chk).push(a);
+    }
+    for (const [id, atoms] of members) {
+      const check = this.checks.get(id);
+      const item = check?.items.find(retainedStereo);
+      if (!item) continue;
+      const grouped = atoms.filter(a => a.mdlRelative);
+      if (grouped.length) {
+        item.text = ''; // original group counts no longer describe the drawing
+        const prior = sharedStereoFocus(check) ? check.focus : [];
+        check.focus = [...new Set([...prior, ...grouped.map(a => a.id)])];
+      } else {
+        check.items = check.items.filter(it => it !== item);
+        if (!check.items.length) {
+          this.checks.delete(id);
+          for (const a of atoms) delete a.chk;
+        }
+      }
+    }
   }
 
   relativeGroupIn(atom, keptAtoms) {
@@ -316,10 +569,15 @@ export class Doc {
 
   finishBondEdit(centers) {
     this.touch();
+    const changed = new Set();
     for (const id of centers) {
       const a = this.atoms.get(id);
-      if (a?.mdlRelative && !this.outgoingWedges(id).length) delete a.mdlRelative;
+      if (a?.mdlRelative && !this.outgoingWedges(id).length) {
+        delete a.mdlRelative;
+        if (a.chk != null) changed.add(a.chk);
+      }
     }
+    this.refreshStereoChecks(changed);
   }
 
   editBonds(bonds, fn) {
@@ -367,7 +625,18 @@ export class Doc {
       if (rec) rec.props = rec.props.filter(([key]) => !isPtGeometryField(key));
       for (const b of bonds) this.bonds.delete(b.id);
       this.atoms.delete(id);
+      // A value measured for a set cannot be reassigned to a subset.
+      if(this.dataGroups.length)this.dataGroups=this.dataGroups.filter(g=>!g.atoms.includes(id));
+      for(const t of this.texts.values())if(t.panelFor===id)delete t.panelFor;
+      if(this.repeatUnits.length)this.repeatUnits=afterAtomEdit(this.repeatUnits,id);
+      this.dropGraphicsOf(id);
     });
+    if(atom.mdlRelative&&atom.chk!=null)this.refreshStereoChecks(new Set([atom.chk]));
+  }
+
+  // ring fills and links cannot outlive an atom they are drawn from
+  dropGraphicsOf(id) {
+    for (const g of this.graphics.values()) if (graphicAtoms(g)?.includes(id)) this.graphics.delete(g.id);
   }
 
   adjacency() {
@@ -406,60 +675,101 @@ export class Doc {
 
   other(bond, aid) { return bond.a === aid ? bond.b : bond.a; }
 
-  // merge atom `src` into `dst` (bonds re-pointed; duplicates dropped)
-  mergeAtom(src, dst) {
+  // The pointer preview and commit run the same checks. A previous preview
+  // is never authority to mutate a graph whose contents may have changed.
+  checkMergeAtom(src, dst) {
+    const plan = this._atomMergePlan(src, dst);
+    return plan.ok ? { ok: true, changed: plan.changed } : plan;
+  }
+
+  _atomMergePlan(src, dst) {
+    if(this.repeatUnits.some(u=>u.atoms.includes(src)&&!u.atoms.includes(dst))&&this.repeatUnits.some(u=>u.atoms.includes(dst)))
+      return {ok:false,reason:tr('不同重复单元的原子无法合并')};
     if (src === dst) return { ok: true, changed: false };
-    const s = this.atoms.get(src);
-    const d = this.atoms.get(dst);
-    if (!s || !d) return { ok: false, reason: '合并原子不存在' };
+    const from = this.atoms.get(src), to = this.atoms.get(dst);
+    if (!from || !to) return { ok: false, reason: tr('合并原子不存在') };
+    // Snapshot only valid interchange hints. An edit filling an absent H
+    // count must never make a discarded importer hint valid again.
+    const s = savedAtom(from), d = savedAtom(to);
     // Decide chemical properties before touching atoms, bonds or adjacency.
     // A plain C may serve as the drawing placeholder for a heteroatom, but
     // an annotated carbon is a specific atom (13C must not become 13N).
     const plainC = (a) => a.el === 'C' && !a.label && !a.iso && !a.charge && !a.rad && a.hc == null;
-    if (s.el !== d.el && !plainC(s) && !plainC(d)) return { ok: false, reason: '原子元素冲突，无法合并' };
-    const merged = { el: plainC(d) ? s.el : d.el };
-    if (s.mdlRelative && d.mdlRelative && s.mdlRelative !== d.mdlRelative) return { ok: false, reason: '原子立体分组冲突，无法合并' };
+    if (s.el !== d.el && !plainC(s) && !plainC(d)) return { ok: false, reason: tr('原子元素冲突，无法合并') };
+    // A direct contraction of the terminal ligand on an existing wedge
+    // removes that wedge. Its narrow end is the actual skeletal atom, not
+    // a placeholder for e.g. the fluorine about to be removed.
+    const edge = this.bondBetween(src,dst);
+    const retract = edge && edge.a===dst && definiteWedge(edge) && this.degree(src)===1 && this.degree(dst)>1 &&
+      !s.label && !s.iso && !s.charge && !s.rad && s.hc==null && !s.mdlRelative && !s.mdlChiral;
+    const merged = { el: plainC(d) && !retract ? s.el : d.el };
+    // A merge must never erase the last owner of imported fields or warnings.
+    // The model can store only one record and one review link per atom.
+    for(const key of ['rec','chk']){
+      if(s[key]!=null&&d[key]!=null&&s[key]!==d[key])
+        return {ok:false,reason:tr('这两个原子关联的记录或导入检查不同，无法合并。')};
+      if(s[key]!=null)merged[key]=s[key];
+    }
+    if (s.mdlRelative && d.mdlRelative && s.mdlRelative !== d.mdlRelative) return { ok: false, reason: tr('原子立体分组冲突，无法合并') };
     if (s.mdlRelative || d.mdlRelative) merged.mdlRelative = s.mdlRelative || d.mdlRelative;
     if (s.mdlChiral || d.mdlChiral) merged.mdlChiral = true;
-    for (const [key, absent, text] of [['label', null, '标签'], ['iso', 0, '同位素'], ['charge', 0, '电荷'], ['rad', 0, '自由基'], ['hc', null, '固定氢']]) {
+    for (const [key, absent, text] of [['label', null, tr('标签')], ['iso', 0, tr('同位素')], ['charge', 0, tr('电荷')], ['rad', 0, tr('自由基')], ['hc', null, tr('固定氢')]]) {
       const a = s[key] ?? absent, b = d[key] ?? absent;
       const missing = (x) => x === absent || (key === 'label' && x === '');
-      if (!missing(a) && !missing(b) && a !== b) return { ok: false, reason: `原子${text}冲突，无法合并` };
+      if (!missing(a) && !missing(b) && a !== b) return { ok: false, reason: tr('原子{0}冲突，无法合并', text) };
       merged[key] = missing(b) ? a : b;
     }
+    for(const key of ['valenceH','cdAutoH']){
+      if(s[key]!=null&&s[key]===s.hc&&s[key]===merged.hc)merged[key]=s[key];
+    }
+    const elements=keptElements(s)||keptElements(d);
+    if(elements){
+      merged.cdElements=elements;
+      if(!keptElements(merged)||s.nick||d.nick)
+        return {ok:false,reason:tr('原子属性冲突，未合并')};
+    }
+    if(merged.label&&(merged.valenceH!=null||d.valenceH!=null&&d.valenceH===d.hc))
+      return {ok:false,reason:tr('原子属性冲突，未合并')};
+    return planMerge(this,s,d,merged);
+  }
+
+  mergeAtom(src, dst) {
+    const plan = this._atomMergePlan(src, dst);
+    if (!plan.ok || !plan.changed) return plan;
+    const s = this.atoms.get(src), d = this.atoms.get(dst);
     const touchedBonds = [...new Set([...this.bondIdsOf(src), ...this.bondIdsOf(dst)])];
     const centers = this.relativeWedgeCenters(touchedBonds.map(id => this.bonds.get(id)));
     if (centers.has(src) && !d.mdlRelative) centers.add(dst);
     if (s.mdlRelative && !centers.has(src)) centers.delete(dst);
-    for (const bid of [...this.bondIdsOf(src)]) {
-      const b = this.bonds.get(bid);
-      const o = b.a === src ? b.b : b.a;
-      this.bonds.delete(bid);
-      this._adj = null;
-      if (o === dst) continue;
-      const ex = this.bondBetween(o, dst);
-      if (ex) {
-        // duplicate bond: keep the higher order and any stereo mark / style it carried
-        if (b.order > ex.order) {
-          ex.order = b.order; ex.stereo = '';
-          if (b.order === 9) { ex.a = b.a === src ? dst : b.a; ex.b = b.b === src ? dst : b.b; }
-        }
-        if (!ex.stereo && b.stereo && ex.order === 1) {
-          ex.a = b.a === src ? dst : b.a;
-          ex.b = b.b === src ? dst : b.b;
-          ex.stereo = b.stereo;
-        }
-        if (!ex.sid && b.sid) ex.sid = b.sid;
-        continue;
-      }
-      const nb = { ...b, a: b.a === src ? dst : b.a, b: b.b === src ? dst : b.b };
-      this.bonds.set(nb.id, nb);
-      this._adj = null;
+    // Keep existing edge IDs and order. Any conflicting duplicate has
+    // already been refused without touching either endpoint.
+    for (const [id, edge] of plan.edges) {
+      if (edge) {
+        const existing = this.bonds.get(id);
+        Object.assign(existing, edge);
+        if (!edge.ends) delete existing.ends;
+      } else this.bonds.delete(id);
     }
-    Object.assign(d, merged);
-    if (s.cshow || d.cshow) d.cshow = true;
-    if (!d.sid && s.sid) d.sid = s.sid;
+    this._adj = null;
+    const valid = savedAtom(d);
+    for (const key of ['valenceH','cdAutoH','cdElements']) if (valid[key] == null) delete d[key];
+    Object.assign(d, plan.merged);
+    for (const g of this.graphics.values()) {
+      if (!graphicAtoms(g)?.includes(src)) continue;
+      const swap = (list) => list.map((x) => (x === src ? dst : x));
+      const next = cleanGraphic({ ...g, ...(g.atoms ? { atoms: swap(g.atoms) } : { a: swap(g.a), b: swap(g.b) }) }, this.atoms);
+      const twice = next && new Set(graphicAtoms(next)).size !== graphicAtoms(g).length;
+      if (next && !twice) Object.assign(g, next); else this.graphics.delete(g.id);
+    }
     this.atoms.delete(src);
+    for(const check of this.checks.values())if(check.focus.includes(src))
+      check.focus=[...new Set(check.focus.map(i=>i===src?dst:i))];
+    // A grid number describes the old structure. Keep its visible caption
+    // but do not silently assign two numbers to the surviving structure.
+    for(const t of this.texts.values())if(t.panelFor===src)delete t.panelFor;
+    for(const g of this.dataGroups)if(g.atoms.includes(src))
+      g.atoms=[...new Set(g.atoms.map(i=>i===src?dst:i))];
+    if(this.repeatUnits.length)this.repeatUnits=afterAtomEdit(this.repeatUnits,src,dst);
     this.finishBondEdit(centers);
     return { ok: true, changed: true };
   }
@@ -525,33 +835,74 @@ export class Doc {
     return this.style;
   }
 
-  ensureStyle(style) {
-    // register a style object for per-object use; returns sid
-    for (const [sid, s] of Object.entries(this.styles)) {
-      if (s.id === style.id && JSON.stringify(s) === JSON.stringify(style)) return sid;
+  ensureStyle(style, batch = null) {
+    // A single synchronous import can register thousands of paper widths.
+    // Keep an index for that append-only operation, never on the mutable
+    // drawing. Preserve the first exact match, including an aliased ID.
+    if (batch) {
+      if (!batch.byValue) {
+        batch.byValue = new Map();
+        batch.suffix = new Map();
+        for (const [key, value] of Object.entries(this.styles)) {
+          const json = JSON.stringify(value);
+          if (!batch.byValue.has(json)) batch.byValue.set(json, key);
+        }
+      }
+      const found = batch.byValue.get(JSON.stringify(style));
+      if (found !== undefined && this.styles[found]?.id === style.id) return found;
+    } else {
+      for (const [sid, s] of Object.entries(this.styles)) {
+        if (s.id === style.id && JSON.stringify(s) === JSON.stringify(style)) return sid;
+      }
     }
-    let sid = style.id || 'style';
-    let i = 1;
-    while (this.styles[sid]) sid = `${style.id || 'style'}-${++i}`;
+    // A style's own ID is metadata. Imported styles may use spaces or
+    // other characters there, even when the file's lookup key is valid.
+    // Keep the metadata intact and always allocate a readable local key.
+    let sid = typeof style.id === 'string' && SID_RE.test(style.id) ? style.id : 'style';
+    if (Object.hasOwn(this.styles, sid)) {
+      const stem = sid.slice(0, 48); // leave room for a collision suffix
+      let i = batch?.suffix.get(stem) || 1;
+      do { sid = `${stem}-${++i}`; } while (Object.hasOwn(this.styles, sid));
+      batch?.suffix.set(stem, i);
+    }
     this.styles[sid] = makeStyle(style);
     this.styles[sid].name = style.name;
+    if (batch) {
+      const json = JSON.stringify(this.styles[sid]);
+      if (!batch.byValue.has(json)) batch.byValue.set(json, sid);
+    }
     return sid;
   }
 
   pruneStyles() {
     const used = new Set();
-    for (const m of [this.atoms, this.bonds, this.texts, this.arrows]) for (const o of m.values()) if (o.sid) used.add(o.sid);
+    for (const m of [this.atoms, this.bonds, this.texts, this.arrows, this.graphics]) for (const o of m.values()) if (o.sid) used.add(o.sid);
     for (const sid of Object.keys(this.styles)) if (!used.has(sid)) delete this.styles[sid];
   }
 
   // ---------- texts & arrows ----------
   addText(x, y, text, props = {}) {
+    const t=this._insertText(x,y,text,props);
+    this.touch();
+    return t;
+  }
+
+  // Linking each new condition separately recomputes every caption on the
+  // sheet each time. Insert the fully formed records, then align once.
+  addTexts(records) {
+    const added=records.map(({x,y,text,props})=>this._insertText(x,y,text,props||{}));
+    if(added.length)this.touch();
+    return added;
+  }
+
+  _insertText(x, y, text, props) {
     const { id: _ignored, font, color, runs, lineHeight, maxWidth, rotation, ...rest } = props;
     const t = { size: null, align: 'left', chem: true, bold: false, italic: false, ...rest, ...cleanTextFormat(text,props), x, y, text, id: this.newId() };
+    if(t.size!=null)t.size=int(t.size,...ITEM_RANGE.textSize,null,true);
     if (this.arrows.has(t.arrowAnchor?.id) && ['above','below'].includes(t.arrowAnchor.side)) this.arrowCaptions.add(t.id);
     else delete t.arrowAnchor;
+    if(t.parts&&!readParts(t))delete t.parts;
     this.texts.set(t.id, t);
-    this.touch();
     return t;
   }
 
@@ -559,16 +910,34 @@ export class Doc {
     const { id: _ignored, ...rest } = props;
     const a = { kind: 'arrow', curv: 0, ...rest, x1, y1, x2, y2, id: this.newId() };
     this.arrows.set(a.id, a);
+    this.measurements=assignFirstStep(this,this.measurements);
     this.touch();
     return a;
   }
 
-  isEmpty() { return !this.atoms.size && !this.texts.size && !this.arrows.size; }
+  // null when the object is not valid or the document is full
+  addGraphic(kind, props = {}) {
+    const g = this.graphics.size < MAX_GRAPHICS ? cleanGraphic({ ...props, kind }, this.atoms) : null;
+    if (!g) return null;
+    if (props.sid && this.styles[props.sid]) g.sid = props.sid;
+    g.id = this.newId();
+    this.graphics.set(g.id, g);
+    this.touchGeometry();
+    return g;
+  }
+
+  isEmpty() { return !this.regions.length && !this.notebook.length && !this.atoms.size && !this.texts.size && !this.arrows.size && !this.graphics.size; }
+
+  // a number not used yet to tie objects together
+  newGroup() {
+    return groupAllocator(this)();
+  }
 
   // ---------- molecule records ----------
   // returns null once the document holds MAX_RECORDS records
-  addRecord(name = '', props = []) {
+  addRecord(name = '', props = [], {allowFieldLoss=false} = {}) {
     if (this.records.size >= MAX_RECORDS) return null;
+    if(!allowFieldLoss&&props?.length>MAX_FIELDS)throw new GraphLimitError('entities');
     let id = 1;
     for (const k of this.records.keys()) id = Math.max(id, k + 1);
     id = nextFreeId(id, this.records);
@@ -687,33 +1056,73 @@ export class Doc {
   }
 
   // ---------- serialization ----------
+  // the oldest format version that can hold this drawing
+  formatVersion() {
+    return this.toJSON().version;
+  }
+
+  // Locks compare one item against its history snapshot. Use the same
+  // representation without rebuilding large spectra on every edit.
+  snapshotItem(kind,item) {
+    if(kind==='atoms')return savedAtom(item);
+    if(kind==='bonds')return savedBond(item);
+    if(kind==='graphics')return item.kind==='ring'&&!ringIntact(this,item)?null:savedGraphic(item);
+    if(kind==='texts'){
+      const t=savedText(item,this.atoms);
+      if(!t.parts||this.arrows.has(t.arrowAnchor?.id)&&readParts(t))return t;
+      const {parts,...plain}=t;return plain;
+    }
+    if(kind==='arrows'&&item.rxn&&!readReaction(item.rxn,this.atoms)){
+      const {rxn,...arrow}=item;return arrow;
+    }
+    return item;
+  }
+
   toJSON() {
-    return {
+    const measurements = documentMeasurements(this);
+    const routePlans=readRoutePlans(this.routePlans,measurements),rules=editRules(this,this.editRules);
+    const yieldLinks = readYieldLinks(this,this.yieldLinks);
+    const graphics = [...this.graphics.values()].map(g=>this.snapshotItem('graphics',g)).filter(Boolean);
+    const result = {
       format: FORMAT,
-      version: FORMAT_VERSION,
+      version: 1,
       style: this.style,
       styles: { ...this.styles },
       settings: this.settings,
       nextId: this.nextId,
-      atoms: [...this.atoms.values()],
-      bonds: [...this.bonds.values()],
-      texts: [...this.texts.values()],
-      arrows: [...this.arrows.values()],
-      records: this.usedRecords(),
+      atoms: [...this.atoms.values()].map(savedAtom),
+      bonds: [...this.bonds.values()].map(savedBond),
+      texts: [...this.texts.values()].map(t=>this.snapshotItem('texts',t)),
+      arrows: [...this.arrows.values()].map(r=>this.snapshotItem('arrows',r)),
+      ...(graphics.length ? { graphics } : {}),
+      records: this.usedRecords().map(currentRecord),
       checks: this.usedChecks(),
+      ...(routePlans.length?{routePlans}:{}),
+      ...(rules?{editRules:rules}:{}),
+      ...(measurements.length ? { measurements } : {}),
+      ...(this.dataGroups.length?{dataGroups:readAtomData(this.dataGroups,this.atoms)}:{}),
+      ...(this.repeatUnits.length?{repeatUnits:this.repeatUnits.map(u=>({...u,atoms:[...u.atoms]}))}:{}),
+      ...(yieldLinks.length ? { yieldLinks } : {}),
+      ...(this.notebook.length ? {notebook:this.notebook} : {}),
+      ...(this.regions.length ? {regions:this.regions} : {}),
     };
+    result.version=drawingVersion(result);
+    return result;
   }
 
   // Documents and clipboard fragments may come from anywhere: rebuild every
   // object from known fields only, with numbers checked and ids made unique.
-  static fromJSON(o) {
+  static fromJSON(o, options) {
+    const raw=o;
+    o=openEnvelope(o);
     const d = new Doc();
     if (!o || typeof o !== 'object') return d;
+    checkDrawingSize(o, options);
     // Unversioned clipboard fragments and legacy drawings remain readable.
     // Never strip unfamiliar fields from a newer native document on Ctrl+S.
     if ((o.format === FORMAT || o.format === FORMAT+'.Fragment') && Object.hasOwn(o, 'version') &&
         (!Number.isSafeInteger(o.version) || o.version < 0 || o.version > FORMAT_VERSION)) {
-      throw new Error('不支持此文档格式版本。请使用创建该文档的版本或更新版 OpenDraw 打开');
+      throw new Error(tr('不支持此文档格式版本。请使用创建该文档的版本或更新版 OpenDraw 打开'));
     }
     if (o.style && typeof o.style === 'object') d.style = makeStyle(o.style);
     if (o.styles && typeof o.styles === 'object') {
@@ -724,7 +1133,7 @@ export class Doc {
     }
     const used = new Set();
     const idOk = (v) => Number.isSafeInteger(v) && v > 0 && !used.has(v);
-    const sidOf = (v) => (typeof v === 'string' && d.styles[v] ? v : undefined);
+    const sidOf = (v) => (typeof v === 'string' && Object.hasOwn(d.styles,v) ? v : undefined);
     const later = []; // objects whose id was missing or duplicated
     const take = (map, src, obj) => {
       if (idOk(src.id)) { obj.id = src.id; used.add(obj.id); map.set(obj.id, obj); } else later.push([map, obj]);
@@ -736,7 +1145,7 @@ export class Doc {
       if (!Number.isSafeInteger(r.id) || r.id <= 0 || d.records.has(r.id)) continue;
       const rec = { id: r.id, name: recordName(r.name), props: cleanProps(r.props) };
       const src = cleanSrc(r.src);
-      if (src) rec.src = src;
+      if (src) rec.src = currentRecord({...rec,src}).src;
       d.records.set(r.id, rec);
     }
     for (const c of list(o.checks)) {
@@ -749,14 +1158,14 @@ export class Doc {
       const x = num(a.x), y = num(a.y);
       if (x == null || y == null) continue;
       if (a.charge != null && (!Number.isInteger(a.charge) || Math.abs(a.charge) > MAX_ATOM_CHARGE))
-        throw new Error(`原子 ${a.id} 的形式电荷无效。请输入 −${MAX_ATOM_CHARGE} 至 +${MAX_ATOM_CHARGE} 的整数`);
+        throw new Error(tr('原子 {0} 的形式电荷无效。请输入 −{1} 至 +{2} 的整数', a.id, MAX_ATOM_CHARGE, MAX_ATOM_CHARGE));
       if (a.hc != null && (!Number.isInteger(a.hc) || a.hc < 0 || a.hc > MAX_ATOM_H))
-        throw new Error(`原子 ${a.id} 的显式氢数无效。请输入 0 至 ${MAX_ATOM_H} 的整数`);
-      if (a.rad != null && ![0,1,2].includes(a.rad)) throw new Error(`原子 ${a.id} 的自由基标记无效`);
-      if (a.iso != null && (!Number.isInteger(a.iso) || a.iso < 0)) throw new Error(`原子 ${a.id} 的质量数无效`);
+        throw new Error(tr('原子 {0} 的显式氢数无效。请输入 0 至 {1} 的整数', a.id, MAX_ATOM_H));
+      if (a.rad != null && ![0,1,2].includes(a.rad)) throw new Error(tr('原子 {0} 的自由基标记无效', a.id));
+      if (a.iso != null && (!Number.isInteger(a.iso) || a.iso < 0)) throw new Error(tr('原子 {0} 的质量数无效', a.id));
       if ((typeof a.label === 'string' && a.label.length > MAX_ATOM_LABEL) ||
           (!a.label && typeof a.el === 'string' && a.el.length > MAX_ATOM_LABEL))
-        throw new Error(`原子 ${a.id} 的标签超过 ${MAX_ATOM_LABEL} 个字符。请缩短标签或改用独立文字`);
+        throw new Error(tr('原子 {0} 的标签超过 {1} 个字符。请缩短标签或改用独立文字', a.id, MAX_ATOM_LABEL));
       const at = { el: 'C', charge: a.charge ?? 0, iso: int(a.iso, 0, MAX_ISO, 0), rad: a.rad ?? 0, hc: a.hc ?? null, label: str(a.label, MAX_ATOM_LABEL), x, y };
       if (isElement(a.el)) at.el = a.el;
       else if (!at.label && a.el != null) at.label = str(String(a.el), MAX_ATOM_LABEL); // keep unknown symbols visible as a label
@@ -767,6 +1176,16 @@ export class Doc {
         at.iso = 0;
       }
       if (a.cshow === true) at.cshow = true;
+      cleanLook(at, a, ['color', 'hl', 'grp']);
+      if (Number.isInteger(a.lp) && a.lp > 0) at.lp = Math.min(MAX_LONE_PAIRS, a.lp);
+      const nick = at.label ? cleanNick(a.nick) : undefined;
+      if (nick) at.nick = nick;
+      const elements=keptElements({...at,cdElements:a.cdElements});
+      if(elements)at.cdElements=elements;
+      if(at.hc!=null&&a.cdAutoH===at.hc)at.cdAutoH=at.hc;
+      if(!at.label&&at.hc>0&&at.hc<=6&&a.valenceH===at.hc)at.valenceH=at.hc;
+      const tilt=readTilt(a.tilt);
+      if (tilt) at.tilt=tilt;
       if (Number.isSafeInteger(a.mdlRelative) && a.mdlRelative) at.mdlRelative = a.mdlRelative;
       if (a.mdlChiral === true) at.mdlChiral = true;
       if (Number.isSafeInteger(a.rec) && d.records.has(a.rec)) at.rec = a.rec;
@@ -780,6 +1199,12 @@ export class Doc {
       const bd = { a: b.a, b: b.b, order: [1, 2, 3, 9].includes(b.order) ? b.order : 1, stereo: BOND_STEREO.includes(b.stereo) ? b.stereo : '', dbl: DBL.includes(b.dbl) ? b.dbl : 'auto' };
       if (bd.order === 9) bd.stereo = '';
       if (bd.stereo === 'either' && bd.order !== 2) bd.stereo = ''; // (only a double bond is crossed)
+      cleanLook(bd, b, ['color', 'hl']);
+      if (crossingLevel(b)) bd.crossingOrder=b.crossingOrder;
+      const detail=bondDetails(bd,b.cdBond);
+      if(detail)bd.cdBond=detail;
+      const ends = cleanEnds(b.ends, [b.a, b.b]);
+      if (ends) bd.ends = ends;
       const sid = sidOf(b.sid); if (sid) bd.sid = sid;
       const key = bd.a < bd.b ? `${bd.a}-${bd.b}` : `${bd.b}-${bd.a}`;
       if (bkeys.has(key)) continue;
@@ -789,34 +1214,69 @@ export class Doc {
     for (const t of list(o.texts)) {
       const x = num(t.x), y = num(t.y);
       if (x == null || y == null) continue;
-      const tx = { x, y, text: str(t.text, 100000) || '', size: t.size == null ? null : int(t.size, 2, 400, null, true), align: ['left', 'center', 'right'].includes(t.align) ? t.align : 'left', chem: t.chem !== false, bold: t.bold === true, italic: t.italic === true };
+      const tx = { x, y, text: str(t.text, 100000) || '', size: t.size == null ? null : int(t.size, ...ITEM_RANGE.textSize, null, true), align: ['left', 'center', 'right'].includes(t.align) ? t.align : 'left', chem: t.chem !== false, bold: t.bold === true, italic: t.italic === true };
       Object.assign(tx,cleanTextFormat(tx.text,t));
       if (Number.isSafeInteger(t.arrowAnchor?.id) && ['above','below'].includes(t.arrowAnchor.side)) tx.arrowAnchor={id:t.arrowAnchor.id,side:t.arrowAnchor.side};
+      if(tx.arrowAnchor&&t.parts&&readParts({...tx,parts:t.parts}))tx.parts=t.parts.slice();
+      cleanLook(tx, t, V2_MARK);
+      const label=freeLabel({...tx,cdLabel:t.cdLabel});
+      if(label)tx.cdLabel=label;
       const sid = sidOf(t.sid); if (sid) tx.sid = sid;
       const gen = cleanGen(t.gen); if (gen) tx.gen = gen;
+      if(d.atoms.has(t.panelFor)&&panelTag(tx))tx.panelFor=t.panelFor;
       take(d.texts, t, tx);
     }
     for (const r of list(o.arrows)) {
       const c = [r.x1, r.y1, r.x2, r.y2].map(num);
       if (c.some((v) => v == null)) continue;
-      const ar = { x1: c[0], y1: c[1], x2: c[2], y2: c[3], kind: ARROW_KINDS.includes(r.kind) ? r.kind : 'arrow', curv: num(r.curv) == null ? 0 : Math.max(-1.5, Math.min(1.5, num(r.curv))) };
+      const ar = { x1: c[0], y1: c[1], x2: c[2], y2: c[3], kind: ARROW_KINDS.includes(r.kind) ? r.kind : 'arrow', curv: int(num(r.curv),...ITEM_RANGE.arrowCurve,0,true) };
+      // Earlier inspectors kept the previous curve after switching to a
+      // straight arrow, hiding it from reaction tools despite its appearance.
+      if (ar.kind !== 'curved' && ar.kind !== 'fishhook') ar.curv = 0;
       if (typeof r.color === 'string' && COLOR_RE.test(r.color)) ar.color = r.color;
       if (ar.kind === 'fishhook' && !ar.curv && r.flatHeadRight === true) ar.flatHeadRight = true;
+      const rxn=readReaction(r.rxn,d.atoms);
+      if (rxn) ar.rxn=rxn;
+      if (ar.kind === 'equil' && (r.bias === 'forward' || r.bias === 'reverse')) ar.bias = r.bias;
+      cleanLook(ar, r, V2_MARK);
       const sid = sidOf(r.sid); if (sid) ar.sid = sid;
       take(d.arrows, r, ar);
     }
+    for (const g of list(o.graphics)) {
+      if (d.graphics.size >= MAX_GRAPHICS) break;
+      const gr = cleanGraphic(g, d.atoms);
+      if (!gr || (gr.kind === 'ring' && !ringIntact(d, gr))) continue;
+      const sid = sidOf(g.sid); if (sid) gr.sid = sid;
+      take(d.graphics, g, gr);
+    }
     let maxId = 0;
     for (const id of used) maxId = Math.max(maxId, id);
-    d.nextId = nextFreeId(Math.max(Number.isSafeInteger(o.nextId) ? o.nextId : 1, maxId + 1), used);
+    d.nextId = nextDrawingId(maxId, o.nextId, used);
     for (const [map, obj] of later) { obj.id = d.newId(); map.set(obj.id, obj); }
     for (const t of d.texts.values()) if(t.arrowAnchor)d.arrowCaptions.add(t.id);
     const groups = new Map();
     for (const a of d.atoms.values()) if (a.mdlRelative) a.mdlRelative = remapStereoGroup(groups, a.mdlRelative, a.id);
     d.touch();
+    d.repeatUnits=readRepeatUnits(o.repeatUnits,d.atoms);
+    d.dataGroups=readAtomData(o.dataGroups,d.atoms);
+    d.measurements = readMeasurements(d, o.measurements);
+    d.routePlans=readRoutePlans(o.routePlans,documentMeasurements(d));
+    d.editRules=editRules(d,o.editRules,!!o.editRules);
+    d.notebook=readNotebook(o.notebook);
+    d.regions=readRegions(o.regions);
+    d.yieldLinks=readYieldLinks(d,o.yieldLinks);
+    if(o!==raw||nativeInput(raw)||options?.checkTransfer){
+      verifyReadback(raw,d);
+      checkRetainedStereo(d);
+    }
     return d;
   }
 
-  clone() { return Doc.fromJSON(deepClone(this.toJSON())); }
+  clone() {
+    const drawing=this.toJSON();
+    checkDrawingGeometry(drawing);
+    return Doc.fromJSON(deepClone(drawing));
+  }
 
   // Generated labels refer to complete structures, including all components
   // of a salt. A partial selection must not turn a parent name into a caption
@@ -842,17 +1302,32 @@ export class Doc {
     return kept;
   }
 
+  // Drawing objects that go with a selection: the chosen ones, and ring fills
+  // and links whose atoms are all in it. Ones that would lose an atom stay.
+  graphicsWith(atomIds, chosen = null) {
+    const out = new Set(), pick = chosen && new Set(chosen);
+    for (const g of this.graphics.values()) {
+      const tied = graphicAtoms(g);
+      if (tied ? tied.every((id) => atomIds.has(id)) : pick?.has(g.id)) out.add(g.id);
+    }
+    return out;
+  }
+
   // Extract a sub-document (fragment clipboard) for the given item keys.
   extract(sel) {
     const atomIds = new Set(sel.atoms || []);
     if (atomIds.size && atomIds.size < this.atoms.size && conflictingSolvateRecord(this, atomIds, { partialTransfer: true }))
-      throw new Error(solvateConflictReason);
+      throw new Error(tr(solvateConflictReason));
     const keepGeometry = copiedPtDeclarations(this, atomIds);
     requireFullDeclarations(this,atomIds);
     // bonds whose both ends are included
-    const bonds = [];
-    for (const b of this.bonds.values()) if (atomIds.has(b.a) && atomIds.has(b.b)) bonds.push(deepClone(b));
-    const atoms = [...atomIds].map((i) => deepClone(this.atoms.get(i))).filter(Boolean);
+    const bonds = [], boundary = new Set();
+    for (const b of this.bonds.values()) {
+      const first=atomIds.has(b.a),second=atomIds.has(b.b);
+      if (first && second) bonds.push(deepClone(savedBond(b)));
+      else if (first || second) boundary.add(first?b.a:b.b);
+    }
+    const atoms = [...atomIds].map(i=>this.atoms.get(i)).filter(Boolean).map(a=>deepClone(savedAtom(a)));
     for (const a of atoms) if (a.mdlRelative && !this.relativeGroupIn(a, atomIds)) delete a.mdlRelative;
     const recIds = new Set(atoms.map((a) => a.rec).filter((r) => r != null));
     const whole = recIds.size && atomIds.size < this.atoms.size ? this.recordAtomSets() : null;
@@ -867,48 +1342,113 @@ export class Doc {
       if (keepGeometry.get(id) === false) copy.props = copy.props.filter(([k]) => !isPtGeometryField(k));
       else if (partial && keepGeometry.get(id))
         copy.props = [...copy.props, ...rec.props.filter(([k]) => isPtGeometryField(k))];
-      return deepClone(copy);
+      return deepClone(currentRecord(copy));
     }).filter(Boolean);
     const chkIds = new Set(atoms.map((a) => a.chk).filter((c) => c != null));
     const out = {
-      format: FORMAT + '.Fragment', version: FORMAT_VERSION,
-      style: this.style, styles: this.styles,
+      format: FORMAT + '.Fragment', version: 1,
+      style: this.style, styles: Object.create(null),
       atoms,
       bonds,
-      texts: [...this.outputTextIds(atomIds, sel.texts, sel.arrows)].map((id) => this.texts.get(id)).filter(Boolean).map(deepClone),
+      texts: [...this.outputTextIds(atomIds, sel.texts, sel.arrows)].map((id) => this.texts.get(id)).filter(Boolean).map(t=>deepClone(savedText(t,atomIds))),
       arrows: (sel.arrows || []).map((i) => deepClone(this.arrows.get(i))).filter(Boolean),
+      graphics: [...this.graphicsWith(atomIds, sel.graphics)].map((id) => this.graphics.get(id))
+        .filter(g => g.kind !== 'ring' || ringIntact(this,g)).map(g=>deepClone(savedGraphic(g))),
       records,
-      checks: [...chkIds].map((c) => this.checks.get(c)).filter(Boolean).map(deepClone),
+      // Keep the warning. The original CTAB belongs only to the
+      // source document, never a copied fragment or an editable image.
+      checks: [...chkIds].map((c) => this.checks.get(c)).filter(Boolean).map(withoutSource).map(deepClone),
     };
+    if(atomIds.size<this.atoms.size&&out.checks.some(c=>c.items.some(retainedStereo))){
+      // A user may explicitly release one centre, then copy just that
+      // structure. Do not carry a "retained" claim from the other one.
+      const grouped=new Set(atoms.filter(a=>a.mdlRelative).map(a=>a.chk));
+      for(const c of out.checks)if(!grouped.has(c.id)){
+        c.items=c.items.filter(i=>!retainedStereo(i));
+        if(!c.items.length)chkIds.delete(c.id);
+      }
+      out.checks=out.checks.filter(c=>chkIds.has(c.id));
+      for(const a of atoms)if(a.chk!=null&&!chkIds.has(a.chk))delete a.chk;
+    }
+    // A caption on its own is ordinary positioned text. Do not revive
+    // dangling links by coincidental IDs in the destination document.
+    const arrowIds=new Set(out.arrows.map(r=>r.id));
+    for(const t of out.texts){
+      if(t.arrowAnchor&&!arrowIds.has(t.arrowAnchor.id))delete t.arrowAnchor;
+      if(t.parts&&(!t.arrowAnchor||!readParts(t)))delete t.parts;
+    }
+    const units=repeatSelection(this,atomIds);
+    if(units.length)out.repeatUnits=units;
+    const selectedAtoms=new Map(atoms.map(a=>[a.id,a]));
+    for(const r of out.arrows)if(r.rxn&&!readReaction(r.rxn,selectedAtoms))delete r.rxn;
+    for(const group of [atoms,bonds,out.texts,out.arrows,out.graphics])for(const {sid} of group)
+      if(sid&&this.styles[sid]&&!Object.hasOwn(out.styles,sid))out.styles[sid]=deepClone(this.styles[sid]);
+    if(!fixPartialViews(out,this,boundary))throw new GraphLimitError('geometry');
+    out.version=drawingVersion(out);
     return out;
   }
 
   // Insert a fragment (from extract / clipboard) with an offset; returns new ids.
   insertFragment(frag, dx = 0, dy = 0, opts = {}) {
+    // A fragment can fit by itself but not alongside the current drawing.
+    // Refuse before addRecord/addCheck/addGraphic can drop a whole attachment.
+    const sources=(key,ref,capacity)=>{
+      const map=new Map();
+      if(opts[key]===false)return map;
+      for(const item of frag[key]||[])if(item&&!map.has(item.id))map.set(item.id,item);
+      if(!map.size)return map;
+      const used=new Set();
+      for(const a of frag.atoms||[])if(a[ref]!=null&&map.has(a[ref]))used.add(a[ref]);
+      if(used.size+this[key].size>capacity)throw new GraphLimitError(key==='records'?'records':'entities');
+      if(key==='records')for(const id of used)if(map.get(id).props?.length>MAX_FIELDS)throw new GraphLimitError('entities');
+      return map;
+    };
+    const sourceRecords=sources('records','rec',MAX_RECORDS),sourceChecks=sources('checks','chk',MAX_CHECKS);
+    if((frag.graphics?.length||0)+this.graphics.size>MAX_GRAPHICS)throw new GraphLimitError('entities');
+    checkDrawingGeometry(frag,dx,dy);
+    if(frag.dataGroups!==undefined){
+      const rows=readAtomData(frag.dataGroups,new Set((frag.atoms||[]).map(a=>a.id)));
+      checkDataCount(rows.length+this.dataGroups.length);
+    }
+    if(frag.repeatUnits!=null){
+      const units=readRepeatUnits(frag.repeatUnits,new Set((frag.atoms||[]).map(a=>a.id)));
+      if(units.length+this.repeatUnits.length>MAX_SRU)throw new Error(tr('重复单元数量超出上限'));
+    }
     const map = new Map();
-    const res = { atoms: [], bonds: [], texts: [], arrows: [] };
-    const sidMap = Object.create(null);
+    const res = { atoms: [], bonds: [], texts: [], arrows: [], graphics: [] };
+    // objects grouped in the source form new groups here
+    const groups = new Map();
+    let allocateGroup;
+    const mapGroup = (o) => {
+      if (!groupId(o.grp)) { delete o.grp; return; }
+      if (!groups.has(o.grp)) {
+        allocateGroup ??= groupAllocator(this);
+        groups.set(o.grp, allocateGroup());
+      }
+      o.grp = groups.get(o.grp);
+    };
+    const sidMap = Object.create(null), styleBatch = {};
     const mapSid = (sid) => {
       if (!sid) return undefined;
       if (sidMap[sid] !== undefined) return sidMap[sid];
       const st = frag.styles && Object.hasOwn(frag.styles, sid) ? frag.styles[sid] : undefined;
-      sidMap[sid] = st ? this.ensureStyle(st) : undefined;
+      sidMap[sid] = st ? this.ensureStyle(st, styleBatch) : undefined;
       return sidMap[sid];
     };
     // when pasting between documents with different styles keep the source look
     let fragSid;
     if (opts.keepSourceStyle && frag.style && JSON.stringify(makeStyle(frag.style)) !== JSON.stringify(makeStyle(this.style))) {
-      fragSid = this.ensureStyle(frag.style);
+      fragSid = this.ensureStyle(frag.style, styleBatch);
     }
     // pasted records become new records (a copy is a separate entry)
     const recMap = new Map();
     const mapRec = (rid) => {
       if (rid == null || opts.records === false) return undefined;
       if (!recMap.has(rid)) {
-        const src = (frag.records || []).find((r) => r && r.id === rid);
+        const src = sourceRecords.get(rid);
         const nr = src ? this.addRecord(src.name, src.props) : null;
         const ns = nr && cleanSrc(src.src);
-        if (ns) nr.src = ns; // a copy is the same structure: its identity goes along
+        if (ns) nr.src = currentRecord({...nr,src:ns}).src; // a copy is the same structure: its identity goes along
         recMap.set(rid, nr?.id);
       }
       return recMap.get(rid);
@@ -918,11 +1458,11 @@ export class Doc {
     const mapChk = (cid) => {
       if (cid == null || opts.checks === false) return undefined;
       if (!chkMap.has(cid)) {
-        const src = (frag.checks || []).find((c) => c && c.id === cid);
+        const src = sourceChecks.get(cid);
         let nc;
         if (src) {
           const ck = cleanCheck(src);
-          nc = ck.items.length ? this.addCheck(ck.src, ck.items) : null;
+          nc = ck.items.length ? this.addCheck(ck.src, withoutSource(ck).items) : null;
           if (nc) { nc.t = ck.t; nc.done = ck.done; nc._focus = ck.focus; }
         }
         chkMap.set(cid, nc || null);
@@ -932,6 +1472,7 @@ export class Doc {
     const stereoGroups = new Map();
     for (const a of frag.atoms || []) {
       const na = this.addAtom(a.x + dx, a.y + dy, a);
+      mapGroup(na);
       if (na.mdlRelative) na.mdlRelative = remapStereoGroup(stereoGroups, na.mdlRelative, na.id);
       const sid = a.sid ? mapSid(a.sid) : fragSid;
       if (sid) na.sid = sid; else delete na.sid;
@@ -950,8 +1491,13 @@ export class Doc {
     for (const b of frag.bonds || []) {
       const A = map.get(b.a), B = map.get(b.b);
       if (A == null || B == null) continue;
-      const nb = this.addBond(A, B, { order: b.order, stereo: b.stereo, dbl: b.dbl });
+      const nb = this.addBond(A, B, cleanLook({ order: b.order, stereo: b.stereo, dbl: b.dbl }, b, ['color', 'hl']));
       if (nb) {
+        if (crossingLevel(b)) nb.crossingOrder=b.crossingOrder;
+        const detail=bondDetails(nb,b.cdBond);
+        if(detail)nb.cdBond=detail;
+        const ends = Array.isArray(b.ends) && cleanEnds(b.ends.map((e) => (Array.isArray(e) ? [map.get(e[0]), e[1], e[2]] : e)), [A, B]);
+        if (ends) nb.ends = ends;
         const sid = b.sid ? mapSid(b.sid) : fragSid;
         if (sid) nb.sid = sid;
         // preserve wedge direction
@@ -959,9 +1505,16 @@ export class Doc {
         res.bonds.push(nb.id);
       }
     }
+    if(frag.dataGroups?.length)this.dataGroups.push(...readAtomData(frag.dataGroups,this.atoms,map));
+    if(frag.repeatUnits?.length)this.repeatUnits.push(...readRepeatUnits(frag.repeatUnits,this.atoms,map));
     const arrowMap = new Map();
     for (const r of frag.arrows || []) {
       const nr = this.addArrow(r.x1 + dx, r.y1 + dy, r.x2 + dx, r.y2 + dy, r);
+      mapGroup(nr);
+      if (r.rxn) {
+        const rxn=readReaction(r.rxn,this.atoms,map);
+        if(rxn)nr.rxn=rxn;else delete nr.rxn;
+      }
       const sid = r.sid ? mapSid(r.sid) : fragSid;
       if (sid) nr.sid = sid; else delete nr.sid;
       arrowMap.set(r.id,nr.id);
@@ -973,9 +1526,20 @@ export class Doc {
       const nt = this.addText(t.x + dx, t.y + dy, t.text, { ...t, arrowAnchor: arrowMap.has(t.arrowAnchor?.id) ? {id:arrowMap.get(t.arrowAnchor.id),side:t.arrowAnchor.side} : undefined });
       const sid = t.sid ? mapSid(t.sid) : fragSid;
       if (sid) nt.sid = sid; else delete nt.sid;
+      mapGroup(nt);
+      if(t.panelFor&&map.has(t.panelFor))nt.panelFor=map.get(t.panelFor);else delete nt.panelFor;
       delete nt.gen;
       if (gen) nt.gen = { ...gen, atoms: gen.atoms.map((id) => map.get(id)) };
       res.texts.push(nt.id);
+    }
+    const here = (list) => list?.map((id) => map.get(id));
+    for (const g of frag.graphics || []) {
+      const sid = g.sid ? mapSid(g.sid) : fragSid;
+      const ng = this.addGraphic(g.kind, { ...g, atoms: here(g.atoms), a: here(g.a), b: here(g.b), sid });
+      if (!ng) continue;
+      mapGroup(ng);
+      moveGraphic(ng, dx, dy);
+      res.graphics.push(ng.id);
     }
     this.touch();
     return res;
@@ -983,9 +1547,20 @@ export class Doc {
 }
 
 // ---------- undo / redo ----------
+function historyDocument(s) {
+  const drawing=JSON.parse(unpackHistory(s));
+  checkDrawingGeometry(drawing);
+  return Doc.fromJSON(drawing);
+}
+function historyText(doc) {
+  const drawing=doc.toJSON();
+  checkDrawingGeometry(drawing);
+  return JSON.stringify(drawing);
+}
 export class History {
-  constructor(app) {
+  constructor(app, {limits} = {}) {
     this.app = app;
+    this.limits = limits;
     this.undoStack = [];
     this.redoStack = [];
     // a serial number for each step, parallel to the stacks: lets a notice
@@ -998,6 +1573,7 @@ export class History {
     this.savedMark = 0;
     this.pending = null;
     this.limit = 200;
+    this.byteLimit = 96*1024*1024;
   }
   lastMark() { return this.marks.length ? this.marks[this.marks.length - 1] : null; }
   position() { return this.lastMark() ?? this.baseMark; }
@@ -1010,48 +1586,99 @@ export class History {
   revertClick(before) {
     const s = this.undoStack.at(-1);
     if (!s || this.pending) return;
+    const doc=historyDocument(s);
     this.undoStack = before.undo; this.redoStack = before.redo;
     this.marks = before.marks; this.redoMarks = before.redoMarks; this.baseMark = before.baseMark;
-    this.app.replaceDoc(Doc.fromJSON(JSON.parse(s)), true);
+    this.app.replaceDoc(doc, true);
     this.app.onDocChanged?.('undo');
   }
-  snapshot() { return JSON.stringify(this.app.doc.toJSON()); }
+  snapshot() { return historyText(this.app.doc); }
+  bytesHeld() { return historyBudget([...this.undoStack,...this.redoStack]).size; }
+  retain(stack,snap) {
+    stack.push(packHistory(snap,stack.at(-1)));
+    if(stack===this.undoStack){
+      const n=Math.max(stack.length-this.limit,historyBudget(stack,this.byteLimit).drop);
+      if(n>0){
+        stack.splice(0,n);
+        this.baseMark=this.marks.splice(0,n).at(-1);
+      }
+    }
+  }
   begin() {
     if (this.pending) return;
-    this.pending = { snap: this.snapshot(), version: this.app.doc.version, chemVersion: this.app.doc.chemVersion };
+    const sel=this.app.editor?.sel;
+    const selection=sel&&Object.fromEntries(Object.entries(sel).map(([k,ids])=>[k,new Set(ids)]));
+    this.pending = { snap: this.snapshot(), version: this.app.doc.version, chemVersion: this.app.doc.chemVersion, selection };
   }
-  commit() {
+  commit({acceptUnchanged=false,extendMark=null}={}) {
     if (!this.pending) return false;
     const p = this.pending;
     this.pending = null;
-    if (this.app.doc.version === p.version) return false;
-    this.undoStack.push(p.snap);
-    this.marks.push(++this.serial);
-    if (this.undoStack.length > this.limit) { this.undoStack.shift(); this.baseMark = this.marks.shift(); }
+    try{
+      if(this.app.doc.version===p.version){
+        // A callback may have assigned a bad value before calling touch().
+        checkDrawingGeometry(this.app.doc);
+        return false;
+      }
+      if(this.app.checkEdit&&!this.app.checkEdit(p)){
+        this.pending=p;this.cancel(true,true);return false;
+      }
+      // Layout and replacement can add or remove objects. Test the final
+      // drawing, not the insertion request or a transient pointer preview.
+      // No deep clone or full decoding is needed on this path.
+      // A style, property or layout control can invalidate the renderer
+      // without changing saved content. Preserve the redo stack and mark.
+      if(!checkedEditChanged(this.app.doc,p.snap,this.limits))return acceptUnchanged;
+    }catch(e){
+      this.pending=p;this.cancel(true,true);
+      const message=e instanceof GraphLimitError&&e.limit!=='geometry'?
+        tr('这次修改会超出图稿限额，已保留原内容。请减少选区或拆分图稿后重试。'):e.message||String(e);
+      this.app.ui?.toast?.(message,'err',null,8000,{modal:this.app.ui?.modal});
+      return false;
+    }
+    // A held arrow key is one undo step. Still validate each move, give
+    // it a fresh identity for autosave/OLE, and never collapse across Save.
+    if(extendMark!=null && this.lastMark()===extendMark && this.savedMark!==extendMark &&
+       this.undoStack.length && !this.redoStack.length) {
+      this.marks[this.marks.length-1]=++this.serial;
+    } else {
+      this.retain(this.undoStack,p.snap);
+      this.marks.push(++this.serial);
+    }
     this.redoStack.length = 0;
     this.redoMarks.length = 0;
     this.app.onDocChanged?.('edit');
     return true;
   }
-  cancel(checkContents = false) {
+  cancel(checkContents = false, restoreSelection = false) {
     if (!this.pending) return;
     const p = this.pending;
     this.pending = null;
-    if (this.app.doc.version !== p.version || (checkContents && this.snapshot() !== p.snap)) {
-      const restored = Doc.fromJSON(JSON.parse(p.snap));
+    let restore=this.app.doc.version!==p.version;
+    if(checkContents&&!restore){
+      // An interrupted edit may be unencodable even with an unchanged version.
+      // In that case the saved snapshot is the only authoritative state.
+      try{restore=historyText(this.app.doc)!==p.snap;}
+      catch{restore=true;}
+    }
+    if (restore) {
+      const restored = historyDocument(p.snap);
       restored.version = p.version;
       restored.chemVersion = p.chemVersion;
       this.app.replaceDoc(restored, true);
+    }
+    if(restoreSelection&&p.selection&&this.app.editor){
+      this.app.editor.sel=p.selection;
+      this.app.editor.selectionChanged?.();
     }
   }
   // convenience wrapper
   run(fn) {
     const outer = this.pending;
     this.pending = null;
-    this.begin();
-    const step = this.pending;
-    try { fn(); }
-    catch (err) { this.cancel(true); throw err; }
+    let step;
+    try { this.begin(); step=this.pending; fn(); }
+    catch (err) { this.cancel(true,true); throw err; }
     finally { if (outer) this.pending = outer; }
     return outer ? this.app.doc.version !== step.version : this.commit();
   }
@@ -1064,21 +1691,26 @@ export class History {
   }
   undo() {
     if (!this.dropIdlePending() || !this.undoStack.length) return; // never under an edit in progress
-    this.redoStack.push(this.snapshot());
+    const doc=historyDocument(this.undoStack.at(-1));
+    this.retain(this.redoStack,this.snapshot());
     this.redoMarks.push(this.marks.pop());
-    const s = this.undoStack.pop();
-    this.app.replaceDoc(Doc.fromJSON(JSON.parse(s)), true);
+    this.undoStack.pop();
+    this.app.replaceDoc(doc, true);
     this.app.onDocChanged?.('undo');
   }
   redo() {
     if (!this.dropIdlePending() || !this.redoStack.length) return;
-    this.undoStack.push(this.snapshot());
+    const doc=historyDocument(this.redoStack.at(-1));
+    this.retain(this.undoStack,this.snapshot());
     this.marks.push(this.redoMarks.pop());
-    const s = this.redoStack.pop();
-    this.app.replaceDoc(Doc.fromJSON(JSON.parse(s)), true);
+    this.redoStack.pop();
+    this.app.replaceDoc(doc, true);
     this.app.onDocChanged?.('redo');
   }
   clear() {
+    // Opening a file may reuse an untitled tab and this History object.
+    // Neither whole-table values nor selection trials belong to the new file.
+    this.worksheetDrafts = this.worksheetScopes = this.hidden = null;
     this.undoStack.length = this.redoStack.length = this.marks.length = this.redoMarks.length = 0;
     this.baseMark = this.savedMark = ++this.serial;
     this.pending = null;
@@ -1090,5 +1722,6 @@ export function docBounds(doc) {
   for (const a of doc.atoms.values()) pts.push(a);
   for (const t of doc.texts.values()) pts.push(t);
   for (const r of doc.arrows.values()) pts.push({ x: r.x1, y: r.y1 }, { x: r.x2, y: r.y2 });
+  for (const g of doc.graphics.values()) pts.push(...graphicPoints(g));
   return pts.length ? bboxOfPoints(pts) : null;
 }

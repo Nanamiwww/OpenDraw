@@ -16,6 +16,25 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+// An event is a valid handle but not a Job. The OS must reject it
+// during process creation; no unguarded fallback is allowed.
+func TestProbeRequiresJobAtCreation(t *testing.T) {
+	event, err := windows.CreateEvent(nil, 0, 0, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer windows.CloseHandle(event)
+	cmd := exec.Command(os.Args[0], "-test.run=^$")
+	err = startProbeInJob(cmd, &killJob{h: event})
+	if cmd.Process != nil {
+		_, _ = cmd.Process.Wait()
+		t.Fatal("helper started before the job was validated")
+	}
+	if err == nil {
+		t.Fatal("accepted a non-job handle")
+	}
+}
+
 // Independent review: every process in this test is this test binary. No
 // COM, Office, desktop, clipboard or registration API is called.
 func TestIndependentReviewProbeParentExit(t *testing.T) {

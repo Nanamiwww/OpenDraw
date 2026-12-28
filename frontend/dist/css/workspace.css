@@ -1,0 +1,87 @@
+/* Only the new controls. Use the editor's existing type, colours and buttons. */
+.zoom-command,.zoom-presets button {
+  display:flex; align-items:center; gap:8px; min-width:0; min-height:28px;
+  border:1px solid transparent; border-radius:var(--radius);
+  padding:4px 6px; background:transparent; color:var(--graphite);
+  font-size:13px; text-align:left;
+}
+.zoom-command kbd { margin-left:auto; }
+.zoom-command:enabled:hover,.zoom-presets button:hover { background:var(--accent-wash); color:var(--accent-ink); }
+.zoom-presets button[aria-pressed=true] { background:var(--chrome-2); border-color:var(--rule-strong); }
+.popover.zoom-pop { padding:12px; width:256px; max-height:calc(100vh - 48px); overflow-y:auto; }
+.zoom-head,.zoom-entry,.zoom-entry label { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+.zoom-head { font-size:13px; }
+#zoom-bounds { font-size:12px; color:var(--muted); }
+.zoom-pop.invalid #zoom-bounds { color:var(--warn); font-weight:600; }
+.zoom-entry { margin:10px 0; }
+.zoom-entry label { flex:1; min-width:0; color:var(--muted); border:1px solid var(--rule-strong); border-radius:4px; padding-inline:8px; }
+.zoom-entry label:focus-within { outline:2px solid var(--focus-ink); outline-offset:-1px; }
+.zoom-entry label input { padding:4px 0; width:100%; background:none; border:0; outline:none; color:var(--graphite); font-variant-numeric:tabular-nums; }
+.zoom-entry button.btn { height:30px; }
+.zoom-presets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; padding-bottom:8px; margin-bottom:6px; border-bottom:1px solid var(--rule); }
+.zoom-presets button { justify-content:center; padding:3px; font-variant-numeric:tabular-nums; }
+.zoom-command { width:100%; }
+.canvas-zoom-box {
+  position:fixed; z-index:45; cursor:zoom-in; touch-action:none; user-select:none;
+  outline:0; overflow:hidden; pointer-events:auto;
+}
+.zoom-marquee {
+  position:absolute; pointer-events:none; box-sizing:border-box; border:1px solid #49779e;
+  background:rgba(93,151,203,.13); box-shadow:0 0 0 1px rgba(255,255,255,.68);
+}
+@media (forced-colors:active) { .zoom-marquee { border:2px solid Highlight; } }
+.zoom-command:disabled { color:var(--faint); cursor:default; }
+
+/* Caption review */
+.cr-body { display:grid; gap:12px; font-size:13px; padding-top:7px; }
+.cr-fields { display:grid; grid-template-columns:1fr 1fr minmax(145px,.75fr); gap:12px; }
+.cr-fields label { display:grid; gap:6px; min-width:0; font-weight:600; }
+.cr-dialog .cr-fields :is(input,select) { width:100%; min-width:0; border:1px solid var(--rule-strong); border-radius:var(--radius); background:var(--paper); padding:6px 9px; min-height:34px; font:14px/1.35 var(--ui-font); }
+.cr-checks,.cr-summary,.cr-paging,.cr-checks label,.cr-summary label { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.cr-checks { gap:8px 20px; }
+.cr-body input[type=checkbox] { width:15px; height:15px; margin:0; flex:none; }
+.cr-checks label,.cr-summary label,.cr-row { cursor:pointer; }
+.cr-dialog .cr-body p.hint { margin:0; }
+.cr-summary { justify-content:space-between; background:var(--chrome); border-block:1px solid var(--rule); padding:8px 10px; font-variant-numeric:tabular-nums; }
+.cr-list { min-height:96px; max-height:min(340px,40vh); overflow-y:auto; margin:-12px 0 0; overscroll-behavior:contain; scrollbar-width:thin; }
+.cr-empty { color:var(--muted); padding:38px 14px; text-align:center; }
+.cr-item { display:grid; grid-template-columns:minmax(0,1fr) 32px; gap:7px; align-items:center; border-bottom:1px solid var(--rule); padding-inline:10px 4px; }
+.cr-row { display:grid; grid-template-columns:16px minmax(0,1fr) 16px minmax(0,1fr) auto; gap:10px; padding-block:12px; align-items:center; }
+.cr-item:hover { background:var(--chrome); }
+.cr-item:has(input:not(:checked)) .cr-fragment { color:var(--muted); }
+.cr-item:has(input:not(:checked)) mark { background:transparent; }
+.cr-fragment { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.6; }
+.cr-fragment mark { background:var(--warn-wash); color:inherit; border-radius:2px; }
+.cr-arrow + .cr-fragment mark { background:var(--accent-wash); color:var(--accent-ink); }
+.cr-removed { color:var(--warn); }
+.cr-arrow,.cr-hits { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.cr-item button,.cr-paging button { border:none; background:none; padding:5px; display:grid; place-items:center; border-radius:4px; color:var(--accent-ink); }
+.cr-item button svg { width:17px; height:17px; }
+.cr-item button:hover,.cr-paging button:enabled:hover { background:var(--accent-wash); }
+.cr-paging { justify-content:center; font-variant-numeric:tabular-nums; }
+.cr-paging[hidden] { display:none; }
+.cr-paging button:disabled { color:var(--faint); cursor:default; }
+.cr-dialog .btn.primary.cr-delete:enabled { background:var(--warn); border-color:var(--warn); }
+.cr-dialog .btn.primary.cr-delete:enabled:hover { background:var(--warn); }
+@media(max-width:650px) {
+  .cr-fields { grid-template-columns:1fr 1fr; }
+  .cr-fields label:last-child { grid-column:1/-1; }
+}
+
+.xdlg .xmeasures { display:flex; flex-wrap:wrap; gap:2px 16px; margin-bottom:3px; font-variant-numeric:tabular-nums; }
+.xdlg .xmeasures > span { overflow-wrap:anywhere; }
+#export-width[aria-invalid=true] { border-color:var(--warn); }
+@media(max-height:650px) {
+  .xdlg:has(#export-format) .xgeometry { grid-template-rows:104px minmax(1lh,auto); }
+  .xdlg:has(#export-format) .xprev img { max-height:86px; }
+}
+
+.solvate-hosts > input { margin-inline-start: 1em; }
+
+.axis-editor { width:410px;max-width:100%;text-align:center; }
+.axis-preview { display:block;width:100%;height:clamp(105px,31vh,235px);object-fit:contain;margin:0 auto 14px;background:#fff;border-radius:7px; }
+.axis-codes { display:inline-flex;align-items:center;gap:2px;border-radius:8px;background:var(--soft,#edf1f4);padding:3px; }
+.axis-codes button { border:0;color:var(--graphite);background:transparent;min-width:67px;line-height:25px;font-size:14px;padding:2px 12px;border-radius:6px; }
+.axis-codes button[aria-pressed=true] { background:#273540;color:white; }
+.axis-codes button:last-child { font-size:13px; }
+.axis-name { margin:13px 0 4px;overflow-wrap:anywhere;font-size:14px;min-height:1.5em; }

@@ -12,10 +12,12 @@ import (
 	"runtime"
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
-	moduser32 = syscall.NewLazyDLL("user32.dll")
+	moduser32 = windows.NewLazySystemDLL("user32.dll")
 
 	procRegisterClassEx               = moduser32.NewProc("RegisterClassExW")
 	procLoadIcon                      = moduser32.NewProc("LoadIconW")
@@ -138,20 +140,19 @@ var (
 	procUnhookWindowsHookEx           = moduser32.NewProc("UnhookWindowsHookEx")
 	procCallNextHookEx                = moduser32.NewProc("CallNextHookEx")
 
-	libuser32, _        = syscall.LoadLibrary("user32.dll")
-	insertMenuItem, _   = syscall.GetProcAddress(libuser32, "InsertMenuItemW")
-	setMenuItemInfo, _  = syscall.GetProcAddress(libuser32, "SetMenuItemInfoW")
-	setMenu, _          = syscall.GetProcAddress(libuser32, "SetMenu")
-	drawMenuBar, _      = syscall.GetProcAddress(libuser32, "DrawMenuBar")
-	trackPopupMenuEx, _ = syscall.GetProcAddress(libuser32, "TrackPopupMenuEx")
-	getKeyState, _      = syscall.GetProcAddress(libuser32, "GetKeyState")
-	getSysColorBrush, _ = syscall.GetProcAddress(libuser32, "GetSysColorBrush")
+	insertMenuItem   = moduser32.NewProc("InsertMenuItemW")
+	setMenuItemInfo  = moduser32.NewProc("SetMenuItemInfoW")
+	setMenu          = moduser32.NewProc("SetMenu")
+	drawMenuBar      = moduser32.NewProc("DrawMenuBar")
+	trackPopupMenuEx = moduser32.NewProc("TrackPopupMenuEx")
+	getKeyState      = moduser32.NewProc("GetKeyState")
+	getSysColorBrush = moduser32.NewProc("GetSysColorBrush")
 
-	getWindowPlacement, _ = syscall.GetProcAddress(libuser32, "GetWindowPlacement")
-	setWindowPlacement, _ = syscall.GetProcAddress(libuser32, "SetWindowPlacement")
+	getWindowPlacement = moduser32.NewProc("GetWindowPlacement")
+	setWindowPlacement = moduser32.NewProc("SetWindowPlacement")
 
-	setScrollInfo, _ = syscall.GetProcAddress(libuser32, "SetScrollInfo")
-	getScrollInfo, _ = syscall.GetProcAddress(libuser32, "GetScrollInfo")
+	setScrollInfo = moduser32.NewProc("SetScrollInfo")
+	getScrollInfo = moduser32.NewProc("GetScrollInfo")
 
 	mainThread HANDLE
 )
@@ -639,7 +640,7 @@ func GetSysColorBrush(nIndex int) HBRUSH {
 
 		return HBRUSH(ret)
 	*/
-	ret, _, _ := syscall.SyscallN(getSysColorBrush,
+	ret, _, _ := syscall.SyscallN(getSysColorBrush.Addr(),
 		uintptr(nIndex),
 		0,
 		0)
@@ -792,7 +793,7 @@ func CreateMenu() HMENU {
 }
 
 func SetMenu(hWnd HWND, hMenu HMENU) bool {
-	ret, _, _ := syscall.SyscallN(setMenu,
+	ret, _, _ := syscall.SyscallN(setMenu.Addr(),
 		uintptr(hWnd),
 		uintptr(hMenu))
 	return ret != 0
@@ -820,7 +821,7 @@ func CreatePopupMenu() HMENU {
 }
 
 func TrackPopupMenuEx(hMenu HMENU, fuFlags uint32, x, y int32, hWnd HWND, lptpm *TPMPARAMS) BOOL {
-	ret, _, _ := syscall.Syscall6(trackPopupMenuEx, 6,
+	ret, _, _ := syscall.Syscall6(trackPopupMenuEx.Addr(), 6,
 		uintptr(hMenu),
 		uintptr(fuFlags),
 		uintptr(x),
@@ -832,12 +833,12 @@ func TrackPopupMenuEx(hMenu HMENU, fuFlags uint32, x, y int32, hWnd HWND, lptpm 
 }
 
 func DrawMenuBar(hWnd HWND) bool {
-	ret, _, _ := syscall.SyscallN(drawMenuBar, hWnd)
+	ret, _, _ := syscall.SyscallN(drawMenuBar.Addr(), hWnd)
 	return ret != 0
 }
 
 func InsertMenuItem(hMenu HMENU, uItem uint32, fByPosition bool, lpmii *MENUITEMINFO) bool {
-	ret, _, _ := syscall.Syscall6(insertMenuItem, 4,
+	ret, _, _ := syscall.Syscall6(insertMenuItem.Addr(), 4,
 		uintptr(hMenu),
 		uintptr(uItem),
 		uintptr(BoolToBOOL(fByPosition)),
@@ -849,7 +850,7 @@ func InsertMenuItem(hMenu HMENU, uItem uint32, fByPosition bool, lpmii *MENUITEM
 }
 
 func SetMenuItemInfo(hMenu HMENU, uItem uint32, fByPosition bool, lpmii *MENUITEMINFO) bool {
-	ret, _, _ := syscall.Syscall6(setMenuItemInfo, 4,
+	ret, _, _ := syscall.Syscall6(setMenuItemInfo.Addr(), 4,
 		uintptr(hMenu),
 		uintptr(uItem),
 		uintptr(BoolToBOOL(fByPosition)),
@@ -1225,7 +1226,7 @@ func CallNextHookEx(hhk HHOOK, nCode int, wParam WPARAM, lParam LPARAM) LRESULT 
 }
 
 func GetKeyState(nVirtKey int32) int16 {
-	ret, _, _ := syscall.SyscallN(getKeyState,
+	ret, _, _ := syscall.SyscallN(getKeyState.Addr(),
 		uintptr(nVirtKey))
 	return int16(ret)
 }
@@ -1240,14 +1241,14 @@ func DestroyMenu(hMenu HMENU) bool {
 }
 
 func GetWindowPlacement(hWnd HWND, lpwndpl *WINDOWPLACEMENT) bool {
-	ret, _, _ := syscall.SyscallN(getWindowPlacement,
+	ret, _, _ := syscall.SyscallN(getWindowPlacement.Addr(),
 		hWnd,
 		uintptr(unsafe.Pointer(lpwndpl)))
 	return ret != 0
 }
 
 func SetWindowPlacement(hWnd HWND, lpwndpl *WINDOWPLACEMENT) bool {
-	ret, _, _ := syscall.SyscallN(setWindowPlacement,
+	ret, _, _ := syscall.SyscallN(setWindowPlacement.Addr(),
 		hWnd,
 		uintptr(unsafe.Pointer(lpwndpl)),
 		0)
@@ -1256,7 +1257,7 @@ func SetWindowPlacement(hWnd HWND, lpwndpl *WINDOWPLACEMENT) bool {
 }
 
 func SetScrollInfo(hwnd HWND, fnBar int32, lpsi *SCROLLINFO, fRedraw bool) int32 {
-	ret, _, _ := syscall.Syscall6(setScrollInfo, 4,
+	ret, _, _ := syscall.Syscall6(setScrollInfo.Addr(), 4,
 		hwnd,
 		uintptr(fnBar),
 		uintptr(unsafe.Pointer(lpsi)),
@@ -1268,7 +1269,7 @@ func SetScrollInfo(hwnd HWND, fnBar int32, lpsi *SCROLLINFO, fRedraw bool) int32
 }
 
 func GetScrollInfo(hwnd HWND, fnBar int32, lpsi *SCROLLINFO) bool {
-	ret, _, _ := syscall.SyscallN(getScrollInfo,
+	ret, _, _ := syscall.SyscallN(getScrollInfo.Addr(),
 		hwnd,
 		uintptr(fnBar),
 		uintptr(unsafe.Pointer(lpsi)))

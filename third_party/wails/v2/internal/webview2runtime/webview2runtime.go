@@ -5,6 +5,7 @@ package webview2runtime
 
 import (
 	_ "embed"
+	"golang.org/x/sys/windows"
 	"io"
 	"net/http"
 	"os"
@@ -12,6 +13,8 @@ import (
 	"path/filepath"
 	"syscall"
 	"unsafe"
+
+	"github.com/wailsapp/go-webview2/webviewloader"
 )
 
 // Info contains all the information about an installation of the webview2 runtime.
@@ -25,22 +28,8 @@ type Info struct {
 // IsOlderThan returns true if the installed version is older than the given required version.
 // Returns error if something goes wrong.
 func (i *Info) IsOlderThan(requiredVersion string) (bool, error) {
-	var mod = syscall.NewLazyDLL("WebView2Loader.dll")
-	var CompareBrowserVersions = mod.NewProc("CompareBrowserVersions")
-	v1, err := syscall.UTF16PtrFromString(i.Version)
-	if err != nil {
-		return false, err
-	}
-	v2, err := syscall.UTF16PtrFromString(requiredVersion)
-	if err != nil {
-		return false, err
-	}
-	var result int = 9
-	_, _, err = CompareBrowserVersions.Call(uintptr(unsafe.Pointer(v1)), uintptr(unsafe.Pointer(v2)), uintptr(unsafe.Pointer(&result)))
-	if result < -1 || result > 1 {
-		return false, err
-	}
-	return result == -1, nil
+	result, err := webviewloader.CompareBrowserVersions(i.Version, requiredVersion)
+	return result < 0, err
 }
 
 func downloadBootstrapper() (string, error) {
@@ -153,7 +142,7 @@ func MessageBox(caption string, title string, flags uint) (int, error) {
 	if err != nil {
 		return -1, err
 	}
-	ret, _, _ := syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(
+	ret, _, _ := windows.NewLazySystemDLL("user32.dll").NewProc("MessageBoxW").Call(
 		uintptr(0),
 		uintptr(unsafe.Pointer(captionUTF16)),
 		uintptr(unsafe.Pointer(titleUTF16)),

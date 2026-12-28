@@ -12,6 +12,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/tc-hib/winres"
 	"github.com/tc-hib/winres/version"
@@ -42,7 +43,7 @@ const manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 
 func main() {
 	root := flag.String("root", ".", "repository root")
-	ver := flag.String("version", "1.0.43.0", "file version")
+	ver := flag.String("version", "2.0.0.2301", "file version")
 	flag.Parse()
 	rs := winres.ResourceSet{}
 	var imgs []image.Image
@@ -71,7 +72,12 @@ func main() {
 	}
 	vi := version.Info{}
 	vi.SetFileVersion(*ver)
-	vi.SetProductVersion(*ver)
+	fields := strings.Split(*ver, ".")
+	if len(fields) != 4 {
+		log.Fatal("file version needs four components")
+	}
+	product := strings.Join(fields[:3], ".")
+	vi.SetProductVersion(product + ".0")
 	for _, lang := range []uint16{0x0409, 0x0804} {
 		_ = vi.Set(lang, version.CompanyName, "OpenDraw")
 		_ = vi.Set(lang, version.FileDescription, "OpenDraw 化学结构式编辑器")
@@ -80,7 +86,7 @@ func main() {
 		_ = vi.Set(lang, version.OriginalFilename, "OpenDraw.exe")
 		_ = vi.Set(lang, version.LegalCopyright, "© 2026")
 		_ = vi.Set(lang, version.FileVersion, *ver)
-		_ = vi.Set(lang, version.ProductVersion, *ver)
+		_ = vi.Set(lang, version.ProductVersion, product)
 	}
 	rs.SetVersionInfo(vi)
 	out, err := os.Create(filepath.Join(*root, "rsrc_windows_amd64.syso"))

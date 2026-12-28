@@ -7,12 +7,13 @@
 package w32
 
 import (
-	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
-	modole32 = syscall.NewLazyDLL("ole32.dll")
+	modole32 = windows.NewLazySystemDLL("ole32.dll")
 
 	procCoInitializeEx        = modole32.NewProc("CoInitializeEx")
 	procCoInitialize          = modole32.NewProc("CoInitialize")

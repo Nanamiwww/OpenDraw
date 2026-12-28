@@ -1,14 +1,13 @@
 package main
 
 import (
-	"errors"
-	"fmt"
 	"path/filepath"
 	"strings"
 )
 
 type FileAssociation struct {
 	Extension, Name, Executable, Error string
+	Problem                            *nativeProblem `json:",omitempty"`
 	Current                            bool
 }
 type FileAssociationState struct {
@@ -34,10 +33,10 @@ type fileAssociationEntry struct{ Path, Name, Value string }
 // applies this plan to HKCU; the explicit all-users fallback also uses HKLM.
 func fileAssociationPlan(exe string, extensions []string) ([]fileAssociationEntry, error) {
 	if !filepath.IsAbs(exe) || strings.ContainsAny(exe, "\x00\"\r\n") {
-		return nil, errors.New("程序路径无效")
+		return nil, pageErrorf("app.path", "程序路径无效")
 	}
 	if len(extensions) == 0 || len(extensions) > len(fileTypeSpecs) {
-		return nil, errors.New("请选择支持的文件类型")
+		return nil, pageErrorf("fileType.select", "请选择支持的文件类型")
 	}
 	selected := map[string]bool{}
 	for _, ext := range extensions {
@@ -49,7 +48,7 @@ func fileAssociationPlan(exe string, extensions []string) ([]fileAssociationEntr
 			}
 		}
 		if !found {
-			return nil, fmt.Errorf("不能关联文件类型 %q", ext)
+			return nil, pageErrorf("fileType.unsupported", "不能关联文件类型 %q", ext)
 		}
 		selected[ext] = true
 	}
@@ -74,10 +73,12 @@ func fileAssociationPlan(exe string, extensions []string) ([]fileAssociationEntr
 	return plan, nil
 }
 
-func (a *App) FileAssociationStatus() (FileAssociationState, error) { return fileAssociationStatus() }
+func (a *App) FileAssociationStatus() (FileAssociationState, error) {
+	return a.pageFileTypes(fileAssociationStatus())
+}
 func (a *App) ConfigureFileAssociations(extensions []string, allUsers bool) (FileAssociationState, error) {
 	if a.embedded {
-		return FileAssociationState{}, errors.New("请在独立的 OpenDraw 窗口设置默认应用")
+		return FileAssociationState{}, pageErrorf("fileType.standalone", "请在独立的 OpenDraw 窗口设置默认应用")
 	}
 	var err error
 	if allUsers {
@@ -88,11 +89,11 @@ func (a *App) ConfigureFileAssociations(extensions []string, allUsers bool) (Fil
 	if err != nil {
 		return FileAssociationState{}, err
 	}
-	return fileAssociationStatus()
+	return a.pageFileTypes(fileAssociationStatus())
 }
 func (a *App) OpenFileAssociationSettings(allUsers bool) error {
 	if a.embedded {
-		return errors.New("请在独立的 OpenDraw 窗口设置默认应用")
+		return pageErrorf("fileType.standalone", "请在独立的 OpenDraw 窗口设置默认应用")
 	}
 	return openFileAssociationSettings(allUsers)
 }

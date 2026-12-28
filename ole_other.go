@@ -10,6 +10,8 @@ import (
 
 // Office objects need Windows (OLE); elsewhere these are inert.
 
+func officeBindings(st OleState) []OfficeBinding { return nil }
+
 var errOleWindowsOnly = errors.New("只有 Windows 版能复制为可编辑对象")
 
 func copyOle(doc, emf, frag []byte) error                         { return errOleWindowsOnly }
@@ -24,6 +26,7 @@ func embedDone()                                                  {}
 func embedReady()                                                 {}
 func embedStarted(ctx context.Context)                            {}
 func embedActive() bool                                           { return false }
+func embedAdvance(session string, seq uint64) error               { return errOleWindowsOnly }
 func embedSync(doc, emf []byte, metadata ...EmbedPayload) error   { return errOleWindowsOnly }
 func embedUpdate(doc, emf []byte, metadata ...EmbedPayload) error { return errOleWindowsOnly }
 func embedClose(save bool) error                                  { return nil }

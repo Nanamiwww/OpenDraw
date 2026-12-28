@@ -111,7 +111,11 @@ for(const [s,el,n,en,zh] of [
 }
 const copper=load(smilesToMol(rows.find(([s])=>s.includes('Cu+2'))[0]));
 const cu=[...copper.atoms.values()].find(a=>a.el==='Cu');
-assert.equal(cu.rad,1);
+// RDKit 2026 no longer marks the odd d electron of a coordinated ion. Drawings
+// made with earlier versions carry the mark and are named the same.
+assert.equal(cu.rad,0);
+cu.rad=1;copper.touch();
+exact(copper,'tetraamminecopper(II)','四氨合铜(II)离子');
 const stored=load(parseMolfile(makeSdf(copper)));
 assert.equal([...stored.atoms.values()].find(a=>a.el==='Cu').rad,1);
 cu.rad=0;copper.touch();

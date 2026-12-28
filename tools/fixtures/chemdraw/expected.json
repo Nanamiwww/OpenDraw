@@ -1,0 +1,573 @@
+{
+ "2333-EnhancedStereochemistry.cdxml": {
+  "structures": [
+   "",
+   "O=C(O)C1=CCC=C1",
+   "O=C1C=CC(=O)CC1"
+  ],
+  "bonds": {
+   "wedge": 4
+  },
+  "groups": 2,
+  "arrows": [
+   "arrow"
+  ],
+  "objects": [],
+  "texts": [
+   "&1",
+   "or1"
+  ],
+  "labels": [
+   "H",
+   "H",
+   "HO",
+   "HO",
+   "O",
+   "O",
+   "O",
+   "O",
+   "O",
+   "O"
+  ],
+  "notes": []
+ },
+ "Esterification_Rxn2.cdxml": {
+  "structures": [
+   "CC(C)(C)c1ccc(CCC(=O)O)cc1",
+   "COC(=O)CCc1ccc(C(C)(C)C)cc1",
+   "COC(OC)OC",
+   "COC=O"
+  ],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [
+   "arrow"
+  ],
+  "objects": [
+   "line",
+   "rect"
+  ],
+  "texts": [
+   "+",
+   "1.0 equiv",
+   "1208-64-6",
+   "1211-99-0",
+   "149-73-5",
+   "3-(4-(tert-butyl)phenyl)propanoic acid",
+   "6.0 equiv",
+   "Esterification_Rxn2",
+   "Key",
+   "Neat\n80 °C",
+   "[acid]",
+   "[byproducts]",
+   "[desired product]",
+   "[ester]",
+   "methyl 3-(4-(tert-butyl)phenyl)propanoate",
+   "methyl formate",
+   "trimethoxymethane"
+  ],
+  "labels": [
+   "O",
+   "O",
+   "O",
+   "O",
+   "O",
+   "O",
+   "O",
+   "O",
+   "OH"
+  ],
+  "notes": [
+   "1 段文字的下划线、边框等格式没有保留",
+   "1 个图形的阴影、渐变等效果已简化"
+  ]
+ },
+ "aromatic.cdxml": {
+  "structures": [
+   "c1ccccc1"
+  ],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [],
+  "objects": [
+   "ring"
+  ],
+  "texts": [],
+  "labels": [],
+  "notes": []
+ },
+ "arrow_tail_head.cdxml": {
+  "structures": [],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [
+   "arrow",
+   "arrow",
+   "dashed",
+   "noreact",
+   "noreact",
+   "resonance"
+  ],
+  "objects": [],
+  "texts": [],
+  "labels": [],
+  "notes": [
+   "2 个箭头的样式已简化"
+  ]
+ },
+ "bad-header.cdx": {
+  "refused": "CDX 文件不完整或已损坏。请在 ChemDraw 中另存为 CDXML 后重试。"
+ },
+ "bonds.cdx": {
+  "structures": [
+   "C#C",
+   "C#C",
+   "C<-C",
+   "C=C",
+   "C=C",
+   "C=C",
+   "C=C",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC",
+   "CC"
+  ],
+  "bonds": {
+   "either": 1,
+   "dative": 1,
+   "dash": 1,
+   "hash": 1,
+   "hashw": 1,
+   "bold": 1,
+   "wedge": 2,
+   "wavy": 1
+  },
+  "groups": 0,
+  "arrows": [],
+  "objects": [],
+  "texts": [
+   "=aromatic",
+   "=double ether",
+   "=tautomeric",
+   "Any",
+   "Chn",
+   "D/A",
+   "R/C",
+   "Rng",
+   "Rxn",
+   "Rxn",
+   "Rxn",
+   "Rxn",
+   "S/A",
+   "S/D",
+   "any",
+   "bold",
+   "bold double",
+   "center",
+   "chain",
+   "change",
+   "dashed",
+   "dashed double",
+   "dative",
+   "double",
+   "double cis/trans unqnown",
+   "double/aromatic",
+   "duble dashed double",
+   "hashed",
+   "hashed wedged",
+   "hollow wedged",
+   "make and change",
+   "make/break",
+   "not center",
+   "not modified",
+   "quadruple",
+   "reaction",
+   "ring",
+   "ring/chain",
+   "singe/duble",
+   "single",
+   "single down",
+   "single up",
+   "single/aromatic",
+   "topology",
+   "triple",
+   "unmapped",
+   "wavy",
+   "wedged"
+  ],
+  "labels": [],
+  "notes": [
+   "1 根键的键级没有对应画法，按最接近的键级读入",
+   "2 根键的线型已简化",
+   "2 根 1.5 级键无法归属单双键，按单键读入",
+   "14 处查询条件没有保留"
+  ]
+ },
+ "chemdraw-nested-units.cdx": {
+  "structures": [
+   "O=C(CCC(C(=O)O*O)[N+](=O)[O-])O*O"
+  ],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [],
+  "objects": [
+   "bracket",
+   "bracket",
+   "bracket",
+   "bracket"
+  ],
+  "texts": [],
+  "labels": [
+   "N+",
+   "O",
+   "O",
+   "O",
+   "O",
+   "O",
+   "OH",
+   "OH",
+   "O−",
+   "R",
+   "R"
+  ],
+  "notes": []
+ },
+ "element-list.cdxml": {
+  "structures": [
+   "*CC"
+  ],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [],
+  "objects": [],
+  "texts": [],
+  "labels": [
+   "[C,N,O,S]"
+  ],
+  "notes": [
+   "2 处查询条件没有保留",
+   "1 个标签在文件中没有结构，按未定义基团读入"
+  ]
+ },
+ "floating-protecting-group.cdxml": {
+  "structures": [
+   "[H][C@@]1(C[C@@H](O)CC(=O)O)C[C@H](OC(C)=O)C(C)(C)[C@](O)(C[C@@H]([O])CC(=C)C[Si](C)(C)C)O1"
+  ],
+  "bonds": {
+   "wedge": 2,
+   "hashw": 3
+  },
+  "groups": 0,
+  "arrows": [],
+  "objects": [
+   "rect"
+  ],
+  "texts": [
+   "A",
+   "A-ring fragment",
+   "TES"
+  ],
+  "labels": [
+   "H",
+   "Me",
+   "Me",
+   "O",
+   "O",
+   "O",
+   "OAc",
+   "OH",
+   "OH",
+   "OH",
+   "TMS"
+  ],
+  "notes": [
+   "1 个图形的阴影、渐变等效果已简化"
+  ]
+ },
+ "github7501-dative.cdxml": {
+  "structures": [
+   "C[CH2](C)->[Os]12<-[CH3]CC[NH]->1CC=[NH]->2"
+  ],
+  "bonds": {
+   "dative": 4
+  },
+  "groups": 0,
+  "arrows": [],
+  "objects": [],
+  "texts": [],
+  "labels": [
+   "NH",
+   "NH",
+   "Os"
+  ],
+  "notes": []
+ },
+ "malformed.cdxml": {
+  "refused": "CDXML 内容无效，请检查文件格式、坐标和连接关系。"
+ },
+ "qbond_hydrogen.cdxml": {
+  "structures": [
+   "[O]",
+   "[O]"
+  ],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [],
+  "objects": [
+   "link"
+  ],
+  "texts": [],
+  "labels": [
+   "O",
+   "O"
+  ],
+  "notes": []
+ },
+ "reactions_with_brackets_2801.cdxml": {
+  "structures": [
+   "CCC(C)C(=O)O",
+   "CCCCCCCCCCCCCCCCCCCCc1cc(C)c(CCCCCCC)cc1CO",
+   "CCCCCCCCCCCCCCCCCCCCc1cc(COC(=O)C(C)CC)c(CCCCCCC)cc1C"
+  ],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [
+   "arrow"
+  ],
+  "objects": [
+   "bracket",
+   "bracket",
+   "bracket",
+   "bracket"
+  ],
+  "texts": [
+   "+"
+  ],
+  "labels": [
+   "C20H41",
+   "C20H41",
+   "C7H15",
+   "C7H15",
+   "O",
+   "O",
+   "O",
+   "OH",
+   "OH"
+  ],
+  "notes": []
+ },
+ "rectangle.cdxml": {
+  "structures": [
+   "CCN(CC)CC",
+   "Cl",
+   "ClCCl",
+   "[H]Cl"
+  ],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [],
+  "objects": [
+   "rect"
+  ],
+  "texts": [
+   "\t\n\n148893-10-1",
+   "1-((dimethylamino)(dimethyliminio)methyl)-1H-[1,2,3]triazolo[4,5-b]pyridine 3-oxide hexafluorophosphate\nor\nHexafluorophosphate Azabenzotriazole Tetramethyl Uronium",
+   "121-44-8",
+   "75-09-2",
+   "7647-01-0",
+   "DCM",
+   "HATU",
+   "Key",
+   "MW 101.19",
+   "MW 36.46",
+   "MW 84.93",
+   "TEA",
+   "[additive]",
+   "[base]",
+   "[quench]",
+   "[solvent]",
+   "dichloromethane",
+   "hydrochloric acid",
+   "triethylamine"
+  ],
+  "labels": [
+   "Cl",
+   "Cl",
+   "Cl",
+   "H",
+   "HCl",
+   "N"
+  ],
+  "notes": [
+   "1 段文字的下划线、边框等格式没有保留",
+   "1 个图形的阴影、渐变等效果已简化"
+  ]
+ },
+ "ring-stereo1.cdx": {
+  "structures": [
+   "C1CC[C@H]2CCCC[C@H]2C1"
+  ],
+  "bonds": {
+   "hashw": 2
+  },
+  "groups": 0,
+  "arrows": [],
+  "objects": [],
+  "texts": [],
+  "labels": [],
+  "notes": []
+ },
+ "ring-stereo1.cdxml": {
+  "structures": [
+   "C1CC[C@H]2CCCC[C@H]2C1"
+  ],
+  "bonds": {
+   "hashw": 2
+  },
+  "groups": 0,
+  "arrows": [],
+  "objects": [],
+  "texts": [],
+  "labels": [],
+  "notes": []
+ },
+ "rxn1.cdxml": {
+  "structures": [
+   "Clc1ccccc1",
+   "OC(O)Bc1ccccc1",
+   "c1ccc(-c2ccccc2)cc1"
+  ],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [
+   "arrow"
+  ],
+  "objects": [],
+  "texts": [
+   "(I)",
+   "(II)",
+   "(III)",
+   "+",
+   "Rxn",
+   "Rxn",
+   "Rxn"
+  ],
+  "labels": [
+   "Cl",
+   "HB",
+   "OH",
+   "OH"
+  ],
+  "notes": [
+   "3 处查询条件没有保留"
+  ]
+ },
+ "sgroups_and_remove_atoms_5.cdxml": {
+  "structures": [
+   "CCOCNCC(O)CC(=O)CC"
+  ],
+  "bonds": {},
+  "groups": 0,
+  "arrows": [],
+  "objects": [
+   "bracket",
+   "bracket",
+   "bracket",
+   "bracket",
+   "bracket"
+  ],
+  "texts": [],
+  "labels": [
+   "NH",
+   "O",
+   "O",
+   "OH"
+  ],
+  "notes": []
+ },
+ "stereo.cdxml": {
+  "structures": [
+   "C[C@@H](Cl)[C@H](N)O",
+   "C[C@@H](F)[C@H](N)O",
+   "C[C@H](Br)[C@@H](N)O",
+   "C[C@H](I)[C@@H](N)O"
+  ],
+  "bonds": {
+   "wedge": 4,
+   "hashw": 4
+  },
+  "groups": 0,
+  "arrows": [],
+  "objects": [],
+  "texts": [],
+  "labels": [
+   "Br",
+   "Cl",
+   "F",
+   "I",
+   "NH2",
+   "NH2",
+   "NH2",
+   "NH2",
+   "OH",
+   "OH",
+   "OH",
+   "OH"
+  ],
+  "notes": []
+ },
+ "test.cdx": {
+  "structures": [
+   "C[C@H]1OC(=O)[C@H](Cc2c[nH]c3ccccc23)NC(=O)[C@@H](Cc2c[nH]c3ccccc23)NC(=O)CCNC(=O)[C@H]1NC(=O)Cc1ccccc1"
+  ],
+  "bonds": {
+   "wedge": 3,
+   "hashw": 1
+  },
+  "groups": 0,
+  "arrows": [],
+  "objects": [],
+  "texts": [
+   "(R)",
+   "(R)",
+   "(S)",
+   "(S)",
+   "(Z)",
+   "(Z)"
+  ],
+  "labels": [
+   "HN",
+   "HN",
+   "HN",
+   "HN",
+   "NH",
+   "NH",
+   "O",
+   "O",
+   "O",
+   "O",
+   "O",
+   "O"
+  ],
+  "notes": []
+ }
+}

@@ -2,8 +2,8 @@
 // fixtures exercise the actual SMILES import, not hand-normalised spin.
 export const cases=[
   ['O=S(=O)(O)O','sulfuric acid','硫酸'],['OS(=O)O','sulfurous acid','亚硫酸'],
-  ['O=P(O)(O)O','phosphoric acid','磷酸'],['[PH](O)(O)=O','phosphonic acid','亚磷酸'],
-  ['[PH2](O)=O','phosphinic acid','次磷酸'],['O=C(O)O','carbonic acid','碳酸'],
+  ['O=P(O)(O)O','phosphoric acid','磷酸'],['[PH](O)(O)=O','phosphonic acid','膦酸'],
+  ['[PH2](O)=O','phosphinic acid','次膦酸'],['O=C(O)O','carbonic acid','碳酸'],
   ['O=[Se](=O)(O)O','selenic acid','硒酸'],['O=[Se](O)O','selenous acid','亚硒酸'],
   ['O=P(O)(O)OP(=O)(O)O','diphosphoric acid','焦磷酸'],['NS(=O)(=O)O','sulfamic acid','氨基磺酸'],
   ['O=N[O-].[Na+]','sodium nitrite','亚硝酸钠'],

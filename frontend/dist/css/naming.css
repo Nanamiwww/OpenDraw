@@ -1,10 +1,10 @@
 /* Bilingual review window. Keep one active option in the Tab order. */
-.quickbar .nw-launch { gap:5px; padding:0 9px; color:var(--accent-ink); border-color:var(--accent-line); background:#f5faff; }
+.quickbar .nw-launch { gap:5px; padding:0 9px; color:var(--graphite); border-color:var(--rule-strong); background:var(--paper); }
 .quickbar .nw-launch:hover { background:var(--accent-wash); border-color:var(--accent); }
 .nw :is(.nw-tab,.nw-link,.nw-row) { appearance:none; border:0; background-color:transparent; }
 .nw .nw-row:not([aria-selected=true]):hover,.nw .nw-link:hover { background:var(--chrome); }
 .dialog.nw-dialog {
-  width:min(1030px,calc(100vw - 48px)); height:min(748px,calc(100vh - 54px));
+  width:min(1030px,calc(100vw - 48px)); height:min(844px,calc(100vh - 54px));
   max-height:none;
 }
 .nw-dialog > h2 { font-size:18px; padding:17px 22px 14px; }
@@ -13,8 +13,8 @@
 .nw-dialog .dfoot .btn:last-child { margin-left:auto; }
 .nw { display:flex; flex-direction:column; flex:1; min-height:0; }
 .nw [hidden] { display:none; }
-.nw :is(button,input,select):focus-visible { outline:1px solid var(--accent-line); outline-offset:-1px; }
-.nw :is(input,select):focus-visible { outline:0; border-color:var(--accent-line); box-shadow:0 0 0 2px #e7f0f9; }
+.nw :is(button,input,select):focus-visible { outline:2px solid var(--focus-ink); outline-offset:-2px; }
+.nw :is(input,select):focus { border-color:var(--focus-ink); }
 .nw-settings,.nw-summary,.nw-head,.nw-pages,.nw-meta,.nw-bottom,.nw-mark,.nw-tabs {
   display:flex; align-items:center; gap:10px;
 }
@@ -29,7 +29,7 @@
 .nw-tabs { gap:6px; }
 .nw-tab { color:var(--muted); padding:5px 12px; border-radius:15px; font-variant-numeric:tabular-nums; }
 .nw .nw-tab:hover { background:var(--chrome); }
-.nw .nw-tab[aria-pressed=true] { color:var(--accent-ink); font-weight:600; background:#eaf2fb; }
+.nw .nw-tab[aria-pressed=true] { color:var(--graphite); font-weight:600; background:var(--accent-wash); }
 .nw-count { color:var(--muted); font-variant-numeric:tabular-nums; font-size:13px; margin-left:auto; }
 .nw-stop { font-size:13px; height:26px; }
 .nw-split { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); flex:1; min-height:0; padding-top:2px; }
@@ -80,6 +80,10 @@
 .nw-name { margin:2px 0 11px; line-height:1.5; font-size:16px; overflow-wrap:anywhere; }
 .nw-name[lang=en] { font-size:15px; }
 .nw-why,.nw-note,.nw-empty { color:var(--muted); font-size:13px; line-height:1.65; overflow-wrap:anywhere; }
+.nw-original { margin:9px 0; font-size:13px; line-height:1.6; color:var(--muted); }
+.nw-original summary { width:fit-content; max-width:100%; cursor:pointer; padding:3px 4px; border-radius:4px; }
+.nw-original summary:focus-visible { outline:2px solid var(--focus-ink); outline-offset:-1px; }
+.nw-original p { margin:5px 0; overflow-wrap:anywhere; }
 .nw-why { padding:9px 12px; border-radius:6px; background:var(--warn-wash); color:var(--warn); margin:12px 0; }
 .nw-empty { text-align:center; padding-top:56px; }
 .nw-bottom { justify-content:space-between; min-height:50px; padding:7px 0; }
@@ -118,3 +122,42 @@
   .nw-pages { padding:2px 6px; }
   .nw-mark { flex-wrap:wrap; }
 }
+
+/* Local name reader */
+.name-lookup { display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding-block:4px 2px; }
+.name-lookup input[type=text] { padding:8px 10px; min-width:0; font-size:14px; }
+.name-lookup .check { line-height:1.5; margin:0; }
+.name-lookup .err:empty { display:none; }
+.name-lookup .err { line-height:1.5; overflow-wrap:anywhere; }
+.lookup-preview { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  height:clamp(142px,34vh,242px); padding:12px 16px; border:1px solid var(--rule); border-radius:8px; gap:8px; background:var(--paper); }
+.lookup-preview img { min-height:0;flex:1 1 auto;width:100%;object-fit:contain; background:#fff; border-radius:3px; }
+.lookup-samples { display:flex; align-items:center; flex-direction:column; gap:3px; max-width:100%; overflow:auto; }
+.lookup-samples span, .lookup-message { color:var(--muted); font-size:12px; margin-bottom:3px; }
+.lookup-example { font:inherit; color:inherit; border:0; background:transparent; padding:5px 10px; border-radius:5px; cursor:pointer; overflow-wrap:anywhere; }
+.lookup-example:hover,.lookup-example:focus-visible { background:var(--control-hover); }
+.lookup-formula { font-size:13px; color:var(--muted); overflow-wrap:anywhere; text-align:center; }
+
+.nw-figure { position:relative; }
+.nw-figure.is-numbered {height:clamp(180px,calc(100vh - 576px),310px)}
+.nw-overlay { position:absolute; inset:0; width:100%;height:100%; pointer-events:none; mix-blend-mode:multiply; }
+.nw-overlay text { font:500 11px Arial,sans-serif; fill:#285d88; text-anchor:middle; dominant-baseline:central; }
+.nw-overlay text.is-current { font-weight:700; }
+.nw-highlight { fill:#a9d0f7; opacity:.63; }
+.nw-highlight line { stroke:#a9d0f7; stroke-linecap:round; }
+.nw-guide { margin-bottom:9px; }
+.nw-parts,.nw-loc-index:not([hidden]) { display:flex; gap:4px; flex-wrap:wrap; justify-content:center; }
+.nw-group,.nw-site { font:inherit; border:0; color:var(--muted); background:transparent; border-radius:5px;
+  font-size:13px; max-width:100%; padding:4px 7px; cursor:pointer; overflow-wrap:anywhere; }
+.nw-group-pos { margin-left:3px; opacity:.88; font-size:12px; font-variant-numeric:tabular-nums; }
+.nw-loc-index { padding:4px; margin-top:5px; border-top:1px solid var(--rule); }
+.nw-site {font:12px Arial,sans-serif; min-width:22px; padding:3px 5px;}
+.nw-group:hover,.nw-site:hover,.nw-site:focus-visible,.nw-group:focus-visible { color:var(--graphite); background:var(--chrome); }
+.nw-group[aria-pressed=true],.nw-locants[aria-pressed=true] { color:var(--accent-ink); background:var(--accent-wash); }
+.nw-detail .nw-actions { flex-wrap:wrap; justify-content:flex-end; }
+.nw-detail .nw-head { flex-wrap:wrap; }
+
+.nw-token { user-select:text; cursor:pointer; border-radius:3px; box-decoration-break:clone; }
+.nw-token.is-identified,.nw-token:focus-visible { color:var(--accent-ink); background:var(--accent-wash); }
+.nw-figure img { -webkit-user-drag:none; }
+.nw-figure.is-numbered { cursor:crosshair; }

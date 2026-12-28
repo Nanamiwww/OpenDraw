@@ -32,7 +32,7 @@ async function exportedLabels() {
 
 async function fresh(data = fixture) {
   if (ctx) await ctx.close();
-  ctx = await browser.newContext({ viewport: { width: 1280, height: 850 } });
+  ctx = await browser.newContext({locale:'zh-CN', viewport: { width: 1280, height: 850 } });
   await ctx.route('**/*', r => r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
   await ctx.addInitScript(mockNativeApp, null);
   page = await ctx.newPage();
@@ -58,7 +58,7 @@ const current = () => page.evaluate(async () => { const { nameStale } = await im
 // No manual loadRDKit(), replacement document, selection or canvas gesture.
 async function coldStartup(data = fixture) {
   if (ctx) await ctx.close();
-  ctx = await browser.newContext({ viewport: { width: 1280, height: 850 } });
+  ctx = await browser.newContext({locale:'zh-CN', viewport: { width: 1280, height: 850 } });
   await ctx.route('**/*', r => r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
   let release;
   const gate = new Promise(r => release = r);
@@ -112,12 +112,12 @@ async function expectStaleDialog() { await page.locator('.dialog').waitFor(); co
     await start('export:svg'); await expectStaleDialog(); await choice('包含旧名称'); assert((await exportedLabels()).includes(fixture.texts[0].text)); return { explicitlyIncluded: true };
   });
   await test('regenerate from warning, undo/redo and save/reload retain rule status', async () => {
-    await start('export:svg'); await expectStaleDialog(); await choice('重新生成'); await page.waitForFunction(() => !__app._naming && [...__app.doc.texts.values()][0].text === 'N,N-二(十二基)十二-1-胺');
+    await start('export:svg'); await expectStaleDialog(); await choice('重新生成'); await page.waitForFunction(() => !__app._naming && [...__app.doc.texts.values()][0].text === 'N,N-二(十二烷基)十二烷-1-胺');
     const regenerated = await current(); assert.equal(regenerated[0].stale, null); assert.equal(regenerated[0].gen.ver, await page.evaluate(async () => (await import('./js/naming.js')).NAMING_VERSION)); assert.equal(await page.evaluate(() => outputs.length), 0);
     await page.getByTitle('撤销 (Ctrl+Z)', { exact: true }).click(); assert.equal((await current())[0].stale, 'rules');
     await page.getByTitle('重做 (Ctrl+Y)', { exact: true }).click(); assert.equal((await current())[0].stale, null);
     const saved = await page.evaluate(() => __app.doc.toJSON()); if (out) fs.writeFileSync(path.join(out, 'actual124-regenerated.chemdoc'), JSON.stringify(saved, null, 2));
-    await fresh(saved); assert.equal((await current())[0].stale, null); await start('export:svg'); await page.waitForFunction(() => window.operationDone); const o = await page.evaluate(() => outputs[0]); assert((await exportedLabels()).includes('N,N-二(十二基)十二-1-胺')); if (out) fs.writeFileSync(path.join(out, 'regenerated.svg'), o.data); return regenerated;
+    await fresh(saved); assert.equal((await current())[0].stale, null); await start('export:svg'); await page.waitForFunction(() => window.operationDone); const o = await page.evaluate(() => outputs[0]); assert((await exportedLabels()).includes('N,N-二(十二烷基)十二烷-1-胺')); if (out) fs.writeFileSync(path.join(out, 'regenerated.svg'), o.data); return regenerated;
   });
   await test('user manually edits a generated name into ordinary text', async () => {
     await page.evaluate(() => __app.editor.editText([...__app.doc.texts.keys()][0]));
@@ -209,7 +209,7 @@ async function expectStaleDialog() { await page.locator('.dialog').waitFor(); co
     await page.getByRole('button', { name: '编辑字段', exact: true }).click();
     const field = page.getByLabel('字段 Batch 的值', { exact: true }); await field.click(); await field.fill('');
     const before = await page.evaluate(() => ({ active: document.activeElement.getAttribute('aria-label'), value: document.activeElement.value, fields: [...__app.doc.records.values()][0].props }));
-    assert.equal(before.value, ''); release(); await page.waitForFunction(async () => (await import('./js/rdkit.js')).rdkitReady()); await page.waitForTimeout(250);
+    assert.equal(before.value, ''); release(); await require('./browser-local.cjs').until(page,async () => (await import('./js/rdkit.js')).rdkitReady()); await page.waitForTimeout(250);
     const after = await page.evaluate(() => ({ active: document.activeElement.getAttribute('aria-label'), value: document.activeElement.value, fields: [...__app.doc.records.values()][0].props }));
     assert.equal(after.active, before.active); assert.equal(after.value, '');
     await page.keyboard.press('Tab'); assert.equal(await page.getByLabel('字段 Batch 的值', { exact: true }).inputValue(), '');

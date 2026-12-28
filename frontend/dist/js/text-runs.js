@@ -1,3 +1,4 @@
+import { tr } from './locale-core.js';
 import { safeFontName } from './styles.js';
 
 export const MAX_TEXT_RUNS = 4096;
@@ -73,6 +74,6 @@ export function replaceTextRuns(text,runs,start,end,inserted,insertedRuns=[]) {
   }
   for (const r of insertedRuns) out.push({...r,start:start+r.start,end:start+r.end});
   const result=mergeRuns(text.slice(0,start)+inserted+text.slice(end),out);
-  if (result.length>MAX_TEXT_RUNS) throw new RangeError(`每段文字最多支持 ${MAX_TEXT_RUNS} 个字符样式区间`);
+  if (result.length>MAX_TEXT_RUNS) throw new RangeError(tr('每段文字最多支持 {0} 个字符样式区间', MAX_TEXT_RUNS));
   return result;
 }

@@ -22,18 +22,22 @@ const refuse = (m) => { throw new RingRefusal(m); };
 
 // ---------------------------------------------------------------- locants
 // A locant as a number that sorts the way locants are compared (P-14.3.5):
-// 4 < 4a < 4b < 5, and 1 < 1′ < 2 (ring assemblies); locStr gives its text.
+// 4 < 4a < 4a¹ < 4b < 5, and 1 < 1′ < 2. The last two decimal
+// digits encode the distance of an interior atom to the periphery.
+// No ring with >60 atoms reaches this step.
 export const LOC = (n, letter = 0, primes = 0) => n + letter * 0.01 + primes * 0.001;
 export function locStr(k) {
   if (typeof k === 'string') return k;
   if (typeof k === 'object' && k) return String(k);
   const n = Math.floor(k + 1e-9);
-  const r = Math.round((k - n) * 1000);
+  const fixed = Math.round((k - n) * 100000), r = Math.floor(fixed/100);
+  const d=fixed%100;
+  const suffix=d?String(d).replace(/\d/g,i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[i]):'';
   const letter = Math.floor(r / 10), primes = r % 10;
   // (primes as the Blue Book writes them: ′ ″ ‴, then ‴′ …)
   // (four: ⁗, as P-28.3 writes 1,1′:4′,1″:4″,1‴:4‴,1⁗-quinquephenyl)
   const pr = primes <= 4 ? ['', '′', '″', '‴', '⁗'][primes] : '⁗'.repeat(Math.floor(primes / 4)) + ['', '′', '″', '‴'][primes % 4];
-  return String(n) + (letter ? String.fromCharCode(96 + letter) : '') + pr;
+  return String(n) + (letter ? String.fromCharCode(96 + letter) : '') + suffix + pr;
 }
 export const J = (locs) => locs.map(locStr).join(',');
 export const bk = (i, j) => (i < j ? i * 4096 + j : j * 4096 + i);
@@ -53,6 +57,22 @@ const ZH_NUM = ['', '', '二', '三', '四', '五', '六', '七', '八', '九', 
 export function ringMultiplicity(n, limit = 10) {
   if (!Number.isInteger(n) || n < 1 || n > limit || n >= EN_MULT.length) refuse('该环系的杂原子或组件数量暂不支持');
   return { en: EN_MULT[n], zh: ZH_NUM[n], bis: n === 1 ? '' : n === 2 ? 'bis' : n === 3 ? 'tris' : EN_MULT[n] + 'kis' };
+}
+
+// CCS 2017 §§3.3.3.3, 3.5.3.6. This is a *fusion component*:
+// locants are supplied by its parent, grouped in heteroatom order.
+export function largeHeterocycle(elements,n){
+  const parts={O:['oxa','氧'],S:['thia','硫'],Se:['selena','硒'],Te:['tellura','碲'],
+    N:['aza','氮'],P:['phospha','磷'],Si:['sila','硅'],B:['bora','硼']};
+  let en='',zh='';
+  for(const [el,[e,z]] of Object.entries(parts)){
+    const count=elements.filter(x=>x===el).length;
+    if(!count)continue;
+    const m=ringMultiplicity(count,6);
+    en+=m.en+e;
+    zh+=m.zh+z;
+  }
+  return {en,zh:zh+'杂环'+zhStemN(n)+'碳熳'};
 }
 
 // join word parts, the final 'a' going before a vowel (P-22.2.2.1.2:
@@ -124,7 +144,7 @@ export function zhStemN(n) {
 // (the Chinese names marked true are not confirmed against CCS 2017 – the
 // generic Hantzsch–Widman ones, and those 1.0.23 left in doubt: 氧杂环戊烷 /
 // 四氢呋喃, 1,2-噁唑 / 异噁唑, 硫代吗啉, 四唑 – the name notes them)
-const MONO = {
+export const MONO = {
   '6:N1': { m: ['pyridine', '吡啶'], s: ['piperidine', '哌啶'] },
   '6:N1,N3': { m: ['pyrimidine', '嘧啶'] },
   '6:N1,N4': { m: ['pyrazine', '吡嗪'], s: ['piperazine', '哌嗪'] },
@@ -176,9 +196,9 @@ const MONO = {
 // The parent of a heteromonocycle: retained or Hantzsch–Widman name (3–10
 // members) or skeletal replacement in a cycloalkane (more than 10, P-22.2.3)
 // – from the heteroatom locants of its own numbering
-export function monoHetero(k, hv, el) {
+export function monoHetero(k, hv, el, systematic = false) {
   const key = `${k}:${hv.key}`;
-  const R = MONO[key];
+  const R = systematic ? null : MONO[key];
   if (k > 10) return { key, repl: true };
   const hets = hv.key.split(',').map((s) => s.match(/^[A-Z][a-z]?/)[0]);
   const cnt = new Map();
@@ -207,14 +227,15 @@ export function monoHetero(k, hv, el) {
   const hwM = locs + elide([...pre.filter(Boolean), mEnd]);
   const hwS = locs + elide([...pre.filter(Boolean), sEnd]);
   // Chinese 汉语化 Hantzsch–Widman for saturated rings without a kept name:
-  // 1,3-二氧杂环戊烷 (prefixes in the same order, 杂 once per element)
+  // 1,3-二氧杂环戊烷 (prefixes in the same order, one final 杂)
   const zhPre = HSEN.filter((e) => cnt.has(e)).map((e) => ringMultiplicity(cnt.get(e)).zh + REPL[e][1].replace('杂', '')).join('') + '杂环' + ZH_STEM[k];
   const zhLoc = hv.all.length > 1 ? J(hv.ord) + '-' : '';
   // CCS 2017 §3.3.3.1, table 3-5 (pp. 51–53): retained names take
   // precedence. Other 3–10-membered O/S/Se/Te/N rings use the second scheme,
   // e.g. 1,4-二氧杂环己熳. Keep the finite scope for P/B/Si centres.
   const ordinaryHW = hets.every(e => ['O', 'S', 'Se', 'Te', 'N'].includes(e));
-  const majorHW = ordinaryHW || (k <= 7 && hets.filter(e => ['P', 'B', 'Si'].includes(e)).length === 1);
+  const majorHW = ordinaryHW || (k <= 7 && hets.filter(e => ['P', 'B', 'Si'].includes(e)).length === 1) ||
+    (k<=10 && hets.every(e=>e==='P'||e==='B') && hets.length*2<=k);
   const m = { en: R?.m?.[0] ?? hwM,
     zh: R?.m?.[1] ?? (majorHW ? zhLoc + zhPre + '熳' : null),
     zv: R?.m?.[1] ? !!R.m[3] : !majorHW };
@@ -238,10 +259,10 @@ const FUSED_DEF = [
   ['pentalene', '并环戊二烯', 'C1 C2 C3 C3a C4 C5 C6 C6a', '3a-6a', true],
   ['fluorene', '芴', 'C1 C2 C3 C4 C4a C4b C5 C6 C7 C8 C8a C9 C9a', '4a-9a 4b-8a'],
   ['benzo[7]annulene', '苯并[7]轮烯', 'C1 C2 C3 C4 C4a C5 C6 C7 C8 C9 C9a', '4a-9a', true],
-  ['biphenylene', '联亚苯', 'C1 C2 C3 C4 C4a C4b C5 C6 C7 C8 C8a C8b', '4a-8b 4b-8a', true],
+  ['biphenylene', '联二苯叉', 'C1 C2 C3 C4 C4a C4b C5 C6 C7 C8 C8a C8b', '4a-8b 4b-8a', true],
   ['indole', '吲哚', 'N1 C2 C3 C3a C4 C5 C6 C7 C7a', '3a-7a'],
   ['isoindole', '异吲哚', 'C1 N2 C3 C3a C4 C5 C6 C7 C7a', '3a-7a'],
-  ['indolizine', '吲嗪', 'C1 C2 C3 N4 C5 C6 C7 C8 C8a', '4-8a'],
+  ['indolizine', '吲哚嗪', 'C1 C2 C3 N4 C5 C6 C7 C8 C8a', '4-8a'],
   ['indazole', '吲唑', 'N1 N2 C3 C3a C4 C5 C6 C7 C7a', '3a-7a'],
   ['benzimidazole', '苯并咪唑', 'N1 C2 N3 C3a C4 C5 C6 C7 C7a', '3a-7a'],
   ['benzotriazole', '苯并三唑', 'N1 N2 N3 C3a C4 C5 C6 C7 C7a', '3a-7a'],
@@ -483,15 +504,23 @@ export function describeRing(sys, ctx) {
   for (const a of atoms) {
     if (!['C', 'N', 'O', 'S', 'Se', 'Te', 'P', 'Si', 'B'].includes(el(a))) refuse(`环中含当前规则不支持的元素：${el(a)}`);
     if (['P', 'Si', 'B'].includes(el(a)) && atoms.some((b) => rnb.get(b).some((c) => ordR(b, c) > 1))) {
-      if (!(sys.nRings === 1 && k >= 3 && k <= 7 && atoms.filter((b) => ['P', 'Si', 'B'].includes(el(b))).length === 1 && atoms.every((b) => !at[b].charge)) && !boundedFusedPB(sys,at)) refuse('该磷、硅、硼不饱和环的组合暂不支持');
+      if (!(sys.nRings === 1 && k >= 3 && k <= 7 && atoms.filter((b) => ['P', 'Si', 'B'].includes(el(b))).length === 1 && atoms.every((b) => !at[b].charge)) &&
+          !carbonRingPB(sys,at) && !boundedFusedPB(sys,at)) refuse('该磷、硅、硼不饱和环的组合暂不支持');
     }
     // (a ring N⁺ with two ring bonds: a cationic centre of the parent, named
     // by the engine – pyridin-1-ium; others not)
     if (at[a].charge && !(el(a) === 'N' && at[a].charge === 1 && at[a].nb.filter((x) => set.has(x.to) && ctx.ringBond.has(bk(a, x.to))).length === 2)) refuse('环中含当前规则不支持的带电原子（如稠合位置的氮正离子）');
   }
-  // (a triple bond in a ring: named for a carbocyclic monocycle – cyclooctyne,
-  // cyclooct-4-yn-1-ol, as up to 1.0.23 – and refused elsewhere)
-  if (sys.nRings !== 1 || hetero) for (const a of atoms) for (const b of rnb.get(a)) if (ordR(a, b) === 3) refuse('环内含叁键，当前命名规则暂不支持');
+  // Explicit von Baeyer numbering handles internal alkynes (CCS p.98).
+  // A retained unsaturated parent needs a separate dehydro vector below.
+  const vbAlkyne=sys.nRings===2&&!hetero&&atoms.filter(a=>rnb.get(a).length===3).length===2&&
+      atoms.every(a=>rnb.get(a).length<=3);
+  // CCS 2017 p.57. A large monocycle uses skeletal replacement of
+  // the numbered cycloalkane. Keep each C≡C in its unsaturation list.
+  const largeAlkyne=sys.nRings===1&&k>10&&hetero&&atoms.every(a=>
+    ['C','O','N','S'].includes(at[a].el)&&!at[a].charge&&
+    rnb.get(a).every(b=>ordR(a,b)!==3||at[a].el==='C'&&at[b].el==='C'));
+  if ((sys.nRings !== 1 || hetero)&&!vbAlkyne&&!largeAlkyne) for (const a of atoms) for (const b of rnb.get(a)) if (ordR(a, b) === 3) refuse('环内含叁键，当前命名规则暂不支持');
   const rs = { atoms, set, rnb, k, hetero, nRings: sys.nRings };
   const all = (start, dir, cyc) => Array.from({ length: cyc.length }, (_, j) => cyc[(start + dir * j + 2 * cyc.length) % cyc.length]);
   if (sys.nRings === 1) {
@@ -512,7 +541,10 @@ export function describeRing(sys, ctx) {
     }
     const rb = cyc.map((a, i) => ordR(a, cyc[(i + 1) % k]));
     if (!hetero) {
-      const benzene = k === 6 && rb.filter((o) => o === 2).length === 3 && rb.every((o, i) => o !== rb[(i + 1) % k]);
+      const alternating=k===6&&rb.every((o,i)=>(o===1)!==(rb[(i+1)%k]===1));
+      if(alternating&&rb.filter(o=>o===3).length===1)
+        return {...rs,kind:'mono',style:'mancude',aryne:true,hw:{m:{en:'benzene',zh:'苯'}}};
+      const benzene = alternating&&!rb.includes(3);
       if (benzene) return { ...rs, kind: 'benzene', style: 'benzene' };
       return { ...rs, kind: 'mono', style: 'ene', stem: { en: 'cyclo', zh: '环' } };
     }
@@ -523,7 +555,13 @@ export function describeRing(sys, ctx) {
       const hv = heteroVec(el, nbg.order, nbg.key);
       if (!best || cmpArr(hv.first, best.first) < 0 || (cmpArr(hv.first, best.first) === 0 && (cmpArr(hv.all, best.all) < 0 || (cmpArr(hv.all, best.all) === 0 && cmpArr(hv.ord, best.ord) < 0)))) best = hv;
     }
-    if (k > 10) return { ...rs, kind: 'mono', style: 'ene', repl: true, stem: { en: 'cyclo', zh: '环' }, hkey: best.key };
+    // For 4- and 8-membered B/P cycles, a mancude name alone
+    // can reproduce the opposite phase of a localized diene or
+    // tetraene. Use skeletal replacement with explicit alkene
+    // locants (CCS 2017 §3.3.3.1), retaining the bond orders.
+    const localizedPB=(k===4||k===8)&&carbonRingPB(sys,at)&&
+      rb.every((o,i)=>o+rb[(i+1)%k]===3);
+    if (k > 10 || localizedPB) return { ...rs, kind: 'mono', style: 'ene', repl: true, stem: { en: 'cyclo', zh: '环' }, hkey: best.key };
     const H = monoHetero(k, best, el);
     return { ...rs, kind: 'mono', style: 'mancude', hw: H, hkey: best.key };
   }
@@ -614,7 +652,7 @@ export function capable(rs, ctx) {
   const deg = (a) => rs.rnb.get(a).length + (rs.extDeg?.get(a) || 0);
   if(rs.chargedReplacement)return rs.atoms.filter(a=>ctx.el(a)==='C'&&deg(a)<=3||ctx.el(a)==='N'&&deg(a)<=(ctx.at[a].charge===1?3:2)||ctx.el(a)==='B'&&ctx.at[a].charge===-1&&deg(a)===2);
   if(rs.pbFused)return rs.atoms.filter(a=>ctx.el(a)==='C'&&deg(a)<=3||['N','B','P'].includes(ctx.el(a))&&deg(a)===2);
-  return rs.atoms.filter((a) => (!rs.mancudeAtoms || rs.mancudeAtoms.has(a)) && ((ctx.el(a) === 'C' && deg(a) <= 3) || (ctx.el(a) === 'N' && deg(a) === 2) || (rs.kind === 'mono' && rs.k >= 3 && rs.k <= 7 && ['P', 'B', 'Si'].includes(ctx.el(a)) && deg(a) === 2)));
+  return rs.atoms.filter((a) => (!rs.mancudeAtoms || rs.mancudeAtoms.has(a)) && ((ctx.el(a) === 'C' && deg(a) <= 3) || (ctx.el(a) === 'N' && deg(a) === 2) || (rs.kind === 'mono' && rs.k >= 3 && (rs.k <= 7 || rs.k <= 10 && ctx.el(a)!=='Si') && ['P', 'B', 'Si'].includes(ctx.el(a)) && deg(a) === 2)));
 }
 
 // Finite neutral fused extension. Actual fusion topology/numbering must still
@@ -626,32 +664,48 @@ export function boundedFusedPB(sys,at){
     sys.atoms.filter(i=>['N','O','S'].includes(at[i].el)).length<=3;
 }
 
+// CCS 2017 Table 3-5 and the 1,3,5-triphosphinine example on
+// p. 54. In a monocycle, each additional P or B must have ordinary
+// valence three, two ring neighbours and only C neighbours in the
+// ring. The other valence, numbering and hydrogen checks still apply.
+function carbonRingPB(sys,at){
+  if(!sys||sys.nRings!==1||sys.atoms.length<3||sys.atoms.length>10)return false;
+  return sys.atoms.every(i=>{
+    const a=at[i];
+    if(a.charge||a.rad)return false;
+    if(a.el==='C')return true;
+    if(!['P','B'].includes(a.el)||a.nb.reduce((n,x)=>n+x.o,a.h)!==3)return false;
+    const ring=a.nb.filter(x=>sys.atoms.includes(x.to));
+    return ring.length===2&&ring.every(x=>at[x.to].el==='C'&&x.o<=2);
+  });
+}
+
 // This does not broaden acyclic P=C/B=C support: the first valence check
 // may admit the bond only after the actual ring graph has been checked.
 export function ordinaryRingPB(i, at, RS) {
   const a = at[i], s = RS.systems[RS.sysOf[i]];
   if(boundedFusedPB(s,at))return RS.ringNb[i].length===2&&a.nb.reduce((n,x)=>n+x.o,a.h)===3&&a.nb.filter(x=>x.o>1).every(x=>x.o===2&&RS.ringNb[i].includes(x.to)&&['C','N','B','P'].includes(at[x.to].el));
-  if (!s || s.nRings !== 1 || s.atoms.length < 3 || s.atoms.length > 7 || a.charge) return false;
-  if (s.atoms.filter((j) => ['P', 'B', 'Si'].includes(at[j].el)).length !== 1 || s.atoms.some((j) => at[j].charge)) return false;
+  if (!s || s.nRings !== 1 || s.atoms.length < 3 || a.charge) return false;
+  if (!carbonRingPB(s,at) && (s.atoms.length>7||s.atoms.filter((j) => ['P','B','Si'].includes(at[j].el)).length!==1||s.atoms.some(j=>at[j].charge)))return false;
   const d = a.nb.filter((x) => x.o > 1);
   return a.nb.reduce((n, x) => n + x.o, a.h) === 3 && d.length === 1 && d[0].o === 2 && at[d[0].to].el === 'C' && RS.ringNb[i].includes(d[0].to);
 }
 
 // Additive oxide nomenclature (IUPAC P-64.4.2, general nomenclature;
-// CCS2017 6.3.7). This finite graph is also used to veto unrepresented
-// isotope/stereo information before the oxygen is owned by the parent.
-const FUSED_SULFUR_OXIDES = new Set(['1-benzothiophene', '2-benzothiophene',
-  'dibenzo[b,d]thiophene', 'phenoxathiine', 'phenothiazine', 'thioxanthene', '9-silathioxanthene']);
+// CCS 2017 pp. 197, 233–234). Number on the identified heterocycle,
+// then append only terminal oxygen atoms on two-coordinate ring sites.
 
 export function ringOxide(i, at, RS, parent) {
   const a=at[i],s=RS.systems[RS.sysOf[i]];
   if (!s || !['S','P'].includes(a.el) || a.charge) return null;
-  const fused = a.el === 'S' && parent?.kind === 'fused' && FUSED_SULFUR_OXIDES.has(parent.base.en);
-  if (!fused && (s.nRings !== 1 || s.atoms.length < 3 || s.atoms.length > 7)) return null;
+  const fused = parent?.kind === 'fused' && !!parent.base?.en && s.nRings<=6;
+  if (!fused && (s.nRings !== 1 || s.atoms.length < 3 || s.atoms.length > 10)) return null;
   if (s.atoms.some(j => at[j].charge || !['C','N','O','S','P'].includes(at[j].el) &&
     !(fused && at[j].el === 'Si' && parent.base.en === '9-silathioxanthene'))) return null;
   const ox=a.nb.filter(x=>x.o===2&&at[x.to].el==='O'&&at[x.to].nb.length===1&&!at[x.to].h&&!at[x.to].charge);
-  if(!(a.el==='S'?[1,2].includes(ox.length):ox.length===1))return null;
+  if(a.el==='S'){
+    if(![1,2].includes(ox.length)||a.h||a.nb.length!==2+ox.length)return null;
+  }else if(ox.length!==1||a.h+a.nb.length!==4)return null;
   if(RS.ringNb[i].length!==2||RS.ringNb[i].some(j=>a.nb.find(x=>x.to===j).o!==1))return null;
   if(a.nb.some(x=>!ox.includes(x)&&!RS.ringNb[i].includes(x.to)&&(x.o!==1||at[x.to].el!=='C')))return null;
   if(ox.some(x=>at[x.to].iso||Object.keys(at[x.to].hiso||{}).length))throw new RingRefusal('该环氧化物氧核素的位次组合暂不支持');
@@ -659,7 +713,7 @@ export function ringOxide(i, at, RS, parent) {
 }
 // Edmonds' augmenting paths with blossom contraction. Fused rings can
 // contain odd cycles, so bipartite matching is insufficient. O(V³).
-function unmatchedCount(rs, atoms) {
+export function unmatchedCount(rs, atoms) {
   const index = new Map(atoms.map((id, i) => [id, i]));
   const links = atoms.map(id => rs.rnb.get(id).filter(x => index.has(x)).map(x => index.get(x)));
   const n = atoms.length, mate = new Int32Array(n).fill(-1);
@@ -730,9 +784,18 @@ export function hydroState(rs, ctx) {
   const capSet = new Set(cap);
   const i0 = unmatchedCount(rs, cap);
   if (i0 > 3) refuse('环系无法确定母体的双键');
-  const covered = new Set();
+  const covered = new Set(), dehydro = [];
   for (const a of rs.atoms) for (const b of rs.rnb.get(a)) {
-    if (ctx.ord(a, b) !== 2) continue;
+    const order=ctx.ord(a,b);
+    if(order===3&&ctx.legacyConnections)continue;
+    if(order===3){
+      // Removing two H from a parent double bond gives a triple
+      // bond, not two saturated sites (CCS §4.1.3, pp.143–144).
+      if(ctx.el(a)!=='C'||ctx.el(b)!=='C'||rs.rnb.get(a).length!==2)
+        refuse('该环内三键没有可对应的碳碳双键位次');
+      dehydro.push(a);
+    }else if (order !== 2) continue;
+    if(rs.namedDouble?.has(bk(a,b)))continue;
     if (!capSet.has(a) || !capSet.has(b)) refuse('环中的双键位置无法用母体表示');
     covered.add(a);
   }
@@ -743,8 +806,10 @@ export function hydroState(rs, ctx) {
     const x = ctx.at[a].nb.find((y) => y.o === 2 && !rs.set.has(y.to));
     if (x) exo.set(a, x.to); else sat.push(a);
   }
-  for (const a of rs.atoms) if (!capSet.has(a) && ctx.at[a].nb.some((y) => y.o === 2 && !rs.oxides?.some(g=>g.atom===a&&g.oxygens.includes(y.to)) && !(rs.saturatedAtoms?.has(a) && !rs.set.has(y.to) && ctx.el(y.to)==='O' && ctx.at[y.to].nb.length===1))) refuse('环中原子的双键无法用母体表示');
-  return { cap, capSet, i0, covered, exo, sat };
+  for (const a of rs.atoms) if (!capSet.has(a) && ctx.at[a].nb.some((y) => y.o === 2 && !rs.namedDouble?.has(bk(a,y.to)) && !rs.oxides?.some(g=>g.atom===a&&g.oxygens.includes(y.to)) && !(rs.saturatedAtoms?.has(a) && !rs.set.has(y.to) && ctx.el(y.to)==='O' && ctx.at[y.to].nb.length===1))) refuse('环中原子的双键无法用母体表示');
+  if(dehydro.length && (dehydro.length!==2||sat.length!==i0||exo.size||rs.kind==='assembly'))
+    refuse('含多个环内三键或同时加氢的稠环无法唯一表示');
+  return { cap, capSet, i0, covered, exo, sat, dehydro };
 }
 
 // The ways a drawn hydrogenation is written on its mancude parent: I –
@@ -767,7 +832,11 @@ export function hydroWays(rs, ctx, hs, E) {
     const Is = new Set(I);
     if (!perfect(rs, cap.filter((a) => !Is.has(a)))) continue;
     const Eleft = E.filter((e) => !Is.has(e));
-    const satLeft = sat.filter((a) => !Is.has(a));
+    // An exocyclic prefix replaces H of an otherwise saturated site.
+    // That site can carry the added indicated H of a neighbouring
+    // suffix too, e.g. 2-benzylidenebenzofuran-3(2H)-one (P-58.2.2).
+    // Keep the formerly preferred options whenever they are sufficient.
+    const satLeft = (hs.includeExo ? free : sat).filter(a=>!Is.has(a)&&!Eleft.includes(a));
     // each E atom: an added hydrogen partner, or 'pair' (with another E)
     const assign = (i, used, P, self) => {
       if (--remaining < 0 || out.length > 400) refuse('环系的加氢位次超出计算预算');
@@ -790,5 +859,7 @@ export function hydroWays(rs, ctx, hs, E) {
     };
     assign(0, new Set(), [], []);
   }
+  if(!out.length&&!hs.includeExo&&E.length&&[...exo.keys()].some(a=>!E.includes(a)))
+    return hydroWays(rs,ctx,{...hs,includeExo:true},E);
   return out;
 }

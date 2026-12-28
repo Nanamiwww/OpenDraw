@@ -247,7 +247,7 @@ func TestTestDrawings(t *testing.T) {
 }
 
 func TestDecodeDrawing(t *testing.T) {
-	emf := fakeEMF(0, 0, 100, 100)
+	emf := sampleEMF
 	b64 := base64.StdEncoding.EncodeToString(emf)
 	if d, e, err := decodeDrawing(`{"atoms":[]}`, b64); err != nil || string(d) != `{"atoms":[]}` || len(e) != len(emf) {
 		t.Fatalf("valid payload: %v", err)

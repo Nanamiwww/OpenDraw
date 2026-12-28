@@ -42,8 +42,8 @@ export function functionalArm(G,root,owner,ids,api) {
   if (a.el==='N' && !a.h && ids.length===3 && rest.length===1 && rest[0].o===2) {
     const c=at[rest[0].to], edge=c.nb.find(e=>e.to!==root);
     if (c.el==='C' && !c.h && !c.charge && plain(c) && edge?.o===2) {
-      if (terminal(at[edge.to],'O')) return item('isocyanato','异氰酸基');
-      if (terminal(at[edge.to],'S')) return item('isothiocyanato','异硫氰酸基');
+      if (terminal(at[edge.to],'O')) return item('isocyanato','异氰氧基');
+      if (terminal(at[edge.to],'S')) return item('isothiocyanato','异氰硫基');
     }
   }
   if (a.el!=='C') return null;
@@ -81,7 +81,7 @@ export function materialSuffix(items,base,lang,api,byLoc) {
   const [key,en,zh] = choice;
   const main = items.filter(i=>i.suffix===key);
   const n=main.length, locs=main.map(i=>i.loc).sort(byLoc).join(',');
-  let end=lang==='en' ? api.enMult(n)+en : api.zhMult(n)+zh;
+  let end=lang==='en' ? api.enMult(n)+en : api.zhMult(n)+(key==='ol' && main.every(i=>i.phenolic) ? '酚' : zh);
   if (lang==='en' && n===1 && /^[aeiou]/.test(en)) base=base.replace(base.startsWith('[')?/e(?=\]$)|e$/:/e$/,'');
   if (key==='acidHalide') {
     const x=main[0].nm.halogen;
@@ -95,5 +95,5 @@ export function materialSuffix(items,base,lang,api,byLoc) {
     if (lang==='en') before=api.mono(main.map(i=>i.nm.alcohol)).en+' ';
     else after=api.zhMult(n)+api.ester(r)+'酯';
   }
-  return {base:base+'-'+locs+'-'+end,main,before,after};
+  return {base:base+'-'+locs+'-'+end,main,before,after,locs,end};
 }

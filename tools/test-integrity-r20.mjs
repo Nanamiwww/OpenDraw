@@ -8,8 +8,10 @@ import { ANALYZE, BATCH, NAME, CREATE } from '../mcp/tools.mjs';
 import { Doc, fieldKey, fieldValue, MAX_KEY, MAX_VALUE, MAX_ATOM_LABEL, MAX_RECORD_NAME } from '../frontend/dist/js/model.js';
 import { makeSdf } from '../frontend/dist/js/exporter.js';
 import { parseLabel } from '../frontend/dist/js/abbrev.js';
-import { nameSrc, nameStale, backfillSmiles } from '../frontend/dist/js/identity.js';
-import { smilesToMol, applyLabel, addMolToDoc, parseChemText, docToMolfile, identifiers } from '../frontend/dist/js/io.js';
+import { makeSrc, nameSrc, nameStale, recordStale, backfillSmiles } from '../frontend/dist/js/identity.js';
+import { smilesToMol, applyLabel, addMolToDoc, parseChemText, docToMolfile, identifiers, cipLabels } from '../frontend/dist/js/io.js';
+import { namingGroups, namingInputGroup } from '../frontend/dist/js/namer.js';
+import { nameStructure } from '../frontend/dist/js/naming.js';
 
 await createRuntime();
 function documentOf(s) {
@@ -90,6 +92,48 @@ for (const n of [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER-2]) {
   assert.equal(deleted.gen.src.smi,undefined);
 }
 
+// A name stored by another RDKit stays valid when the same molecule was
+// redrawn, and is out of date for another molecule.
+{
+  const alanine='C[C@H](N)C(=O)O', d=documentOf(alanine), atoms=[...d.atoms.keys()];
+  const t=d.addText(0,0,'L-丙氨酸',{gen:{lang:'zh',atoms,ver:21,eng:'OpenDraw',src:nameSrc(d,atoms)}});
+  const rec=d.addRecord('L-丙氨酸',[['CAS','56-41-7']]);
+  atoms.forEach(id=>{d.atoms.get(id).rec=rec.id;});
+  rec.src=makeSrc(d,atoms,{nameAuto:true,fields:['CAS'],props:rec.props,recId:rec.id});
+  const wedge=[...d.bonds.values()].find(b=>b.stereo), from=wedge.a;
+  const other=[...d.bonds.values()].find(b=>b!==wedge&&b.order===1&&(b.a===from||b.b===from));
+  if(other.b===from) [other.a,other.b]=[other.b,other.a];
+  wedge.stereo='';
+  for(const stereo of ['wedge','hashw']) { other.stereo=stereo; d.touch(); if(identifiers(d).smiles===alanine) break; }
+  assert.equal(identifiers(d).smiles,alanine);
+  for(const src of [t.gen.src,rec.src]) { src.smi='OC(=O)[C@@H](N)C'; src.rd='id2/2023.09.2'; }
+  d.touch();
+  assert.equal(nameStale(d,t),null);
+  assert.equal(recordStale(d,rec),false);
+  for(const src of [t.gen.src,rec.src]) src.smi='OC(=O)[C@H](N)C';
+  d.touch();
+  assert.equal(nameStale(d,t),'changed');
+  assert.equal(recordStale(d,rec),true);
+}
+
+// A wedge drawn at an amide nitrogen or an ester oxygen gives no axis and leaves
+// the name alone; between two rings it is one, which names cannot express yet.
+{
+  const wedged=(smiles,from,to)=>{
+    const d=documentOf(smiles), ids=[...d.atoms.keys()], b=d.bondBetween(ids[from],ids[to]);
+    Object.assign(b,{a:ids[from],b:ids[to],stereo:'wedge'}); d.touch(); return d;
+  };
+  const english=d=>{const {input,reason}=namingInputGroup(d,namingGroups(d,d.atoms.keys())[0]);return input?nameStructure(input,'en').name:reason;};
+  for(const [smiles,from,to,name] of [['CC(=O)NC(C)c1ccccc1',3,4,'N-(1-phenylethyl)acetamide'],['CC(=O)Oc1ccccc1C(=O)O',3,4,'2-(acetyloxy)benzoic acid']]) {
+    const d=wedged(smiles,from,to);
+    assert.deepEqual([...cipLabels(d).bonds.values()],[]); assert.equal(english(d),name);
+  }
+  const aryl='Cc1ccccc1-n1c(C)cc2ccccc12', axis=wedged(aryl,7,8), other=wedged(aryl,7,16);
+  const pair=[axis,other].map(d=>[...cipLabels(d).bonds.values()].join());
+  assert.deepEqual(pair.sort(),['M','P']);
+  assert.match(english(axis),/轴手性/);
+}
+
 // V2000 A is a display alias on a real atom. Never turn ethanol into
 // propane, or change the charge/isotope by interpreting the alias.
 const aliasBlock=(s,label)=>block(s).replace('M  END',()=>'A    3\n'+label+'\nM  END');
@@ -119,7 +163,9 @@ for (const [read,limit] of [[fieldKey,MAX_KEY],[fieldValue,MAX_VALUE]]) {
   assert.equal(read(txt.slice(1)+'🧪'),txt.slice(1)+'🧪');
 }
 for (const version of ['V2000','V3000']) {
-  for(const label of ['3-Py','1-Naphthyl','13CH260','*','R#','A','R'.repeat(198)+'🧪']) {
+  // (3-Py and 1-Naphthyl are defined groups since the larger abbreviation list:
+  // they are written out as atoms, see below)
+  for(const label of ['3-Qx','1-Pyrenoyl','13CH260','*','R#','A','R'.repeat(198)+'🧪']) {
     const d=new Doc(), at=d.addAtom(0,0);
     applyLabel(d,at,label);
     d.addBond(at.id,d.addAtom(12,0).id);
@@ -129,6 +175,14 @@ for (const version of ['V2000','V3000']) {
     const copy=Doc.fromJSON((await request(CREATE,{format:'sdf',structure})).document);
     assert.equal([...copy.atoms.values()][0].label,label);
     assert.equal(copy.bonds.size,1);
+  }
+  for (const [label,expected] of [['3-Py','c1cccnc1C'],['1-Naphthyl','Cc1cccc2ccccc12']]) {
+    const d=new Doc(), at=d.addAtom(0,0);
+    applyLabel(d,at,label);
+    d.addBond(at.id,d.addAtom(12,0).id);
+    const raw=parseChemText(makeSdf(d,null,{version})).mols[0];
+    assert.ok(raw.atoms.every(a=>!a.label),label);
+    assert.equal(raw.atoms.length,expected.replace(/[^A-Za-z]/g,'').length);
   }
   const raw=block('CCO',version);
   const huge=version==='V2000' ? aliasBlock('CCO',tooLong)

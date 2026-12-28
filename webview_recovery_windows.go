@@ -10,41 +10,51 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// The WebView is already disconnected. Do not use its bridge to report
-// the failure, replay startup arguments, or reopen an Office object.
-func notifyBrowserExit(embedded bool) {
-	recoverBrowserWindow(embedded, func(message string, retry bool) bool {
-		const idRetry = 4
-		flags := uint32(windows.MB_ICONWARNING | windows.MB_SETFOREGROUND)
-		if retry {
-			flags |= windows.MB_RETRYCANCEL | windows.MB_DEFBUTTON2
-		}
-		text, _ := windows.UTF16PtrFromString(message)
-		title, _ := windows.UTF16PtrFromString("OpenDraw")
-		result, err := windows.MessageBox(0, text, title, flags)
-		return retry && err == nil && result == idRetry
-	}, restartDesktop)
+func bootstrapDialogLanguage() string {
+	languages, err := windows.GetUserPreferredUILanguages(windows.MUI_LANGUAGE_NAME)
+	if err != nil {
+		return "zh-CN"
+	}
+	return preferredDialogLanguage(languages)
 }
 
-func recoverBrowserWindow(embedded bool, prompt func(string, bool) bool, restart func() error) {
+// The WebView is already disconnected. Do not use its bridge to report
+// the failure, replay startup arguments, or reopen an Office object.
+func (a *App) notifyBrowserExit(embedded bool) {
+	a.dialogText().recoverBrowserWindow(embedded, nativeWarning, a.restartDesktop)
+}
+
+func nativeWarning(message string, retry bool) bool {
+	const idRetry = 4
+	flags := uint32(windows.MB_ICONWARNING | windows.MB_SETFOREGROUND)
+	if retry {
+		flags |= windows.MB_RETRYCANCEL | windows.MB_DEFBUTTON2
+	}
+	text, _ := windows.UTF16PtrFromString(message)
+	title, _ := windows.UTF16PtrFromString("OpenDraw")
+	result, err := windows.MessageBox(0, text, title, flags)
+	return retry && err == nil && result == idRetry
+}
+
+func (m *nativeMessages) recoverBrowserWindow(embedded bool, prompt func(string, bool) bool, restart func() error) {
 	if embedded {
-		prompt("WebView2 意外退出，结构编辑已中断。\n\n请返回 Word 或 PowerPoint，核对文档中的对象。未更新到文档的修改可能已丢失。", false)
+		prompt(m.ExitEmbedded, false)
 		return
 	}
-	if !prompt("WebView2 意外退出。选择“重试”可重新启动 OpenDraw。\n\n重启后可在“文件 → 恢复未保存的绘图”检查备份。最近的修改可能尚未备份。", true) {
+	if !prompt(m.ExitDesktop, true) {
 		return
 	}
 	if err := restart(); err != nil {
-		prompt("无法重新启动。请从程序目录打开 OpenDraw.exe。", false)
+		prompt(m.RestartFailed, false)
 	}
 }
 
-func restartDesktop() error {
+func (a *App) restartDesktop() error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
 	}
-	cmd := desktopRestartCommand(exe)
+	cmd := a.recoveryCommand(exe)
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -52,8 +62,17 @@ func restartDesktop() error {
 	return nil
 }
 
+func (a *App) recoveryCommand(exe string) *exec.Cmd {
+	cmd := desktopRestartCommand(exe)
+	if id := a.recovery.current.Load(); id != nil && windowNonce.MatchString(*id) {
+		cmd.Env = append(cmd.Env, retrySource+"="+*id)
+	}
+	return cmd
+}
+
 func desktopRestartCommand(exe string) *exec.Cmd {
 	cmd := exec.Command(exe)
 	cmd.Dir = filepath.Dir(exe)
+	cmd.Env = append(cmd.Environ(), recoveryGraphics+"=1")
 	return cmd
 }

@@ -2,9 +2,9 @@
 // groups must be independently nameable and partition the entire graph.
 const metal = {
   Li:['lithium','锂',1], Na:['sodium','钠',1], K:['potassium','钾',1],
-  Mg:['magnesium','镁',2], Zn:['zinc','锌',2], Cd:['cadmium','镉',2],
+  Be:['beryllium','铍',2],Mg:['magnesium','镁',2], Hg:['mercury','汞',2], Zn:['zinc','锌',2], Cd:['cadmium','镉',2],
   Al:['aluminium','铝',3], Ga:['gallium','镓',3], In:['indium','铟',3],
-  Ge:['germane','锗',4], Sn:['stannane','锡',4],
+  Ge:['germane','锗烷',4], Sn:['stannane','锡烷',4],
 };
 const halide = {
   F:['fluoride','氟化','fluoro'], Cl:['chloride','氯化','chloro'],
@@ -64,6 +64,8 @@ export function nameCovalentReagent(G, lang, api) {
       if (!seen.has(to)) { seen.add(to); todo.push(to); }
     }
   }
+  // R–Se–C≡N and R–Te–C≡N have their own functional-class name.
+  if (ch && arms.some(({root})=>atoms[root].nb.some(b=>b.o===3 && atoms[b.to].el==='N'))) return null;
   const subs = [];
   for (const {root,centre} of arms) {
     const sub = api.sub(G,root,centre);
@@ -72,7 +74,11 @@ export function nameCovalentReagent(G, lang, api) {
     subs.push(sub);
   }
   if (covered.size!==atoms.length) return null;
-  const prefix = api.mono(subs,true)[lang];
+  // §6.6.1.1. In the Ge and Sn hydrides, a repeated locanted
+  // ring is a complex substituent: bis(4,5-dihydrothiophen-2-yl).
+  const full=['Ge','Sn'].includes(el)&&!halogens.length&&subs.some(x=>x.hasLoc);
+  const formatted=full?subs.map(x=>x.hasLoc?{...x,compound:true}:x):subs;
+  const prefix = api.mono(formatted,true)[lang];
   if (!prefix) return null;
   let name;
   if (ch) {
@@ -82,8 +88,15 @@ export function nameCovalentReagent(G, lang, api) {
     name = groups+(lang==='en' ? (pair?' di':' ') : pair?'二':'')+kind;
   } else {
     const [en,zh] = metal[el], h = halogens[0];
-    if (lang==='zh') name = prefix+(h ? api.zhMult(halogens.length)+h[1] : '')+zh;
-    else if (h && el!=='Mg') {
+    // CCS §§6.6.4.1, 6.6.4.3. Negative ligands precede the organic
+    // groups in Chinese. Tin and germanium use parent hydride names.
+    if (lang==='zh') {
+      if (h && ['Ge','Sn'].includes(el))
+        name=api.mono([...subs,...halogens.map(x=>({en:x[2],zh:x[1][0]}))],true).zh+zh;
+      else if(full)name=prefix.replace(/\)\(([二三四](?:[甲乙丙丁]基|苯基))\)$/u,')$1')+'甲'+zh;
+      else name = (h ? api.zhMult(halogens.length)+h[1] : '')+prefix+zh;
+    }
+    else if (h && !['Mg','Hg'].includes(el)) {
       const ligands = halogens.map(x=>({en:x[2],zh:x[1][0]}));
       name = api.mono([...subs,...ligands],true).en+en;
     } else name = prefix+en+(h?' '+h[0]:'');

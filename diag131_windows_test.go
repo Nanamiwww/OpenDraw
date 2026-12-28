@@ -3,8 +3,11 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -23,6 +26,16 @@ func init() {
 		return
 	}
 	if len(os.Args) > 1 && os.Args[1] == "--diag131-test-child" {
+		if mode == "pipes" {
+			data, err := io.ReadAll(io.LimitReader(os.Stdin, 1024))
+			dir, dirErr := os.Getwd()
+			if err != nil || dirErr != nil || !strings.EqualFold(dir, os.Getenv("OPENDRAW_DIAG131_WORK")) {
+				os.Exit(8)
+			}
+			_, _ = os.Stdout.Write(data)
+			_, _ = os.Stderr.WriteString("ok")
+			os.Exit(0)
+		}
 		if mode == "exit7" {
 			os.Exit(7)
 		}
@@ -43,7 +56,15 @@ func init() {
 	if mode == "early-done" || mode == "done-exit" || mode == "done-error" || mode == "done-error-after-stop" {
 		_ = os.WriteFile(filepath.Join(dir, key+"-done"), []byte("done"), 0600)
 	}
-	_ = os.WriteFile(filepath.Join(dir, "fake-child.pid"), []byte(strconv.Itoa(os.Getpid())), 0600)
+	// Publish the test PID only after it is fully written. A reader can
+	// otherwise observe the empty file between create and write.
+	pidFile := filepath.Join(dir, "fake-child.pid")
+	if err := os.WriteFile(pidFile+".tmp", []byte(strconv.Itoa(os.Getpid())), 0600); err != nil {
+		os.Exit(8)
+	}
+	if err := os.Rename(pidFile+".tmp", pidFile); err != nil {
+		os.Exit(8)
+	}
 	if mode == "done-error-after-stop" {
 		for {
 			if _, e := os.Stat(filepath.Join(dir, key+"-stop")); e == nil {
@@ -76,6 +97,8 @@ func diag131Run(t *testing.T, mode string) *diagRun {
 	if r.job.h == 0 {
 		t.Fatal("test helper job unavailable")
 	}
+	// Close only the job assigned at process creation. Reopening a stale
+	// PID during cleanup could pick up an unrelated process.
 	t.Cleanup(r.job.close)
 	diagCtl.mu.Lock()
 	diagCtl.st = DiagState{RunID: "isolated-test", Running: true}
@@ -111,8 +134,6 @@ func TestDiag131DoneMarkerRequiresExitedHelper(t *testing.T) {
 	finished := make(chan struct{})
 	go func() { r.worker(ctx, "word"); close(finished) }()
 	pid, created := diag131Child(t, r.dir)
-	p, _ := os.FindProcess(int(pid))
-	defer p.Kill()
 	cancel()
 	start := time.Now()
 	if !waitDiagExit(finished, 8*time.Second) {
@@ -137,8 +158,6 @@ func TestDiag131ReleaseWatchdogUsesMonotonicTime(t *testing.T) {
 	finished := make(chan struct{})
 	go func() { r.worker(context.Background(), "ppt"); close(finished) }()
 	pid, created := diag131Child(t, r.dir)
-	p, _ := os.FindProcess(int(pid))
-	defer p.Kill()
 	start := time.Now()
 	if !waitDiagExit(finished, 20*time.Second) {
 		t.Fatal("final Release defeated watchdog")
@@ -187,9 +206,7 @@ func TestDiag131CancelledWorkerNonzeroExitIsNotClean(t *testing.T) {
 	defer cancel()
 	finished := make(chan struct{})
 	go func() { r.worker(ctx, "word"); close(finished) }()
-	pid, _ := diag131Child(t, r.dir)
-	p, _ := os.FindProcess(int(pid))
-	defer p.Kill()
+	diag131Child(t, r.dir)
 	cancel()
 	if !waitDiagExit(finished, 8*time.Second) {
 		t.Fatal("cancelled helper did not finish")
@@ -218,6 +235,13 @@ func TestDiag131ReportFolderUsesVisibleRun(t *testing.T) {
 	}
 }
 
+func prepareDiagnosticOnly(t *testing.T) (DiagState, error) {
+	t.Helper()
+	return diagStartWithRunner(func(*diagRun, context.Context) {
+		t.Error("preparation unexpectedly reached Office automation")
+	})
+}
+
 func TestDiag131StartReturnsBeforeCleanupLockAndRunScopedStop(t *testing.T) {
 	t.Setenv("LOCALAPPDATA", t.TempDir())
 	diagCtl.mu.Lock()
@@ -228,7 +252,7 @@ func TestDiag131StartReturnsBeforeCleanupLockAndRunScopedStop(t *testing.T) {
 	previousRunID := ""
 	for n := 0; n < 2; n++ {
 		start := time.Now()
-		st, e := diagStart()
+		st, e := prepareDiagnosticOnly(t)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -241,7 +265,7 @@ func TestDiag131StartReturnsBeforeCleanupLockAndRunScopedStop(t *testing.T) {
 		if previousRunID != "" && diagStopRun(previousRunID) == nil {
 			t.Fatal("previous completed run stopped the new run")
 		}
-		joined, e := diagStart()
+		joined, e := prepareDiagnosticOnly(t)
 		if e != nil || joined.RunID != st.RunID {
 			t.Fatal("duplicate Start did not join current run")
 		}
@@ -324,18 +348,24 @@ func TestDiag131RunChildCancelTimeoutAndExit(t *testing.T) {
 			if kind == "cancelled-running" {
 				time.AfterFunc(80*time.Millisecond, cancel)
 			}
+			// Only the timeout case should race a short deadline. Loading
+			// the test executable under load can itself take over 150 ms.
+			limit := 2 * time.Second
+			if kind == "timeout" {
+				limit = 150 * time.Millisecond
+			}
 			start := time.Now()
-			code, timed, e := r.runChild(ctx, 150*time.Millisecond, "--diag131-test-child")
+			code, timed, e := r.runChild(ctx, limit, "--diag131-test-child")
 			if time.Since(start) > 4*time.Second {
 				t.Fatal("runChild did not return within timeout + termination bound")
 			}
 			switch kind {
 			case "cancelled-before-start", "cancelled-running":
-				if e == nil || timed {
+				if code != -1 || !errors.Is(e, context.Canceled) || timed {
 					t.Fatalf("cancel misclassified: %d %v %v", code, timed, e)
 				}
 			case "timeout":
-				if !timed || e != nil {
+				if code != -1 || !timed || e != nil {
 					t.Fatalf("timeout: %d %v %v", code, timed, e)
 				}
 			case "exit7":
@@ -385,27 +415,26 @@ func TestDiag131NeverForceTerminatesOfficeOrUnknownHiddenDocuments(t *testing.T)
 
 func TestDiag131OwnedHelperJobCleanupAndUnavailableProtection(t *testing.T) {
 	t.Setenv("OPENDRAW_DIAG131_TEST_CHILD", "hang")
-	startChild := func() (*exec.Cmd, chan struct{}) {
+	startChild := func(job *killJob) chan struct{} {
 		cmd := exec.Command(os.Args[0], "--diag131-test-child")
 		cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-		if e := cmd.Start(); e != nil {
+		if e := startProbeInJob(cmd, job); e != nil {
 			t.Fatal(e)
 		}
 		exited := make(chan struct{})
-		go func() { _ = cmd.Wait(); close(exited) }()
+		go func() { _ = waitJobCommand(cmd); close(exited) }()
 		t.Cleanup(func() { _, _ = stopDiagHelper(cmd, exited, time.Second) })
-		return cmd, exited
+		return exited
 	}
-	protected, exited := startChild()
-	other, otherExited := startChild()
 	job := newKillJob()
-	if job.h == 0 {
+	other := newKillJob()
+	defer job.close()
+	defer other.close()
+	if job.h == 0 || other.h == 0 {
 		t.Fatal("Windows job unavailable")
 	}
-	defer job.close()
-	if e := job.add(uint32(protected.Process.Pid)); e != nil {
-		t.Fatal(e)
-	}
+	exited := startChild(job)
+	otherExited := startChild(other)
 	job.close()
 	if !waitDiagExit(exited, 3*time.Second) {
 		t.Fatal("closing own job left helper alive")
@@ -415,12 +444,80 @@ func TestDiag131OwnedHelperJobCleanupAndUnavailableProtection(t *testing.T) {
 		t.Fatal("unrelated stand-in was terminated")
 	default:
 	}
-	r := &diagRun{}
-	if e := r.attachHelper(other, otherExited); e == nil {
+	cmd := exec.Command(os.Args[0], "--diag131-test-child")
+	if e := startProbeInJob(cmd, job); e == nil || cmd.Process != nil {
 		t.Fatal("missing helper protection silently accepted")
 	}
-	if !waitDiagExit(otherExited, time.Second) {
-		t.Fatal("unprotected own helper not stopped")
+	other.close()
+	if !waitDiagExit(otherExited, 3*time.Second) {
+		t.Fatal("second isolated helper not stopped")
+	}
+}
+
+func TestDiag131JobExplicitPipesAndDirectory(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "space 中文")
+	if err := os.Mkdir(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, merge := range []bool{true, false} {
+		t.Run(strconv.FormatBool(merge), func(t *testing.T) {
+			job := newKillJob()
+			defer job.close()
+			cmd := exec.Command(os.Args[0], "--diag131-test-child")
+			cmd.Dir = dir
+			cmd.Env = append(os.Environ(), "OPENDRAW_DIAG131_TEST_CHILD=pipes", "OPENDRAW_DIAG131_WORK="+dir)
+			pipe := func() (*os.File, *os.File) {
+				r, w, err := os.Pipe()
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { _ = r.Close(); _ = w.Close() })
+				return r, w
+			}
+			inR, inW := pipe()
+			outR, outW := pipe()
+			errR, errW := outR, outW
+			if !merge {
+				errR, errW = pipe()
+			}
+			if err := startInJob(cmd, job, inR, outW, nil); err == nil || cmd.Process != nil {
+				t.Fatal("partial handle list accepted")
+			}
+			if err := startInJob(cmd, job, inR, outW, errW); err != nil {
+				t.Fatal(err)
+			}
+			_ = inR.Close()
+			_ = outW.Close()
+			if !merge {
+				_ = errW.Close()
+			}
+			done := make(chan error, 1)
+			go func() { done <- waitJobCommand(cmd) }()
+			if _, err := inW.WriteString("input"); err != nil {
+				t.Fatal(err)
+			}
+			_ = inW.Close()
+			select {
+			case err := <-done:
+				if err != nil {
+					t.Fatal(err)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("pipe helper did not exit")
+			}
+			check := func(f *os.File, want string) {
+				got, err := io.ReadAll(io.LimitReader(f, 1024))
+				if err != nil || string(got) != want {
+					t.Fatalf("pipe %q, %v, want %q", got, err, want)
+				}
+			}
+			if merge {
+				check(outR, "inputok")
+			} else {
+				check(outR, "input")
+				check(errR, "ok")
+			}
+		})
 	}
 }
 
@@ -443,7 +540,7 @@ func TestDiag131InitialAssociationIsBeforeAndCannotBeOverwrittenByLaterSuccess(t
 			State OleState
 			Probe *OleProbe
 		}
-		if e = json.Unmarshal(b, &record); e != nil || record.Phase != "before-selftest-registration" || record.State.Path != "old-version.exe" || record.Probe != nil {
+		if e = json.Unmarshal(b, &record); e != nil || record.Phase != "before-selftest-registration" || record.State.Path != "其他程序" || record.State.Current || record.Probe != nil || bytes.Contains(b, []byte("old-version.exe")) {
 			t.Fatal("initial state was not written first")
 		}
 		return OleProbe{OK: true, Exe: "old-version.exe", Current: false}
@@ -467,7 +564,7 @@ func TestDiag131InitialAssociationIsBeforeAndCannotBeOverwrittenByLaterSuccess(t
 		Probe       *OleProbe
 		FinishedUTC string
 	}
-	if e = json.Unmarshal(b, &record); e != nil || record.State.Path != "old-version.exe" || record.Probe == nil || record.Probe.Exe != "old-version.exe" || record.FinishedUTC == "" {
+	if e = json.Unmarshal(b, &record); e != nil || record.State.Path != "其他程序" || record.Probe == nil || record.Probe.Exe != "其他程序" || record.Probe.Current || record.Probe.Status != probeFail || record.FinishedUTC == "" || bytes.Contains(b, []byte("old-version.exe")) {
 		t.Fatal("initial result overwritten or incomplete")
 	}
 }

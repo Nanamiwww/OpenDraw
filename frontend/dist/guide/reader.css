@@ -15,13 +15,19 @@ body.od-portable { margin:0; }
 .od-guide nav,.od-panel { display:flex; flex-direction:column; min-height:0; min-width:0; }
 .od-guide nav { padding:16px 12px 0; background:#f4f7fb; border-right:1px solid var(--rule); }
 .od-guide nav strong { margin:0 4px 12px; font-size:15px; }
+.od-languages {
+  font:inherit; font-size:14px; line-height:1.4; color:inherit; background:white;
+  border:1px solid #becddd; border-radius:7px; width:100%; padding:7px 9px; margin-bottom:7px;
+}
+.od-index button,.od-index h3,.od-guide nav strong { overflow-wrap:anywhere; }
+.od-controls { flex-wrap:wrap; }
 .od-guide input { flex:none; border:1px solid #becddd; border-radius:7px; padding:9px; font:inherit; font-size:14px; line-height:1.4; background:white; width:100%; color:inherit; }
 .od-guide button { font:inherit; cursor:pointer; border:none; background:none; padding:0; color:inherit; text-align:inherit; }
 .od-index, .od-pages { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; flex:1; }
 .od-index { padding-bottom:20px; margin-top:5px; }
 .od-index h3 { margin:16px 10px 4px; color:#436482; font-size:13px; }
-.od-index button { display:block; width:100%; border-radius:6px; padding:7px 8px; font-size:14px; line-height:1.45; }
-.od-index button span { color:#637b93; font:12px Consolas,monospace; margin-right:9px; }
+.od-index button { display:grid; grid-template-columns:3ch minmax(0,1fr); column-gap:6px; align-items:baseline; width:100%; border-radius:6px; padding:7px 8px; font-size:14px; line-height:1.45; }
+.od-index button span { color:#637b93; font:12px Consolas,monospace; text-align:end; }
 .od-index button:hover, .od-controls button:hover:enabled { background:#e6edf5; }
 .od-index button[aria-current], .od-index button[aria-current] span { background:#deedfd; color:#075493; font-weight:600; }
 .od-controls { display:flex; gap:10px; align-items:center; padding:10px 4%; font-size:13px; color:#536b83; border-bottom:1px solid var(--rule); }
@@ -29,8 +35,9 @@ body.od-portable { margin:0; }
 .od-controls button, .od-zoom button { padding:4px 11px; border-radius:6px; background:#f0f5fa; color:var(--blue); white-space:nowrap; }
 .od-controls button:disabled { opacity:.45; cursor:default; }
 .od-guide article { display:flow-root; max-width:890px; margin:auto; padding:24px 5% 46px; overflow-wrap:anywhere; }
-.od-guide header { display:flex; align-items:center; justify-content:space-between; color:var(--blue); font-size:13px; font-weight:600; white-space:pre; }
-.od-guide header b { font:17px Consolas,monospace; }
+.od-guide header { display:flex; align-items:center; justify-content:space-between; color:var(--blue); font-size:13px; font-weight:600; white-space:pre-wrap; gap:12px; }
+.od-guide header span { min-width:0; }
+.od-guide header b { font:17px Consolas,monospace; flex:none; }
 .od-guide article h2 { font-size:1.82em; margin:8px 0 20px; line-height:1.4; letter-spacing:.01em; }
 .od-guide article h3 { font-size:1.15em; margin:1.2em 0 .4em; }
 .od-guide :is(p,ul,ol,table,aside,pre) { margin:.88em 0; }
@@ -40,15 +47,28 @@ body.od-portable { margin:0; }
 .od-guide code, .od-guide pre { font: .94em/1.55 Consolas,"Microsoft YaHei UI",monospace; color:#134b70; background:#edf4fa; border-radius:4px; padding:.08em .26em; }
 .od-guide pre { white-space:pre-wrap; padding:1em; }
 .od-guide aside { clear:both; padding:.78em 1em; background:#edf7f6; color:#164f52; border-radius:7px; }
+.od-guide .od-level { display:inline-block; margin-inline-end:.65em; font-weight:700; }
+.od-guide aside.od-note { background:#eef4fa; color:#234d6b; }
+.od-guide aside.od-warning { background:#fff4dc; color:#754516; }
+.od-guide aside.od-warning code { color:inherit; background:transparent; }
+.od-guide article em { font-style:italic; }
+.od-guide article .od-token sub { font-size:.76em; vertical-align:sub; line-height:0; }
+@media print {
+  .od-guide aside[class] { color:#213348; break-inside:avoid; }
+  .od-guide aside.od-warning { color:#5e370c; }
+}
 .od-guide table { width:100%; border-collapse:collapse; font-size:.94em; line-height:1.6; clear:both; }
 .od-guide :is(th,td) { text-align:left; padding:.57em .72em; vertical-align:top; border-bottom:1px solid var(--rule); }
 .od-guide th { background:#ecf3fa; color:#144774; }
 .od-guide td:first-child { min-width:6em; }
 .od-guide article a { color:#075ea6; text-underline-offset:3px; text-decoration-color:#90bada; }
+.od-guide p:has(> a + a) > a { display:inline-block; max-width:100%; }
 .od-guide article a:hover { text-decoration-color:currentColor; }
 .od-guide article :is(th,td):first-child { text-wrap:balance; }
 .od-guide .od-token, .od-guide article:is(#guide-16,#guide-34) td:first-child { white-space:nowrap; }
 .od-guide .od-template { display:inline-block; max-width:100%; vertical-align:top; }
+/* Move a search example to the next line before splitting a chemical name. */
+.od-guide #guide-08 li code { display:inline-block; box-sizing:border-box; max-width:100%; overflow-wrap:anywhere; line-height:1.35; }
 .od-guide article:is(#guide-16,#guide-34) td:first-child { width:1%; }
 @media screen and (max-width:990px) {
   .od-guide #guide-34 td:first-child code { display:block; width:max-content; margin-top:3px; }
@@ -56,6 +76,12 @@ body.od-portable { margin:0; }
 .od-identifier { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
 .od-identifier code { white-space:nowrap; font-size:.92em; }
 .od-guide .od-copy { color:#075ea6; padding:2px 5px; font-size:13px; white-space:nowrap; border-radius:4px; }
+@media screen {
+  .od-snippet { display:flex; align-items:flex-start; gap:6px; background:#edf4fa; border-radius:4px; padding-right:.45em; }
+  .od-snippet pre { min-width:0; flex:1; margin:0; background:transparent; }
+  .od-snippet .od-copy { min-height:26px; margin-top:.45em; }
+}
+@media print { .od-snippet { display:contents; } }
 .od-guide .od-copy:hover { background:#e0eefc; }
 .od-notice { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); width:max-content; max-width:94%; padding:7px 14px; background:#173752; color:white; font-size:14px; border-radius:7px; overflow-wrap:anywhere; pointer-events:none; }
 .od-notice:empty { display:none; }
@@ -64,6 +90,7 @@ body.od-portable { margin:0; }
 .od-guide figure { flex:1; min-width:0; margin:0; }
 .od-guide figure button { display:block; cursor:zoom-in; width:100%; }
 .od-guide figure img { display:block; max-width:100%; max-height:620px; margin:auto; border:1px solid var(--rule); border-radius:6px; }
+.od-guide figure img[data-figure=arrowtools] { max-height:430px; }
 .od-guide figcaption { margin-top:6px; font-size:.86em; text-align:center; color:#526b81; text-wrap:balance; }
 .od-guide figcaption span { display:inline-block; max-width:100%; }
 .od-guide figcaption span + span { margin-left:1em; }
@@ -108,24 +135,137 @@ body.od-portable { margin:0; }
   .od-identifier code { font-size:12px; }
   .od-guide .od-identifiers td:first-child { width:1%; white-space:nowrap; }
   .od-guide .od-contents { display:block; }
-  .od-contents h1 { font-size:32px; line-height:1.35; margin:0 0 28px; padding:20px 0; border-bottom:2px solid #173752; }
-  .od-contents > div { columns:2; column-gap:38px; }
-  .od-contents section { break-inside:avoid; margin-bottom:18px; }
-  .od-contents h3 { font-size:16px; color:var(--blue); margin:0 0 4px; }
-  .od-contents a { display:flex; justify-content:space-between; color:inherit; text-decoration:none; padding:3px 0; border-bottom:1px solid var(--rule); }
-  .od-contents a b { color:#526a84; font-weight:400; }
+  .od-directory + .od-directory { break-before:page; }
+  .od-contents .od-directory-title {
+    display:flex; align-items:baseline; justify-content:space-between; gap:14px;
+    font-size:26px; font-weight:650; line-height:1.35; margin:0 0 20px;
+    padding:5px 0 12px; border-bottom:2px solid #173752;
+  }
+  .od-directory-title b { font:16px Consolas,monospace; color:#526a84; white-space:nowrap; }
+  .od-directory > div { columns:2; column-gap:28px; font-size:13.25px; line-height:1.35; }
+  .od-contents section { break-inside:avoid; margin-bottom:9px; }
+  .od-contents h3 { font-size:15px; color:#235979; margin:0 0 4px; }
+  .od-contents a { display:flex; justify-content:space-between; color:inherit; text-decoration:none; padding:1px 0; border-bottom:1px solid var(--rule); }
+  .od-contents a b { color:#526a84; padding-left:7px; font-weight:400; font-variant-numeric:tabular-nums; }
+  .od-guide #guide-42 td:first-child { width:43%; }
+  .od-guide article:is(#guide-43,#guide-44,#guide-50,#guide-51,#guide-54) td:first-child { min-width:8.5em; }
   .od-guide article, .od-guide article[hidden] { display:flow-root; break-before:page; margin:0; padding:0; }
   .od-guide header { padding-bottom:8px; border-bottom:1px solid #c5d7e6; }
-  .od-guide article h2 { font-size:26px; margin:18px 0; }
-  .od-guide :is(th,td) { padding:.47em .65em; }
+  .od-guide article h2 { font-size:26px; margin:var(--print-heading-gap,18px) 0; }
+  .od-guide :is(th,td) { padding:var(--print-cell,.47em .65em); }
   .od-guide figure img { max-height:450px; }
   .od-figures.od-side img { max-height:570px; }
   .od-guide figure img[data-figure=file] { max-height:300px; }
   .od-guide figure img[data-figure=bond] { max-height:305px; }
-  .od-guide figure img[data-figure=details], .od-guide figure img[data-figure=arrowtools] { max-height:260px; }
+  .od-guide figure img[data-figure=details] { max-height:191px; }
+  /* Fit longer reference sections to one A4 sheet, keeping the reader unchanged. */
+  .od-guide article:is(#guide-01,#guide-04,#guide-09,#guide-10,#guide-13,#guide-14,#guide-15,#guide-17,
+      #guide-18,#guide-20,#guide-26,#guide-34,#guide-35,#guide-36,#guide-41,#guide-42,#guide-43,#guide-45,#guide-49,#guide-50,#guide-53,#guide-54,#guide-57,#guide-60,#guide-62) {
+    line-height:1.51;
+    --print-table-leading:1.44;
+    --print-cell:.28em .48em;
+    --print-gap:.65em;
+    --print-heading-gap:13px;
+  }
+  .od-guide article table { line-height:var(--print-table-leading,1.6); }
+  .od-guide article :is(p,ul,ol,table,aside,pre) { margin-block:var(--print-gap,.88em); }
+  /* The printed index already lists every section. Repeat just the seven
+     guided workflows so the first screenshot is readable on paper. */
+  .od-guide #guide-01 ul li:nth-child(n+8) { display:none; }
+  .od-guide #guide-01 figure img { max-height:418px; }
+  .od-guide #guide-01:lang(ru) figure img { max-height:395px; }
+  .od-guide #guide-01 h3 { margin:.52em 0 .24em; }
+  .od-guide #guide-01 .od-figures { margin:.45em 0; }
+  .od-guide #guide-01 ul { padding-left:1.25em; line-height:1.45; }
+  .od-guide #guide-01 li { margin-block:.32em; }
+  .od-guide article#guide-01 { --print-gap:.36em; --print-heading-gap:9px; font-size:13.25px; line-height:1.4; }
+  .od-guide #guide-01 aside { padding:.52em .85em; }
+  .od-guide #guide-65 { --print-gap:.42em; --print-heading-gap:11px; line-height:1.46; }
+  .od-guide #guide-65 figure img { max-height:410px; }
+  .od-guide article:is(#guide-97,#guide-102) { --print-heading-gap:12px; --print-gap:.48em; line-height:1.45; }
+  .od-guide :is(#guide-97,#guide-102) .od-figures { margin-block:.58em; }
+  .od-guide :is(#guide-97,#guide-102) li { margin:.32em 0; }
+  .od-guide #guide-97 figure img { max-height:326px; }
+  .od-guide #guide-102 figure img { max-height:287px; }
+  .od-guide article#guide-18 { font-size:13.35px; line-height:1.48; }
+  .od-guide article#guide-10 table { line-height:1.38; }
+  .od-guide article#guide-10 :is(th,td) { padding-block:.225em; }
+  .od-guide #guide-17 figure img[data-figure=arrowtools] { max-height:184px; }
+  .od-guide #guide-21 figure img { max-height:318px; }
+  .od-guide #guide-22 figure img { max-height:321px; }
+  .od-guide figure img[data-figure=arrowtools] { max-height:270px; }
+  .od-guide figure img[data-figure=bonds] { max-height:170px; }
+  .od-guide figure img[data-figure=objects] { max-height:154px; }
+  .od-guide article#guide-60 { --print-cell:.19em .42em; --print-gap:.55em; }
+  .od-guide #guide-60 table { font-size:12.5px; line-height:1.36; }
+  .od-guide #guide-60 td:first-child { width:42%; }
   .od-guide figure img[data-figure=quick] { max-height:160px; }
-  .od-guide figure img[data-figure=table] { max-height:335px; }
-  .od-guide figure img[data-figure^=sdf] { max-height:263px; }
+  .od-guide figure img[data-figure=table] { max-height:275px; }
+  .od-guide figure img[data-figure=atom] { max-height:336px; }
+  .od-guide article:is(#guide-10,#guide-53) h3 { margin-block:.45em .2em; }
+  .od-guide article#guide-53 { line-height:1.42; --print-gap:.42em; }
+  .od-guide #guide-53 .od-figures { margin-block:.52em; }
+  .od-guide #guide-49 figure img { max-height:418px; }
+  .od-guide #guide-57 figure img { max-height:399px; }
+  .od-guide article#guide-10 code { line-height:1.3; }
+  .od-guide article#guide-34 { font-size:13.25px; line-height:1.43; }
+  .od-guide article#guide-34 table { line-height:1.36; }
+  .od-guide #guide-10 figure img[data-figure=bonds] { max-height:143px; }
+  .od-guide #guide-14 figure img[data-figure=bond] { max-height:212px; }
+  .od-guide #guide-34 figure img[data-figure=export] { max-height:285px; }
+  .od-guide figure img[data-figure^=sdf] { max-height:223px; }
   .od-guide figure img[data-figure^=pt] { max-height:165px; }
-  .od-guide figure img[data-figure=overview] { max-height:360px; }
+  .od-guide figure img[data-figure=overview] { max-height:331px; }
+  .od-guide figure img:is([data-figure=rx-arrange],[data-figure=route]) { max-height:380px; }
+}
+@media print {
+  .od-guide article:is(#guide-07,#guide-17,#guide-29,#guide-48) {
+    line-height:1.45; --print-gap:.5em; --print-cell:.28em .43em;
+    --print-table-leading:1.42; --print-heading-gap:11px;
+  }
+  .od-guide :is(#guide-07,#guide-17,#guide-29) :is(h3,li) { margin-block:.4em; }
+  .od-guide :is(#guide-07,#guide-17,#guide-29) .od-figures { margin-block: .55em; }
+  .od-guide #guide-07 figure:first-child { flex:2.2; }
+  .od-guide #guide-07 figure img { max-height:255px; }
+  .od-guide #guide-17 figure img { max-height:184px; }
+  .od-guide #guide-17 figure:first-child { flex:.76; }
+  /* Two tall inspectors share a narrow column beside the worked example. */
+  .od-guide #guide-29 .od-figures {
+    float:right; width:32%; margin:0 0 .3em 1.1em; flex-direction:column;
+  }
+  .od-guide #guide-29 figure img { max-height:352px; }
+  .od-guide #guide-29 figure { width:100%; }
+  .od-guide #guide-29 figcaption { margin-top:2px; }
+  .od-guide article#guide-34 { --print-gap:.42em; --print-cell:.225em .44em; }
+  .od-guide #guide-48 figure img { max-height:420px; }
+}
+@media print {
+  .od-guide article:is(#guide-11,#guide-19,#guide-91) {
+    --print-heading-gap:12px; --print-gap:.55em; --print-cell:.26em .45em;
+    --print-table-leading:1.42; line-height:1.47;
+  }
+  .od-guide #guide-91 figure img { max-height:425px; }
+  .od-guide article:is(#guide-14,#guide-20) {
+    --print-gap:.48em; --print-cell:.24em .42em; line-height:1.44;
+  }
+  .od-guide article#guide-20:lang(ru) { --print-cell:.18em .38em; --print-table-leading:1.36; }
+  .od-guide #guide-20 :is(h3,li) { margin-block:.45em; }
+  .od-guide article#guide-17 {
+    --print-heading-gap:10px; --print-gap:.35em; --print-cell:.17em .38em;
+    --print-table-leading:1.36; line-height:1.39;
+  }
+  .od-guide article#guide-17:is(:lang(ru),:lang(fr)) { font-size:13.5px; }
+  .od-guide article#guide-17 li { margin-block:.25em; }
+  .od-guide article:is(#guide-14,#guide-17,#guide-29) aside { padding-block:.5em; }
+  .od-guide :is(#guide-104,#guide-109) figure img { max-height:422px; }
+  .od-guide article:is(#guide-104,#guide-109) { --print-gap:.46em; --print-heading-gap:11px; line-height:1.44; }
+  .od-guide article:is(#guide-104,#guide-109) li { margin-block:.28em; }
+  .od-guide article:is(#guide-104,#guide-109) pre { padding:.55em .85em; line-height:1.34; }
+  .od-guide article#guide-34:lang(ru) { font-size:13px; line-height:1.40; --print-cell:.17em .38em; }
+  .od-guide article#guide-39 {
+    --print-gap:.55em; --print-heading-gap:12px; --print-cell:.32em .48em;
+    --print-table-leading:1.42; font-size:13.6px; line-height:1.45;
+  }
+  .od-guide #guide-39 pre { padding:.65em .95em; }
+  .od-guide article#guide-41 { --print-gap:.48em; --print-cell:.22em .42em; }
 }

@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 const (
@@ -91,7 +93,7 @@ func GetGpStatus(s int32) string {
 var (
 	token uintptr
 
-	modgdiplus = syscall.NewLazyDLL("gdiplus.dll")
+	modgdiplus = windows.NewLazySystemDLL("gdiplus.dll")
 
 	procGdipCreateBitmapFromFile     = modgdiplus.NewProc("GdipCreateBitmapFromFile")
 	procGdipCreateBitmapFromHBITMAP  = modgdiplus.NewProc("GdipCreateBitmapFromHBITMAP")
@@ -165,13 +167,14 @@ func GdiplusShutdown() {
 	procGdiplusShutdown.Call(token)
 }
 
-func GdiplusStartup(input *GdiplusStartupInput, output *GdiplusStartupOutput) {
+func GdiplusStartup(input *GdiplusStartupInput, output *GdiplusStartupOutput) error {
 	ret, _, _ := procGdiplusStartup.Call(
 		uintptr(unsafe.Pointer(&token)),
 		uintptr(unsafe.Pointer(input)),
 		uintptr(unsafe.Pointer(output)))
 
 	if ret != Ok {
-		panic("GdiplusStartup failed with status " + GetGpStatus(int32(ret)))
+		return errors.New("GdiplusStartup failed with status " + GetGpStatus(int32(ret)))
 	}
+	return nil
 }

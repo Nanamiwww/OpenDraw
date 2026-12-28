@@ -99,6 +99,53 @@ func TestRepair131ProbeHelperProcess(t *testing.T) {
 	os.Exit(0)
 }
 
+// Check the exact published report while the synthetic worker is still
+// alive. Its startup time on a busy host is independent of the 500 ms
+// interval under test. The production probe and its deadlines are unchanged.
+func checkPublishedProbe(t *testing.T, cmd *exec.Cmd, path, token string) {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	type result struct {
+		probe   OleProbe
+		pending <-chan error
+	}
+	done := make(chan result, 1)
+	go func() {
+		probe, pending := waitProbeCommandContext(ctx, cmd, 6*time.Second, path, token)
+		done <- result{probe, pending}
+	}()
+	var report probeWorkerReport
+	for {
+		b, err := os.ReadFile(path)
+		if err == nil && json.Unmarshal(b, &report) == nil && report.Finished &&
+			report.Token == token && report.Result.OK {
+			break
+		}
+		select {
+		case r := <-done:
+			t.Fatalf("worker ended before publishing a valid report: %+v", r.probe)
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+	select {
+	case r := <-done:
+		t.Fatalf("accepted completion before worker exit: %+v", r.probe)
+	case <-time.After(500 * time.Millisecond):
+	}
+	cancel()
+	select {
+	case r := <-done:
+		if r.pending != nil || r.probe.OK || r.probe.Problem == nil ||
+			r.probe.Problem.Code != "action.cancelled" || cmd.Process == nil ||
+			report.Result.ClientPID != cmd.Process.Pid || cmd.ProcessState == nil {
+			t.Fatalf("aborted early report must belong to the reaped helper: %+v", r.probe)
+		}
+	case <-time.After(2500 * time.Millisecond):
+		t.Fatal("early report worker cleanup exceeded limit")
+	}
+}
+
 func TestRepair131ProbeProcessBoundary(t *testing.T) {
 	for _, mode := range []string{"success", "hang", "early-report", "bad-token", "bad-pid", "unfinished", "exit-error", "missing", "partial", "oversize"} {
 		t.Run(mode, func(t *testing.T) {
@@ -107,11 +154,12 @@ func TestRepair131ProbeProcessBoundary(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestRepair131ProbeHelperProcess$")
 			cmd.Env = append(os.Environ(), "OPENDRAW_131_PROBE_TEST="+mode, "OPENDRAW_131_PROBE_PATH="+path, "OPENDRAW_131_PROBE_TOKEN="+token)
 			limit := 3 * time.Second
-			if mode == "hang" || mode == "early-report" {
+			if mode == "hang" {
 				limit = 150 * time.Millisecond
 			}
 			if mode == "early-report" {
-				limit = 500 * time.Millisecond
+				checkPublishedProbe(t, cmd, path, token)
+				return
 			}
 			start := time.Now()
 			p, pending := waitProbeCommand(cmd, limit, path, token)
@@ -121,10 +169,8 @@ func TestRepair131ProbeProcessBoundary(t *testing.T) {
 			if time.Since(start) > limit+2500*time.Millisecond {
 				t.Fatal("helper wait exceeded the bounded cleanup allowance")
 			}
-			if mode == "early-report" {
-				if _, err := os.Stat(path); err != nil {
-					t.Fatal("early completion fixture must actually publish before hanging")
-				}
+			if mode == "hang" && (p.Problem == nil || p.Problem.Code != "probe.timeout") {
+				t.Fatalf("hung worker must reach the time limit: %+v", p)
 			}
 			if mode == "success" {
 				if !p.OK || p.ProbeID != token || p.ClientPID != cmd.Process.Pid || p.Exe != `C:\synthetic\OpenDraw.exe` {

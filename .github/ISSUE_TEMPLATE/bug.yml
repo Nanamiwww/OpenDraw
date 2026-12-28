@@ -1,32 +1,37 @@
 name: 软件故障 / Bug report
-description: 报告绘图、导入导出、Office 或 MCP 的异常行为
+description: 报告软件异常 / Report an unexpected result
 title: "[Bug] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        表单内容公开。请移除个人资料、文件路径、令牌、未公开结构和原始日志。
+        This form is public. Remove personal information, local paths, tokens, unpublished structures and raw logs.
   - type: input
     id: environment
     attributes:
-      label: OpenDraw 版本和运行环境
-      description: 涉及 Office 或 MCP 时，请写明 Office 应用或 MCP 客户端及版本。
-      placeholder: 例如 OpenDraw 1.0.43 桌面版、Windows 11 x64、Word 2021
+      label: OpenDraw 版本、构建和运行环境 / Version, build and environment
+      description: 界面问题请写明语言、缩放比例和窗口大小。涉及 Office 或 MCP 时请注明应用版本。
+      placeholder: OpenDraw 2.0.0 (2301), Windows 11 x64, Word 2021
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 复现步骤
-      description: 从空白画布、随包示例或可公开的最小结构开始，列出触发问题的操作。
+      label: 复现步骤 / Steps to reproduce with a public sample
+      description: 从空白画布、随包示例或可公开的最小结构开始。谱图问题请注明核种、溶剂或离子类型。
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: 实际结果
-      description: 如出现报错，可粘贴提示文字。上传截图或日志前请移除本机路径、个人信息和未公开的研究内容。
+      label: 实际结果 / Actual result
+      description: 如出现报错，可粘贴脱敏后的提示文字。 Include a redacted error message if available.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: 预期结果
+      label: 预期结果 / Expected result
     validations:
       required: true

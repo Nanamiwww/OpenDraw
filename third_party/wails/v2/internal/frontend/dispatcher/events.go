@@ -24,11 +24,23 @@ func (d *Dispatcher) processEventMessage(message string, sender frontend.Fronten
 		if err != nil {
 			return "", err
 		}
+		if hostEvent(eventMessage.Name) {
+			return "", errors.New("host event is reserved")
+		}
 		go d.events.Notify(sender, eventMessage.Name, eventMessage.Data...)
 	case 'X':
 		eventName := message[2:]
+		if hostEvent(eventName) {
+			return "", errors.New("host event is reserved")
+		}
 		go d.events.Off(eventName)
 	}
 
 	return "", nil
+}
+
+// Only genuine native drops may announce file grants. The page cannot
+// replace or unregister any part of the native grant mechanism.
+func hostEvent(name string) bool {
+	return name == "" || name == "wails:file-drop" || name == "opendraw:files-chosen"
 }

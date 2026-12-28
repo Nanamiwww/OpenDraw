@@ -33,7 +33,6 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/assetserver/webview"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
-	w "golang.org/x/sys/windows"
 )
 
 const startURL = "http://wails.localhost/"
@@ -76,11 +75,8 @@ func NewFrontend(ctx context.Context, appoptions *options.App, myLogger *logger.
 	// Get Windows build number
 	versionInfo, _ := operatingsystem.GetWindowsVersionInfo()
 
-	// Apply DLL search path settings if specified
-	if appoptions.Windows != nil && appoptions.Windows.DLLSearchPaths != 0 {
-		w.SetDefaultDllDirectories(appoptions.Windows.DLLSearchPaths)
-	}
-	// Now initialize packages that load DLLs
+	// The Windows preflight already applied the DLL policy and initialized
+	// common controls, before checking the WebView2 runtime.
 	w32.Init()
 	w32consts.Init()
 	result := &Frontend{
@@ -631,7 +627,8 @@ func (f *Frontend) setupChromium() {
 	// Set background colour
 	f.WindowSetBackgroundColour(f.frontendOptions.BackgroundColour)
 
-	chromium.SetGlobalPermission(edge.CoreWebView2PermissionStateAllow)
+	// Native clipboard and file dialogs are mediated by the application.
+	chromium.SetGlobalPermission(edge.CoreWebView2PermissionStateDeny)
 	chromium.AddWebResourceRequestedFilter("*", edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)
 	chromium.Navigate(f.startURL.String())
 }
@@ -989,7 +986,7 @@ func (f *Frontend) navigationCompleted(sender *edge.ICoreWebView2, args *edge.IC
 	}
 
 	f.mainWindow.hasBeenShown = true
-
+	f.mainWindow.queueShownFocus()
 }
 
 func (f *Frontend) ShowWindow() {
@@ -1022,7 +1019,7 @@ func (f *Frontend) ShowWindow() {
 			}
 		}
 		w32.SetForegroundWindow(f.mainWindow.Handle())
-		w32.SetFocus(f.mainWindow.Handle())
+		f.mainWindow.queueShownFocus()
 	})
 
 }

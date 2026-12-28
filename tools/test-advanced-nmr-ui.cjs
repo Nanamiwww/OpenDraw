@@ -1,0 +1,126 @@
+const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
+const {execFile}=require('node:child_process');
+const runtime=process.env.OPENDRAW_TEST_3D;
+const out=process.env.OD_GUIDE_PROOF;
+require('./browser-local.cjs')(async({p,frame})=>{
+  const panel=p.locator('.rx-dialog'), rows=panel.locator('.sp-table tbody tr');
+  const gear=panel.locator('.sp-gear'),method=panel.locator('.sp-method select'),fig=panel.locator('.rx-chart');
+  const signal=panel.locator('.rx-signal'),assign=signal.locator('.sp-annotation input');
+  const wait=async()=>{await rows.first().waitFor({timeout:8500});await frame();};
+  const press=async s=>{await p.keyboard.press(s);await frame();};
+  const snap=async tag=>{if(out)await panel.screenshot({path:path.join(out,'nmr-'+tag+'.png')});};
+  const open=async()=>{
+    await p.locator('#menubar button').getByText('分析',{exact:true}).click();
+    await p.locator('#popups .mi-label').getByText('核磁共振预测…',{exact:true}).click();
+    await wait();
+  };
+  const download=async(label,tag,ext)=>{
+    const save=p.waitForEvent('download');
+    await panel.getByRole('button',{name:label,exact:true}).click();
+    const file=await save;
+    if(out)await file.saveAs(path.join(out,'nmr-'+tag+'.'+ext));
+    return fs.readFile(await file.path(),'utf8');
+  };
+  await p.evaluate(()=>{
+    for(const [i,s] of ['C=Cc1ccccc1','O=C(O)[C@@H](N)Cc1ccccc1','OC[C@](N)(C)C(O)=O','CC(=O)OCC'].entries())
+      io.addMolToDoc(a.doc,io.smilesToMol(s),{center:{x:i*240,y:0}});
+    a.editor.fit();a.ui.refresh();
+  });
+  await open();
+  const cases=rows.filter({hasText:'CH₂ᵃ'}),ref=rows.filter({hasText:'CH₂ᵇ'});
+  assert.equal(await cases.count(),1);assert.equal(await ref.count(),1);
+  await gear.click();assert.equal(await method.inputValue(),'environment');
+  await panel.getByLabel('区分非等价 CH₂').uncheck();await wait();
+  assert.equal(await cases.count(),0);assert.equal(await rows.filter({hasText:'CH₂'}).count(),1);
+  await panel.getByLabel('区分非等价 CH₂').check();await wait();
+  await panel.locator('.sp-splitting select').selectOption('spin');await wait();
+  await snap('settings');await gear.click();
+  await cases.click();await frame();assert.match(await signal.innerText(),/ABX/);
+  await signal.locator('.sp-env-details summary').click();await frame();
+  assert.match(await signal.innerText(),/P10/);await snap('abx');
+  const sym=await download('导出 TSV…','abx','tsv');
+  assert.match(sym,/通用模型 90% 区间/);assert.match(sym,/CH₂ᵇ/);assert.match(sym,/模拟谱线/);
+  await cases.click();await assign.fill('Ha-label');await ref.click();
+  assert.equal(await assign.inputValue(),'');await cases.click();
+  assert.equal(await assign.inputValue(),'Ha-label');await assign.press('Enter');await wait();
+  assert.equal(await p.evaluate(()=>a.doc.notebook[0].assignments.rows[0].text),'Ha-label');
+  await ref.click();assert.equal(await assign.inputValue(),'');
+  await cases.click();assert.equal(await assign.inputValue(),'Ha-label');
+  const hidden=await download('导出 TSV…','private','tsv');
+  assert(!hidden.includes('Ha-label'));
+  const hiddenSvg=await download('导出峰分析…','private','svg');
+  assert(!hiddenSvg.includes('Ha-label'));
+  await gear.click();await panel.getByLabel('导出峰归属').check();await gear.click();await wait();
+  const included=await download('导出 TSV…','named','tsv');assert.match(included,/Ha-label/);
+  assert.match(await download('导出峰分析…','named','svg'),/Ha-label/);
+  await panel.locator('.sp-compare').click();await wait();
+  const split=await rows.filter({hasText:'CH₂'}).evaluateAll(rs=>rs.map(r=>[0,2,3].map(i=>+r.cells[i].textContent)));
+  assert.equal(split.length,2);assert(split.every(([a,b,c])=>Math.abs(a-b-c)<.0011));
+  await cases.dblclick();await frame();await snap('zoom');
+  const svg=await download('导出 SVG…','zoom','svg');
+  assert.ok(svg.includes('nmrshiftdb2')&&!svg.includes('Ha-label'));
+  await panel.locator('.sp-2d select').selectOption('HSQC');await wait();
+  assert.equal(await rows.count(),6);
+  await panel.locator('[data-nucleus="1H"]').click();await wait();
+  await panel.locator('.sp-choose select').selectOption('2');await wait();
+  await cases.click();assert.match(await signal.innerText(),/\bAB\b/);
+  await panel.locator('.sp-choose select').selectOption('1');await wait();
+  await cases.click();assert.match(await signal.innerText(),/ABX/);
+  if(runtime){
+    let calls=0;
+    await p.exposeFunction('realConformerJob',async(token,smiles,count)=>{
+      assert.equal(count,3);calls++;
+      const data=JSON.stringify({smiles,count});
+      return new Promise((resolve,reject)=>{
+        const child=execFile(path.join(runtime,'python.exe'),['-B','internal/conformer/engine.py'],
+          {windowsHide:true,timeout:25000},(err,text)=>err?reject(err):resolve(text));
+        child.stdin.end(data);
+      });
+    });
+    await p.evaluate(()=>{window.go={main:{App:{GenerateConformers:realConformerJob}}};});
+    await gear.click();await method.selectOption('spatial');await gear.click();await wait();
+    await cases.click();await signal.locator('.sp-env-details summary').click();
+    assert.match(await signal.innerText(),/δ \(2D\)/);
+    await snap('conformers');await panel.locator('[data-nucleus="13C"]').click();await wait();
+    assert.equal(calls,1);await p.evaluate(()=>{delete window.go;});
+    const t=await download('导出 TSV…','space-carbon','tsv');
+    assert.match(t,/构象平均/);assert.match(t,/δ #1/);
+    await panel.locator('[data-nucleus="1H"]').click();await wait();
+    await gear.click();await method.selectOption('environment');await gear.click();await wait();
+    console.log('Real local conformer job completed on shared 1H and 13C scope.');
+  }
+  await press('Escape');await press('Control+z');
+  assert.equal(await p.evaluate(()=>a.doc.notebook.length),0);
+  await press('Control+y');
+  const downloadFile=p.waitForEvent('download');
+  await press('Control+s');
+  const f=await downloadFile;
+  const text=await fs.readFile(await f.path(),'utf8');
+  assert.ok(text.includes('Ha-label')&&text.includes('nmrAssignments'));
+  assert.ok(await p.evaluate(t=>a.loadFileData({Name:'nmr-reopen.chemdoc',Text:t}),text));await frame();
+  await open();await cases.click();assert.equal(await assign.inputValue(),'Ha-label');
+  await gear.click();assert.ok(!await panel.getByLabel('导出峰归属').isChecked());
+  await gear.click();await panel.locator('.sp-choose select').selectOption('3');await wait();
+  assert.equal(await cases.count(),0);assert.equal(await rows.count(),3);
+  assert(await fig.locator('svg').count());
+  await press('Escape');
+  const archive=async()=>{
+    await p.locator('#menubar button').getByText('分析',{exact:true}).click();
+    await p.locator('#popups .mi-label').getByText('化合物档案…',{exact:true}).click();
+    await frame();
+  };
+  await archive();await p.locator('.notebook [data-tab=nmr]').click();
+  await p.locator('.nb-peaks summary').click();
+  assert.match(await p.locator('.nb-peak-list').innerText(),/Ha-label/);
+  await press('Escape');
+  await p.evaluate(()=>a.history.run(()=>{a.doc.notebook[0].stamp='old';a.doc.notebook[0].assignments.stamp='old';a.doc.touch();}));
+  await archive();await p.getByRole('button',{name:'已核对，重新关联'}).click();
+  await p.locator('.notebook [data-tab=nmr]').click();
+  assert.match(await p.locator('.nb-peaks').innerText(),/清除旧归属/);
+  await p.locator('.nb-peaks').getByText('清除全部归属').click();
+  await p.getByRole('button',{name:'应用',exact:true}).click();await frame();
+  assert.equal(await p.evaluate(()=>!!a.doc.notebook[0].assignments),false);
+  await press('Control+z');
+  assert.equal(await p.evaluate(()=>a.doc.notebook[0].assignments.rows[0].text),'Ha-label');
+  console.log('Actual menu, AB, ABX, paired sites and solvents, correlations, assigned labels, privacy, undo, redo, native save and reopen passed.');
+},{width:1120,height:746,secure:true}).catch(e=>{console.error(e);process.exitCode=1;});

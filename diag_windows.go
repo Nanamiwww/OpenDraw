@@ -9,8 +9,8 @@ package main
 // The run itself never calls Word or PowerPoint: the self-test, the 32-bit
 // start, and each Office program run in processes of their own. When a step
 // makes no progress for two minutes, the diagnosis notes what the Office
-// program shows (its windows and dialog texts), which OpenDraw processes run
-// and what ole.log says, ends only its own helper, records the step as stuck
+// program shows (counts and window categories only), ends only its own
+// helper, records the step as stuck
 // and the rest of that part as not carried out, and goes on. Office is never
 // force-terminated: invisible windows do not exclude another hidden document.
 // Releasing the final Office connection has a separate 15-second limit.
@@ -25,6 +25,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -56,10 +57,11 @@ type diagRecord struct {
 	Dir        string
 	TestMode   bool
 	Office     []officeOwned
-	Earlier    []officeOwned `json:",omitempty"` // Word processes an earlier run left that could not be ended yet
-	Finished   bool          // the run ended but left something (its OpenDraw may still run)
-	Notice     string        `json:",omitempty"` // what the last clean-up said (not said again while nothing changes)
-	Updated    int64         // unix ms of the last change
+	Earlier    []officeOwned      `json:",omitempty"` // Word processes an earlier run left that could not be ended yet
+	Scratch    []diagScratchLease `json:",omitempty"`
+	Finished   bool               // the run ended but left something (its OpenDraw may still run)
+	Notice     string             `json:",omitempty"` // what the last clean-up said (not said again while nothing changes)
+	Updated    int64              // unix ms of the last change
 }
 
 func diagRecordPath() string {
@@ -72,22 +74,44 @@ func diagRecordPath() string {
 
 func readDiagRecord() (diagRecord, bool) {
 	var r diagRecord
-	b, err := os.ReadFile(diagRecordPath())
-	if err != nil || json.Unmarshal(b, &r) != nil || r.Controller == 0 {
+	f, err := os.Open(diagRecordPath())
+	if err != nil {
+		return r, false
+	}
+	defer f.Close()
+	const maxRecord = 128 << 10
+	b, err := io.ReadAll(io.LimitReader(f, maxRecord+1))
+	if err != nil || len(b) > maxRecord || json.Unmarshal(b, &r) != nil || r.Controller == 0 || len(r.Scratch) > maxDiagLeases || len(r.Office)+len(r.Earlier) > 128 {
 		return r, false
 	}
 	return r, true
 }
 
-func writeDiagRecord(r diagRecord) {
+func writeDiagRecord(r diagRecord) bool {
 	p := diagRecordPath()
-	if p == "" {
-		return
+	if p == "" || len(r.Scratch) > maxDiagLeases {
+		return false
 	}
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
+	// Recovery only needs process identity and ownership. Never preserve
+	// the worker's document list, titles or version strings.
+	slim := func(items []officeOwned) []officeOwned {
+		out := make([]officeOwned, 0, len(items))
+		for _, o := range items {
+			if !strings.EqualFold(o.Name, "WINWORD.EXE") && !strings.EqualFold(o.Name, "POWERPNT.EXE") {
+				continue
+			}
+			out = append(out, officeOwned{Name: o.Name, Pid: o.Pid, Created: o.Created, Shared: o.Shared, Keep: o.Keep})
+		}
+		return out
+	}
+	r.Office, r.Earlier = slim(r.Office), slim(r.Earlier)
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		return false
+	}
 	if b, err := json.Marshal(r); err == nil {
-		_ = writeReplace(p, b)
+		return len(b) <= 128<<10 && writeReplace(p, b) == nil
 	}
+	return false
 }
 
 func testModeFileExists() bool {
@@ -188,6 +212,12 @@ func diagSnapshot() DiagState {
 // before anything else happens, so that a second request (a double click)
 // joins it instead of starting another.
 func diagStart() (DiagState, error) {
+	return diagStartWithRunner((*diagRun).run)
+}
+
+// Supply the final action per request. A cancelled-start test must never
+// launch real Office automation, even if preparation unexpectedly succeeds.
+func diagStartWithRunner(runOffice func(*diagRun, context.Context)) (DiagState, error) {
 	diagCtl.mu.Lock()
 	if diagCtl.st.Running {
 		joined := diagCtl.st
@@ -234,7 +264,7 @@ func diagStart() (DiagState, error) {
 			finishDiagPreparation(ctx, err, run)
 			return
 		}
-		run.run(ctx)
+		runOffice(run, ctx)
 	}()
 	return started, nil
 }
@@ -312,10 +342,34 @@ func diagOpenFolder() error {
 	if dir == "" {
 		return fmt.Errorf("还没有报告")
 	}
-	if _, err := os.Stat(dir); err != nil {
+	return openDiagFolder(dir, launchDiagExplorer)
+}
+
+func launchDiagExplorer(exe, dir string) error {
+	cmd := exec.Command(exe, dir)
+	if err := cmd.Start(); err != nil {
 		return err
 	}
-	return exec.Command("explorer.exe", dir).Start()
+	return cmd.Process.Release()
+}
+
+func openDiagFolder(dir string, start func(string, string) error) error {
+	var pins runtimePins
+	defer pins.close()
+	if err := pins.dir(dir); err != nil {
+		return err
+	}
+	if _, err := pins.file(filepath.Join(dir, "summary.txt")); err != nil {
+		return err
+	}
+	base, err := windows.GetWindowsDirectory()
+	if err != nil {
+		return err
+	}
+	if !filepath.IsAbs(base) || len(filepath.VolumeName(base)) != 2 {
+		return os.ErrInvalid
+	}
+	return start(filepath.Join(base, "explorer.exe"), dir)
 }
 
 // A stale report window must not open the folder of a newer run.
@@ -336,10 +390,7 @@ func diagOpenFolderRun(runID string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := os.Stat(dir); err != nil {
-		return err
-	}
-	return exec.Command("explorer.exe", dir).Start()
+	return openDiagFolder(dir, launchDiagExplorer)
 }
 
 // diagStartupCleanup runs when OpenDraw starts: what an earlier run left.
@@ -366,7 +417,7 @@ func diagCleanupLeftover() string {
 // cleanupLocked: the clean-up, with the lock held.
 func cleanupLocked() string {
 	r, ok := readDiagRecord()
-	if !ok || (!r.Finished && procAlive(r.Controller, r.Created)) {
+	if !ok || (!r.Finished && !diagControllerGone(r.Controller, r.Created)) {
 		return ""
 	}
 	var notes []string
@@ -375,6 +426,10 @@ func cleanupLocked() string {
 	// and a Word of the diagnosis's own that is still running
 	rest := r
 	rest.TestMode, rest.Office, rest.Earlier = false, nil, nil
+	rest.Scratch = pendingDiagScratch(r.Scratch, "", 0, 0)
+	if len(rest.Scratch) > 0 {
+		notes = append(notes, "临时检查文件仍在使用或无法核实，已保留")
+	}
 	if r.TestMode {
 		if ok, why := closeTestMode(); ok {
 			notes = append(notes, "已关闭测试模式")
@@ -416,7 +471,7 @@ func cleanupLocked() string {
 		msg += "。"
 	}
 	if cur, ok := readDiagRecord(); ok && cur.Controller == r.Controller && cur.Created == r.Created && cur.Dir == r.Dir && cur.Updated == r.Updated {
-		if rest.TestMode || len(rest.Office) > 0 {
+		if rest.TestMode || len(rest.Office) > 0 || len(rest.Scratch) > 0 {
 			rest.Finished = true
 			rest.Notice = msg
 			rest.Updated = time.Now().UnixMilli()
@@ -446,28 +501,27 @@ func mayEnd(o officeOwned) (bool, string) {
 
 // reportWindows: what may go into the report of an Office process's
 // windows – not the names of the user's own files.
+func diagnosticWindowClass(class string) string {
+	switch {
+	case officeFrame(class), class == "Office 主窗口":
+		return "Office 主窗口"
+	case class == "#32770", class == "对话框":
+		return "对话框"
+	default:
+		return "其他窗口"
+	}
+}
+
 func reportWindows(ws []winInfo, o *officeOwned) []winInfo {
-	if o == nil {
-		return ws
+	if o == nil || o.Shared || o.Keep {
+		return nil
 	}
-	others := false
+	out := make([]winInfo, 0, min(len(ws), 64))
 	for _, w := range ws {
-		if w.Visible && officeFrame(w.Class) && !ownWindow(w.Title, o.Docs) {
-			others = true
+		out = append(out, winInfo{Class: diagnosticWindowClass(w.Class), Visible: w.Visible})
+		if len(out) >= 64 {
+			break
 		}
-	}
-	var out []winInfo
-	for _, w := range ws {
-		switch {
-		case o.Shared && w.Visible:
-			w.Title, w.Texts = "（检查前就在运行的程序，内容未记录）", nil
-		case officeFrame(w.Class) && !ownWindow(w.Title, o.Docs):
-			w.Title, w.Texts = "（其他文件）", nil
-		case others && w.Visible:
-			// a message could be about one of those files
-			w.Title, w.Texts = "（同时开着其他文件，内容未记录）", nil
-		}
-		out = append(out, w)
 	}
 	return out
 }
@@ -479,7 +533,6 @@ type diagRun struct {
 	scratch   string // private temporary artefacts of this run
 	exe       string
 	job       *killJob
-	logFrom   int64
 	progress  *os.File
 	rec       diagRecord
 	stopped   bool
@@ -510,16 +563,28 @@ func (r *diagRun) claimContext(ctx context.Context) (notice string, err error) {
 	if ctx.Err() != nil {
 		return notice, ctx.Err()
 	}
-	if rec, ok := readDiagRecord(); ok && !rec.Finished && procAlive(rec.Controller, rec.Created) && rec.Controller != uint32(os.Getpid()) {
+	rec, exists := readDiagRecord()
+	if !exists {
+		if _, e := os.Lstat(diagRecordPath()); !os.IsNotExist(e) {
+			return notice, fmt.Errorf("无法核对上次的诊断记录，未开始检查")
+		}
+	}
+	if exists && !rec.Finished && !diagControllerGone(rec.Controller, rec.Created) && rec.Controller != uint32(os.Getpid()) {
 		return notice, fmt.Errorf("另一个 OpenDraw 窗口正在诊断（进程 %d）", rec.Controller)
 	}
-	created, _ := handleCreated(windows.CurrentProcess())
-	r.rec = diagRecord{Controller: uint32(os.Getpid()), Created: created, Dir: r.dir}
-	// what the clean-up could not end yet stays known through this run
-	if rec, ok := readDiagRecord(); ok && rec.Finished {
-		r.rec.Earlier = append(append(r.rec.Earlier, rec.Office...), rec.Earlier...)
+	created, ok := handleCreated(windows.CurrentProcess())
+	if !ok {
+		return notice, fmt.Errorf("无法核对诊断进程，未开始检查")
 	}
-	r.saveRecord()
+	r.rec = diagRecord{Controller: uint32(os.Getpid()), Created: created, Dir: diagSnapshot().RunID}
+	// what the clean-up could not end yet stays known through this run
+	if exists && rec.Finished {
+		r.rec.Earlier = append(append(r.rec.Earlier, rec.Office...), rec.Earlier...)
+		r.rec.Scratch = rec.Scratch
+	}
+	if len(r.rec.Scratch) >= maxDiagLeases || !r.saveRecord() {
+		return notice, fmt.Errorf("无法保存诊断恢复记录，未开始检查")
+	}
 	return notice, nil
 }
 
@@ -564,7 +629,7 @@ func (r *diagRun) setStage(s string) {
 func (r *diagRun) add(items ...DiagItem) {
 	for _, it := range items {
 		if r.progress != nil {
-			_, _ = r.progress.WriteString(diagLine(it) + "\r\n")
+			_, _ = r.progress.WriteString(diagLine(DiagItem{Part: it.Part, Name: it.Name, Status: it.Status}) + "\r\n")
 		}
 	}
 	diagCtl.mu.Lock()
@@ -572,21 +637,25 @@ func (r *diagRun) add(items ...DiagItem) {
 	diagCtl.mu.Unlock()
 }
 
-func (r *diagRun) saveRecord() {
+func (r *diagRun) saveRecord() bool {
 	r.rec.Updated = time.Now().UnixMilli()
-	writeDiagRecord(r.rec)
+	return writeDiagRecord(r.rec)
 }
 
 func (r *diagRun) run(ctx context.Context) {
 	r.job = newKillJob()
 	defer r.finish()
-	scratch, err := os.MkdirTemp("", "OpenDraw-Office-")
+	lease, err := newDiagScratch(r.rec.Controller, r.rec.Created)
 	if err != nil {
 		r.add(DiagItem{Name: "准备", Status: diagFail, Detail: err.Error()})
 		return
 	}
-	r.scratch, r.work = scratch, filepath.Join(scratch, "documents")
-	r.logFrom = oleLogSize()
+	r.scratch, r.work = lease.path(), filepath.Join(lease.path(), "documents")
+	r.rec.Scratch = append(r.rec.Scratch, lease)
+	if !r.saveRecord() {
+		r.add(DiagItem{Name: "准备", Status: diagFail, Detail: "无法记录临时文件的归属，未开始检查"})
+		return
+	}
 	r.progress, _ = os.OpenFile(filepath.Join(r.privateDir(), "progress.txt"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	if r.progress != nil {
 		_, _ = r.progress.WriteString("\ufeff")
@@ -661,6 +730,36 @@ func (r *diagRun) run(ctx context.Context) {
 	}
 }
 
+func diagnosticProgram(name string) string {
+	if name == "" {
+		return ""
+	}
+	if strings.EqualFold(filepath.Base(name), "OpenDraw.exe") {
+		return "OpenDraw.exe"
+	}
+	return "其他程序"
+}
+
+func diagnosticAssociation(s OleState) OleState {
+	result := OleState{Supported: s.Supported, Registered: s.Registered, Path: diagnosticProgram(s.Path),
+		Current: s.Current, Missing: s.Missing, Redirected: s.Redirected, FromMachine: s.FromMachine,
+		MachineOther: s.MachineOther, MachineSelf: s.MachineSelf, MachinePath: diagnosticProgram(s.MachinePath),
+		Elevated: s.Elevated, AdminSelf: s.AdminSelf, OtherUser: s.OtherUser}
+	if s.ReadError != "" {
+		result.ReadError = "无法核对"
+	}
+	for _, r := range s.Regs {
+		r.Path = diagnosticProgram(r.Path)
+		result.Regs = append(result.Regs, r)
+	}
+	return result
+}
+
+func diagnosticProbe(p OleProbe) OleProbe {
+	return OleProbe{Bits: p.Bits, OK: p.OK, Exe: diagnosticProgram(p.Exe), Current: p.Current, FromRegistry: p.FromRegistry,
+		Inferred: p.Inferred, NotRun: p.NotRun, Configured: p.Configured, Status: probeStatus(p)}
+}
+
 // This observation is captured before the self-test is allowed to register
 // this executable. A later successful self-test must not erase an earlier
 // activation failure or be presented as the original association working.
@@ -675,7 +774,7 @@ func (r *diagRun) initialAssociation(ctx context.Context, st OleState, probe fun
 		State       OleState
 		Probe       *OleProbe
 		Notice      string
-	}{RunID: diagSnapshot().RunID, Version: AppVersion, Phase: "before-selftest-registration", CapturedUTC: time.Now().UTC().Format(time.RFC3339Nano), State: st, Notice: "配置为本进程只读视图；启动实测只创建和释放测试对象，不是 Office 鼠标双击。之后自检可按开始前说明启用本程序；不能用其成功回推原始关联。"}
+	}{RunID: diagSnapshot().RunID, Version: AppVersion, Phase: "before-selftest-registration", CapturedUTC: time.Now().UTC().Format(time.RFC3339Nano), State: diagnosticAssociation(st), Notice: "配置为本进程只读视图；启动实测只创建和释放测试对象，不是 Office 鼠标双击。之后自检可按开始前说明启用本程序；不能用其成功回推原始关联。只记录程序类别，不保存路径。"}
 	write := func() error {
 		if b, e := json.MarshalIndent(record, "", "  "); e == nil {
 			return os.WriteFile(filepath.Join(r.privateDir(), "initial-association.json"), b, 0644)
@@ -693,6 +792,10 @@ func (r *diagRun) initialAssociation(ctx context.Context, st OleState, probe fun
 	if failedWrite(write()) {
 		return false
 	}
+	if st.ReadError != "" {
+		r.add(DiagItem{Part: "诊断前", Name: "自检前读取的关联", Status: probeUnconfirmed, Detail: "登记状态无法核对，未启动或重新登记"})
+		return false
+	}
 	detail := "未读到关联程序"
 	if st.Path != "" {
 		detail = st.Path
@@ -703,7 +806,8 @@ func (r *diagRun) initialAssociation(ctx context.Context, st OleState, probe fun
 		return false
 	}
 	p := probe(ctx, 45*time.Second)
-	record.Probe = &p
+	observation := diagnosticProbe(p)
+	record.Probe = &observation
 	record.FinishedUTC = time.Now().UTC().Format(time.RFC3339Nano)
 	if failedWrite(write()) {
 		return false
@@ -803,7 +907,9 @@ func (r *diagRun) finish() {
 	// what is left (test mode, an Office process of the run) is cleaned up
 	// by the next run or the next start of OpenDraw; the record is this run's
 	// own only while nobody else has written one
-	left := r.rec.TestMode
+	r.job.close() // helpers a killed worker left behind end with it
+	r.rec.Scratch = pendingDiagScratch(r.rec.Scratch, r.scratch, r.rec.Controller, r.rec.Created)
+	left := r.rec.TestMode || len(r.rec.Scratch) > 0
 	for _, o := range append(append([]officeOwned{}, r.rec.Office...), r.rec.Earlier...) {
 		if !o.Shared && !o.Keep && strings.EqualFold(o.Name, "WINWORD.EXE") && procAlive(o.Pid, o.Created) {
 			left = true
@@ -815,7 +921,7 @@ func (r *diagRun) finish() {
 		if !ok {
 			return // the next clean-up sees the record as it is
 		}
-		if cur, ok := readDiagRecord(); ok && (cur.Dir != r.rec.Dir || cur.Controller != r.rec.Controller) {
+		if cur, ok := readDiagRecord(); !ok || cur.Dir != r.rec.Dir || cur.Controller != r.rec.Controller || cur.Created != r.rec.Created {
 			return
 		}
 		if !left {
@@ -825,10 +931,6 @@ func (r *diagRun) finish() {
 			r.saveRecord()
 		}
 	}()
-	r.job.close() // helpers a killed worker left behind end with it
-	if r.scratch != "" {
-		_ = os.RemoveAll(r.scratch) // unique directory returned by MkdirTemp for this run
-	}
 	diagCtl.mu.Lock()
 	diagCtl.st.Running, diagCtl.st.Stopping, diagCtl.st.Done, diagCtl.st.Stage, diagCtl.st.StageAt = false, false, true, "", 0
 	diagCtl.mu.Unlock()
@@ -865,16 +967,16 @@ func (r *diagRun) runChild(ctx context.Context, timeout time.Duration, args ...s
 	}
 	cmd := exec.Command(r.exe, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-	if err := cmd.Start(); err != nil {
+	if err := startProbeInJob(cmd, r.job); err != nil {
 		return -1, false, err
 	}
 	done := make(chan struct{})
-	go func() { _ = cmd.Wait(); close(done) }()
-	if err := r.attachHelper(cmd, done); err != nil {
-		return -1, false, err
-	}
+	go func() { _ = waitJobCommand(cmd); close(done) }()
 	select {
 	case <-done:
+		if cmd.ProcessState == nil {
+			return -1, false, fmt.Errorf("无法确认检查进程退出状态")
+		}
 		code = cmd.ProcessState.ExitCode()
 		if code != 0 {
 			return code, false, fmt.Errorf("检查进程退出码 %d", code)
@@ -1038,16 +1140,12 @@ func (r *diagRun) runProbe32(ctx context.Context, ps32 string) {
 	cmd := exec.Command(ps32, "-NoProfile", "-NonInteractive", "-Command", probe32Script)
 	cmd.Env = append(os.Environ(), "OPENDRAW_PROBE_REPORT="+report, "OPENDRAW_PROBE_RELEASE="+release)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
-	if err := cmd.Start(); err != nil {
+	if err := startProbeInJob(cmd, r.job); err != nil {
 		add(probeUnconfirmed, "无法启动 32 位 PowerShell："+err.Error())
 		return
 	}
 	exited := make(chan struct{})
-	go func() { _ = cmd.Wait(); close(exited) }()
-	if err := r.attachHelper(cmd, exited); err != nil {
-		add(probeUnconfirmed, err.Error())
-		return
-	}
+	go func() { _ = waitJobCommand(cmd); close(exited) }()
 	var p *probe32Report
 	ended := false
 	var found logServer
@@ -1080,8 +1178,11 @@ wait:
 		foundPid = found.pid
 		if foundPid == 0 {
 			var news []uint32
-			for pid := range processNames() {
-				if _, old := before[pid]; !old && hasEmbeddingArg(processCommandLine(pid)) {
+			for pid, name := range processNames() {
+				if _, old := before[pid]; old || !isOurExe(name) {
+					continue
+				}
+				if born, ok := processCreated(pid); ok && hasEmbeddingArg(processCommandLineAt(pid, born)) {
 					news = append(news, pid)
 				}
 			}
@@ -1194,7 +1295,7 @@ func (r *diagRun) worker(ctx context.Context, key string) {
 	cmd := exec.Command(r.exe, "--office-diag-worker", key, r.privateDir(), r.work)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	since := nowFiletime()
-	if err := cmd.Start(); err != nil {
+	if err := startProbeInJob(cmd, r.job); err != nil {
 		r.add(DiagItem{Part: part, Name: part, Status: diagFail, Detail: "无法启动检查进程：" + err.Error()})
 		return
 	}
@@ -1211,11 +1312,7 @@ func (r *diagRun) worker(ctx context.Context, key string) {
 		}
 	}()
 	exited := make(chan struct{})
-	go func() { _ = cmd.Wait(); close(exited) }()
-	if err := r.attachHelper(cmd, exited); err != nil {
-		r.add(DiagItem{Part: part, Name: part + "：检查进程保护", Status: diagFail, Detail: err.Error()})
-		return
-	}
+	go func() { _ = waitJobCommand(cmd); close(exited) }()
 	results := filepath.Join(r.privateDir(), key+"-results.jsonl")
 	var off int64
 	var owned *officeOwned
@@ -1352,24 +1449,32 @@ func (r *diagRun) endOffice(owned *officeOwned, part string, since int64, reques
 	return fmt.Sprintf("%s（进程 %d）%s", part, owned.Pid, what)
 }
 
+// Only bounded metadata belongs in a stall record. Neither diagnostic
+// log tails, command lines, document names nor arbitrary stage text do.
+func diagnosticStallRecord(stage string, age time.Duration, owned *officeOwned, wins []winInfo, servers int) map[string]any {
+	return map[string]any{
+		"Release": diagReleaseStage(stage), "Seconds": int(age.Seconds()), "Servers": servers,
+		"SharedOrUnknown": owned == nil || owned.Shared || owned.Keep, "Windows": reportWindows(wins, owned),
+	}
+}
+
 // stall: a step made no progress. Note what can be seen, end the part, go on.
 func (r *diagRun) stall(key, part, stage, why string, age time.Duration, cmd *exec.Cmd, exited chan struct{}, owned *officeOwned, since int64) {
 	var wins []winInfo
-	if owned != nil {
+	if owned != nil && !owned.Shared && !owned.Keep && procAlive(owned.Pid, owned.Created) {
 		wins = reportWindows(windowsOf(owned.Pid), owned)
 	}
 	servers := embeddedServers(since) // those started for this part, not the user's own
-	diag := map[string]any{
-		"Stage": stage, "Seconds": int(age.Seconds()), "Why": why, "Office": owned, "Windows": wins,
-		"OpenDraw": servers, "Log": oleLogTail(r.logFrom),
-	}
+	diag := diagnosticStallRecord(stage, age, owned, wins, len(servers))
 	if b, err := json.MarshalIndent(diag, "", "  "); err == nil {
-		_ = os.WriteFile(filepath.Join(r.privateDir(), key+"-stall.json"), b, 0o644)
+		_ = os.WriteFile(filepath.Join(r.privateDir(), key+"-stall.json"), b, 0o600)
 	}
 	ended := r.endPart(cmd, exited, owned, part, since, true)
 	d := why
 	if t := windowsText(wins); t != "" {
 		d += "；" + part + " 当时显示：" + t
+	} else if owned != nil && (owned.Shared || owned.Keep) {
+		d += "；未读取共享 Office 窗口内容"
 	} else if owned != nil {
 		d += "；" + part + " 没有显示任何窗口"
 	}
@@ -1382,8 +1487,8 @@ func (r *diagRun) stall(key, part, stage, why string, age time.Duration, cmd *ex
 	} else {
 		d += "；当时没有为对象启动的 OpenDraw"
 	}
-	d += "；" + ended + "。详情见 " + key + "-stall.json"
-	name, status := "卡住："+stage, diagFail
+	d += "；" + ended + "。"
+	name, status := part+"：检查超时", diagFail
 	if diagReleaseStage(stage) {
 		name, status = part+"：连接释放未确认", probeUnconfirmed
 	}

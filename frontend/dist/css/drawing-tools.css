@@ -1,0 +1,72 @@
+.canvas-svg.copying { cursor: copy !important; }
+
+/* The label editor is located in canvas coordinates, not centred via a
+   transform. Width and height include the focus border at every zoom. */
+#canvasWrap .inplace-edit.label-edit {
+  transform: none;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 2px 7px;
+  border: 1.5px solid var(--focus-ink, var(--accent));
+  border-radius: 5px;
+  color: var(--graphite);
+  background: var(--paper);
+  color-scheme: inherit;
+  line-height: 1.25;
+  caret-color: currentColor;
+}
+#canvasWrap .label-edit:focus-visible { outline: 1px solid var(--accent-line); outline-offset: 1px; }
+:root[data-theme=dark]:not([data-paper]) #canvasWrap .label-edit { background: var(--entry); }
+:root[data-paper=white] #canvasWrap .label-edit { color: #24303b; color-scheme: light; background: white; }
+:root[data-paper=white] #canvasWrap .label-edit::placeholder { color: #546678; }
+@media (forced-colors: active) {
+  #canvasWrap .label-edit:focus { outline: 2px solid Highlight; outline-offset: 1px; }
+  /* The active tool need not have keyboard focus. In a forced palette,
+     its usual fill can match the background and the corner's nominally
+     transparent border turns a triangle into a square. */
+  #palette .tool[aria-pressed=true]::before {
+    content: ""; position: absolute; inset: 4px auto 4px 2px;
+    border-left: 3px solid Highlight; pointer-events: none;
+  }
+  #palette .split-mark::after { clip-path: polygon(0 100%, 100% 100%, 100% 0); }
+}
+
+/* Keep the selection, eraser and all-tools button in view on short
+   windows. Group names are still available to assistive technology. */
+@media (min-height: 721px) and (max-height: 774px) {
+  #palette.palette { gap: 7px; }
+  #palette .tool { height: clamp(29px, calc((100vh - 285px) / 15), 32px); }
+}
+@media (max-height: 690px) {
+  #palette.palette { gap: 6px; padding-block: 4px; }
+  #palette .glabel { display: none; }
+  #palette .group { position: relative; }
+  #palette .group + .group::before {
+    content: ""; position: absolute; inset: -3.5px 2px auto;
+    height: 1px; background: var(--rule);
+  }
+}
+.menu:is(.flyout, .alltools) .mi[role=menuitemradio][aria-checked=true] {
+  color: var(--accent-ink); font-weight: 600;
+}
+.menu:is(.flyout, .alltools) .mi-key { color: var(--muted); }
+/* The lowest floating panel is at 45. Keep notices just below it while
+   a popup is open, so even the bottom rows still receive click and wheel. */
+#popups:has(> *) + #toasts { z-index: 44; }
+.dialog .keys td { overflow-wrap: anywhere; }
+/* Let translated menu paths wrap. Reserve room for the longest gesture
+   label and prefer breaks between words, including alongside CJK keys.
+   An unusually long unspaced menu item can still wrap within the cell. */
+.dialog table.keys td:first-child { white-space: normal; word-break: keep-all; min-width: 11em; }
+
+/* Keep manuscript colours legible on the same paper as the input,
+   including under a dark toolbar. Match the paper's 72% script sizes. */
+.caption-editor .caption-preview { background: white; color: #000; color-scheme: light; }
+.caption-preview:focus-visible { outline: 2px solid var(--focus-ink, var(--accent)); outline-offset: -2px; }
+.caption-preview :is(sub,sup) {
+  font-size: 72%; line-height: 0; vertical-align: baseline; position: relative;
+}
+.caption-preview sub { top: .33333em; }
+.caption-preview sup { top: -.58333em; }
+.caption-preview .script-pair { display: inline-grid; vertical-align: baseline; }
+.caption-preview .script-pair > * { grid-area: 1 / 1; place-self: baseline start; }

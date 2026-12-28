@@ -1,3 +1,5 @@
+import {currentOptoelectronic} from './rule22/revisions.mjs';
+import {readName} from '../frontend/dist/js/opsin.js';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -10,8 +12,22 @@ import {makeSdf} from '../frontend/dist/js/exporter.js';
 import {namingGroups,namingSnapshot,namingInputGroup} from '../frontend/dist/js/namer.js';
 
 const {values}=parseArgs({options:{opsin:{type:'string'},baseline:{type:'string'}}});
-const fixtures=JSON.parse(readFileSync(new URL('./fixtures/optoelectronic-r19.json',import.meta.url),'utf8'));
+const oldFixtures=JSON.parse(readFileSync(new URL('./fixtures/optoelectronic-r19.json',import.meta.url),'utf8'));
 const runtime=await createRuntime();
+const fixtures=oldFixtures.map(currentOptoelectronic);
+let upgraded=0;
+const bytes=async name=>readFileSync(new URL('../frontend/dist/lib/opsin/'+name,import.meta.url));
+for(const [index,[s,en,zh]] of fixtures.entries()){
+  const [,e,z]=oldFixtures[index];
+  if(e===en&&z===zh)continue;
+  for(const text of new Set([e,z,en,zh])){
+    const parsed=await readName(text,bytes);
+    assert.ok(parsed.smiles&&!parsed.ambiguous,text);
+    assert.equal(runtime.canonical(parsed.smiles),runtime.canonical(s),text);
+  }
+  upgraded++;
+}
+assert.equal(upgraded,11);
 const baseline=values.baseline && await createRuntime(values.baseline);
 assert.equal(new Set(fixtures.map(([s])=>runtime.canonical(s))).size,fixtures.length,'duplicate control graphs');
 
@@ -89,8 +105,14 @@ for (const [s,en,zh] of fixtures) {
 assert.ok(shifted>50,'too few distinct Kekulé payloads');
 
 const formatting=[
+  // Former negative controls. Check the exact oxidation state and isotope
+  // placement in both languages, a permutation and the OPSIN round trip.
+  ['O=[Se]1c2ccccc2C(=O)c2ccccc21','9H-selenoxanthen-9-one 10-oxide','9H-硒杂蒽-9-酮 10-氧化物'],
+  ['O=C1c2ccc(B3OC(C)(C)C(C)(C)[18O]3)cc2[Se]c2ccccc21',
+    '4,4,5,5-tetramethyl-2-(10-oxo-10H-dibenzo[b,e]selenin-3-yl)(1-¹⁸O)1,3,2-dioxaborolane',
+    '4,4,5,5-四甲基-2-(10-氧亚基-10H-二苯并[b,e]硒杂环己熳-3-基)(1-¹⁸O)1,3,2-二氧硼杂环戊烷'],
   ['[Se]1CCNC1','1,3-selenazolidine','1,3-硒氮杂环戊烷'],
-  ['[Se]1C=NC=C1C1[Se]CC1','5-(selenetan-2-yl)-1,3-selenazole','5-(硒杂环丁-2-基)-1,3-硒唑'],
+  ['[Se]1C=NC=C1C1[Se]CC1','5-(selenetan-2-yl)-1,3-selenazole','5-(硒杂环丁烷-2-基)-1,3-硒唑'],
   ['CC(C)(C)c1ccc(C(C)(C)C)c2n[se]nc12','4,7-di-tert-butyl-2,1,3-benzoselenadiazole','4,7-二叔丁基-2,1,3-苯并硒二唑'],
   ['[13CH3]c1ccc([13CH3])c2n[se]nc12','4,7-di[(¹³C)methyl]-2,1,3-benzoselenadiazole','4,7-二[(¹³C)甲基]-2,1,3-苯并硒二唑'],
   ['Brc1ccc(-c2ccc(Br)[se]2)[se]1','5,5′-dibromo-2,2′-biselenophene','5,5′-二溴-2,2′-联硒吩'],
@@ -100,7 +122,7 @@ const formatting=[
   ['Oc1cc[se]c1N','2-aminoselenophen-3-ol','2-氨基硒吩-3-醇'],
   ['BrC1=CC=C(O)[Se]1','5-bromoselenophen-2-ol','5-溴硒吩-2-醇'],
   ['Oc1ccc(-c2ccc(Br)[se]2)[se]1','5′-bromo[2,2′-biselenophen]-5-ol','5′-溴[2,2′-联硒吩]-5-醇'],
-  ['OC1=CC=CC=2C3=CC=CC=C3C3(C12)C1=CC=CC=C1NC=1C=CC=CC13','10H-spiro[acridine-9,9′-fluorene]-1′-ol','10H-螺[吖啶-9,9′-芴]-1′-醇'],
+  ['OC1=CC=CC=2C3=CC=CC=C3C3(C12)C1=CC=CC=C1NC=1C=CC=CC13','10H-spiro[acridine-9,9′-fluoren]-1′-ol','10H-螺[吖啶-9,9′-芴]-1′-酚'],
   ['CC(=O)Oc1cccc2n[se]nc12','2,1,3-benzoselenadiazol-4-yl acetate','乙酸(2,1,3-苯并硒二唑-4-基)酯'],
   ['CCC(=O)Oc1cccc2n[se]nc12','2,1,3-benzoselenadiazol-4-yl propanoate','丙酸(2,1,3-苯并硒二唑-4-基)酯'],
   ['CC(=O)Oc1c(O)ccc2n[se]nc12','5-hydroxy-2,1,3-benzoselenadiazol-4-yl acetate','乙酸(5-羟基-2,1,3-苯并硒二唑-4-基)酯'],
@@ -116,14 +138,12 @@ assert.equal(runtime.name('C[Se](C)(=O)=O','zh').name,'二甲基硒砜');
 assert.equal(runtime.name('C[Se](C)(=O)=O','en').name,'dimethyl selenone');
 const negatives=[
   'C[Se](OC)(=O)=O',
-  'O=[Se]1c2ccccc2C(=O)c2ccccc21',
   'O=C1c2ccccc2[Se+]([O-])c2ccccc21',
   '[Se+]1(C)CCNC1',
   '[Se]1C=NC=C1[Hg]Cl',
   '[Se]1C=NC=C1C1[Se](=O)CC1',
   '[SeH]1C=NC=C1',
   'O=C1c2ccc(B(F)F)cc2[Se]c2ccccc21',
-  'O=C1c2ccc(B3OC(C)(C)C(C)(C)[18O]3)cc2[Se]c2ccccc21',
   'O=C1c2ccc([Sn](C)(CC)CCC)cc2[Se]c2ccccc21',
   'O=C1c2ccc([Si]3(C)CCCC3)cc2[Se]c2ccccc21'
 ];

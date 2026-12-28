@@ -36,6 +36,12 @@ var procCoCreateInstance = ole32.NewProc("CoCreateInstance")
 // oleCheck reports the registrations and what double-clicking really starts.
 func oleCheck() OleCheck {
 	c := OleCheck{State: oleStatus()}
+	if c.State.ReadError != "" {
+		for _, bits := range []int{64, 32} {
+			c.Probes = append(c.Probes, OleProbe{Bits: bits, NotRun: true, Status: probeUnconfirmed, Error: "无法核对双击编辑关联", Problem: &nativeProblem{Code: "office.read"}})
+		}
+		return c
+	}
 	e32, e64 := oleEffective(c.State.Regs, 32), oleEffective(c.State.Regs, 64)
 	var p OleProbe
 	if c.State.AdminSelf {
@@ -71,10 +77,13 @@ func probeFromRegistry(e *OleReg) OleProbe {
 	switch {
 	case e == nil:
 		p.Error = "没有登记"
+		p.Problem = &nativeProblem{Code: "probe.notRegistered"}
 	case e.Missing:
 		p.Exe, p.Error = e.Path, "登记的程序不存在"
+		p.Problem = &nativeProblem{Code: "probe.missing"}
 	default:
 		p.OK, p.Exe, p.Current, p.Version = true, e.Path, e.Current, fileVersion(e.Path)
+		p.LegacyBuild = legacyBuild(e.Path, p.Version)
 	}
 	return p
 }
@@ -90,6 +99,18 @@ func probeOnce() OleProbe {
 		uintptr(unsafe.Pointer(&iidIUnknown)), uintptr(unsafe.Pointer(&unk)))
 	if failed(hr) {
 		p.Error, p.HResult = probeErrorText(uint32(hr)), hrText(hr)
+		code := map[uint32]string{0x80040154: "probe.notRegistered", 0x80080005: "probe.failed",
+			0x80070002: "probe.missing", 0x80070003: "probe.missing", 0x80070005: "probe.denied",
+			0x800700C1: "probe.unusable", 0x80040111: "probe.unsupported"}[uint32(hr)]
+		if code != "" {
+			p.Problem = &nativeProblem{Code: code}
+		} else {
+			p.Problem = &nativeProblem{Code: "probe.hresult", Args: []string{p.HResult}}
+		}
+		return p
+	}
+	if unk == 0 {
+		p.Error, p.Problem = "未返回对象接口", &nativeProblem{Code: "probe.failed"}
 		return p
 	}
 	p.OK = true
@@ -115,6 +136,7 @@ func probeOnce() OleProbe {
 	p.Exe = exe
 	if exe != "" {
 		p.Version = fileVersion(exe)
+		p.LegacyBuild = legacyBuild(exe, p.Version)
 		if p.Version == "" {
 			p.Version = s.version
 		}
@@ -202,7 +224,7 @@ func processImage(pid uint32) string {
 func fileVersion(path string) string {
 	var zero windows.Handle
 	n, err := windows.GetFileVersionInfoSize(path, &zero)
-	if err != nil || n == 0 {
+	if err != nil || n == 0 || n > 4<<20 {
 		return ""
 	}
 	buf := make([]byte, n)

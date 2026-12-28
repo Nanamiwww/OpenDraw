@@ -1,11 +1,15 @@
+import { tr } from './locale-core.js';
 // A whole-record declaration for square-planar Pt(II) MA2B2. Naming
 // verifies the metal and four ligands before using the supplied geometry.
 export const PT_GEOMETRY_FIELD = 'OPENDRAW_PT_GEOMETRY';
 export const COORD_GEOMETRY_FIELD = 'OPENDRAW_COORD_GEOMETRY';
 export const isPtGeometryField = key => [PT_GEOMETRY_FIELD,COORD_GEOMETRY_FIELD].includes(String(key).trim().toUpperCase());
-const geometryCentres = new Set(['Ni','Co','Fe','Ru','Cr','Cu','Zn','Pt','Pd','Ag']);
+const geometryCentres = new Set(['Ni','Co','Fe','Ru','Cr','Cu','Zn','Pt','Pd','Ag','Ir','Rh','Os','Mn','Au','Cd','Hg','Sc','Ti','V','Zr','Hf','Y',
+  'La','Ce','Pr','Nd','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu']);
 export const isGeometryCentre = atom => geometryCentres.has(atom.el);
-export const geometryMark = value => ({'square-cis':'cis','square-trans':'trans','oct-cis':'cis','oct-trans':'trans',fac:'fac',mer:'mer',delta:'Δ',lambda:'Λ',cis:'cis',trans:'trans'})[value] || '';
+export const coordOptions = ['square-cis','square-trans','oct-cis','oct-trans','fac','mer','delta','lambda',
+  'fac-delta','fac-lambda','mer-delta','mer-lambda'];
+export const geometryMark = value => ({'fac-delta':'fac-Δ','fac-lambda':'fac-Λ','mer-delta':'mer-Δ','mer-lambda':'mer-Λ','square-cis':'cis','square-trans':'trans','oct-cis':'cis','oct-trans':'trans',fac:'fac',mer:'mer',delta:'Δ',lambda:'Λ',cis:'cis',trans:'trans'})[value] || '';
 export const geometryExportReason = '此结构含配位几何声明。请使用原生文件或按完整记录导出 SDF，以保留顺反构型或其他显式构型。';
 export const geometryOwnershipReason = '配合物的原子来自不同记录，或一条几何声明涉及多个金属中心。请核对每个配合物的记录归属与几何字段。';
 
@@ -15,7 +19,7 @@ export function recordPtGeometry(record) {
   if (typeof fields[0][1] !== 'string') return 'invalid';
   const value = fields[0][1].trim().toLowerCase();
   const values = String(fields[0][0]).trim().toUpperCase()===PT_GEOMETRY_FIELD ? ['cis','trans'] :
-    ['square-cis','square-trans','oct-cis','oct-trans','fac','mer','delta','lambda'];
+    coordOptions;
   return fields.length === 1 && values.includes(value) ? value : 'invalid';
 }
 
@@ -88,7 +92,7 @@ export function copiedPtDeclarations(doc, selected) {
     const touched = scopes.some(({fragment}) => fragment.some(id => selected.has(id)));
     if (touched && !scopes.every(({fragment}) => fragment.every(id => selected.has(id)))) {
       const legacy=doc.records.get(rec)?.props?.some(([key])=>String(key).trim().toUpperCase()===PT_GEOMETRY_FIELD);
-      throw new Error('请选中几何声明涉及的完整'+(legacy?'铂':'')+'配合物，再复制或剪切。');
+      throw new Error(legacy?tr('请选中几何声明涉及的完整铂配合物，再复制或剪切。'):tr('请选中几何声明涉及的完整配合物，再复制或剪切。'));
     }
     keep.set(rec, touched);
   }

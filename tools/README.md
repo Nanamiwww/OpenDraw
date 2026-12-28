@@ -1,5 +1,18 @@
 # 测试与开发工具
 
+## 1.0.44 快速入口
+
+- `npm run test:r22` 运行中文命名、中文反查、构型、离子、旧名称、天然产物及 [ChEBI 回归](rule22/README.md)。`node tools/test-examples-r22.mjs` 对比双语表格、图稿和 MCP。用于对照的旧输入保留原文，当前预期改动列在 [revisions.mjs](rule22/revisions.mjs)。
+- `npm run test:analysis` 检查显示精度、拟合、光谱、轨道文件与自旋模拟，以及固定骨架、回读、重复单元、组合和多步投料。[完整测试](../docs/TESTING.md)另含 Windows 实际计算。
+- `npm run test:r21` 串行运行词条、手册、更新、化学分析、谱图、系列比较、示例和双语命名测试。离线时可直接按 [测试说明](../docs/TESTING.md) 用 Node.js 执行相同脚本。
+- [rule21](rule21/) 包含九类结构的规则组合、边界样例和参考名称。`python tools/rule21/build-parents.py <OPSIN-2.10.0.jar>` 将 `parents.txt` 转为带位次的母体图。重建后比较差异，再检查衍生物和重排结果。
+- [谱图测试](test-spectra-r21.mjs) 可直接加载随程序提供的参数。训练数据、按连接关系划分的留出集和溶剂筛选方法见[核磁说明](../docs/nmr.md)。
+- `npm run test:drawing` 检查多步路线排版、标签读法、名称解析和图形对象。对应的界面测试和 ChemDraw 样例见[测试说明](../docs/TESTING.md#路线图形与-chemdraw-互通)。
+- [手册截图工具](manual-figures.cjs) 从运行中的程序截取十种语言的界面图并加编号。[CDX 编号表](gen-cdx-tables.mjs) 和 [OPSIN 浏览器版本](opsin/README.md) 只在升级对应资料时重新生成。
+- [手册生成器](build-manual.mjs) 从十份正文和共享插图生成单个离线 HTML 文件。发布时使用 [Windows 打包器](package-mcp-windows.ps1)，签名与个人密钥的处理见[构建说明](../docs/BUILD.md)。
+
+## 工具索引
+
 从源码根目录运行。常用命令与环境要求见 [测试说明](../docs/TESTING.md)，构建见 [构建说明](../docs/BUILD.md)。测试输出使用新的 `.test-output/` 子目录，不提交输出、缓存或本机诊断记录。
 
 | 路径 | 用途 |

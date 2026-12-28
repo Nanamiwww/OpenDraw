@@ -1,0 +1,100 @@
+const probe=require('./browser-local.cjs'),assert=require('node:assert/strict'),fs=require('node:fs');
+probe(async({p,frame})=>{
+ const open=async()=>{await p.evaluate(()=>a.ui.menuActions().find(it=>it.label==='反应条件…').run());await frame()};
+ const el=k=>p.locator('#condition-'+k),ok=p.locator('.dialog .dfoot .primary');
+ const submit=async()=>{await ok.click();await frame();assert(!await p.evaluate(()=>!!a.ui.modal))};
+ const snap=()=>p.evaluate(()=>a.doc.toJSON().texts.filter(t=>t.arrowAnchor));
+ const load=async Text=>{assert(await p.evaluate(Text=>!!a.loadFileData({Name:'s.chemdoc',Text}),Text));await frame()};
+ await load(fs.readFileSync('examples/esterification.chemdoc','utf8'));
+ await p.evaluate(()=>{a.editor.sel.arrows.add(a.doc.arrows.keys().next().value);a.editor.selectionChanged()});
+ await p.click('.condition-open');await frame();
+ assert(await ok.isDisabled());
+ const fields={'above-reagent':'H2SO4','above-catalyst':'cat.','below-solvent':'EtOH','below-temperature':'60','below-time':'30 min','below-yield':'85'};
+ for(const [k,v] of Object.entries(fields))await el(k).fill(v);
+ assert.equal((await snap()).length,0);
+ await submit();const [up,down]=await snap();
+ assert.equal(up.text,'H2SO4, cat.');assert.equal(down.text.replaceAll('\n',', '),'EtOH, 60 °C, 30 min, 85%');
+ assert(up.y<0&&down.y>0);
+ await p.evaluate(()=>a.history.undo());assert.equal((await snap()).length,0);
+ await p.evaluate(()=>a.history.redo());await load(await p.evaluate(()=>JSON.stringify(a.doc.toJSON())));
+ await open();assert.equal(await el('below-time').inputValue(),'30 min');
+ assert.equal(await el('below-yield').inputValue(),'85%');assert(await ok.isDisabled());
+ await el('below-time').fill('2');await p.keyboard.press('Escape');await frame();
+ assert.equal((await snap())[1].text,down.text);
+ await p.evaluate(()=>a.history.run(()=>{
+   const r=a.doc.arrows.values().next().value;
+   r.x1+=50;r.x2+=50;a.doc.touchGeometry();
+ }));
+ assert(Math.abs((await snap())[0].x-up.x-50)<.001);
+ await open();await el('above-reagent').fill('A fairly long first line');
+ await el('above-catalyst').fill('a long second line');await submit();
+ assert.equal((await snap())[0].text,'A fairly long first line\na long second line');
+ await p.evaluate(()=>a.history.run(()=>{
+   const t=a.doc.texts.get([...a.doc.arrowCaptions][0]);t.text='Manual';t.runs=[{start:1,end:4,italic:true}];a.doc.touch();
+ }));
+ await open();assert.equal(await el('above-reagent').inputValue(),'');assert.equal(await el('above-note').inputValue(),'Manual');
+ await el('above-reagent').fill('HCl');await submit();
+ const legacy=(await snap())[0];
+ assert.equal(legacy.text,'HCl\nManual');assert.equal(legacy.text.slice(legacy.runs[0].start,legacy.runs[0].end),'anu');
+ await open();await el('above-note').fill('');await el('above-reagent').fill('');await submit();
+ assert.equal((await snap()).length,1);await p.evaluate(()=>a.history.undo());assert.equal((await snap())[0].text,legacy.text);
+ await open();await el('above-reagent').fill('do not commit');
+ await p.evaluate(()=>a.history.run(()=>a.doc.addAtom(-50,-45)));await ok.click();
+ assert(await p.locator('.conditions-editor [role=alert]').isVisible());assert.equal((await snap())[0].text,legacy.text);
+ await p.keyboard.press('Escape');await frame();
+ assert(await p.evaluate(()=>{
+   const j=JSON.parse(JSON.stringify(a.doc.toJSON()));j.texts.find(t=>t.arrowAnchor).parts=[1,999999,-2];
+   return !D.fromJSON(j).toJSON().texts.find(t=>t.arrowAnchor).parts;
+ }));
+ await load(fs.readFileSync('examples/reaction-worksheet.chemdoc','utf8'));
+ await open();
+ const pull=p.locator('.condition-use');
+ assert.match(await pull.textContent(),/85\.1%/);
+ await el('below-yield').fill('');await pull.click();
+ assert.equal(await el('below-yield').inputValue(),'85.1%');
+ await submit();
+ const links=()=>p.evaluate(()=>a.doc.toJSON().yieldLinks||[]);
+ assert.equal((await links())[0].value,'85.1%');
+ await load(await p.evaluate(async()=>(await import('./js/native-file.js')).nativeText(a.doc)));
+ await p.evaluate(()=>a.history.run(()=>{[...a.doc.measurements.values()].find(r=>r.amount==='75').amount='70';a.doc.touchGeometry();}));
+ assert.match((await snap()).find(t=>t.arrowAnchor.side==='below').text,/85[.]1%/);
+ const issues=()=>p.evaluate(async()=>(await import('./js/yield-status.js')).yieldAlerts(a.doc));
+ assert.match((await issues())[0].label,/79[.]4%/);
+ await open();assert.match(await p.locator('.condition-source').textContent(),/79[.]4%/);await pull.click();await submit();
+ assert.equal((await links())[0].value,'79.4%');assert.equal((await issues()).length,0);
+ await p.evaluate(()=>a.history.undo());assert.equal((await issues()).length,1);
+ await p.evaluate(()=>a.history.redo());await open();await el('below-yield').fill('77');await submit();
+ assert.equal((await links()).length,0);assert.equal((await issues()).length,0);
+ await p.evaluate(()=>a.history.undo());assert.equal((await links())[0].value,'79.4%');
+ await p.evaluate(()=>a.history.run(()=>{const r=[...a.doc.measurements.values()][0];a.doc.atoms.get(r.ids[0]).iso=13;a.doc.touch();}));
+ await open();assert.equal(await pull.count(),0);
+ await p.keyboard.press('Escape');await frame();
+ for(const [amount,label] of [['0.0002','<0.1%'],['0.9998','>99.9%']]){
+   const raw=await p.evaluate(async amount=>{
+     const {readMeasurements}=await import('./js/worksheet-data.js');
+     const {nativeText}=await import('./js/native-file.js');
+     const d=new D(),add=(s,x)=>io.addMolToDoc(d,io.smilesToMol(s),{center:{x,y:0}}).atoms;
+     const a=add('C=CO',-120),b=add('CC=O',120),step=d.addArrow(-38,0,38,0).id;
+     d.measurements=readMeasurements(d,[a,b].map((ids,i)=>({step,ids,role:i?'out':'in',
+       amount:i?amount:'1',coeff:'1',unit:'mmol',purity:'100',strength:''})));
+     return nativeText(d,D.fromJSON);
+   },amount);
+   await load(raw);await open();await pull.click();assert.equal(await el('below-yield').inputValue(),label);
+   await submit();assert.equal((await links())[0].value,label);
+   await p.evaluate(()=>a.history.undo());assert.equal((await links()).length,0);
+   await p.evaluate(()=>a.history.redo());
+   const saved=await p.evaluate(async()=>(await import('./js/native-file.js')).nativeText(a.doc,D.fromJSON));
+   assert(JSON.parse(saved).requires.includes('boundedYields'));
+   await load(saved);assert.equal((await links())[0].value,label);assert.deepEqual(await issues(),[]);
+   await p.evaluate(()=>a.history.run(()=>{
+     [...a.doc.measurements.values()].find(r=>r.role==='out').amount='0.42';a.doc.touchGeometry();
+   }));
+   assert.equal((await snap())[0].text,label);
+   assert((await issues())[0].label.includes('42.0%'));
+   await open();assert((await p.locator('.condition-source').textContent()).includes(label));
+   await pull.click();await submit();assert.equal((await links())[0].value,'42.0%');
+   assert.deepEqual(await issues(),[]);
+ }
+ console.log('Boundary yields: apply, undo, redo, reopen, warn and resync passed.');
+ console.log('Condition editor: preview, units, wrap, anchors, undo, save/reopen, manual rich text, deliberate removal, stale and malformed fields passed.');
+},{width:960,height:600}).catch(e=>{console.error(e);process.exitCode=1});

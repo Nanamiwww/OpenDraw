@@ -1,0 +1,3268 @@
+{
+  "format": 1,
+  "upstream": {
+    "module": "github.com/wailsapp/wails/v2@v2.12.0",
+    "revision": "ebe9d32e170905ff726a3bbb3d0076282e4edc41",
+    "sum": "h1:BHO/kLNWFHYjCzucxbzAYZWUjub1Tvb4cSguQozHn5c=",
+    "goModSum": "h1:mo1bzK1DEJrobt7YrBjgxvb5Sihb1mhAY09hppbibQg=",
+    "zipSHA256": "180adf48c80ff08a23a30964fd69f6fe205d7915e5903237b46236f605c0dfd6",
+    "files": 949
+  },
+  "result": {
+    "files": 861,
+    "sha256": "91c82463859a2ca6ea4fe81c0dc5ae52402ed6d10396bc18a3bfa3d67d53c9e0"
+  },
+  "removed": [
+    "LICENSE",
+    "README.md",
+    "Taskfile.yaml",
+    "cmd/wails/build.go",
+    "cmd/wails/dev.go",
+    "cmd/wails/doctor.go",
+    "cmd/wails/flags/build.go",
+    "cmd/wails/flags/buildcommon.go",
+    "cmd/wails/flags/common.go",
+    "cmd/wails/flags/dev.go",
+    "cmd/wails/flags/doctor.go",
+    "cmd/wails/flags/generate.go",
+    "cmd/wails/flags/init.go",
+    "cmd/wails/flags/show.go",
+    "cmd/wails/flags/update.go",
+    "cmd/wails/generate.go",
+    "cmd/wails/init.go",
+    "cmd/wails/internal/dev/dev.go",
+    "cmd/wails/internal/dev/dev_other.go",
+    "cmd/wails/internal/dev/dev_windows.go",
+    "cmd/wails/internal/dev/stdout_scanner.go",
+    "cmd/wails/internal/dev/watcher.go",
+    "cmd/wails/internal/dev/watcher_test.go",
+    "cmd/wails/internal/gomod/gomod.go",
+    "cmd/wails/internal/logutils/color-logs.go",
+    "cmd/wails/internal/template/base/NEXTSTEPS.md.template",
+    "cmd/wails/internal/template/base/README.md",
+    "cmd/wails/internal/template/base/app.tmpl.go",
+    "cmd/wails/internal/template/base/frontend/dist/assets/fonts/OFL.txt",
+    "cmd/wails/internal/template/base/frontend/dist/assets/fonts/nunito-v16-latin-regular.woff2",
+    "cmd/wails/internal/template/base/frontend/dist/assets/images/logo-universal.png",
+    "cmd/wails/internal/template/base/frontend/dist/index.html",
+    "cmd/wails/internal/template/base/frontend/dist/main.css",
+    "cmd/wails/internal/template/base/frontend/dist/main.js",
+    "cmd/wails/internal/template/base/frontend/package.tmpl.json",
+    "cmd/wails/internal/template/base/go.sum",
+    "cmd/wails/internal/template/base/go.tmpl.mod",
+    "cmd/wails/internal/template/base/main.go.tmpl",
+    "cmd/wails/internal/template/base/scripts/build-macos-arm.sh",
+    "cmd/wails/internal/template/base/scripts/build-macos-intel.sh",
+    "cmd/wails/internal/template/base/scripts/build-macos.sh",
+    "cmd/wails/internal/template/base/scripts/build-windows.sh",
+    "cmd/wails/internal/template/base/scripts/build.sh",
+    "cmd/wails/internal/template/base/scripts/install-wails-cli.sh",
+    "cmd/wails/internal/template/base/template.json.template",
+    "cmd/wails/internal/template/base/wails.tmpl.json",
+    "cmd/wails/internal/template/template.go",
+    "cmd/wails/internal/version.go",
+    "cmd/wails/internal/version.txt",
+    "cmd/wails/main.go",
+    "cmd/wails/show.go",
+    "cmd/wails/update.go",
+    "go.sum",
+    "internal/binding/binding_test/binding_anonymous_sub_struct_multi_level_test.go",
+    "internal/binding/binding_test/binding_anonymous_sub_struct_test.go",
+    "internal/binding/binding_test/binding_conflicting_package_name_test.go",
+    "internal/binding/binding_test/binding_deepelements_test.go",
+    "internal/binding/binding_test/binding_emptystruct_test.go",
+    "internal/binding/binding_test/binding_enum_ordering_test.go",
+    "internal/binding/binding_test/binding_escapedname_test.go",
+    "internal/binding/binding_test/binding_generics_test.go",
+    "internal/binding/binding_test/binding_ignored_test.go",
+    "internal/binding/binding_test/binding_importedenum_test.go",
+    "internal/binding/binding_test/binding_importedmap_test.go",
+    "internal/binding/binding_test/binding_importedslice_test.go",
+    "internal/binding/binding_test/binding_importedstruct_test.go",
+    "internal/binding/binding_test/binding_multiplestructs_test.go",
+    "internal/binding/binding_test/binding_nestedfield_test.go",
+    "internal/binding/binding_test/binding_nonstringmapkey_test.go",
+    "internal/binding/binding_test/binding_notags_test.go",
+    "internal/binding/binding_test/binding_returned_promises_test.go",
+    "internal/binding/binding_test/binding_singlefield_test.go",
+    "internal/binding/binding_test/binding_structwithoutfields_test.go",
+    "internal/binding/binding_test/binding_test.go",
+    "internal/binding/binding_test/binding_tsgeneration_test.go",
+    "internal/binding/binding_test/binding_type_alias_test.go",
+    "internal/binding/binding_test/binding_variablespecialcharacter_test.go",
+    "internal/binding/generate_test.go",
+    "internal/frontend/desktop/windows/dialog_test.go",
+    "internal/frontend/runtime/events_test.go",
+    "internal/frontend/utils/urlValidator_test.go",
+    "internal/fs/fs_test.go",
+    "internal/github/semver_test.go",
+    "internal/go-common-file-dialog/util/util_test.go",
+    "internal/gomod/gomod_test.go",
+    "internal/platform/menu/manager_test.go",
+    "internal/project/project_test.go",
+    "internal/shell/env_test.go",
+    "internal/staticanalysis/staticanalysis_test.go",
+    "pkg/assetserver/mimecache_test.go",
+    "pkg/commands/bindings/bindings_test.go",
+    "pkg/commands/build/base_test.go",
+    "pkg/commands/buildtags/buildtags_test.go",
+    "pkg/git/git_test.go",
+    "pkg/mac/notification_darwin_test.go",
+    "pkg/menu/keys/macmodifiers_test.go",
+    "pkg/menu/keys/parser_test.go",
+    "pkg/menu/keys/stringify_test.go",
+    "pkg/menu/styledlabel_test.go",
+    "pkg/options/options_test.go",
+    "pkg/templates/templates_test.go",
+    "tools/release/release.go"
+  ],
+  "overlay": {
+    "go.mod": {
+      "before": "6c811e3ecc96eabc11b95e7f53cf0e99ff7671b1dedaa93387aebce71b0407b9",
+      "after": "5f1959dbcd87295436e0095cae159446e3ac8afc70bb281057be3d8f573fe520",
+      "edits": [
+        [
+          3,
+          113,
+          []
+        ]
+      ]
+    },
+    "internal/app/app_preflight_windows.go": {
+      "before": "f6224e20814d26d66274d243483464bd0068317d805d526028fb63da31701bd8",
+      "after": "98be8387fe91dd537da108e8bee66f818ab72589dfb3db9019939356f84a4dac",
+      "edits": [
+        [
+          5,
+          5,
+          [
+            "\t\"fmt\"\n",
+            "\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc\"\n"
+          ]
+        ],
+        [
+          8,
+          8,
+          [
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          12,
+          13,
+          [
+            "\t// Apply the requested process policy before the first control, GDI+\n",
+            "\t// initialization or WebView2 discovery. Do not continue under a\n",
+            "\t// different search policy if Windows rejected this one.\n",
+            "\tif options.Windows != nil && options.Windows.DLLSearchPaths != 0 {\n",
+            "\t\tif err := windows.SetDefaultDllDirectories(options.Windows.DLLSearchPaths); err != nil {\n",
+            "\t\t\treturn fmt.Errorf(\"set DLL search policy: %w\", err)\n",
+            "\t\t}\n",
+            "\t}\n",
+            "\tif err := winc.Initialize(); err != nil {\n",
+            "\t\treturn err\n",
+            "\t}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/browser.go": {
+      "before": "ab08d4bdad4ff40ea93469cdddd8137bf7bc7578591bf8cdee1caa39c848c346",
+      "after": "ac126546525d2ddb283b8bfcadead2d784dec2d0aadd515a35204989cfb15194",
+      "edits": [
+        [
+          6,
+          7,
+          []
+        ],
+        [
+          9,
+          10,
+          []
+        ],
+        [
+          12,
+          20,
+          [
+            "// An unconfigured system browser is an error. Do not guess an executable\n",
+            "// path on the current drive or launch an alternative program.\n"
+          ]
+        ],
+        [
+          22,
+          25,
+          [
+            "\tif err != nil || browser.OpenURL(url) != nil {\n",
+            "\t\tf.logger.Error(\"Unable to open release page\")\n"
+          ]
+        ],
+        [
+          26,
+          38,
+          []
+        ],
+        [
+          39,
+          43,
+          []
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/browser_exit_windows_test.go": {
+      "before": null,
+      "after": "735d656a2cfe38230df9adec824097bb8bfa303a4dc696497094f1bc95e0f359",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "//go:build windows\n",
+            "\n",
+            "package windows\n",
+            "\n",
+            "import (\n",
+            "\t\"runtime\"\n",
+            "\t\"testing\"\n",
+            "\n",
+            "\t\"github.com/wailsapp/go-webview2/pkg/edge\"\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc/w32\"\n",
+            "\t\"github.com/wailsapp/wails/v2/pkg/options\"\n",
+            "\twinopts \"github.com/wailsapp/wails/v2/pkg/options/windows\"\n",
+            ")\n",
+            "\n",
+            "func TestBrowserExitLeavesCallbackBeforeRecovery(t *testing.T) {\n",
+            "\truntime.LockOSThread()\n",
+            "\tdefer runtime.UnlockOSThread()\n",
+            "\tvar msg w32.MSG\n",
+            "\t// Ensure this test thread has its own queue. Never create a real UI.\n",
+            "\tquit := func() bool {\n",
+            "\t\treturn w32.PeekMessage(&msg, 0, w32.WM_QUIT, w32.WM_QUIT, w32.PM_REMOVE) && msg.Message == w32.WM_QUIT\n",
+            "\t}\n",
+            "\tif quit() {\n",
+            "\t\tt.Fatal(\"stale quit message\")\n",
+            "\t}\n",
+            "\tcalls := 0\n",
+            "\tc := edge.NewChromium()\n",
+            "\tf := &Frontend{chromium: c, mainWindow: &Window{chromium: c}, frontendOptions: &options.App{\n",
+            "\t\tWindows: &winopts.Options{OnWebView2BrowserExit: func() { calls++ }},\n",
+            "\t}}\n",
+            "\tf.browserProcessExited()\n",
+            "\tif !f.mainWindow.browserExited || calls != 0 || !quit() {\n",
+            "\t\tt.Fatal(\"browser loss did not defer notification and post quit\")\n",
+            "\t}\n",
+            "\t// No live controller: a re-entrant MoveFocus would crash here.\n",
+            "\tf.onFocus(nil)\n",
+            "\tf.navigationCompleted(nil, nil)\n",
+            "\tf.mainWindow.SetPadding(edge.Rect{})\n",
+            "\tf.browserProcessExited()\n",
+            "\tif quit() || calls != 0 {\n",
+            "\t\tt.Fatal(\"processed a second failure\")\n",
+            "\t}\n",
+            "\tf.RunMainLoop()\n",
+            "\tif calls != 1 {\n",
+            "\t\tt.Fatal(\"missing host notification\")\n",
+            "\t}\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/dialog.go": {
+      "before": "efffb87ab91b00137cf1c5cde6b04d89a498bcf7a4d2b1e9e5768c80ab99e131",
+      "after": "9f15af868f041a97b0c27d23ccdb6bf4ae3e4a607f997a36d52355088e7d2414",
+      "edits": [
+        [
+          123,
+          126,
+          [
+            "\t// OpenDraw validates the user's explicit suffix and confirms overwriting\n",
+            "\t// the final path if it has to append one. Return the name as entered.\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/drop_message.go": {
+      "before": null,
+      "after": "65ba6bc5e9b5426d5ec82410acbcb5fa6bea57ee24f1d4ca7b40de03b6bb91fa",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "package windows\n",
+            "\n",
+            "import (\n",
+            "\t\"fmt\"\n",
+            "\t\"math\"\n",
+            "\t\"strconv\"\n",
+            "\t\"strings\"\n",
+            ")\n",
+            "\n",
+            "// OpenDraw: the message a file drop is passed on as, \"DD:x:y:paths\". The\n",
+            "// coordinates come from page script (the \"file:drop:x:y\" text it posts with\n",
+            "// the dropped File objects), the paths from those File objects. Both are\n",
+            "// checked, so script cannot slip paths of its own in through the coordinates\n",
+            "// (a \"y\" such as \"0:C:\\file\\n\" used to end up in the path list), and a\n",
+            "// malformed message is refused instead of crashing the host.\n",
+            "func dropDispatchMessage(message string, files []string) (string, bool) {\n",
+            "\tconst prefix = \"file:drop:\"\n",
+            "\tif !strings.HasPrefix(message, prefix) {\n",
+            "\t\treturn \"\", false\n",
+            "\t}\n",
+            "\tcoords := strings.Split(message[len(prefix):], \":\")\n",
+            "\tif len(coords) != 2 {\n",
+            "\t\treturn \"\", false\n",
+            "\t}\n",
+            "\tvar xy [2]int\n",
+            "\tfor i, c := range coords {\n",
+            "\t\tv, err := strconv.ParseFloat(c, 64)\n",
+            "\t\tif err != nil || math.IsNaN(v) || math.IsInf(v, 0) || math.Abs(v) > 1e7 {\n",
+            "\t\t\treturn \"\", false\n",
+            "\t\t}\n",
+            "\t\txy[i] = int(math.Round(v))\n",
+            "\t}\n",
+            "\tif len(files) == 0 {\n",
+            "\t\treturn \"\", false\n",
+            "\t}\n",
+            "\tfor _, p := range files {\n",
+            "\t\tif p == \"\" || strings.ContainsAny(p, \"\\r\\n\") {\n",
+            "\t\t\treturn \"\", false\n",
+            "\t\t}\n",
+            "\t}\n",
+            "\treturn fmt.Sprintf(\"DD:%d:%d:%s\", xy[0], xy[1], strings.Join(files, \"\\n\")), true\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/drop_message_test.go": {
+      "before": null,
+      "after": "8f93b4c4874f7c7e4ac20187455037816c5257f202b48e8de0e8055f295dfc25",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "package windows\n",
+            "\n",
+            "import \"testing\"\n",
+            "\n",
+            "func TestDropDispatchMessage(t *testing.T) {\n",
+            "\tok := []struct {\n",
+            "\t\tmsg, want string\n",
+            "\t\tfiles     []string\n",
+            "\t}{\n",
+            "\t\t{\"file:drop:10:20\", \"DD:10:20:C:\\\\a.chemdoc\\nD:\\\\b.mol\", []string{\"C:\\\\a.chemdoc\", \"D:\\\\b.mol\"}},\n",
+            "\t\t{\"file:drop:10.4:19.6\", \"DD:10:20:C:\\\\a.chemdoc\", []string{\"C:\\\\a.chemdoc\"}},\n",
+            "\t}\n",
+            "\tfor _, c := range ok {\n",
+            "\t\tif got, good := dropDispatchMessage(c.msg, c.files); !good || got != c.want {\n",
+            "\t\t\tt.Errorf(\"%q: got %q %v\", c.msg, got, good)\n",
+            "\t\t}\n",
+            "\t}\n",
+            "\tbad := []struct {\n",
+            "\t\tmsg   string\n",
+            "\t\tfiles []string\n",
+            "\t}{\n",
+            "\t\t{\"file:drop:0:0:C:\\\\Samples\\\\Archive\\\\drawing.chemdoc\\n\", []string{\"\"}}, // paths in the coordinates\n",
+            "\t\t{\"file:drop:0:0:C:\\\\x\", []string{\"C:\\\\a.chemdoc\"}},\n",
+            "\t\t{\"file:drop\", []string{\"C:\\\\a.chemdoc\"}}, // used to panic (message[10:])\n",
+            "\t\t{\"file:drop:\", []string{\"C:\\\\a.chemdoc\"}},\n",
+            "\t\t{\"file:drop:a:b\", []string{\"C:\\\\a.chemdoc\"}},\n",
+            "\t\t{\"file:drop:1:2\", nil},                              // no File objects\n",
+            "\t\t{\"file:drop:1:2\", []string{\"\"}},                     // an object that is not a file\n",
+            "\t\t{\"file:drop:1:2\", []string{\"C:\\\\a\\nC:\\\\b.chemdoc\"}}, // a path with a line break\n",
+            "\t\t{\"file:drop:NaN:1\", []string{\"C:\\\\a.chemdoc\"}},\n",
+            "\t}\n",
+            "\tfor _, c := range bad {\n",
+            "\t\tif got, good := dropDispatchMessage(c.msg, c.files); good {\n",
+            "\t\t\tt.Errorf(\"%q %q accepted: %q\", c.msg, c.files, got)\n",
+            "\t\t}\n",
+            "\t}\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/frontend.go": {
+      "before": "261e532cb031f9113d21833b47a36443829c0e64ebb538d63ccf0698eaebdff6",
+      "after": "f219837aef588caee38fd8d9b9db423992424eaa504425d5ce9edcb7100bf3c1",
+      "edits": [
+        [
+          0,
+          1004,
+          [
+            "//go:build windows\r\n",
+            "// +build windows\r\n",
+            "\r\n",
+            "package windows\r\n",
+            "\r\n",
+            "import (\r\n",
+            "\t\"context\"\r\n",
+            "\t\"encoding/json\"\r\n",
+            "\t\"fmt\"\r\n",
+            "\t\"log\"\r\n",
+            "\t\"net\"\r\n",
+            "\t\"net/url\"\r\n",
+            "\t\"runtime\"\r\n",
+            "\t\"strings\"\r\n",
+            "\t\"sync\"\r\n",
+            "\t\"text/template\"\r\n",
+            "\t\"time\"\r\n",
+            "\t\"unsafe\"\r\n",
+            "\r\n",
+            "\t\"github.com/bep/debounce\"\r\n",
+            "\t\"github.com/wailsapp/go-webview2/pkg/edge\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/binding\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/win32\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc/w32\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend/originvalidator\"\r\n",
+            "\twailsruntime \"github.com/wailsapp/wails/v2/internal/frontend/runtime\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/logger\"\r\n",
+            "\tw32consts \"github.com/wailsapp/wails/v2/internal/platform/win32\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/system/operatingsystem\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/pkg/assetserver\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/pkg/assetserver/webview\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/pkg/options\"\r\n",
+            "\t\"github.com/wailsapp/wails/v2/pkg/options/windows\"\r\n",
+            ")\r\n",
+            "\r\n",
+            "const startURL = \"http://wails.localhost/\"\r\n",
+            "\r\n",
+            "var secondInstanceBuffer = make(chan options.SecondInstanceData, 1)\r\n",
+            "\r\n",
+            "type Screen = frontend.Screen\r\n",
+            "\r\n",
+            "type Frontend struct {\r\n",
+            "\r\n",
+            "\t// Context\r\n",
+            "\tctx context.Context\r\n",
+            "\r\n",
+            "\tfrontendOptions *options.App\r\n",
+            "\tlogger          *logger.Logger\r\n",
+            "\tchromium        *edge.Chromium\r\n",
+            "\tdebug           bool\r\n",
+            "\tdevtoolsEnabled bool\r\n",
+            "\r\n",
+            "\t// Assets\r\n",
+            "\tassets   *assetserver.AssetServer\r\n",
+            "\tstartURL *url.URL\r\n",
+            "\r\n",
+            "\t// main window handle\r\n",
+            "\tmainWindow *Window\r\n",
+            "\tbindings   *binding.Bindings\r\n",
+            "\tdispatcher frontend.Dispatcher\r\n",
+            "\r\n",
+            "\thasStarted bool\r\n",
+            "\r\n",
+            "\toriginValidator *originvalidator.OriginValidator\r\n",
+            "\r\n",
+            "\t// Windows build number\r\n",
+            "\tversionInfo     *operatingsystem.WindowsVersionInfo\r\n",
+            "\tresizeDebouncer func(f func())\r\n",
+            "}\r\n",
+            "\r\n",
+            "func NewFrontend(ctx context.Context, appoptions *options.App, myLogger *logger.Logger, appBindings *binding.Bindings, dispatcher frontend.Dispatcher) *Frontend {\r\n",
+            "\r\n",
+            "\t// Get Windows build number\r\n",
+            "\tversionInfo, _ := operatingsystem.GetWindowsVersionInfo()\r\n",
+            "\r\n",
+            "\t// The Windows preflight already applied the DLL policy and initialized\r\n",
+            "\t// common controls, before checking the WebView2 runtime.\r\n",
+            "\tw32.Init()\r\n",
+            "\tw32consts.Init()\r\n",
+            "\tresult := &Frontend{\r\n",
+            "\t\tfrontendOptions: appoptions,\r\n",
+            "\t\tlogger:          myLogger,\r\n",
+            "\t\tbindings:        appBindings,\r\n",
+            "\t\tdispatcher:      dispatcher,\r\n",
+            "\t\tctx:             ctx,\r\n",
+            "\t\tversionInfo:     versionInfo,\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif appoptions.Windows != nil {\r\n",
+            "\t\tif appoptions.Windows.ResizeDebounceMS > 0 {\r\n",
+            "\t\t\tresult.resizeDebouncer = debounce.New(time.Duration(appoptions.Windows.ResizeDebounceMS) * time.Millisecond)\r\n",
+            "\t\t}\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\t// We currently can't use wails://wails/ as other platforms do, therefore we map the assets sever onto the following url.\r\n",
+            "\tresult.startURL, _ = url.Parse(startURL)\r\n",
+            "\tresult.originValidator = originvalidator.NewOriginValidator(result.startURL, appoptions.BindingsAllowedOrigins)\r\n",
+            "\r\n",
+            "\tif _starturl, _ := ctx.Value(\"starturl\").(*url.URL); _starturl != nil {\r\n",
+            "\t\tresult.startURL = _starturl\r\n",
+            "\t\tresult.originValidator = originvalidator.NewOriginValidator(result.startURL, appoptions.BindingsAllowedOrigins)\r\n",
+            "\t\treturn result\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif port, _ := ctx.Value(\"assetserverport\").(string); port != \"\" {\r\n",
+            "\t\tresult.startURL.Host = net.JoinHostPort(result.startURL.Host, port)\r\n",
+            "\t\tresult.originValidator = originvalidator.NewOriginValidator(result.startURL, appoptions.BindingsAllowedOrigins)\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tvar bindings string\r\n",
+            "\tvar err error\r\n",
+            "\tif _obfuscated, _ := ctx.Value(\"obfuscated\").(bool); !_obfuscated {\r\n",
+            "\t\tbindings, err = appBindings.ToJSON()\r\n",
+            "\t\tif err != nil {\r\n",
+            "\t\t\tlog.Fatal(err)\r\n",
+            "\t\t}\r\n",
+            "\t} else {\r\n",
+            "\t\tappBindings.DB().UpdateObfuscatedCallMap()\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tassets, err := assetserver.NewAssetServerMainPage(bindings, appoptions, ctx.Value(\"assetdir\") != nil, myLogger, wailsruntime.RuntimeAssetsBundle)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tlog.Fatal(err)\r\n",
+            "\t}\r\n",
+            "\tresult.assets = assets\r\n",
+            "\r\n",
+            "\tgo result.startSecondInstanceProcessor()\r\n",
+            "\r\n",
+            "\treturn result\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowReload() {\r\n",
+            "\tf.ExecJS(\"runtime.WindowReload();\")\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowSetSystemDefaultTheme() {\r\n",
+            "\tf.mainWindow.SetTheme(windows.SystemDefault)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowSetLightTheme() {\r\n",
+            "\tf.mainWindow.SetTheme(windows.Light)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowSetDarkTheme() {\r\n",
+            "\tf.mainWindow.SetTheme(windows.Dark)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) Run(ctx context.Context) error {\r\n",
+            "\tf.ctx = ctx\r\n",
+            "\r\n",
+            "\tf.chromium = edge.NewChromium()\r\n",
+            "\r\n",
+            "\tif f.frontendOptions.SingleInstanceLock != nil {\r\n",
+            "\t\tSetupSingleInstance(f.frontendOptions.SingleInstanceLock.UniqueId)\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tmainWindow := NewWindow(nil, f.frontendOptions, f.versionInfo, f.chromium)\r\n",
+            "\tf.mainWindow = mainWindow\r\n",
+            "\r\n",
+            "\tvar _debug = ctx.Value(\"debug\")\r\n",
+            "\tvar _devtoolsEnabled = ctx.Value(\"devtoolsEnabled\")\r\n",
+            "\r\n",
+            "\tif _debug != nil {\r\n",
+            "\t\tf.debug = _debug.(bool)\r\n",
+            "\t}\r\n",
+            "\tif _devtoolsEnabled != nil {\r\n",
+            "\t\tf.devtoolsEnabled = _devtoolsEnabled.(bool)\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tf.WindowCenter()\r\n",
+            "\tf.setupChromium()\r\n",
+            "\tif mainWindow.browserExited {\r\n",
+            "\t\treturn nil\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tmainWindow.OnSize().Bind(func(arg *winc.Event) {\r\n",
+            "\t\tif mainWindow.browserExited {\r\n",
+            "\t\t\treturn\r\n",
+            "\t\t}\r\n",
+            "\t\tif f.frontendOptions.Frameless {\r\n",
+            "\t\t\t// If the window is frameless and we are minimizing, then we need to suppress the Resize on the\r\n",
+            "\t\t\t// WebView2. If we don't do this, restoring does not work as expected and first restores with some wrong\r\n",
+            "\t\t\t// size during the restore animation and only fully renders when the animation is done. This highly\r\n",
+            "\t\t\t// depends on the content in the WebView, see https://github.com/wailsapp/wails/issues/1319\r\n",
+            "\t\t\tevent, _ := arg.Data.(*winc.SizeEventData)\r\n",
+            "\t\t\tif event != nil && event.Type == w32.SIZE_MINIMIZED {\r\n",
+            "\t\t\t\t// Set minimizing flag to prevent unnecessary redraws during minimize/restore for frameless windows\r\n",
+            "\t\t\t\t// 设置最小化标志以防止无边框窗口在最小化/恢复过程中的不必要重绘\r\n",
+            "\t\t\t\t// This fixes window flickering when minimizing/restoring frameless windows\r\n",
+            "\t\t\t\t// 这修复了无边框窗口在最小化/恢复时的闪烁问题\r\n",
+            "\t\t\t\t// Reference: https://github.com/wailsapp/wails/issues/3951\r\n",
+            "\t\t\t\tf.mainWindow.isMinimizing = true\r\n",
+            "\t\t\t\treturn\r\n",
+            "\t\t\t}\r\n",
+            "\t\t}\r\n",
+            "\r\n",
+            "\t\t// Clear minimizing flag for all non-minimize size events\r\n",
+            "\t\t// 对于所有非最小化的尺寸变化事件,清除最小化标志\r\n",
+            "\t\t// Reference: https://github.com/wailsapp/wails/issues/3951\r\n",
+            "\t\tf.mainWindow.isMinimizing = false\r\n",
+            "\r\n",
+            "\t\tif f.resizeDebouncer != nil {\r\n",
+            "\t\t\tf.resizeDebouncer(func() {\r\n",
+            "\t\t\t\tf.mainWindow.Invoke(func() {\r\n",
+            "\t\t\t\t\tif !mainWindow.browserExited {\r\n",
+            "\t\t\t\t\t\tf.chromium.Resize()\r\n",
+            "\t\t\t\t\t}\r\n",
+            "\t\t\t\t})\r\n",
+            "\t\t\t})\r\n",
+            "\t\t} else {\r\n",
+            "\t\t\tf.chromium.Resize()\r\n",
+            "\t\t}\r\n",
+            "\t})\r\n",
+            "\r\n",
+            "\tmainWindow.OnClose().Bind(func(arg *winc.Event) {\r\n",
+            "\t\tif mainWindow.browserExited {\r\n",
+            "\t\t\treturn\r\n",
+            "\t\t}\r\n",
+            "\t\tif f.frontendOptions.HideWindowOnClose {\r\n",
+            "\t\t\tf.WindowHide()\r\n",
+            "\t\t} else {\r\n",
+            "\t\t\tf.Quit()\r\n",
+            "\t\t}\r\n",
+            "\t})\r\n",
+            "\r\n",
+            "\tgo func() {\r\n",
+            "\t\tif f.frontendOptions.OnStartup != nil {\r\n",
+            "\t\t\tf.frontendOptions.OnStartup(f.ctx)\r\n",
+            "\t\t}\r\n",
+            "\t}()\r\n",
+            "\tmainWindow.UpdateTheme()\r\n",
+            "\treturn nil\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowClose() {\r\n",
+            "\tif f.mainWindow != nil {\r\n",
+            "\t\tf.mainWindow.Close()\r\n",
+            "\t}\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) RunMainLoop() {\r\n",
+            "\tif f.mainWindow == nil {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tif !f.mainWindow.browserExited {\r\n",
+            "\t\t_ = winc.RunMainLoop()\r\n",
+            "\t}\r\n",
+            "\tif !f.mainWindow.browserExited {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\topts := f.frontendOptions.Windows\r\n",
+            "\tif opts != nil && opts.OnWebView2BrowserExit != nil {\r\n",
+            "\t\topts.OnWebView2BrowserExit()\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tmessages := windows.DefaultMessages()\r\n",
+            "\tif opts != nil && opts.Messages != nil {\r\n",
+            "\t\tmessages = opts.Messages\r\n",
+            "\t}\r\n",
+            "\twinc.Errorf(f.mainWindow, \"%s\", messages.WebView2ProcessCrash)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowCenter() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tf.mainWindow.Center()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowSetAlwaysOnTop(b bool) {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tf.mainWindow.SetAlwaysOnTop(b)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowSetPosition(x, y int) {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tf.mainWindow.SetPos(x, y)\r\n",
+            "}\r\n",
+            "func (f *Frontend) WindowGetPosition() (int, int) {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\treturn f.mainWindow.Pos()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowSetSize(width, height int) {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tf.mainWindow.SetSize(width, height)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowGetSize() (int, int) {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\treturn f.mainWindow.Size()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowSetTitle(title string) {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tf.mainWindow.SetText(title)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowFullscreen() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tif f.frontendOptions.Frameless && f.frontendOptions.DisableResize == false {\r\n",
+            "\t\tf.ExecJS(\"window.wails.flags.enableResize = false;\")\r\n",
+            "\t}\r\n",
+            "\tf.mainWindow.Fullscreen()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowReloadApp() {\r\n",
+            "\tf.ExecJS(fmt.Sprintf(\"window.location.href = '%s';\", f.startURL))\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowUnfullscreen() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tif f.frontendOptions.Frameless && f.frontendOptions.DisableResize == false {\r\n",
+            "\t\tf.ExecJS(\"window.wails.flags.enableResize = true;\")\r\n",
+            "\t}\r\n",
+            "\tf.mainWindow.UnFullscreen()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowShow() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tf.ShowWindow()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowHide() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tf.mainWindow.Hide()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowMaximise() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tif f.hasStarted {\r\n",
+            "\t\tif !f.frontendOptions.DisableResize {\r\n",
+            "\t\t\tf.mainWindow.Maximise()\r\n",
+            "\t\t}\r\n",
+            "\t} else {\r\n",
+            "\t\tf.frontendOptions.WindowStartState = options.Maximised\r\n",
+            "\t}\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowToggleMaximise() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tif !f.hasStarted {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tif f.mainWindow.IsMaximised() {\r\n",
+            "\t\tf.WindowUnmaximise()\r\n",
+            "\t} else {\r\n",
+            "\t\tf.WindowMaximise()\r\n",
+            "\t}\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowUnmaximise() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tif f.mainWindow.Form.IsFullScreen() {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tf.mainWindow.Restore()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowMinimise() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tif f.hasStarted {\r\n",
+            "\t\tf.mainWindow.Minimise()\r\n",
+            "\t} else {\r\n",
+            "\t\tf.frontendOptions.WindowStartState = options.Minimised\r\n",
+            "\t}\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowUnminimise() {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tif f.mainWindow.Form.IsFullScreen() {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tf.mainWindow.Restore()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowSetMinSize(width int, height int) {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tf.mainWindow.SetMinSize(width, height)\r\n",
+            "}\r\n",
+            "func (f *Frontend) WindowSetMaxSize(width int, height int) {\r\n",
+            "\truntime.LockOSThread()\r\n",
+            "\tdefer runtime.UnlockOSThread()\r\n",
+            "\tf.mainWindow.SetMaxSize(width, height)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowSetBackgroundColour(col *options.RGBA) {\r\n",
+            "\tif col == nil {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tf.mainWindow.Invoke(func() {\r\n",
+            "\t\twin32.SetBackgroundColour(f.mainWindow.Handle(), col.R, col.G, col.B)\r\n",
+            "\r\n",
+            "\t\tcontroller := f.chromium.GetController()\r\n",
+            "\t\tcontroller2 := controller.GetICoreWebView2Controller2()\r\n",
+            "\r\n",
+            "\t\tbackgroundCol := edge.COREWEBVIEW2_COLOR{\r\n",
+            "\t\t\tA: col.A,\r\n",
+            "\t\t\tR: col.R,\r\n",
+            "\t\t\tG: col.G,\r\n",
+            "\t\t\tB: col.B,\r\n",
+            "\t\t}\r\n",
+            "\r\n",
+            "\t\t// WebView2 only has 0 and 255 as valid values.\r\n",
+            "\t\tif backgroundCol.A > 0 && backgroundCol.A < 255 {\r\n",
+            "\t\t\tbackgroundCol.A = 255\r\n",
+            "\t\t}\r\n",
+            "\r\n",
+            "\t\tif f.frontendOptions.Windows != nil && f.frontendOptions.Windows.WebviewIsTransparent {\r\n",
+            "\t\t\tbackgroundCol.A = 0\r\n",
+            "\t\t}\r\n",
+            "\r\n",
+            "\t\terr := controller2.PutDefaultBackgroundColor(backgroundCol)\r\n",
+            "\t\tif err != nil {\r\n",
+            "\t\t\tlog.Fatal(err)\r\n",
+            "\t\t}\r\n",
+            "\t})\r\n",
+            "\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) ScreenGetAll() ([]Screen, error) {\r\n",
+            "\tvar wg sync.WaitGroup\r\n",
+            "\twg.Add(1)\r\n",
+            "\tscreens := []Screen{}\r\n",
+            "\terr := error(nil)\r\n",
+            "\tf.mainWindow.Invoke(func() {\r\n",
+            "\t\tscreens, err = GetAllScreens(f.mainWindow.Handle())\r\n",
+            "\t\twg.Done()\r\n",
+            "\r\n",
+            "\t})\r\n",
+            "\twg.Wait()\r\n",
+            "\treturn screens, err\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) Show() {\r\n",
+            "\tf.mainWindow.Show()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) Hide() {\r\n",
+            "\tf.mainWindow.Hide()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowIsMaximised() bool {\r\n",
+            "\treturn f.mainWindow.IsMaximised()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowIsMinimised() bool {\r\n",
+            "\treturn f.mainWindow.IsMinimised()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowIsNormal() bool {\r\n",
+            "\treturn f.mainWindow.IsNormal()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowIsFullscreen() bool {\r\n",
+            "\treturn f.mainWindow.IsFullScreen()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) Quit() {\r\n",
+            "\tif f.frontendOptions.OnBeforeClose != nil && f.frontendOptions.OnBeforeClose(f.ctx) {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\t// Exit must be called on the Main-Thread. It calls PostQuitMessage which sends the WM_QUIT message to the thread's\r\n",
+            "\t// message queue and our message queue runs on the Main-Thread.\r\n",
+            "\tf.mainWindow.Invoke(winc.Exit)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) WindowPrint() {\r\n",
+            "\tf.ExecJS(\"window.print();\")\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) setupChromium() {\r\n",
+            "\tchromium := f.chromium\r\n",
+            "\r\n",
+            "\tdisableFeatues := []string{}\r\n",
+            "\tif !f.frontendOptions.EnableFraudulentWebsiteDetection {\r\n",
+            "\t\tdisableFeatues = append(disableFeatues, \"msSmartScreenProtection\")\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif opts := f.frontendOptions.Windows; opts != nil {\r\n",
+            "\t\tchromium.DataPath = opts.WebviewUserDataPath\r\n",
+            "\t\tchromium.BrowserPath = opts.WebviewBrowserPath\r\n",
+            "\r\n",
+            "\t\tif opts.WebviewGpuIsDisabled {\r\n",
+            "\t\t\tchromium.AdditionalBrowserArgs = append(chromium.AdditionalBrowserArgs, \"--disable-gpu\")\r\n",
+            "\t\t}\r\n",
+            "\t\tif opts.WebviewDisableRendererCodeIntegrity {\r\n",
+            "\t\t\tdisableFeatues = append(disableFeatues, \"RendererCodeIntegrity\")\r\n",
+            "\t\t}\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif len(disableFeatues) > 0 {\r\n",
+            "\t\targ := fmt.Sprintf(\"--disable-features=%s\", strings.Join(disableFeatues, \",\"))\r\n",
+            "\t\tchromium.AdditionalBrowserArgs = append(chromium.AdditionalBrowserArgs, arg)\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif f.frontendOptions.DragAndDrop != nil && f.frontendOptions.DragAndDrop.DisableWebViewDrop {\r\n",
+            "\t\tif err := chromium.AllowExternalDrag(false); err != nil {\r\n",
+            "\t\t\tf.logger.Warning(\"WebView failed to set AllowExternalDrag to false!\")\r\n",
+            "\t\t}\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tchromium.MessageCallback = f.processMessage\r\n",
+            "\tchromium.MessageWithAdditionalObjectsCallback = f.processMessageWithAdditionalObjects\r\n",
+            "\tchromium.WebResourceRequestedCallback = f.processRequest\r\n",
+            "\tchromium.NavigationCompletedCallback = f.navigationCompleted\r\n",
+            "\tchromium.AcceleratorKeyCallback = func(vkey uint) bool {\r\n",
+            "\t\tif vkey == w32.VK_F12 && f.devtoolsEnabled {\r\n",
+            "\t\t\tvar keyState [256]byte\r\n",
+            "\t\t\tif w32.GetKeyboardState(keyState[:]) {\r\n",
+            "\t\t\t\t// Check if CTRL is pressed\r\n",
+            "\t\t\t\tif keyState[w32.VK_CONTROL]&0x80 != 0 && keyState[w32.VK_SHIFT]&0x80 != 0 {\r\n",
+            "\t\t\t\t\tchromium.OpenDevToolsWindow()\r\n",
+            "\t\t\t\t\treturn true\r\n",
+            "\t\t\t\t}\r\n",
+            "\t\t\t} else {\r\n",
+            "\t\t\t\tf.logger.Error(\"Call to GetKeyboardState failed\")\r\n",
+            "\t\t\t}\r\n",
+            "\t\t}\r\n",
+            "\t\tw32.PostMessage(f.mainWindow.Handle(), w32.WM_KEYDOWN, uintptr(vkey), 0)\r\n",
+            "\t\treturn false\r\n",
+            "\t}\r\n",
+            "\tchromium.ProcessFailedCallback = func(sender *edge.ICoreWebView2, args *edge.ICoreWebView2ProcessFailedEventArgs) {\r\n",
+            "\t\tif f.mainWindow.browserExited {\r\n",
+            "\t\t\treturn\r\n",
+            "\t\t}\r\n",
+            "\t\tkind, err := args.GetProcessFailedKind()\r\n",
+            "\t\tif err != nil {\r\n",
+            "\t\t\tf.logger.Error(\"GetProcessFailedKind: %s\", err)\r\n",
+            "\t\t\treturn\r\n",
+            "\t\t}\r\n",
+            "\r\n",
+            "\t\tf.logger.Error(\"WebView2 process failed with kind %d\", kind)\r\n",
+            "\t\tswitch kind {\r\n",
+            "\t\tcase edge.COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED:\r\n",
+            "\t\t\tf.browserProcessExited()\r\n",
+            "\t\tcase edge.COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED,\r\n",
+            "\t\t\tedge.COREWEBVIEW2_PROCESS_FAILED_KIND_FRAME_RENDER_PROCESS_EXITED:\r\n",
+            "\t\t\t// => A new render process is created automatically and navigated to an error page.\r\n",
+            "\t\t\t// => Make sure that the error page is shown.\r\n",
+            "\t\t\tif !f.hasStarted {\r\n",
+            "\t\t\t\t// NavgiationCompleted didn't come in, make sure the chromium is shown\r\n",
+            "\t\t\t\tchromium.Show()\r\n",
+            "\t\t\t}\r\n",
+            "\t\t\tif !f.mainWindow.hasBeenShown {\r\n",
+            "\t\t\t\t// The window has never been shown, make sure to show it\r\n",
+            "\t\t\t\tf.ShowWindow()\r\n",
+            "\t\t\t}\r\n",
+            "\t\t}\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tchromium.Embed(f.mainWindow.Handle())\r\n",
+            "\tif f.mainWindow.browserExited {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif chromium.HasCapability(edge.SwipeNavigation) {\r\n",
+            "\t\tswipeGesturesEnabled := f.frontendOptions.Windows != nil && f.frontendOptions.Windows.EnableSwipeGestures\r\n",
+            "\t\terr := chromium.PutIsSwipeNavigationEnabled(swipeGesturesEnabled)\r\n",
+            "\t\tif err != nil {\r\n",
+            "\t\t\tlog.Fatal(err)\r\n",
+            "\t\t}\r\n",
+            "\t}\r\n",
+            "\tchromium.Resize()\r\n",
+            "\tsettings, err := chromium.GetSettings()\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tlog.Fatal(err)\r\n",
+            "\t}\r\n",
+            "\terr = settings.PutAreDefaultContextMenusEnabled(f.debug || f.frontendOptions.EnableDefaultContextMenu)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tlog.Fatal(err)\r\n",
+            "\t}\r\n",
+            "\terr = settings.PutAreDevToolsEnabled(f.devtoolsEnabled)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tlog.Fatal(err)\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif opts := f.frontendOptions.Windows; opts != nil {\r\n",
+            "\t\tif opts.ZoomFactor > 0.0 {\r\n",
+            "\t\t\tchromium.PutZoomFactor(opts.ZoomFactor)\r\n",
+            "\t\t}\r\n",
+            "\t\terr = settings.PutIsZoomControlEnabled(opts.IsZoomControlEnabled)\r\n",
+            "\t\tif err != nil {\r\n",
+            "\t\t\tlog.Fatal(err)\r\n",
+            "\t\t}\r\n",
+            "\t\terr = settings.PutIsPinchZoomEnabled(!opts.DisablePinchZoom)\r\n",
+            "\t\tif err != nil {\r\n",
+            "\t\t\tlog.Fatal(err)\r\n",
+            "\t\t}\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\terr = settings.PutIsStatusBarEnabled(false)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tlog.Fatal(err)\r\n",
+            "\t}\r\n",
+            "\terr = settings.PutAreBrowserAcceleratorKeysEnabled(false)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tlog.Fatal(err)\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif f.debug && f.frontendOptions.Debug.OpenInspectorOnStartup {\r\n",
+            "\t\tchromium.OpenDevToolsWindow()\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\t// Setup focus event handler\r\n",
+            "\tonFocus := f.mainWindow.OnSetFocus()\r\n",
+            "\tonFocus.Bind(f.onFocus)\r\n",
+            "\r\n",
+            "\t// Set background colour\r\n",
+            "\tf.WindowSetBackgroundColour(f.frontendOptions.BackgroundColour)\r\n",
+            "\r\n",
+            "\t// Native clipboard and file dialogs are mediated by the application.\r\n",
+            "\tchromium.SetGlobalPermission(edge.CoreWebView2PermissionStateDeny)\r\n",
+            "\tchromium.AddWebResourceRequestedFilter(\"*\", edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)\r\n",
+            "\tchromium.Navigate(f.startURL.String())\r\n",
+            "}\r\n",
+            "\r\n",
+            "type EventNotify struct {\r\n",
+            "\tName string        `json:\"name\"`\r\n",
+            "\tData []interface{} `json:\"data\"`\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) Notify(name string, data ...interface{}) {\r\n",
+            "\tnotification := EventNotify{\r\n",
+            "\t\tName: name,\r\n",
+            "\t\tData: data,\r\n",
+            "\t}\r\n",
+            "\tpayload, err := json.Marshal(notification)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tf.logger.Error(err.Error())\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tf.ExecJS(`window.wails.EventsNotify('` + template.JSEscapeString(string(payload)) + `');`)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) processRequest(req *edge.ICoreWebView2WebResourceRequest, args *edge.ICoreWebView2WebResourceRequestedEventArgs) {\r\n",
+            "\t// Setting the UserAgent on the CoreWebView2Settings clears the whole default UserAgent of the Edge browser, but\r\n",
+            "\t// we want to just append our ApplicationIdentifier. So we adjust the UserAgent for every request.\r\n",
+            "\tif reqHeaders, err := req.GetHeaders(); err == nil {\r\n",
+            "\t\tuseragent, _ := reqHeaders.GetHeader(assetserver.HeaderUserAgent)\r\n",
+            "\t\tuseragent = strings.Join([]string{useragent, assetserver.WailsUserAgentValue}, \" \")\r\n",
+            "\t\treqHeaders.SetHeader(assetserver.HeaderUserAgent, useragent)\r\n",
+            "\t\treqHeaders.Release()\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif f.assets == nil {\r\n",
+            "\t\t// We are using the devServer let the WebView2 handle the request with its default handler\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\t//Get the request\r\n",
+            "\turi, _ := req.GetUri()\r\n",
+            "\treqUri, err := url.ParseRequestURI(uri)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tf.logger.Error(\"Unable to parse equest uri %s: %s\", uri, err)\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif reqUri.Scheme != f.startURL.Scheme {\r\n",
+            "\t\t// Let the WebView2 handle the request with its default handler\r\n",
+            "\t\treturn\r\n",
+            "\t} else if reqUri.Host != f.startURL.Host {\r\n",
+            "\t\t// Let the WebView2 handle the request with its default handler\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\twebviewRequest, err := webview.NewRequest(\r\n",
+            "\t\tf.chromium.Environment(),\r\n",
+            "\t\targs,\r\n",
+            "\t\tfunc(fn func()) {\r\n",
+            "\t\t\truntime.LockOSThread()\r\n",
+            "\t\t\tdefer runtime.UnlockOSThread()\r\n",
+            "\t\t\tif f.mainWindow.InvokeRequired() {\r\n",
+            "\t\t\t\tvar wg sync.WaitGroup\r\n",
+            "\t\t\t\twg.Add(1)\r\n",
+            "\t\t\t\tf.mainWindow.Invoke(func() {\r\n",
+            "\t\t\t\t\tfn()\r\n",
+            "\t\t\t\t\twg.Done()\r\n",
+            "\t\t\t\t})\r\n",
+            "\t\t\t\twg.Wait()\r\n",
+            "\t\t\t} else {\r\n",
+            "\t\t\t\tfn()\r\n",
+            "\t\t\t}\r\n",
+            "\t\t})\r\n",
+            "\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tf.logger.Error(\"%s: NewRequest failed: %s\", uri, err)\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tf.assets.ServeWebViewRequest(webviewRequest)\r\n",
+            "}\r\n",
+            "\r\n",
+            "var edgeMap = map[string]uintptr{\r\n",
+            "\t\"n-resize\":  w32.HTTOP,\r\n",
+            "\t\"ne-resize\": w32.HTTOPRIGHT,\r\n",
+            "\t\"e-resize\":  w32.HTRIGHT,\r\n",
+            "\t\"se-resize\": w32.HTBOTTOMRIGHT,\r\n",
+            "\t\"s-resize\":  w32.HTBOTTOM,\r\n",
+            "\t\"sw-resize\": w32.HTBOTTOMLEFT,\r\n",
+            "\t\"w-resize\":  w32.HTLEFT,\r\n",
+            "\t\"nw-resize\": w32.HTTOPLEFT,\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) processMessage(message string, sender *edge.ICoreWebView2, args *edge.ICoreWebView2WebMessageReceivedEventArgs) {\r\n",
+            "\ttopSource, err := sender.GetSource()\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tf.logger.Error(fmt.Sprintf(\"Unable to get source from sender: %s\", err.Error()))\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tsenderSource, err := args.GetSource()\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tf.logger.Error(fmt.Sprintf(\"Unable to get source from args: %s\", err.Error()))\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\t// verify both topSource and sender are allowed origins\r\n",
+            "\tif !f.validBindingOrigin(topSource) || !f.validBindingOrigin(senderSource) {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\t// OpenDraw: a file-drop message (\"DD:x:y:paths\") is made only by\r\n",
+            "\t// processMessageWithAdditionalObjects from the File objects of a real drop;\r\n",
+            "\t// one posted as plain text by page script is refused, so the page cannot\r\n",
+            "\t// pass off arbitrary paths as files the user dropped.\r\n",
+            "\tif strings.HasPrefix(message, \"D\") {\r\n",
+            "\t\tf.logger.Error(\"Blocked file-drop message without dropped files\")\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif message == \"drag\" {\r\n",
+            "\t\tif !f.mainWindow.IsFullScreen() {\r\n",
+            "\t\t\terr := f.startDrag()\r\n",
+            "\t\t\tif err != nil {\r\n",
+            "\t\t\t\tf.logger.Error(err.Error())\r\n",
+            "\t\t\t}\r\n",
+            "\t\t}\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif message == \"runtime:ready\" {\r\n",
+            "\t\tcmd := fmt.Sprintf(\r\n",
+            "\t\t\t\"window.wails.setCSSDragProperties('%s', '%s');\\n\"+\r\n",
+            "\t\t\t\t\"window.wails.setCSSDropProperties('%s', '%s');\",\r\n",
+            "\t\t\tf.frontendOptions.CSSDragProperty,\r\n",
+            "\t\t\tf.frontendOptions.CSSDragValue,\r\n",
+            "\t\t\tf.frontendOptions.DragAndDrop.CSSDropProperty,\r\n",
+            "\t\t\tf.frontendOptions.DragAndDrop.CSSDropValue,\r\n",
+            "\t\t)\r\n",
+            "\r\n",
+            "\t\tf.ExecJS(cmd)\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif strings.HasPrefix(message, \"resize:\") {\r\n",
+            "\t\tif !f.mainWindow.IsFullScreen() {\r\n",
+            "\t\t\tsl := strings.Split(message, \":\")\r\n",
+            "\t\t\tif len(sl) != 2 {\r\n",
+            "\t\t\t\tf.logger.Info(\"Unknown message returned from dispatcher: %+v\", message)\r\n",
+            "\t\t\t\treturn\r\n",
+            "\t\t\t}\r\n",
+            "\t\t\tedge := edgeMap[sl[1]]\r\n",
+            "\t\t\terr := f.startResize(edge)\r\n",
+            "\t\t\tif err != nil {\r\n",
+            "\t\t\t\tf.logger.Error(err.Error())\r\n",
+            "\t\t\t}\r\n",
+            "\t\t}\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tgo f.dispatchMessage(message)\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) processMessageWithAdditionalObjects(message string, sender *edge.ICoreWebView2, args *edge.ICoreWebView2WebMessageReceivedEventArgs) {\r\n",
+            "\ttopSource, err := sender.GetSource()\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tf.logger.Error(fmt.Sprintf(\"Unable to get source from sender: %s\", err.Error()))\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tsenderSource, err := args.GetSource()\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tf.logger.Error(fmt.Sprintf(\"Unable to get source from args: %s\", err.Error()))\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\t// verify both topSource and sender are allowed origins\r\n",
+            "\tif !f.validBindingOrigin(topSource) || !f.validBindingOrigin(senderSource) {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif strings.HasPrefix(message, \"file:drop\") {\r\n",
+            "\t\tif !f.frontendOptions.DragAndDrop.EnableFileDrop {\r\n",
+            "\t\t\treturn\r\n",
+            "\t\t}\r\n",
+            "\t\tobjs, err := args.GetAdditionalObjects()\r\n",
+            "\t\tif err != nil {\r\n",
+            "\t\t\tf.logger.Error(err.Error())\r\n",
+            "\t\t\treturn\r\n",
+            "\t\t}\r\n",
+            "\r\n",
+            "\t\tdefer objs.Release()\r\n",
+            "\r\n",
+            "\t\tcount, err := objs.GetCount()\r\n",
+            "\t\tif err != nil {\r\n",
+            "\t\t\tf.logger.Error(err.Error())\r\n",
+            "\t\t\treturn\r\n",
+            "\t\t}\r\n",
+            "\r\n",
+            "\t\tfiles := make([]string, count)\r\n",
+            "\t\tfor i := uint32(0); i < count; i++ {\r\n",
+            "\t\t\t_file, err := objs.GetValueAtIndex(i)\r\n",
+            "\t\t\tif err != nil {\r\n",
+            "\t\t\t\tf.logger.Error(\"cannot get value at %d : %s\", i, err.Error())\r\n",
+            "\t\t\t\treturn\r\n",
+            "\t\t\t}\r\n",
+            "\r\n",
+            "\t\t\tif _file == nil {\r\n",
+            "\t\t\t\t// OpenDraw: every object must be a dropped file\r\n",
+            "\t\t\t\tf.logger.Warning(\"object at %d is not a file: drop refused\", i)\r\n",
+            "\t\t\t\treturn\r\n",
+            "\t\t\t}\r\n",
+            "\r\n",
+            "\t\t\tfile := (*edge.ICoreWebView2File)(unsafe.Pointer(_file))\r\n",
+            "\t\t\tdefer file.Release()\r\n",
+            "\r\n",
+            "\t\t\tfilepath, err := file.GetPath()\r\n",
+            "\t\t\tif err != nil {\r\n",
+            "\t\t\t\tf.logger.Error(\"cannot get path for object at %d : %s\", i, err.Error())\r\n",
+            "\t\t\t\treturn\r\n",
+            "\t\t\t}\r\n",
+            "\r\n",
+            "\t\t\tfiles[i] = filepath\r\n",
+            "\t\t}\r\n",
+            "\r\n",
+            "\t\t// OpenDraw: coordinates and paths checked (drop_message.go)\r\n",
+            "\t\tdd, ok := dropDispatchMessage(message, files)\r\n",
+            "\t\tif !ok {\r\n",
+            "\t\t\tf.logger.Error(\"Refused malformed file-drop message\")\r\n",
+            "\t\t\treturn\r\n",
+            "\t\t}\r\n",
+            "\t\tgo f.dispatchMessage(dd)\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) validBindingOrigin(source string) bool {\r\n",
+            "\torigin, err := f.originValidator.GetOriginFromURL(source)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tf.logger.Error(fmt.Sprintf(\"Error parsing source URL %s: %v\", source, err.Error()))\r\n",
+            "\t\treturn false\r\n",
+            "\t}\r\n",
+            "\tallowed := f.originValidator.IsOriginAllowed(origin)\r\n",
+            "\tif !allowed {\r\n",
+            "\t\tf.logger.Error(\"Blocked request from unauthorized origin: %s\", origin)\r\n",
+            "\t\treturn false\r\n",
+            "\t}\r\n",
+            "\treturn true\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) dispatchMessage(message string) {\r\n",
+            "\tresult, err := f.dispatcher.ProcessMessage(message, f)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tf.logger.Error(err.Error())\r\n",
+            "\t\tf.Callback(result)\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tif result == \"\" {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tswitch result[0] {\r\n",
+            "\tcase 'c':\r\n",
+            "\t\t// Callback from a method call\r\n",
+            "\t\tf.Callback(result[1:])\r\n",
+            "\tdefault:\r\n",
+            "\t\tf.logger.Info(\"Unknown message returned from dispatcher: %+v\", result)\r\n",
+            "\t}\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) Callback(message string) {\r\n",
+            "\tescaped, err := json.Marshal(message)\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tpanic(err)\r\n",
+            "\t}\r\n",
+            "\tf.mainWindow.Invoke(func() {\r\n",
+            "\t\tf.chromium.Eval(`window.wails.Callback(` + string(escaped) + `);`)\r\n",
+            "\t})\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) startDrag() error {\r\n",
+            "\tif !w32.ReleaseCapture() {\r\n",
+            "\t\treturn fmt.Errorf(\"unable to release mouse capture\")\r\n",
+            "\t}\r\n",
+            "\t// Use PostMessage because we don't want to block the caller until dragging has been finished.\r\n",
+            "\tw32.PostMessage(f.mainWindow.Handle(), w32.WM_NCLBUTTONDOWN, w32.HTCAPTION, 0)\r\n",
+            "\treturn nil\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) startResize(border uintptr) error {\r\n",
+            "\tif !w32.ReleaseCapture() {\r\n",
+            "\t\treturn fmt.Errorf(\"unable to release mouse capture\")\r\n",
+            "\t}\r\n",
+            "\t// Use PostMessage because we don't want to block the caller until resizing has been finished.\r\n",
+            "\tw32.PostMessage(f.mainWindow.Handle(), w32.WM_NCLBUTTONDOWN, border, 0)\r\n",
+            "\treturn nil\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) ExecJS(js string) {\r\n",
+            "\tf.mainWindow.Invoke(func() {\r\n",
+            "\t\tf.chromium.Eval(js)\r\n",
+            "\t})\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) navigationCompleted(sender *edge.ICoreWebView2, args *edge.ICoreWebView2NavigationCompletedEventArgs) {\r\n",
+            "\tif f.mainWindow.browserExited {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tif f.frontendOptions.OnDomReady != nil {\r\n",
+            "\t\tgo f.frontendOptions.OnDomReady(f.ctx)\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif f.frontendOptions.Frameless && f.frontendOptions.DisableResize == false {\r\n",
+            "\t\tf.ExecJS(\"window.wails.flags.enableResize = true;\")\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif f.frontendOptions.DragAndDrop != nil && f.frontendOptions.DragAndDrop.EnableFileDrop {\r\n",
+            "\t\tf.ExecJS(\"window.wails.flags.enableWailsDragAndDrop = true;\")\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif f.hasStarted {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tf.hasStarted = true\r\n",
+            "\r\n",
+            "\t// Hack to make it visible: https://github.com/MicrosoftEdge/WebView2Feedback/issues/1077#issuecomment-825375026\r\n",
+            "\terr := f.chromium.Hide()\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tlog.Fatal(err)\r\n",
+            "\t}\r\n",
+            "\terr = f.chromium.Show()\r\n",
+            "\tif err != nil {\r\n",
+            "\t\tlog.Fatal(err)\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tif f.frontendOptions.StartHidden {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tswitch f.frontendOptions.WindowStartState {\r\n",
+            "\tcase options.Maximised:\r\n",
+            "\t\tif !f.frontendOptions.DisableResize {\r\n",
+            "\t\t\twin32.ShowWindowMaximised(f.mainWindow.Handle())\r\n",
+            "\t\t} else {\r\n",
+            "\t\t\twin32.ShowWindow(f.mainWindow.Handle())\r\n",
+            "\t\t}\r\n",
+            "\tcase options.Minimised:\r\n",
+            "\t\twin32.ShowWindowMinimised(f.mainWindow.Handle())\r\n",
+            "\tcase options.Fullscreen:\r\n",
+            "\t\tf.mainWindow.Fullscreen()\r\n",
+            "\t\twin32.ShowWindow(f.mainWindow.Handle())\r\n",
+            "\tdefault:\r\n",
+            "\t\tif f.frontendOptions.Fullscreen {\r\n",
+            "\t\t\tf.mainWindow.Fullscreen()\r\n",
+            "\t\t}\r\n",
+            "\t\twin32.ShowWindow(f.mainWindow.Handle())\r\n",
+            "\t}\r\n",
+            "\r\n",
+            "\tf.mainWindow.hasBeenShown = true\r\n",
+            "\tf.mainWindow.queueShownFocus()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) ShowWindow() {\r\n",
+            "\tf.mainWindow.Invoke(func() {\r\n",
+            "\t\tif !f.mainWindow.hasBeenShown {\r\n",
+            "\t\t\tf.mainWindow.hasBeenShown = true\r\n",
+            "\t\t\tswitch f.frontendOptions.WindowStartState {\r\n",
+            "\t\t\tcase options.Maximised:\r\n",
+            "\t\t\t\tif !f.frontendOptions.DisableResize {\r\n",
+            "\t\t\t\t\twin32.ShowWindowMaximised(f.mainWindow.Handle())\r\n",
+            "\t\t\t\t} else {\r\n",
+            "\t\t\t\t\twin32.ShowWindow(f.mainWindow.Handle())\r\n",
+            "\t\t\t\t}\r\n",
+            "\t\t\tcase options.Minimised:\r\n",
+            "\t\t\t\twin32.RestoreWindow(f.mainWindow.Handle())\r\n",
+            "\t\t\tcase options.Fullscreen:\r\n",
+            "\t\t\t\tf.mainWindow.Fullscreen()\r\n",
+            "\t\t\t\twin32.ShowWindow(f.mainWindow.Handle())\r\n",
+            "\t\t\tdefault:\r\n",
+            "\t\t\t\tif f.frontendOptions.Fullscreen {\r\n",
+            "\t\t\t\t\tf.mainWindow.Fullscreen()\r\n",
+            "\t\t\t\t}\r\n",
+            "\t\t\t\twin32.ShowWindow(f.mainWindow.Handle())\r\n",
+            "\t\t\t}\r\n",
+            "\t\t} else {\r\n",
+            "\t\t\tif win32.IsWindowMinimised(f.mainWindow.Handle()) {\r\n",
+            "\t\t\t\twin32.RestoreWindow(f.mainWindow.Handle())\r\n",
+            "\t\t\t} else {\r\n",
+            "\t\t\t\twin32.ShowWindow(f.mainWindow.Handle())\r\n",
+            "\t\t\t}\r\n",
+            "\t\t}\r\n",
+            "\t\tw32.SetForegroundWindow(f.mainWindow.Handle())\r\n",
+            "\t\tf.mainWindow.queueShownFocus()\r\n",
+            "\t})\r\n",
+            "\r\n",
+            "}\r\n",
+            "\r\n",
+            "// ProcessFailed is a WebView2 callback on the window thread. Starting a\r\n",
+            "// modal message loop here can re-enter onFocus with a dead controller.\r\n",
+            "// Mark the view unavailable, stop queued JS, and post WM_QUIT. Let the\r\n",
+            "// ordinary shutdown path detach the window and notify the host.\r\n",
+            "func (f *Frontend) browserProcessExited() {\r\n",
+            "\tif f.mainWindow.browserExited {\r\n",
+            "\t\treturn\r\n",
+            "\t}\r\n",
+            "\tf.mainWindow.browserExited = true\r\n",
+            "\tf.chromium.ShuttingDown()\r\n",
+            "\twinc.Exit()\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) onFocus(arg *winc.Event) {\r\n",
+            "\tif !f.mainWindow.browserExited {\r\n",
+            "\t\tf.chromium.Focus()\r\n",
+            "\t}\r\n",
+            "}\r\n",
+            "\r\n",
+            "func (f *Frontend) startSecondInstanceProcessor() {\r\n",
+            "\tfor secondInstanceData := range secondInstanceBuffer {\r\n",
+            "\t\tif f.frontendOptions.SingleInstanceLock != nil &&\r\n",
+            "\t\t\tf.frontendOptions.SingleInstanceLock.OnSecondInstanceLaunch != nil {\r\n",
+            "\t\t\tf.frontendOptions.SingleInstanceLock.OnSecondInstanceLaunch(secondInstanceData)\r\n",
+            "\t\t}\r\n",
+            "\t}\r\n",
+            "}\r\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/notifications.go": {
+      "before": "0e6f0925030a6f709b8658207b9e3d7865155481ea6db2826685953ce3bedf68",
+      "after": "66c7f9e08877153c56b87e7e46610ad3082ba05ad7efd58ce104d2e49deb3f0e",
+      "edits": [
+        [
+          5,
+          5,
+          [
+            "// Patched for Structure Studio: desktop notifications are not used by this\n",
+            "// application, and the upstream implementation depends on a module hosted\n",
+            "// outside GitHub. These stubs keep the Frontend interface satisfied.\n",
+            "\n"
+          ]
+        ],
+        [
+          6,
+          10,
+          [
+            "\t\"errors\"\n"
+          ]
+        ],
+        [
+          11,
+          13,
+          []
+        ],
+        [
+          14,
+          24,
+          []
+        ],
+        [
+          26,
+          35,
+          [
+            "var errNotificationsDisabled = errors.New(\"notifications are disabled in this build\")\n"
+          ]
+        ],
+        [
+          36,
+          53,
+          [
+            "func (f *Frontend) InitializeNotifications() error                     { return nil }\n",
+            "func (f *Frontend) CleanupNotifications()                               {}\n",
+            "func (f *Frontend) IsNotificationAvailable() bool                       { return false }\n",
+            "func (f *Frontend) RequestNotificationAuthorization() (bool, error)     { return false, nil }\n",
+            "func (f *Frontend) CheckNotificationAuthorization() (bool, error)       { return false, nil }\n",
+            "func (f *Frontend) SendNotification(options frontend.NotificationOptions) error {\n",
+            "\treturn errNotificationsDisabled\n"
+          ]
+        ],
+        [
+          54,
+          132,
+          [
+            "func (f *Frontend) SendNotificationWithActions(options frontend.NotificationOptions) error {\n",
+            "\treturn errNotificationsDisabled\n"
+          ]
+        ],
+        [
+          133,
+          250,
+          []
+        ],
+        [
+          251,
+          278,
+          []
+        ],
+        [
+          280,
+          285,
+          [
+            "func (f *Frontend) RemoveNotificationCategory(categoryId string) error { return nil }\n",
+            "func (f *Frontend) RemoveAllPendingNotifications() error               { return nil }\n",
+            "func (f *Frontend) RemovePendingNotification(_ string) error           { return nil }\n",
+            "func (f *Frontend) RemoveAllDeliveredNotifications() error             { return nil }\n",
+            "func (f *Frontend) RemoveDeliveredNotification(_ string) error         { return nil }\n",
+            "func (f *Frontend) RemoveNotification(identifier string) error         { return nil }\n",
+            "func (f *Frontend) OnNotificationResponse(callback func(result frontend.NotificationResult)) {\n"
+          ]
+        ],
+        [
+          286,
+          489,
+          []
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/shown_focus_windows_test.go": {
+      "before": null,
+      "after": "a7ddb73f82d6cf7f5b509cdedd0aacbe668a2029114ee571e58d16efc4f361f6",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "//go:build windows\n",
+            "\n",
+            "package windows\n",
+            "\n",
+            "import (\n",
+            "\t\"testing\"\n",
+            "\n",
+            "\t\"github.com/wailsapp/go-webview2/pkg/edge\"\n",
+            ")\n",
+            "\n",
+            "func TestOnlyVisibleOwnerReceivesDeferredFocus(t *testing.T) {\n",
+            "\tc := edge.NewChromium()\n",
+            "\tw := &Window{chromium: c}\n",
+            "\tif w.needsShownFocus(7, 7, 7) {\n",
+            "\t\tt.Fatal(\"not shown yet\")\n",
+            "\t}\n",
+            "\tw.hasBeenShown = true\n",
+            "\tfor _, tc := range []struct {\n",
+            "\t\tname                   string\n",
+            "\t\tour, foreground, focus uintptr\n",
+            "\t\twant                   bool\n",
+            "\t}{\n",
+            "\t\t{\"outer frame\", 7, 7, 7, true},\n",
+            "\t\t{\"activation without focus\", 7, 7, 0, true},\n",
+            "\t\t{\"existing child\", 7, 7, 8, false},\n",
+            "\t\t{\"dialog\", 7, 8, 7, false},\n",
+            "\t\t{\"background\", 7, 8, 0, false},\n",
+            "\t\t{\"teardown\", 0, 0, 0, false},\n",
+            "\t} {\n",
+            "\t\tif got := w.needsShownFocus(tc.our, tc.foreground, tc.focus); got != tc.want {\n",
+            "\t\t\tt.Errorf(\"%s: got %t\", tc.name, got)\n",
+            "\t\t}\n",
+            "\t}\n",
+            "\tw.browserExited = true\n",
+            "\tif w.needsShownFocus(7, 7, 7) {\n",
+            "\t\tt.Fatal(\"disconnected controller\")\n",
+            "\t}\n",
+            "\tw.WndProc(wmShownFocus, 0, 0)\n",
+            "\tw.browserExited, w.chromium = false, nil\n",
+            "\tif w.needsShownFocus(7, 7, 7) {\n",
+            "\t\tt.Fatal(\"missing controller\")\n",
+            "\t}\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/win32/clipboard.go": {
+      "before": "e6bf5f7d24b3ea81526cb4df42fe884b93645d475b114a93d7e7ac21359d460b",
+      "after": "cf496d405a13fa06b1af0b623ce5b1ebfd48ee2f664abc2558ba18b6536d35c5",
+      "edits": [
+        [
+          8,
+          14,
+          [
+            "import \"errors\"\n"
+          ]
+        ],
+        [
+          15,
+          143,
+          [
+            "// Disabled for this application. Use the application's bounded multi-format\n",
+            "// clipboard contract, which does not depend on either of these methods.\n",
+            "func GetClipboardText() (string, error) { return \"\", errors.ErrUnsupported }\n",
+            "func SetClipboardText(_ string) error   { return errors.ErrUnsupported }\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/win32/consts.go": {
+      "before": "317429bbd035b3e68e732aeae1e1bea8170abc725ee32e0b1a5d16c3aaaab5b0",
+      "after": "97d5d3ac625f19cec94ee3b32af0c56668da1aa8ad789372588c49a4f3c260aa",
+      "edits": [
+        [
+          5,
+          6,
+          [
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          15,
+          16,
+          [
+            "\tmoduser32                      = windows.NewLazySystemDLL(\"user32.dll\")\n"
+          ]
+        ],
+        [
+          33,
+          34,
+          [
+            "\tmoddwmapi                        = windows.NewLazySystemDLL(\"dwmapi.dll\")\n"
+          ]
+        ],
+        [
+          38,
+          39,
+          [
+            "\tmodwingdi            = windows.NewLazySystemDLL(\"gdi32.dll\")\n"
+          ]
+        ],
+        [
+          42,
+          43,
+          [
+            "\tkernel32           = windows.NewLazySystemDLL(\"kernel32.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/app.go": {
+      "before": "81c8e58da5b7c67064bc8de13af53697c801511ae15c1373a1b004de9150da3f",
+      "after": "e2171ada8a7e94cd47c2da5f515bc28380dc3febc1cb5d45a6a2be23072abfe9",
+      "edits": [
+        [
+          9,
+          10,
+          [
+            "\t\"errors\"\n"
+          ]
+        ],
+        [
+          21,
+          24,
+          [
+            "func initApp() error {\n",
+            "\t// w32 keeps the original main OS thread pinned during package init.\n"
+          ]
+        ],
+        [
+          26,
+          27,
+          [
+            "\t\treturn errors.New(\"cannot determine application instance\")\n"
+          ]
+        ],
+        [
+          36,
+          37,
+          [
+            "\tif !w32.InitCommonControlsEx(&initCtrls) {\n",
+            "\t\treturn errors.New(\"cannot initialize Windows common controls\")\n",
+            "\t}\n",
+            "\treturn nil\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/font.go": {
+      "before": "b1b107b2bc9f458526c7decd6fb275a4cbe625f292d7da6e2d2581dc6b20cddc",
+      "after": "3abf2ac19be749ae400f72b8d927c8ee84d2d3fef2aaf0f88f8707b53254d176",
+      "edits": [
+        [
+          21,
+          25,
+          []
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/icon.go": {
+      "before": "9a5a911ea204520160138ded7964b5c2fd13068920b151ef2f0366f43d8a8ab8",
+      "after": "b266b9107ddc92b39af328a9b2fb45438a167be8e51160e1830ac95b2b4e4074",
+      "edits": [
+        [
+          19,
+          19,
+          [
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          22,
+          24,
+          [
+            "\tuser32                 = windows.NewLazySystemDLL(\"user32.dll\")\n",
+            "\tgdi32                  = windows.NewLazySystemDLL(\"gdi32.dll\")\n"
+          ]
+        ],
+        [
+          33,
+          35,
+          [
+            "func checkIconModules() error {\n"
+          ]
+        ],
+        [
+          36,
+          37,
+          [
+            "\t\treturn fmt.Errorf(\"failed to load user32.dll: %w\", err)\n"
+          ]
+        ],
+        [
+          39,
+          40,
+          [
+            "\t\treturn fmt.Errorf(\"failed to load gdi32.dll: %w\", err)\n"
+          ]
+        ],
+        [
+          41,
+          41,
+          [
+            "\treturn nil\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/init.go": {
+      "before": "d95d90a40d436cf5b669b3fcaa92de79dd62480d70d1f58e8cbbdddbc138040c",
+      "after": "35c7e3bcd66dba209b3e0daa5dd65024499ce287556dfec6caedbb166afe2d91",
+      "edits": [
+        [
+          10,
+          10,
+          [
+            "\t\"sync\"\n",
+            "\n"
+          ]
+        ],
+        [
+          13,
+          14,
+          [
+            "// Initialize is called on the UI thread by the Windows app preflight.\n",
+            "// Console helpers and in-memory OLE operations need no Winc window state.\n",
+            "func Initialize() error { return initialize() }\n",
+            "\n",
+            "var initialize = sync.OnceValue(func() error {\n",
+            "\tif err := initApp(); err != nil {\n",
+            "\t\treturn err\n",
+            "\t}\n",
+            "\tif err := checkIconModules(); err != nil {\n",
+            "\t\treturn err\n",
+            "\t}\n"
+          ]
+        ],
+        [
+          16,
+          16,
+          [
+            "\tDefaultFont = NewFont(\"MS Shell Dlg 2\", 8, 0)\n",
+            "\twmInvokeCallback = RegisterWindowMessage(\"WincV0.InvokeCallback\")\n"
+          ]
+        ],
+        [
+          19,
+          21,
+          [
+            "\treturn w32.GdiplusStartup(&si, nil)\n",
+            "})\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/startup_windows_test.go": {
+      "before": null,
+      "after": "dbc5af932f3d249dae0b50711f3a09ec34b7bb2618a9a21167e79c3c6196aee4",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "//go:build windows\n",
+            "\n",
+            "package winc\n",
+            "\n",
+            "import (\n",
+            "\t\"context\"\n",
+            "\t\"os\"\n",
+            "\t\"os/exec\"\n",
+            "\t\"path/filepath\"\n",
+            "\t\"runtime\"\n",
+            "\t\"strings\"\n",
+            "\t\"testing\"\n",
+            "\t\"time\"\n",
+            "\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc/w32\"\n",
+            "\t\"golang.org/x/sys/windows\"\n",
+            ")\n",
+            "\n",
+            "// Test process only. Use the real common controls, fonts, GDI+ and theme\n",
+            "// APIs without creating a window or placing any DLL in a search directory.\n",
+            "func TestWincDeferredSystemControls(t *testing.T) {\n",
+            "\t// Initialize and SetDefaultDllDirectories are process-wide. Give every\n",
+            "\t// repetition a clean package init without altering other Winc tests.\n",
+            "\tconst marker = \"OPENDRAW_TEST_WINC_PREFLIGHT\"\n",
+            "\tif os.Getenv(marker) != \"1\" {\n",
+            "\t\tself, err := os.Executable()\n",
+            "\t\tif err != nil {\n",
+            "\t\t\tt.Fatal(err)\n",
+            "\t\t}\n",
+            "\t\tctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)\n",
+            "\t\tdefer cancel()\n",
+            "\t\tcmd := exec.CommandContext(ctx, self, \"-test.run=^TestWincDeferredSystemControls$\", \"-test.v\")\n",
+            "\t\tcmd.Env = append(os.Environ(), marker+\"=1\")\n",
+            "\t\tcmd.SysProcAttr = &windows.SysProcAttr{CreationFlags: windows.CREATE_NO_WINDOW}\n",
+            "\t\tout, err := cmd.CombinedOutput()\n",
+            "\t\tif err != nil || !strings.Contains(string(out), \"--- PASS: TestWincDeferredSystemControls\") {\n",
+            "\t\t\tt.Fatalf(\"startup check failed: %v\\n%s\", err, out)\n",
+            "\t\t}\n",
+            "\t\tt.Logf(\"fresh process:\\n%s\", out)\n",
+            "\t\treturn\n",
+            "\t}\n",
+            "\truntime.LockOSThread()\n",
+            "\tdefer runtime.UnlockOSThread()\n",
+            "\tif DefaultFont != nil || gAppInstance != 0 || wmInvokeCallback != 0 {\n",
+            "\t\tt.Fatal(\"Winc initialized before preflight\")\n",
+            "\t}\n",
+            "\tif err := windows.SetDefaultDllDirectories(windows.LOAD_LIBRARY_SEARCH_SYSTEM32); err != nil {\n",
+            "\t\tt.Fatal(err)\n",
+            "\t}\n",
+            "\tif err := Initialize(); err != nil {\n",
+            "\t\tt.Fatal(err)\n",
+            "\t}\n",
+            "\tdefer w32.GdiplusShutdown()\n",
+            "\tfont := DefaultFont\n",
+            "\tif font == nil || font.hfont == 0 || gAppInstance == 0 || wmInvokeCallback == 0 || gControllerRegistry == nil {\n",
+            "\t\tt.Fatal(\"incomplete Windows initialization\")\n",
+            "\t}\n",
+            "\tdefer font.Dispose()\n",
+            "\tif err := Initialize(); err != nil || DefaultFont != font {\n",
+            "\t\tt.Fatal(\"duplicate initialization\", err)\n",
+            "\t}\n",
+            "\tw32.Init()\n",
+            "\tbase, err := windows.GetWindowsDirectory()\n",
+            "\tif err != nil {\n",
+            "\t\tt.Fatal(err)\n",
+            "\t}\n",
+            "\tfor _, name := range []string{\"comctl32.dll\", \"gdi32.dll\", \"gdiplus.dll\", \"kernel32.dll\", \"user32.dll\", \"uxtheme.dll\"} {\n",
+            "\t\tvar h windows.Handle\n",
+            "\t\tmodule, err := windows.UTF16PtrFromString(name)\n",
+            "\t\tif err != nil {\n",
+            "\t\t\tt.Fatal(err)\n",
+            "\t\t}\n",
+            "\t\tif err = windows.GetModuleHandleEx(windows.GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, module, &h); err != nil {\n",
+            "\t\t\tt.Fatalf(\"%s was not loaded: %v\", name, err)\n",
+            "\t\t}\n",
+            "\t\tbuf := make([]uint16, 32768)\n",
+            "\t\tn, e := windows.GetModuleFileName(h, &buf[0], uint32(len(buf)))\n",
+            "\t\tif e != nil || n == 0 || int(n) >= len(buf) {\n",
+            "\t\t\tt.Fatal(name, e)\n",
+            "\t\t}\n",
+            "\t\trel, e := filepath.Rel(base, windows.UTF16ToString(buf[:n]))\n",
+            "\t\tif e != nil || !filepath.IsLocal(rel) || !strings.EqualFold(filepath.Base(rel), name) {\n",
+            "\t\t\tt.Fatalf(\"%s outside Windows system tree\", name)\n",
+            "\t\t}\n",
+            "\t\tpart, _, _ := strings.Cut(filepath.ToSlash(rel), \"/\")\n",
+            "\t\tswitch strings.ToLower(part) {\n",
+            "\t\tcase \"system32\", \"syswow64\", \"winsxs\":\n",
+            "\t\t\tt.Logf(\"%s loaded from %s\", name, part)\n",
+            "\t\tdefault:\n",
+            "\t\t\tt.Fatalf(\"unexpected source for %s: %s\", name, part)\n",
+            "\t\t}\n",
+            "\t}\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/comctl32.go": {
+      "before": "fb0da7c5508b5a071400e5b05914de8f65abb6462ac8073ffbd132d38b31f42b",
+      "after": "015983a643e7e24a7cb9ff61c94be31556020f5d25b22c563b90d3913a3f75f5",
+      "edits": [
+        [
+          10,
+          11,
+          []
+        ],
+        [
+          12,
+          12,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          15,
+          16,
+          [
+            "\tmodcomctl32 = windows.NewLazySystemDLL(\"comctl32.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/comdlg32.go": {
+      "before": "bcc1f597e301f9a784cc118f0545d90e46363c52b54eb31dcd0695b610906dc5",
+      "after": "92f6eb71bd18b24a53254be2b82146d4f8e527d64d35827cc580ea5dc7d29f86",
+      "edits": [
+        [
+          9,
+          10,
+          []
+        ],
+        [
+          11,
+          11,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          14,
+          15,
+          [
+            "\tmodcomdlg32 = windows.NewLazySystemDLL(\"comdlg32.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/dwmapi.go": {
+      "before": "b93ea82e90aaee4befe4b47aa14709986cdc4dbd0875d6b0d8d4a2ea16c3dbe5",
+      "after": "03d1858de973cd45803e2a6a69281d069457aa916e5e7360a467e0aa274dbbef",
+      "edits": [
+        [
+          4,
+          5,
+          [
+            "import \"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          7,
+          8,
+          [
+            "\tmoddwmapi = windows.NewLazySystemDLL(\"dwmapi.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/gdi32.go": {
+      "before": "6338c52a67c49581ea61e5f08a9bb6eb81159e613813639692343c2c88781dda",
+      "after": "02a6679ecf4a2d27b45bfbc72b98e07b17c6a5434b043185ec218a1f20e58413",
+      "edits": [
+        [
+          9,
+          10,
+          []
+        ],
+        [
+          11,
+          11,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          14,
+          15,
+          [
+            "\tmodgdi32 = windows.NewLazySystemDLL(\"gdi32.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/gdiplus.go": {
+      "before": "e52ef53148149cfc253f6732d07be797b0ca84423e777112b653c9b783803a9b",
+      "after": "041a0746b9cb9ea10981d6fdd9ce59eec14a349ec3594d06b53840863873333b",
+      "edits": [
+        [
+          13,
+          13,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          93,
+          94,
+          [
+            "\tmodgdiplus = windows.NewLazySystemDLL(\"gdiplus.dll\")\n"
+          ]
+        ],
+        [
+          167,
+          168,
+          [
+            "func GdiplusStartup(input *GdiplusStartupInput, output *GdiplusStartupOutput) error {\n"
+          ]
+        ],
+        [
+          174,
+          175,
+          [
+            "\t\treturn errors.New(\"GdiplusStartup failed with status \" + GetGpStatus(int32(ret)))\n"
+          ]
+        ],
+        [
+          176,
+          176,
+          [
+            "\treturn nil\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/kernel32.go": {
+      "before": "a94f0c6ea9dfcf3e2a97d02115571074add354d5e239570939f1d8facd6654fd",
+      "after": "43e20e29fbf4298d7276bfece5a9fc93d5f489010e2aa55057a2f670da8b6efa",
+      "edits": [
+        [
+          11,
+          11,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          14,
+          15,
+          [
+            "\tmodkernel32 = windows.NewLazySystemDLL(\"kernel32.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/ole32.go": {
+      "before": "502eda8e7d6a3758bc472d6501a7de2b40a7e10352df2c6d145deb64993ab4cb",
+      "after": "463bb4905017d45c4e868d6bb8e750cf0f1a1087aa97a0e7a5d1f70779a63cac",
+      "edits": [
+        [
+          9,
+          10,
+          []
+        ],
+        [
+          11,
+          11,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          14,
+          15,
+          [
+            "\tmodole32 = windows.NewLazySystemDLL(\"ole32.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/oleaut32.go": {
+      "before": "a70e06fff513c87232364f1f14b59b3f466f2c3b3cb7665412860e7958268376",
+      "after": "38fd9d2eb317a3415258bff903437b9258a5140b839f6314e1ea5c9b07944b05",
+      "edits": [
+        [
+          11,
+          11,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          14,
+          15,
+          [
+            "\tmodoleaut32 = windows.NewLazySystemDLL(\"oleaut32.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/shcore.go": {
+      "before": "66e936dc929b286a54ab3d111cb27f5b5cff0cec0a8a74e87e1af519eecaf3eb",
+      "after": "4474eb944d209d1a6ee4b004c33e9ca13178edcf685219ae93b39e3ecf99488c",
+      "edits": [
+        [
+          5,
+          6,
+          []
+        ],
+        [
+          7,
+          7,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "\tmodshcore = windows.NewLazySystemDLL(\"shcore.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/shell32.go": {
+      "before": "abc4f853d7842a9516fc827e795c71469fb8d5485165753e8e53f4e36bbbdc40",
+      "after": "dbf8a3a9984c70bece1517e5bf4dedc297589f77c94727372e292d1aeb31050b",
+      "edits": [
+        [
+          13,
+          13,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          83,
+          84,
+          [
+            "\tmodshell32 = windows.NewLazySystemDLL(\"shell32.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/shlwapi.go": {
+      "before": "fe54601b521eb6219bee6a5f925442c199098fa179c6bcb025577009949413bd",
+      "after": "d42a172c85d327e5f006a1c21911f03dc8ba58a3b95630bcfb0bfba163cedce7",
+      "edits": [
+        [
+          5,
+          6,
+          []
+        ],
+        [
+          7,
+          7,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "\tmodshlwapi = windows.NewLazySystemDLL(\"shlwapi.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/user32.go": {
+      "before": "fcc4538e4db584d1eb12fedc408e5073f95c9489b18c37e5f2e11e92f0f2034e",
+      "after": "6c3a5d45ec46313c83101d1338c686bff2e9bfee69966bbfb4d05b2f68712204",
+      "edits": [
+        [
+          14,
+          14,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          17,
+          18,
+          [
+            "\tmoduser32 = windows.NewLazySystemDLL(\"user32.dll\")\n"
+          ]
+        ],
+        [
+          140,
+          148,
+          [
+            "\tinsertMenuItem   = moduser32.NewProc(\"InsertMenuItemW\")\n",
+            "\tsetMenuItemInfo  = moduser32.NewProc(\"SetMenuItemInfoW\")\n",
+            "\tsetMenu          = moduser32.NewProc(\"SetMenu\")\n",
+            "\tdrawMenuBar      = moduser32.NewProc(\"DrawMenuBar\")\n",
+            "\ttrackPopupMenuEx = moduser32.NewProc(\"TrackPopupMenuEx\")\n",
+            "\tgetKeyState      = moduser32.NewProc(\"GetKeyState\")\n",
+            "\tgetSysColorBrush = moduser32.NewProc(\"GetSysColorBrush\")\n"
+          ]
+        ],
+        [
+          149,
+          151,
+          [
+            "\tgetWindowPlacement = moduser32.NewProc(\"GetWindowPlacement\")\n",
+            "\tsetWindowPlacement = moduser32.NewProc(\"SetWindowPlacement\")\n"
+          ]
+        ],
+        [
+          152,
+          154,
+          [
+            "\tsetScrollInfo = moduser32.NewProc(\"SetScrollInfo\")\n",
+            "\tgetScrollInfo = moduser32.NewProc(\"GetScrollInfo\")\n"
+          ]
+        ],
+        [
+          641,
+          642,
+          [
+            "\tret, _, _ := syscall.SyscallN(getSysColorBrush.Addr(),\n"
+          ]
+        ],
+        [
+          794,
+          795,
+          [
+            "\tret, _, _ := syscall.SyscallN(setMenu.Addr(),\n"
+          ]
+        ],
+        [
+          822,
+          823,
+          [
+            "\tret, _, _ := syscall.Syscall6(trackPopupMenuEx.Addr(), 6,\n"
+          ]
+        ],
+        [
+          834,
+          835,
+          [
+            "\tret, _, _ := syscall.SyscallN(drawMenuBar.Addr(), hWnd)\n"
+          ]
+        ],
+        [
+          839,
+          840,
+          [
+            "\tret, _, _ := syscall.Syscall6(insertMenuItem.Addr(), 4,\n"
+          ]
+        ],
+        [
+          851,
+          852,
+          [
+            "\tret, _, _ := syscall.Syscall6(setMenuItemInfo.Addr(), 4,\n"
+          ]
+        ],
+        [
+          1227,
+          1228,
+          [
+            "\tret, _, _ := syscall.SyscallN(getKeyState.Addr(),\n"
+          ]
+        ],
+        [
+          1242,
+          1243,
+          [
+            "\tret, _, _ := syscall.SyscallN(getWindowPlacement.Addr(),\n"
+          ]
+        ],
+        [
+          1249,
+          1250,
+          [
+            "\tret, _, _ := syscall.SyscallN(setWindowPlacement.Addr(),\n"
+          ]
+        ],
+        [
+          1258,
+          1259,
+          [
+            "\tret, _, _ := syscall.Syscall6(setScrollInfo.Addr(), 4,\n"
+          ]
+        ],
+        [
+          1270,
+          1271,
+          [
+            "\tret, _, _ := syscall.SyscallN(getScrollInfo.Addr(),\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/utils.go": {
+      "before": "1e93af7c06bb6b167bbdf55933e619798bf50352c5494353dee9bfd5013febc5",
+      "after": "d6d7fcfaaca9134f50158498da5e11a072eaf65062b6d72e97b3c51d6ed5a3ce",
+      "edits": [
+        [
+          14,
+          32,
+          []
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/uxtheme.go": {
+      "before": "96e42965088521ef860ceb39cc65d03dfc585373560b0ff43b913f74940a7c6c",
+      "after": "f1b5acafbdcc31523735c742fdf0db162cbfb2a278fc082723bb982106fd6637",
+      "edits": [
+        [
+          12,
+          12,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          60,
+          61,
+          [
+            "\tlibuxtheme = windows.NewLazySystemDLL(\"uxtheme.dll\")\n"
+          ]
+        ],
+        [
+          72,
+          82,
+          [
+            "\tcloseThemeData = libuxtheme.NewProc(\"CloseThemeData\").Addr()\n",
+            "\tdrawThemeBackground = libuxtheme.NewProc(\"DrawThemeBackground\").Addr()\n",
+            "\tdrawThemeText = libuxtheme.NewProc(\"DrawThemeText\").Addr()\n",
+            "\tgetThemeTextExtent = libuxtheme.NewProc(\"GetThemeTextExtent\").Addr()\n",
+            "\topenThemeData = libuxtheme.NewProc(\"OpenThemeData\").Addr()\n",
+            "\tsetWindowTheme = libuxtheme.NewProc(\"SetWindowTheme\").Addr()\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/w32/wda.go": {
+      "before": "618716893a73757adb9cb56d92c386f7aae80078969a2d87e98ea0fc728cf310",
+      "after": "59c311a24f36f024717be2d1e2c9267e7552ff8d29bb7b2a99b26e551cce17ed",
+      "edits": [
+        [
+          5,
+          6,
+          [
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "var user32 = windows.NewLazySystemDLL(\"user32.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/winc/wndproc.go": {
+      "before": "c622141024cd07f18d3d9bfd0c268e4e5de407fbbf63a42ae085e047c3ab72e3",
+      "after": "bf0e48c0456bbaf2b5ac176f8dcc69c87c1d69b82deb260e50859ac9dfaf4bf2",
+      "edits": [
+        [
+          16,
+          20,
+          []
+        ]
+      ]
+    },
+    "internal/frontend/desktop/windows/window.go": {
+      "before": "6350f93743864a887c9860528d30895e0b4dc577b18e9e764acca2dba8b05c08",
+      "after": "2c7bcff505ee77ebff8fccc097418708226db30ede4254d1334b1cc8d8bbe5af",
+      "edits": [
+        [
+          9,
+          9,
+          [
+            "\tsyswin \"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          40,
+          40,
+          [
+            "\t// Set on the UI thread before posting WM_QUIT. Queued window messages\n",
+            "\t// must not touch a disconnected WebView2 controller.\n",
+            "\tbrowserExited bool\n"
+          ]
+        ],
+        [
+          202,
+          202,
+          [
+            "// An Office OLE server starts hidden. The frame can receive WM_SETFOCUS\n",
+            "// while ShowWindow is still activating it, or already own focus when shown.\n",
+            "// Forward once after activation, on the window thread. Never reset focus\n",
+            "// from a child (including a text field) or reactivate a background editor.\n",
+            "const wmShownFocus = w32.WM_APP + 0x44\n",
+            "\n",
+            "func (w *Window) queueShownFocus() {\n",
+            "\tif w.hasBeenShown && !w.browserExited {\n",
+            "\t\tw32.PostMessage(w.Handle(), wmShownFocus, 0, 0)\n",
+            "\t}\n",
+            "}\n",
+            "\n",
+            "func (w *Window) needsShownFocus(hwnd, foreground, focused uintptr) bool {\n",
+            "\treturn w.hasBeenShown && !w.browserExited && w.chromium != nil &&\n",
+            "\t\thwnd != 0 && foreground == hwnd && (focused == hwnd || focused == 0)\n",
+            "}\n",
+            "\n"
+          ]
+        ],
+        [
+          205,
+          205,
+          [
+            "\tcase wmShownFocus:\n",
+            "\t\thwnd := w.Handle()\n",
+            "\t\tif w.needsShownFocus(hwnd, uintptr(syswin.GetForegroundWindow()), w32.GetFocus()) &&\n",
+            "\t\t\tw.IsVisible() && w32.IsWindowEnabled(hwnd) && !win32.IsWindowMinimised(hwnd) {\n",
+            "\t\t\tw.chromium.Focus()\n",
+            "\t\t}\n",
+            "\t\treturn 0\n"
+          ]
+        ],
+        [
+          226,
+          227,
+          [
+            "\t\tif !w.browserExited {\n",
+            "\t\t\tw.chromium.NotifyParentWindowPositionChanged()\n",
+            "\t\t}\n"
+          ]
+        ],
+        [
+          362,
+          363,
+          [
+            "\tif w.isMinimizing || w.browserExited {\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/dispatcher/browser.go": {
+      "before": "e933b930f9abf64cef339190e24d861c4e8054770b3ff7b390fc5ba3ff45ae9e",
+      "after": "fc35a79ee5e0718c69a8dbbb616e8405f480806a16a53caab96625e674e107d4",
+      "edits": [
+        [
+          8,
+          22,
+          [
+            "// OpenDraw offers a host-side release action only. No page-supplied\n",
+            "// protocol, resource or URL is forwarded to ShellExecute.\n",
+            "func (d *Dispatcher) processBrowserMessage(_ string, _ frontend.Frontend) (string, error) {\n",
+            "\treturn \"\", errors.New(\"browser command unavailable\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/dispatcher/dispatcher.go": {
+      "before": "baa6bc120411c07323e66476bb14a9872088a970449a600a765890012beb3133",
+      "after": "9760ca21f1a35ffee47b3d17469e69af48d9a27fae655a59b8ed2c1e3fcc0354",
+      "edits": [
+        [
+          45,
+          46,
+          [
+            "\t\t\t\td.log.Error(\"rejected application message (%d bytes)\", len(message))\n"
+          ]
+        ],
+        [
+          78,
+          79,
+          [
+            "\t\treturn \"\", errors.New(\"Unknown message from front end\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/dispatcher/events.go": {
+      "before": "0dff8333c32685c21995849dc5a2d54d242562c69de64004e9e09f2eb44aefdd",
+      "after": "d950ffe77bf81395bac0dd74647391852dea4ea1f6451c174e91b46222d2b092",
+      "edits": [
+        [
+          26,
+          26,
+          [
+            "\t\tif hostEvent(eventMessage.Name) {\n",
+            "\t\t\treturn \"\", errors.New(\"host event is reserved\")\n",
+            "\t\t}\n"
+          ]
+        ],
+        [
+          29,
+          29,
+          [
+            "\t\tif hostEvent(eventName) {\n",
+            "\t\t\treturn \"\", errors.New(\"host event is reserved\")\n",
+            "\t\t}\n"
+          ]
+        ],
+        [
+          34,
+          34,
+          [
+            "\n",
+            "// Only genuine native drops may announce file grants. The page cannot\n",
+            "// replace or unregister any part of the native grant mechanism.\n",
+            "func hostEvent(name string) bool {\n",
+            "\treturn name == \"\" || name == \"wails:file-drop\" || name == \"opendraw:files-chosen\"\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/dispatcher/log.go": {
+      "before": "9dc72ba6d536d5677b82e931092d313a954ff5f13a628b79cecf9249e1a057f0",
+      "after": "c0c609c2de7cf1919480f96cf16f122baf3b3a6b6a15f727df4e02081837be6d",
+      "edits": [
+        [
+          18,
+          19,
+          [
+            "\t\treturn \"\", errors.New(\"Invalid Log Message: \")\n"
+          ]
+        ],
+        [
+          21,
+          21,
+          [
+            "\tif len(message) > 8192 {\n",
+            "\t\treturn \"\", errors.New(\"page log limit\")\n",
+            "\t}\n"
+          ]
+        ],
+        [
+          25,
+          26,
+          [
+            "\t\td.log.Trace(\"%s\", messageText)\n"
+          ]
+        ],
+        [
+          29,
+          30,
+          [
+            "\t\td.log.Debug(\"%s\", messageText)\n"
+          ]
+        ],
+        [
+          31,
+          32,
+          [
+            "\t\td.log.Info(\"%s\", messageText)\n"
+          ]
+        ],
+        [
+          33,
+          34,
+          [
+            "\t\td.log.Warning(\"%s\", messageText)\n"
+          ]
+        ],
+        [
+          35,
+          36,
+          [
+            "\t\td.log.Error(\"%s\", messageText)\n"
+          ]
+        ],
+        [
+          37,
+          38,
+          [
+            "\t\treturn \"\", errors.New(\"page cannot terminate the host logger\")\n"
+          ]
+        ],
+        [
+          41,
+          42,
+          [
+            "\t\t\treturn \"\", errors.New(\"Invalid Set Log Level Message: \")\n"
+          ]
+        ],
+        [
+          45,
+          46,
+          [
+            "\t\treturn \"\", errors.New(\"Invalid Log Message: \")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/dispatcher/opendraw_policy_test.go": {
+      "before": null,
+      "after": "3227815148b818b0b2f96bd3615a41ee02a5a65a00d53d89d32f004acfca06fc",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "package dispatcher\n",
+            "\n",
+            "import (\n",
+            "\t\"testing\"\n",
+            "\t\"time\"\n",
+            "\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend\"\n",
+            "\t\"github.com/wailsapp/wails/v2/internal/frontend/utils\"\n",
+            ")\n",
+            "\n",
+            "type eventSpy struct {\n",
+            "\tfrontend.Events\n",
+            "\toff chan string\n",
+            "}\n",
+            "\n",
+            "func (e *eventSpy) Off(name string) { e.off <- name }\n",
+            "func TestOpenDrawPageBoundary(t *testing.T) {\n",
+            "\t// No shell, OS clipboard or host logger is supplied to the dispatcher.\n",
+            "\tevents := &eventSpy{off: make(chan string, 1)}\n",
+            "\td := &Dispatcher{events: events}\n",
+            "\tfor _, msg := range []string{\"BO\", \"BO:https://example.invalid\", \"B\"} {\n",
+            "\t\tif _, err := d.processBrowserMessage(msg, nil); err == nil {\n",
+            "\t\t\tt.Fatal(\"page browser dispatch\")\n",
+            "\t\t}\n",
+            "\t}\n",
+            "\tfor _, name := range []string{\"ClipboardGetText\", \"ClipboardSetText\"} {\n",
+            "\t\tif _, err := d.processSystemCall(callMessage{Name: systemCallPrefix + name}, nil); err == nil {\n",
+            "\t\t\tt.Fatal(\"page system clipboard\")\n",
+            "\t\t}\n",
+            "\t}\n",
+            "\tif _, err := d.processLogMessage(\"LFtest\"); err == nil {\n",
+            "\t\tt.Fatal(\"page fatal\")\n",
+            "\t}\n",
+            "\tfor _, name := range []string{\"wails:file-drop\", \"opendraw:files-chosen\"} {\n",
+            "\t\tif _, err := d.processEventMessage(\"EX\"+name, nil); err == nil {\n",
+            "\t\t\tt.Fatal(\"removed a host subscription\")\n",
+            "\t\t}\n",
+            "\t\tif _, err := d.processEventMessage(\"EE{\\\"name\\\":\\\"\"+name+\"\\\"}\", nil); err == nil {\n",
+            "\t\t\tt.Fatal(\"notified a host-only event\")\n",
+            "\t\t}\n",
+            "\t}\n",
+            "\tif _, err := d.processEventMessage(\"EXexample:close\", nil); err != nil {\n",
+            "\t\tt.Fatal(err)\n",
+            "\t}\n",
+            "\tselect {\n",
+            "\tcase v := <-events.off:\n",
+            "\t\tif v != \"example:close\" {\n",
+            "\t\t\tt.Fatal(v)\n",
+            "\t\t}\n",
+            "\tcase <-time.After(time.Second):\n",
+            "\t\tt.Fatal(\"normal unsubscribe\")\n",
+            "\t}\n",
+            "\trelease := \"https://github.com/Nanamiwww/OpenDraw/releases\"\n",
+            "\tif s, e := utils.ValidateAndSanitizeURL(release); e != nil || s != release {\n",
+            "\t\tt.Fatal(\"host release destination\")\n",
+            "\t}\n",
+            "\tfor _, s := range []string{\"\", \"https://example.invalid\", release + \"?ref=preview\", release + \"/other\", release + \" \", \"http://github.com/Nanamiwww/OpenDraw/releases\"} {\n",
+            "\t\tif _, e := utils.ValidateAndSanitizeURL(s); e == nil {\n",
+            "\t\t\tt.Fatal(\"other destination accepted\")\n",
+            "\t\t}\n",
+            "\t}\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/dispatcher/systemcalls.go": {
+      "before": "10add178a00da329097b34cd5564b2b91f09919e3e8edf882ccf5b5b0e692e0a",
+      "after": "36b372d22dc2689c4804ce51636f48a357c84a0ddf017b843ce63b6c83525592",
+      "edits": [
+        [
+          48,
+          63,
+          [
+            "\tcase \"ClipboardGetText\", \"ClipboardSetText\":\n",
+            "\t\t// Application clipboard methods enforce bounds and preserve rich data.\n",
+            "\t\treturn nil, errors.New(\"generic clipboard command unavailable\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/frontend/utils/urlValidator.go": {
+      "before": "cfe829835e20e0a47bc61fc29b5e6b92e5ff83508e70ce510b28e5299a7bc342",
+      "after": "ac627dfd175ce70c217c51855aecf3fde10b270bb471d9a125665deec0e58b03",
+      "edits": [
+        [
+          2,
+          9,
+          [
+            "import \"errors\"\n",
+            "\n",
+            "// Only App.OpenReleases needs a system-browser handoff on this desktop.\n",
+            "// Match the complete ASCII destination before calling any platform helper.\n",
+            "const openDrawReleases = \"https://github.com/Nanamiwww/OpenDraw/releases\"\n"
+          ]
+        ],
+        [
+          11,
+          14,
+          [
+            "\tif rawURL != openDrawReleases {\n",
+            "\t\treturn \"\", errors.New(\"unsupported browser destination\")\n"
+          ]
+        ],
+        [
+          15,
+          57,
+          [
+            "\treturn openDrawReleases, nil\n"
+          ]
+        ]
+      ]
+    },
+    "internal/fs/fs.go": {
+      "before": "b2494a581fe72e8fed84bc046c91a8773914ef08d6bad8df90a222e72d4348b3",
+      "after": "4173a4a57010f0e38baa26c4023c066ed5f861ca5abbf934bb6a27b055e2965b",
+      "edits": [
+        [
+          76,
+          77,
+          [
+            "\tfi, err := os.Stat(path)\n"
+          ]
+        ]
+      ]
+    },
+    "internal/go-common-file-dialog/cfd/iShellItem.go": {
+      "before": "691f3c5f872361ed72e05de2c82e0ad79df5ac3c12ee06afee8424c53a374b3f",
+      "after": "f73b0ecbe854f789af35b0990d66c718121bd46a286f51e6423d5939d47504fc",
+      "edits": [
+        [
+          6,
+          7,
+          []
+        ],
+        [
+          9,
+          9,
+          [
+            "\n",
+            "\t\"github.com/go-ole/go-ole\"\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          12,
+          13,
+          [
+            "\tprocSHCreateItemFromParsingName = windows.NewLazySystemDLL(\"shell32.dll\").NewProc(\"SHCreateItemFromParsingName\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/platform/win32/consts.go": {
+      "before": "a0658a1c9b3d78f65188e9ab928025eff6fe8bb1431cd4ac6884955a7c1693cc",
+      "after": "a4e50013ef05ff53c1f13841f10d3503284fb30c37becd2fea7591bc96d4339c",
+      "edits": [
+        [
+          14,
+          15,
+          [
+            "\tmodKernel32         = windows.NewLazySystemDLL(\"kernel32.dll\")\n"
+          ]
+        ],
+        [
+          17,
+          18,
+          [
+            "\tmoduser32                         = windows.NewLazySystemDLL(\"user32.dll\")\n"
+          ]
+        ],
+        [
+          43,
+          44,
+          [
+            "\tmodshell32          = windows.NewLazySystemDLL(\"shell32.dll\")\n"
+          ]
+        ],
+        [
+          46,
+          47,
+          [
+            "\tmoddwmapi                 = windows.NewLazySystemDLL(\"dwmapi.dll\")\n"
+          ]
+        ],
+        [
+          49,
+          50,
+          [
+            "\tmoduxtheme         = windows.NewLazySystemDLL(\"uxtheme.dll\")\n"
+          ]
+        ],
+        [
+          86,
+          97,
+          [
+            "\t\tif err := moduxtheme.Load(); err != nil {\n",
+            "\t\t\treturn\n",
+            "\t\t}\n",
+            "\t\tuxtheme := windows.Handle(moduxtheme.Handle())\n",
+            "\t\tif procAllowDarkModeForWindow, err := windows.GetProcAddressByOrdinal(uxtheme, uintptr(133)); err == nil {\n",
+            "\t\t\tAllowDarkModeForWindow = func(hwnd HWND, allow bool) uintptr {\n",
+            "\t\t\t\tvar allowInt int32\n",
+            "\t\t\t\tif allow {\n",
+            "\t\t\t\t\tallowInt = 1\n"
+          ]
+        ],
+        [
+          98,
+          98,
+          [
+            "\t\t\t\tret, _, _ := syscall.SyscallN(procAllowDarkModeForWindow, uintptr(hwnd), uintptr(allowInt))\n",
+            "\t\t\t\treturn ret\n"
+          ]
+        ]
+      ]
+    },
+    "internal/staticanalysis/test/standard/.gitignore": {
+      "before": null,
+      "after": "a5f46bdd5b7a54549541f6a30e54d83ea691f6871704a6b9fe7632890e5e00b0",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "build/bin\n",
+            "node_modules\n",
+            "frontend/dist"
+          ]
+        ]
+      ]
+    },
+    "internal/staticanalysis/test/standard/README.md": {
+      "before": null,
+      "after": "9ea849308b5e578d9a43b73fc3d72637d21428eca9c96a448d31078e8627bcb4",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "# README\n",
+            "\n",
+            "## About\n",
+            "\n",
+            "This is the official Wails Vanilla template.\n",
+            "\n",
+            "You can configure the project by editing `wails.json`. More information about the project settings can be found\n",
+            "here: https://wails.io/docs/reference/project-config\n",
+            "\n",
+            "## Live Development\n",
+            "\n",
+            "To run in live development mode, run `wails dev` in the project directory. This will run a Vite development\n",
+            "server that will provide very fast hot reload of your frontend changes. If you want to develop in a browser\n",
+            "and have access to your Go methods, there is also a dev server that runs on http://localhost:34115. Connect\n",
+            "to this in your browser, and you can call your Go code from devtools.\n",
+            "\n",
+            "## Building\n",
+            "\n",
+            "To build a redistributable, production mode package, use `wails build`.\n"
+          ]
+        ]
+      ]
+    },
+    "internal/staticanalysis/test/standard/app.go": {
+      "before": null,
+      "after": "12fb434f3744a8b93f8a7cd572954252504c11f64388221ad443a97c9913c374",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "package main\n",
+            "\n",
+            "import (\n",
+            "\t\"context\"\n",
+            "\t\"fmt\"\n",
+            ")\n",
+            "\n",
+            "// App struct\n",
+            "type App struct {\n",
+            "\tctx context.Context\n",
+            "}\n",
+            "\n",
+            "// NewApp creates a new App application struct\n",
+            "func NewApp() *App {\n",
+            "\treturn &App{}\n",
+            "}\n",
+            "\n",
+            "// startup is called when the app starts. The context is saved\n",
+            "// so we can call the runtime methods\n",
+            "func (a *App) startup(ctx context.Context) {\n",
+            "\ta.ctx = ctx\n",
+            "}\n",
+            "\n",
+            "// Greet returns a greeting for the given name\n",
+            "func (a *App) Greet(name string) string {\n",
+            "\treturn fmt.Sprintf(\"Hello %s, It's show time!\", name)\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/staticanalysis/test/standard/go.mod": {
+      "before": null,
+      "after": "6760da27cf4f0664d37a7435719840df4cbcc7b622dfb4659600773a897f040a",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "module changeme\n",
+            "\n",
+            "go 1.18\n",
+            "\n",
+            "require github.com/wailsapp/wails/v2 v2.3.1\n",
+            "\n",
+            "require (\n",
+            "\tgithub.com/bep/debounce v1.2.1 // indirect\n",
+            "\tgithub.com/go-ole/go-ole v1.2.6 // indirect\n",
+            "\tgithub.com/google/uuid v1.3.0 // indirect\n",
+            "\tgithub.com/imdario/mergo v0.3.13 // indirect\n",
+            "\tgithub.com/jchv/go-winloader v0.0.0-20210711035445-715c2860da7e // indirect\n",
+            "\tgithub.com/labstack/echo/v4 v4.9.1 // indirect\n",
+            "\tgithub.com/labstack/gommon v0.4.0 // indirect\n",
+            "\tgithub.com/leaanthony/go-ansi-parser v1.6.0 // indirect\n",
+            "\tgithub.com/leaanthony/gosod v1.0.3 // indirect\n",
+            "\tgithub.com/leaanthony/slicer v1.6.0 // indirect\n",
+            "\tgithub.com/mattn/go-colorable v0.1.13 // indirect\n",
+            "\tgithub.com/mattn/go-isatty v0.0.16 // indirect\n",
+            "\tgithub.com/pkg/browser v0.0.0-20210911075715-681adbf594b8 // indirect\n",
+            "\tgithub.com/pkg/errors v0.9.1 // indirect\n",
+            "\tgithub.com/rivo/uniseg v0.4.2 // indirect\n",
+            "\tgithub.com/samber/lo v1.27.1 // indirect\n",
+            "\tgithub.com/tkrajina/go-reflector v0.5.6 // indirect\n",
+            "\tgithub.com/valyala/bytebufferpool v1.0.0 // indirect\n",
+            "\tgithub.com/valyala/fasttemplate v1.2.1 // indirect\n",
+            "\tgithub.com/wailsapp/mimetype v1.4.1 // indirect\n",
+            "\tgolang.org/x/crypto v0.21.0 // indirect\n",
+            "\tgolang.org/x/exp v0.0.0-20220303212507-bbda1eaf7a17 // indirect\n",
+            "\tgolang.org/x/net v0.23.0 // indirect\n",
+            "\tgolang.org/x/sys v0.18.0 // indirect\n",
+            "\tgolang.org/x/text v0.14.0 // indirect\n",
+            ")\n",
+            "\n",
+            "// replace github.com/wailsapp/wails/v2 v2.0.0 => C:\\Users\\leaan\n"
+          ]
+        ]
+      ]
+    },
+    "internal/staticanalysis/test/standard/go.sum": {
+      "before": null,
+      "after": "42a02bc2c51ec68b0db64a9adb6453d810b5969f6c28cfe09a14bd72bc9d35c6",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "github.com/bep/debounce v1.2.1 h1:v67fRdBA9UQu2NhLFXrSg0Brw7CexQekrBwDMM8bzeY=\n",
+            "github.com/bep/debounce v1.2.1/go.mod h1:H8yggRPQKLUhUoqrJC1bO2xNya7vanpDl7xR3ISbCJ0=\n",
+            "github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=\n",
+            "github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=\n",
+            "github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=\n",
+            "github.com/go-ole/go-ole v1.2.6 h1:/Fpf6oFPoeFik9ty7siob0G6Ke8QvQEuVcuChpwXzpY=\n",
+            "github.com/go-ole/go-ole v1.2.6/go.mod h1:pprOEPIfldk/42T2oK7lQ4v4JSDwmV0As9GaiUsvbm0=\n",
+            "github.com/google/uuid v1.3.0 h1:t6JiXgmwXMjEs8VusXIJk2BXHsn+wx8BZdTaoZ5fu7I=\n",
+            "github.com/google/uuid v1.3.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=\n",
+            "github.com/imdario/mergo v0.3.13 h1:lFzP57bqS/wsqKssCGmtLAb8A0wKjLGrve2q3PPVcBk=\n",
+            "github.com/imdario/mergo v0.3.13/go.mod h1:4lJ1jqUDcsbIECGy0RUJAXNIhg+6ocWgb1ALK2O4oXg=\n",
+            "github.com/jchv/go-winloader v0.0.0-20210711035445-715c2860da7e h1:Q3+PugElBCf4PFpxhErSzU3/PY5sFL5Z6rfv4AbGAck=\n",
+            "github.com/jchv/go-winloader v0.0.0-20210711035445-715c2860da7e/go.mod h1:alcuEEnZsY1WQsagKhZDsoPCRoOijYqhZvPwLG0kzVs=\n",
+            "github.com/labstack/echo/v4 v4.9.1 h1:GliPYSpzGKlyOhqIbG8nmHBo3i1saKWFOgh41AN3b+Y=\n",
+            "github.com/labstack/echo/v4 v4.9.1/go.mod h1:Pop5HLc+xoc4qhTZ1ip6C0RtP7Z+4VzRLWZZFKqbbjo=\n",
+            "github.com/labstack/gommon v0.4.0 h1:y7cvthEAEbU0yHOf4axH8ZG2NH8knB9iNSoTO8dyIk8=\n",
+            "github.com/labstack/gommon v0.4.0/go.mod h1:uW6kP17uPlLJsD3ijUYn3/M5bAxtlZhMI6m3MFxTMTM=\n",
+            "github.com/leaanthony/debme v1.2.1 h1:9Tgwf+kjcrbMQ4WnPcEIUcQuIZYqdWftzZkBr+i/oOc=\n",
+            "github.com/leaanthony/debme v1.2.1/go.mod h1:3V+sCm5tYAgQymvSOfYQ5Xx2JCr+OXiD9Jkw3otUjiA=\n",
+            "github.com/leaanthony/go-ansi-parser v1.6.0 h1:T8TuMhFB6TUMIUm0oRrSbgJudTFw9csT3ZK09w0t4Pg=\n",
+            "github.com/leaanthony/go-ansi-parser v1.6.0/go.mod h1:+vva/2y4alzVmmIEpk9QDhA7vLC5zKDTRwfZGOp3IWU=\n",
+            "github.com/leaanthony/gosod v1.0.3 h1:Fnt+/B6NjQOVuCWOKYRREZnjGyvg+mEhd1nkkA04aTQ=\n",
+            "github.com/leaanthony/gosod v1.0.3/go.mod h1:BJ2J+oHsQIyIQpnLPjnqFGTMnOZXDbvWtRCSG7jGxs4=\n",
+            "github.com/leaanthony/slicer v1.5.0/go.mod h1:FwrApmf8gOrpzEWM2J/9Lh79tyq8KTX5AzRtwV7m4AY=\n",
+            "github.com/leaanthony/slicer v1.6.0 h1:1RFP5uiPJvT93TAHi+ipd3NACobkW53yUiBqZheE/Js=\n",
+            "github.com/leaanthony/slicer v1.6.0/go.mod h1:o/Iz29g7LN0GqH3aMjWAe90381nyZlDNquK+mtH2Fj8=\n",
+            "github.com/matryer/is v1.4.0 h1:sosSmIWwkYITGrxZ25ULNDeKiMNzFSr4V/eqBQP0PeE=\n",
+            "github.com/matryer/is v1.4.0/go.mod h1:8I/i5uYgLzgsgEloJE1U6xx5HkBQpAZvepWuujKwMRU=\n",
+            "github.com/mattn/go-colorable v0.1.11/go.mod h1:u5H1YNBxpqRaxsYJYSkiCWKzEfiAb1Gb520KVy5xxl4=\n",
+            "github.com/mattn/go-colorable v0.1.13 h1:fFA4WZxdEF4tXPZVKMLwD8oUnCTTo08duU7wxecdEvA=\n",
+            "github.com/mattn/go-colorable v0.1.13/go.mod h1:7S9/ev0klgBDR4GtXTXX8a3vIGJpMovkB8vQcUbaXHg=\n",
+            "github.com/mattn/go-isatty v0.0.14/go.mod h1:7GGIvUiUoEMVVmxf/4nioHXj79iQHKdU27kJ6hsGG94=\n",
+            "github.com/mattn/go-isatty v0.0.16 h1:bq3VjFmv/sOjHtdEhmkEV4x1AJtvUvOJ2PFAZ5+peKQ=\n",
+            "github.com/mattn/go-isatty v0.0.16/go.mod h1:kYGgaQfpe5nmfYZH+SKPsOc2e4SrIfOl2e/yFXSvRLM=\n",
+            "github.com/pkg/browser v0.0.0-20210911075715-681adbf594b8 h1:KoWmjvw+nsYOo29YJK9vDA65RGE3NrOnUtO7a+RF9HU=\n",
+            "github.com/pkg/browser v0.0.0-20210911075715-681adbf594b8/go.mod h1:HKlIX3XHQyzLZPlr7++PzdhaXEj94dEiJgZDTsxEqUI=\n",
+            "github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=\n",
+            "github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINEl0=\n",
+            "github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=\n",
+            "github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=\n",
+            "github.com/rivo/uniseg v0.2.0/go.mod h1:J6wj4VEh+S6ZtnVlnTBMWIodfgj8LQOQFoIToxlJtxc=\n",
+            "github.com/rivo/uniseg v0.4.2 h1:YwD0ulJSJytLpiaWua0sBDusfsCZohxjxzVTYjwxfV8=\n",
+            "github.com/rivo/uniseg v0.4.2/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=\n",
+            "github.com/samber/lo v1.27.1 h1:sTXwkRiIFIQG+G0HeAvOEnGjqWeWtI9cg5/n51KrxPg=\n",
+            "github.com/samber/lo v1.27.1/go.mod h1:it33p9UtPMS7z72fP4gw/EIfQB2eI8ke7GR2wc6+Rhg=\n",
+            "github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=\n",
+            "github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=\n",
+            "github.com/stretchr/testify v1.8.0 h1:pSgiaMZlXftHpm5L7V1+rVB+AZJydKsMxsQBIJw4PKk=\n",
+            "github.com/thoas/go-funk v0.9.1 h1:O549iLZqPpTUQ10ykd26sZhzD+rmR5pWhuElrhbC20M=\n",
+            "github.com/tkrajina/go-reflector v0.5.6 h1:hKQ0gyocG7vgMD2M3dRlYN6WBBOmdoOzJ6njQSepKdE=\n",
+            "github.com/tkrajina/go-reflector v0.5.6/go.mod h1:ECbqLgccecY5kPmPmXg1MrHW585yMcDkVl6IvJe64T4=\n",
+            "github.com/valyala/bytebufferpool v1.0.0 h1:GqA5TC/0021Y/b9FG4Oi9Mr3q7XYx6KllzawFIhcdPw=\n",
+            "github.com/valyala/bytebufferpool v1.0.0/go.mod h1:6bBcMArwyJ5K/AmCkWv1jt77kVWyCJ6HpOuEn7z0Csc=\n",
+            "github.com/valyala/fasttemplate v1.2.1 h1:TVEnxayobAdVkhQfrfes2IzOB6o+z4roRkPF52WA1u4=\n",
+            "github.com/valyala/fasttemplate v1.2.1/go.mod h1:KHLXt3tVN2HBp8eijSv/kGJopbvo7S+qRAEEKiv+SiQ=\n",
+            "github.com/wailsapp/mimetype v1.4.1 h1:pQN9ycO7uo4vsUUuPeHEYoUkLVkaRntMnHJxVwYhwHs=\n",
+            "github.com/wailsapp/mimetype v1.4.1/go.mod h1:9aV5k31bBOv5z6u+QP8TltzvNGJPmNJD4XlAL3U+j3o=\n",
+            "github.com/wailsapp/wails/v2 v2.3.1 h1:ZJz+pyIBKyASkgO8JO31NuHO1gTTHmvwiHYHwei1CqM=\n",
+            "github.com/wailsapp/wails/v2 v2.3.1/go.mod h1:zlNLI0E2c2qA6miiuAHtp0Bac8FaGH0tlhA19OssR/8=\n",
+            "golang.org/x/crypto v0.21.0 h1:X31++rzVUdKhX5sWmSOFZxx8UW/ldWx55cbf08iNAMA=\n",
+            "golang.org/x/crypto v0.21.0/go.mod h1:0BP7YvVV9gBbVKyeTG0Gyn+gZm94bibOW5BjDEYAOMs=\n",
+            "golang.org/x/exp v0.0.0-20220303212507-bbda1eaf7a17 h1:3MTrJm4PyNL9NBqvYDSj3DHl46qQakyfqfWo4jgfaEM=\n",
+            "golang.org/x/exp v0.0.0-20220303212507-bbda1eaf7a17/go.mod h1:lgLbSvA5ygNOMpwM/9anMpWVlVJ7Z+cHWq/eFuinpGE=\n",
+            "golang.org/x/net v0.0.0-20210505024714-0287a6fb4125/go.mod h1:9nx3DQGgdP8bBQD5qxJ1jj9UTztislL4KSBs9R2vV5Y=\n",
+            "golang.org/x/net v0.23.0 h1:7EYJ93RZ9vYSZAIb2x3lnuvqO5zneoD6IvWjuhfxjTs=\n",
+            "golang.org/x/net v0.23.0/go.mod h1:JKghWKKOSdJwpW2GEx0Ja7fmaKnMsbu+MWVZTokSYmg=\n",
+            "golang.org/x/sys v0.0.0-20190916202348-b4ddaad3f8a3/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=\n",
+            "golang.org/x/sys v0.0.0-20200810151505-1b9f1253b3ed/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=\n",
+            "golang.org/x/sys v0.0.0-20201119102817-f84b799fce68/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=\n",
+            "golang.org/x/sys v0.0.0-20210423082822-04245dca01da/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=\n",
+            "golang.org/x/sys v0.0.0-20210616045830-e2b7044e8c71/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=\n",
+            "golang.org/x/sys v0.0.0-20210630005230-0f9fa26af87c/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=\n",
+            "golang.org/x/sys v0.0.0-20210927094055-39ccf1dd6fa6/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=\n",
+            "golang.org/x/sys v0.0.0-20211103235746-7861aae1554b/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=\n",
+            "golang.org/x/sys v0.0.0-20220811171246-fbc7d0a398ab/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=\n",
+            "golang.org/x/sys v0.18.0 h1:DBdB3niSjOA/O0blCZBqDefyWNYveAYMNF1Wum0DYQ4=\n",
+            "golang.org/x/sys v0.18.0/go.mod h1:/VUhepiaJMQUp4+oa/7Zr1D23ma6VTLIYjOOTFZPUcA=\n",
+            "golang.org/x/term v0.0.0-20201126162022-7de9c90e9dd1/go.mod h1:bj7SfCRtBDWHUb9snDiAeCFNEtKQo2Wmx5Cou7ajbmo=\n",
+            "golang.org/x/text v0.3.6/go.mod h1:5Zoc/QRtKVWzQhOtBMvqHzDpF6irO9z98xDceosuGiQ=\n",
+            "golang.org/x/text v0.14.0 h1:ScX5w1eTa3QqT8oi6+ziP7dTV1S2+ALU0bI+0zXKWiQ=\n",
+            "golang.org/x/text v0.14.0/go.mod h1:18ZOQIKpY8NJVqYksKHtTdi31H5itFRjB5/qKTNYzSU=\n",
+            "golang.org/x/tools v0.0.0-20180917221912-90fa682c2a6e/go.mod h1:n7NCudcB/nEzxVGmLbDWY5pfWTLqBcC2KZ6jyYvM4mQ=\n",
+            "gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=\n",
+            "gopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=\n",
+            "gopkg.in/yaml.v3 v3.0.0-20210107192922-496545a6307b/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=\n",
+            "gopkg.in/yaml.v3 v3.0.0/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=\n",
+            "gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\n"
+          ]
+        ]
+      ]
+    },
+    "internal/staticanalysis/test/standard/main.go": {
+      "before": null,
+      "after": "f29c99bb11031daf96e684859aec30947610bf2e333f9bbcdcee42ebc66ec32c",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "package main\n",
+            "\n",
+            "import (\n",
+            "\t\"embed\"\n",
+            "\n",
+            "\t\"github.com/wailsapp/wails/v2\"\n",
+            "\t\"github.com/wailsapp/wails/v2/pkg/options\"\n",
+            "\t\"github.com/wailsapp/wails/v2/pkg/options/assetserver\"\n",
+            ")\n",
+            "\n",
+            "//go:embed all:frontend/dist frontend/static\n",
+            "var assets embed.FS\n",
+            "\n",
+            "//go:embed frontend/src/*.json\n",
+            "var srcjson embed.FS\n",
+            "\n",
+            "func main() {\n",
+            "\t// Create an instance of the app structure\n",
+            "\tapp := NewApp()\n",
+            "\n",
+            "\t// Create application with options\n",
+            "\terr := wails.Run(&options.App{\n",
+            "\t\tTitle:  \"staticanalysis\",\n",
+            "\t\tWidth:  1024,\n",
+            "\t\tHeight: 768,\n",
+            "\t\tAssetServer: &assetserver.Options{\n",
+            "\t\t\tAssets: assets,\n",
+            "\t\t},\n",
+            "\t\tBackgroundColour: &options.RGBA{R: 27, G: 38, B: 54, A: 1},\n",
+            "\t\tOnStartup:        app.startup,\n",
+            "\t\tBind: []interface{}{\n",
+            "\t\t\tapp,\n",
+            "\t\t},\n",
+            "\t})\n",
+            "\n",
+            "\tif err != nil {\n",
+            "\t\tprintln(\"Error:\", err.Error())\n",
+            "\t}\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/staticanalysis/test/standard/wails.json": {
+      "before": null,
+      "after": "99613d222893105e34ad8297fdf309bac0ab24485bdc64a4d7bf60a9b6ac17a0",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "{\n",
+            "  \"name\": \"staticanalysis\",\n",
+            "  \"outputfilename\": \"staticanalysis\",\n",
+            "  \"frontend:install\": \"npm install\",\n",
+            "  \"frontend:build\": \"npm run build\",\n",
+            "  \"frontend:dev:watcher\": \"npm run dev\",\n",
+            "  \"frontend:dev:serverUrl\": \"auto\",\n",
+            "  \"author\": {\n",
+            "    \"name\": \"Lea Anthony\",\n",
+            "    \"email\": \"lea.anthony@gmail.com\"\n",
+            "  }\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/system/operatingsystem/os_windows.go": {
+      "before": "3d224a7bba5c205aa1038df972094b735e5193a06d16d99e9d196b6bd6e17093",
+      "after": "8eae6736957cd06231fb88f4bcd8e6f907ca51b28017389ee9dcb850b67c20ae",
+      "edits": [
+        [
+          34,
+          35,
+          [
+            "\tvar modBranding = windows.NewLazySystemDLL(\"winbrand.dll\")\n"
+          ]
+        ]
+      ]
+    },
+    "internal/webview2runtime/version_windows_test.go": {
+      "before": null,
+      "after": "9de861a2502d7ff21373ba4da394e83296ba3f339e25544eefcec3ec51da4fe7",
+      "edits": [
+        [
+          0,
+          0,
+          [
+            "//go:build windows && !native_webview2loader\n",
+            "\n",
+            "package webview2runtime\n",
+            "\n",
+            "import \"testing\"\n",
+            "\n",
+            "func TestComparedWebViewVersions(t *testing.T) {\n",
+            "\tfor _, tc := range []struct {\n",
+            "\t\tversion        string\n",
+            "\t\tolder, invalid bool\n",
+            "\t}{\n",
+            "\t\t{\"94.0.992.30\", true, false}, {\"94.0.992.31\", false, false}, {\"110.0.1.2\", false, false}, {\"invalid\", false, true},\n",
+            "\t} {\n",
+            "\t\tolder, err := (&Info{Version: tc.version}).IsOlderThan(\"94.0.992.31\")\n",
+            "\t\tif (err != nil) != tc.invalid || older != tc.older {\n",
+            "\t\t\tt.Fatalf(\"%s: %v %v\", tc.version, older, err)\n",
+            "\t\t}\n",
+            "\t}\n",
+            "}\n"
+          ]
+        ]
+      ]
+    },
+    "internal/webview2runtime/webview2runtime.go": {
+      "before": "f66bfa972bb07a891b21792b2c60811a54f4a5dc8eca0d9750590f40c26c8d98",
+      "after": "4612a6d58374659bd66310a2e4b79c249988ee9b39c83aa27bf34723e716501c",
+      "edits": [
+        [
+          7,
+          7,
+          [
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          14,
+          14,
+          [
+            "\n",
+            "\t\"github.com/wailsapp/go-webview2/webviewloader\"\n"
+          ]
+        ],
+        [
+          27,
+          43,
+          [
+            "\tresult, err := webviewloader.CompareBrowserVersions(i.Version, requiredVersion)\n",
+            "\treturn result < 0, err\n"
+          ]
+        ],
+        [
+          155,
+          156,
+          [
+            "\tret, _, _ := windows.NewLazySystemDLL(\"user32.dll\").NewProc(\"MessageBoxW\").Call(\n"
+          ]
+        ]
+      ]
+    },
+    "pkg/application/init_windows.go": {
+      "before": "8e976a67fa01b56934d5ba35c65c2e9af842b99aa8269a98a07917eb085f7f11",
+      "after": "d0be4d044d1e464aee9b9d15adca47b161b3c7ac5d80f5ae7d7414d537a1c664",
+      "edits": [
+        [
+          6,
+          7,
+          [
+            "\n",
+            "\t\"golang.org/x/sys/windows\"\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "\tstatus, r, err := windows.NewLazySystemDLL(\"user32.dll\").NewProc(\"SetProcessDPIAware\").Call()\n"
+          ]
+        ]
+      ]
+    },
+    "pkg/options/windows/windows.go": {
+      "before": "135fa7b9ac88f504afb3764001bd60eebd98fa23781ebf55a8b995f48da34716",
+      "after": "799a90312028a33028c40d18da537f023df35e0710a16e5db8f0ab92088d5e9d",
+      "edits": [
+        [
+          117,
+          117,
+          [
+            "\t// OnWebView2BrowserExit handles loss of the main browser process after\n",
+            "\t// leaving the WebView2 callback and the message loop. No WebView2 calls\n",
+            "\t// are valid at that point. The host may defer recovery until Run returns.\n",
+            "\tOnWebView2BrowserExit func()\n",
+            "\n"
+          ]
+        ]
+      ]
+    }
+  }
+}

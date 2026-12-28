@@ -8,7 +8,7 @@ const report={scope:'B: local headless browser, real Worker/RDKit/application ca
 let server,browser,context,page,origin;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function fresh(smiles='CCO'){
- await context?.close();context=await browser.newContext({viewport:{width:1280,height:850}});
+ await context?.close();context=await browser.newContext({locale:'zh-CN',viewport:{width:1280,height:850}});
  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  await context.addInitScript(()=>{window.go={main:{App:{EmbedState:async()=>({Active:false}),GetStartupFile:async()=>null,OfficeDiagState:async()=>({}),SetDirty:()=>{}}}};});
  page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));await page.goto(origin);await page.waitForFunction(()=>window.__app?.ui?.toolButtons?.length);
@@ -29,14 +29,14 @@ async function test(name,fn){try{report.tests.push({name,...await fn(),status:'p
  server=http.createServer((req,res)=>{const url=new URL(req.url,'http://local'),rel=decodeURIComponent(url.pathname).replace(/^\/+/,''),f=path.resolve(root,rel||'index.html');if(!f.startsWith(root+path.sep)&&f!==root){res.writeHead(403);res.end();return;}fs.readFile(f,(err,b)=>{if(err){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.wasm')?'application/wasm':f.endsWith('.css')?'text/css':'text/html');res.end(b);});});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-gpu','--no-first-run']});
- for(const [smiles,expected]of[['CCO','ethanol'],['C/C=C/C','(2E)-but-2-ene'],['[Na+].[O-][15N+](=O)[O-]','sodium (¹⁵N)nitrate']])await test('real Worker preparation/name/source '+smiles,async()=>{
+ for(const [smiles,expected]of[['CCO','ethanol'],['C/C=C/C','(2E)-but-2-ene'],['[Na+].[O-][15N+](=O)[O-]','sodium (¹⁵N)nitrate'],['C[NH+]1CCc2ccccc2C1','2-methyl-1,2,3,4-tetrahydroisoquinolin-2-ium']])await test('real Worker preparation/name/source '+smiles,async()=>{
   await fresh(smiles);const t=Date.now();await start();await page.waitForFunction(()=>done);const r=await result();assert.equal(r.names.length,1);assert.equal(r.names[0].text,expected);assert(r.names[0].source.key&&r.names[0].source.topo&&r.names[0].source.geo&&r.names[0].source.smi);assert.equal(r.mainNamingRdCalls,0);assert.equal(r.mainDuringNamingRdCalls,0);assert(!r.naming&&!r.waiting);const stale=await page.evaluate(async()=>{const {nameStale}=await import('./js/identity.js');return nameStale(__app.doc,[...__app.doc.texts.values()].find(t=>t.gen));});assert(!stale);return{ms:Date.now()-t,stale,...r};
  });
  await test('biochemical menu shows and copies bilingual names without changing drawing names',async()=>{
   const examples = [
-   ['NCC(=O)N[C@@H](C)C(=O)O', 'glycyl-L-alanine', '甘氨酰-L-丙氨酸'],
+   ['NCC(=O)N[C@@H](C)C(=O)O', 'glycyl-L-alanine', '甘氨酰丙氨酸'],
    ['OC[C@H]1O[C@H](O)[C@H](O)[C@@H](O)[C@@H]1O', 'α-D-glucopyranose', 'α-D-吡喃葡萄糖'],
-   ['NCC(=O)N[C@@H](C)C(=O)NCC(=O)N[C@@H](CO)C(=O)O', 'glycyl-L-alanylglycyl-L-serine', '甘氨酰-L-丙氨酰甘氨酰-L-丝氨酸'],
+   ['NCC(=O)N[C@@H](C)C(=O)NCC(=O)N[C@@H](CO)C(=O)O', 'glycyl-L-alanylglycyl-L-serine', '甘氨酰丙氨酰甘氨酰丝氨酸'],
    ['OC[C@H]1O[C@@H](O)[C@H](NC(C)=O)[C@@H](O)[C@@H]1O', '2-acetamido-2-deoxy-β-D-glucopyranose', '2-乙酰氨基-2-脱氧-β-D-吡喃葡萄糖'],
    ['OC[C@H]1O[C@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O', 'β-maltose', 'β-麦芽糖'],
    ['[Cl-].[NH3+]CC(=O)O', 'glycine hydrochloride', '甘氨酸盐酸盐'],
@@ -50,6 +50,7 @@ async function test(name,fn){try{report.tests.push({name,...await fn(),status:'p
     window.go.main.App.CopyToClipboard = async data => { window.copiedSpecialName = data.Text; };
    });
    await page.locator('#menubar').getByRole('button', {name:'结构', exact:true}).click();
+   await page.getByRole('menuitem', {name:'更多命名方式'}).hover();
    await page.getByRole('menuitem', {name:'查看生化专用名…'}).click();
    const dialog = page.getByRole('dialog', {name:'生化专用名'});
    await dialog.getByText(zh, {exact:true}).waitFor();
@@ -73,6 +74,7 @@ async function test(name,fn){try{report.tests.push({name,...await fn(),status:'p
    window.originalSaltDrawing=JSON.stringify(d.toJSON());
   });
   await page.locator('#menubar').getByRole('button',{name:'结构',exact:true}).click();
+  await page.getByRole('menuitem',{name:'更多命名方式'}).hover();
   await page.getByRole('menuitem',{name:'查看离子名称…'}).click();
   const modal=page.getByRole('dialog',{name:'所选离子的名称'});
   await modal.getByText('tetrathiafulvalene radical cation',{exact:true}).waitFor();
@@ -140,7 +142,33 @@ async function test(name,fn){try{report.tests.push({name,...await fn(),status:'p
   return result;
  });
  await test('cold Wasm preparation stays responsive and stop terminates it',async()=>{
-  await fresh();const hold=await holdWasm();await start();await sleep(650);assert(hold.seen.length);const before=await result();assert(before.ticks>=15&&!before.done);assert.equal(before.mainDuringNamingRdCalls,0);await page.getByRole('button',{name:'停止',exact:true}).click();await page.waitForFunction(()=>done);const r=await result();assert.equal(r.status,'stopped');assert(!r.hasWorker&&!r.names.length&&!r.naming);assert.equal(r.mainNamingRdCalls,0);await hold.release();await sleep(250);const restored=await result();assert(restored.mainRdCalls>r.mainRdCalls);assert.equal(restored.mainDuringNamingRdCalls,0);return{before,cancelled:r,sidebarRestored:restored};
+  await fresh();
+  const hold=await holdWasm();
+  let before,cancelled;
+  try{
+   await start();
+   // Measure the UI while the worker is actually waiting on Wasm.
+   // Creating a browser process and issuing the request are separate events.
+   const limit=Date.now()+5000;
+   while(!hold.seen.length&&Date.now()<limit)await sleep(20);
+   assert(hold.seen.length,'worker did not request the Wasm file');
+   const ticks=await page.evaluate(()=>window.ticks);
+   await sleep(650);
+   before=await result();
+   assert(before.ticks-ticks>=15&&!before.done);
+   assert.equal(before.mainDuringNamingRdCalls,0);
+   await page.getByRole('button',{name:'停止',exact:true}).click();
+   await page.waitForFunction(()=>done);
+   cancelled=await result();
+   assert.equal(cancelled.status,'stopped');
+   assert(!cancelled.hasWorker&&!cancelled.names.length&&!cancelled.naming);
+   assert.equal(cancelled.mainNamingRdCalls,0);
+  }finally{await hold.release();}
+  await page.waitForFunction(n=>window.mainRdCalls.length>n,cancelled.mainRdCalls,{timeout:5000});
+  const restored=await result();
+  assert(restored.mainRdCalls>cancelled.mainRdCalls);
+  assert.equal(restored.mainDuringNamingRdCalls,0);
+  return{before,cancelled,sidebarRestored:restored};
  });
  await test('timeout includes cold Wasm preparation; next operation can recover',async()=>{
   await fresh();const hold=await holdWasm();await page.evaluate(()=>__app.namer.timeout=120);await start();await page.waitForFunction(()=>done);const first=await result();assert(!first.names.length&&!first.hasWorker&&!first.waiting);assert(first.toast.some(s=>/超时/.test(s)));await hold.release();await page.evaluate(()=>{__app.namer.timeout=10000;done=false;});await start();await page.waitForFunction(()=>done);const second=await result();assert.equal(second.names[0]?.text,'ethanol');assert.equal(second.mainNamingRdCalls,0);return{first,second};

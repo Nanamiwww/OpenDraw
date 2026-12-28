@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	"github.com/wailsapp/go-webview2/pkg/edge"
+	syswin "golang.org/x/sys/windows"
 
 	"github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/win32"
 	"github.com/wailsapp/wails/v2/internal/system/operatingsystem"
@@ -203,9 +204,33 @@ func (w *Window) IsVisible() bool {
 	return win32.IsVisible(w.Handle())
 }
 
+// An Office OLE server starts hidden. The frame can receive WM_SETFOCUS
+// while ShowWindow is still activating it, or already own focus when shown.
+// Forward once after activation, on the window thread. Never reset focus
+// from a child (including a text field) or reactivate a background editor.
+const wmShownFocus = w32.WM_APP + 0x44
+
+func (w *Window) queueShownFocus() {
+	if w.hasBeenShown && !w.browserExited {
+		w32.PostMessage(w.Handle(), wmShownFocus, 0, 0)
+	}
+}
+
+func (w *Window) needsShownFocus(hwnd, foreground, focused uintptr) bool {
+	return w.hasBeenShown && !w.browserExited && w.chromium != nil &&
+		hwnd != 0 && foreground == hwnd && (focused == hwnd || focused == 0)
+}
+
 func (w *Window) WndProc(msg uint32, wparam, lparam uintptr) uintptr {
 
 	switch msg {
+	case wmShownFocus:
+		hwnd := w.Handle()
+		if w.needsShownFocus(hwnd, uintptr(syswin.GetForegroundWindow()), w32.GetFocus()) &&
+			w.IsVisible() && w32.IsWindowEnabled(hwnd) && !win32.IsWindowMinimised(hwnd) {
+			w.chromium.Focus()
+		}
+		return 0
 	case win32.WM_POWERBROADCAST:
 		switch wparam {
 		case win32.PBT_APMSUSPEND:

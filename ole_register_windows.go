@@ -10,8 +10,8 @@ package main
 // OpenDraw 1.0.12–1.0.13 also wrote HKLM wherever every program ran with
 // administrator rights, on the theory that Office would ignore HKCU there.
 // A machine with UAC off (built-in Administrator) showed COM starting the
-// program HKCU names, so HKLM is written only where that is untested and
-// harmless: every program with full rights and UAC on (MachineToo). A
+// program HKCU names. An explicit all-users operation additionally needs
+// a trusted machine installation and the desktop owner's identity. A
 // registration for all users – stale, or pointing at a folder the user can
 // change, which is unsafe with split tokens – can be removed
 // (oleRemoveMachine; Windows asks for the rights). Whether a double-click
@@ -51,13 +51,15 @@ var (
 	}{{registry.CURRENT_USER, false}, {registry.LOCAL_MACHINE, true}}
 )
 
-func registeredPathChecked(root registry.Key, view uint32) (string, error) {
-	k, err := registry.OpenKey(root, classesRoot+`CLSID\`+oleCLSID+`\LocalServer32`, registry.QUERY_VALUE|view)
+var errOLERedirected = errors.New("COM 类存在重定向，无法确认双击编辑程序")
+
+func registrationString(root registry.Key, view uint32, subkey, name string) (string, error) {
+	k, err := registry.OpenKey(root, classesRoot+`CLSID\`+oleCLSID+`\`+subkey, registry.QUERY_VALUE|view)
 	if err != nil {
 		return "", registrationReadError(err)
 	}
 	defer k.Close()
-	v, typ, err := k.GetStringValue("")
+	v, typ, err := k.GetStringValue(name)
 	if err != nil {
 		return "", registrationReadError(err)
 	}
@@ -70,7 +72,39 @@ func registeredPathChecked(root registry.Key, view uint32) (string, error) {
 			return "", err
 		}
 	}
-	return serverPath(v), nil
+	return v, nil
+}
+
+func registeredPathChecked(root registry.Key, view uint32) (string, error) {
+	return checkedServerValues(func(subkey, name string) (string, error) {
+		return registrationString(root, view, subkey, name)
+	})
+}
+
+func checkedServerValues(read func(string, string) (string, error)) (string, error) {
+	redirect, err := read("TreatAs", "")
+	if err != nil {
+		return "", err
+	}
+	if strings.TrimSpace(redirect) != "" {
+		return "", errOLERedirected
+	}
+	command, err := read("LocalServer32", "")
+	if err != nil {
+		return "", err
+	}
+	executable, err := read("LocalServer32", "ServerExecutable")
+	if err != nil {
+		return "", err
+	}
+	path := serverPath(command)
+	if command != "" && path == "" {
+		return "", windows.ERROR_INVALID_DATA
+	}
+	if executable != "" && !strings.EqualFold(executable, path) {
+		return "", errOLERedirected
+	}
+	return path, nil
 }
 
 func registrationReadError(err error) error {
@@ -102,9 +136,16 @@ func progIDCompleteChecked(root registry.Key) (bool, error) {
 func oleStatus() OleState {
 	st := OleState{Supported: true}
 	st.Elevated, st.AdminSelf = adminState()
-	st.MachineToo = st.Elevated && luaEnabled()
-	st.OtherUser = st.AdminSelf && !sameUserAsDesktop()
+	st.OtherUser = (st.AdminSelf || st.Elevated) && !sameUserAsDesktop()
 	exe, _ := os.Executable()
+	if st.Elevated && !st.OtherUser && luaEnabled() {
+		// The legacy prompt offers machine scope only when it is safe.
+		// The actual transaction independently rechecks and pins the path.
+		if release, err := pinMachineProgram(exe); err == nil {
+			st.MachineToo = true
+			release()
+		}
+	}
 	for _, h := range oleHives {
 		complete, err := progIDCompleteChecked(h.key)
 		if err != nil {
@@ -113,6 +154,7 @@ func oleStatus() OleState {
 		for i, view := range regViews {
 			p, err := registeredPathChecked(h.key, view)
 			if err != nil {
+				st.Redirected = st.Redirected || errors.Is(err, errOLERedirected)
 				st.ReadError += fmt.Sprintf("%s %d 位: %v\n", map[bool]string{true: "HKLM", false: "HKCU"}[h.machine], regBits[i], err)
 			}
 			if p == "" {
@@ -120,8 +162,14 @@ func oleStatus() OleState {
 			}
 			r := OleReg{Machine: h.machine, Bits: regBits[i], Path: p, Incomplete: !complete}
 			r.Current = exe != "" && samePath(exe, p)
-			if _, err := os.Stat(p); err != nil {
-				r.Missing = true
+			if info, err := os.Stat(p); err != nil {
+				if os.IsNotExist(err) {
+					r.Missing = true
+				} else {
+					st.ReadError += fmt.Sprintf("%d 位程序状态无法确认：%v\n", r.Bits, err)
+				}
+			} else if !info.Mode().IsRegular() {
+				r.Current, r.Missing = false, true
 			}
 			st.Regs = append(st.Regs, r)
 		}
@@ -149,7 +197,7 @@ func integrityRID() (uint32, bool) {
 	t := windows.GetCurrentProcessToken()
 	var n uint32
 	_ = windows.GetTokenInformation(t, windows.TokenIntegrityLevel, nil, 0, &n)
-	if n < uint32(unsafe.Sizeof(windows.Tokenmandatorylabel{})) {
+	if n < uint32(unsafe.Sizeof(windows.Tokenmandatorylabel{})) || n > 64<<10 {
 		return 0, false
 	}
 	b := make([]byte, n)
@@ -157,6 +205,9 @@ func integrityRID() (uint32, bool) {
 		return 0, false
 	}
 	sid := (*windows.Tokenmandatorylabel)(unsafe.Pointer(&b[0])).Label.Sid
+	if sid == nil || !sid.IsValid() {
+		return 0, false
+	}
 	c := sid.SubAuthorityCount()
 	if c == 0 {
 		return 0, false
@@ -166,25 +217,29 @@ func integrityRID() (uint32, bool) {
 	return rid, true
 }
 
-// adminState: does this program run with administrator rights (above medium
+// adminState: does this program run with administrator rights (high
 // integrity), and is that so for every program of the user (always: no split
 // token, as with UAC off or the built-in Administrator account) or only for
 // this one (self: started "as administrator" with UAC on)? For the details,
 // for refusing to enable from another account, and – self – for not trusting
 // this program's own COM requests to stand for a normally started Office's.
 func adminState() (always, self bool) {
-	high := false
-	if rid, ok := integrityRID(); ok {
-		high = rid > 0x2000 // SECURITY_MANDATORY_MEDIUM_RID
-	} else {
-		high = windows.GetCurrentProcessToken().IsElevated()
-	}
-	if !high {
+	rid, known := integrityRID()
+	token := windows.GetCurrentProcessToken()
+	var typ, n uint32
+	err := windows.GetTokenInformation(token, windows.TokenElevationType, (*byte)(unsafe.Pointer(&typ)), uint32(unsafe.Sizeof(typ)), &n)
+	return registrationTokenState(rid, known, token.IsElevated(), typ, err == nil && n == uint32(unsafe.Sizeof(typ)))
+}
+
+func registrationTokenState(rid uint32, known, elevated bool, typ uint32, knownType bool) (always, self bool) {
+	// A medium-plus token (for example UIAccess) is not a high-integrity
+	// administrator. Inconclusive evidence can restrict probes and require
+	// desktop identity checks, but can never authorize machine registration.
+	const high = 0x3000
+	if !elevated && (!known || rid < high) {
 		return false, false
 	}
-	var typ, n uint32
-	err := windows.GetTokenInformation(windows.GetCurrentProcessToken(), windows.TokenElevationType, (*byte)(unsafe.Pointer(&typ)), uint32(unsafe.Sizeof(typ)), &n)
-	if err == nil && typ == 2 { // TokenElevationTypeFull: the elevated half of a split token
+	if !known || rid < high || !elevated || !knownType || typ != 1 {
 		return false, true
 	}
 	return true, false
@@ -194,36 +249,45 @@ func adminState() (always, self bool) {
 func luaEnabled() bool {
 	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`, registry.QUERY_VALUE)
 	if err != nil {
-		return true
+		return false
 	}
 	defer k.Close()
-	v, _, err := k.GetIntegerValue("EnableLUA")
-	return err != nil || v != 0
+	v, kind, err := k.GetIntegerValue("EnableLUA")
+	return registrationUAC(v, kind, err)
+}
+
+func registrationUAC(v uint64, kind uint32, err error) bool {
+	// The documented default applies to a missing value, never to an
+	// access-denied result, a type error or an unexpected policy value.
+	return errors.Is(err, registry.ErrNotExist) || err == nil && kind == registry.DWORD && v == 1
 }
 
 // sameUserAsDesktop: this program runs as the user who owns the desktop
-// (the shell's process); true when that cannot be told.
+// (the shell's process). Missing or inaccessible identity is unconfirmed.
 func sameUserAsDesktop() bool {
 	var pid uint32
-	if _, err := windows.GetWindowThreadProcessId(windows.GetShellWindow(), &pid); err != nil || pid == 0 {
-		return true
+	hwnd := windows.GetShellWindow()
+	if _, err := windows.GetWindowThreadProcessId(hwnd, &pid); err != nil || pid == 0 || hwnd == 0 {
+		return false
 	}
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
 	if err != nil {
-		return true
+		return false
 	}
 	defer windows.CloseHandle(h)
 	var tok windows.Token
 	if err := windows.OpenProcessToken(h, windows.TOKEN_QUERY, &tok); err != nil {
-		return true
+		return false
 	}
 	defer tok.Close()
 	shell, err1 := tok.GetTokenUser()
 	self, err2 := windows.GetCurrentProcessToken().GetTokenUser()
-	if err1 != nil || err2 != nil {
-		return true
+	if err1 != nil || err2 != nil || shell.User.Sid == nil || self.User.Sid == nil {
+		return false
 	}
-	return shell.User.Sid.Equals(self.User.Sid)
+	var current uint32
+	_, err = windows.GetWindowThreadProcessId(hwnd, &current)
+	return err == nil && current == pid && windows.GetShellWindow() == hwnd && shell.User.Sid.Equals(self.User.Sid)
 }
 
 func thisExe() (string, error) {
@@ -232,15 +296,12 @@ func thisExe() (string, error) {
 		return "", err
 	}
 	if strings.ContainsAny(exe, `"`) {
-		return "", errors.New("程序路径中有引号，无法启用")
+		return "", pageErrorf("office.quotedPath", "程序路径中有引号，无法启用")
 	}
 	return exe, nil
 }
 
-// oleRegister points the object class at this program for this user – and,
-// MachineToo, for all users, that one first – replacing any earlier
-// registration (e.g. of an OpenDraw in another folder). All or nothing: if a
-// step fails, the keys are put back exactly as they were (changeHives).
+// CLI, self-test and non-machine UI requests are all per user.
 func oleRegister() error {
 	return oleRegisterWithScope(false)
 }
@@ -248,10 +309,10 @@ func oleRegister() error {
 // The startup offer is explicitly limited to the current user, even when
 // the older settings-page workflow also offers an all-users registration.
 func oleRegisterCurrentUser() error {
-	return oleRegisterWithScope(true)
+	return oleRegister()
 }
 
-func oleRegisterWithScope(currentUserOnly bool) error {
+func oleRegisterWithScope(machine bool) error {
 	release, err := lockSaveKey("OpenDraw.OLE.Registration")
 	if err != nil {
 		return err
@@ -262,10 +323,14 @@ func oleRegisterWithScope(currentUserOnly bool) error {
 		return err
 	}
 	always, self := adminState()
-	if self && !always && !sameUserAsDesktop() {
-		return errors.New("OpenDraw 正以另一个 Windows 账户运行，启用不会对当前登录的用户生效。请直接双击运行 OpenDraw（不要以管理员身份运行）再启用")
+	if machine && (!always || !luaEnabled()) {
+		return registrationIdentityError()
 	}
-	machine := !currentUserOnly && always && luaEnabled()
+	unpin, err := authorizeRegistration(machine, always || self, sameUserAsDesktop, func() (func(), error) { return pinMachineProgram(exe) })
+	if err != nil {
+		return err
+	}
+	defer unpin()
 	if err := changeHives(hivesToChange(machine, func(root registry.Key) error { return writeRegistration(root, exe) })); err != nil {
 		return err
 	}
@@ -309,10 +374,11 @@ func hiveStep(root registry.Key, change func(registry.Key) error) hiveChange {
 		prefix, name = errMachinePrefix, machineName
 	}
 	return hiveChange{
-		Prefix: prefix,
-		Name:   name,
-		Read:   read,
-		Change: func() error { return change(root) },
+		Machine: root == registry.LOCAL_MACHINE,
+		Prefix:  prefix,
+		Name:    name,
+		Read:    read,
+		Change:  func() error { return change(root) },
 		Restore: func(s hiveSnapshot) error {
 			return restoreSnapshot(s, read, func() error { return removeRegistration(root) }, func(s hiveSnapshot) error { return writeSnapshot(root, s) })
 		},
@@ -349,6 +415,9 @@ func snapshotHive(root registry.Key) (hiveSnapshot, error) {
 
 // writeSnapshot writes the keys of a snapshot (after removeRegistration).
 func writeSnapshot(root registry.Key, s hiveSnapshot) error {
+	if err := validateHiveSnapshot(s); err != nil {
+		return err
+	}
 	return oleRoots(func(r string, view uint32) error {
 		if t := s[snapKey(view, r)]; t != nil {
 			return writeTree(root, classesRoot+r, view, t)
@@ -412,7 +481,11 @@ func writeTree(root registry.Key, path string, view uint32, t *regTree) error {
 		return err
 	}
 	for _, v := range t.Values {
-		name, _ := syscall.UTF16PtrFromString(v.Name)
+		name, err := syscall.UTF16PtrFromString(v.Name)
+		if err != nil {
+			k.Close()
+			return err
+		}
 		// RegSetValueEx adds a terminator to a string value without one when
 		// the character after the data is 0: never let it be, so the value is
 		// written back exactly as read
@@ -513,14 +586,27 @@ func deleteTree(root registry.Key, parent, name string, view uint32) error {
 	return nil
 }
 
-// machineGone: no registration for all users is left.
-func machineGone(st OleState) bool {
-	for _, r := range st.Regs {
-		if r.Machine {
-			return false
+// Confirm absence of each owned HKLM root, including both class views.
+// Missing LocalServer32 values, unreadable keys and HKCU overrides cannot
+// tell us whether machine-wide registration was actually removed.
+func machineGone(probe func(string, uint32) error) bool {
+	absent := true
+	err := oleRoots(func(root string, view uint32) error {
+		err := probe(classesRoot+root, view)
+		if err == nil {
+			absent = false
 		}
+		return registrationReadError(err)
+	})
+	return absent && err == nil
+}
+
+func machineKeyStatus(key string, view uint32) error {
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, key, registry.QUERY_VALUE|view)
+	if err == nil {
+		return k.Close()
 	}
-	return true
+	return err
 }
 
 var procShellExecuteExW = shell2.NewProc("ShellExecuteExW")
@@ -569,9 +655,9 @@ func oleRemoveMachine() error {
 	st := <-sc
 	if st.err != nil {
 		if errors.Is(st.err, windows.ERROR_CANCELLED) {
-			return errors.New("已取消")
+			return pageErrorf("action.cancelled", "已取消")
 		}
-		return fmt.Errorf("无法以管理员身份运行：%v", st.err)
+		return pageErrorf("office.elevate", "无法以管理员身份运行：%v", st.err)
 	}
 	if st.proc != 0 {
 		defer windows.CloseHandle(st.proc)
@@ -580,22 +666,22 @@ func oleRemoveMachine() error {
 			return err
 		}
 		if status != windows.WAIT_OBJECT_0 {
-			return errors.New("等待管理员程序完成超时，请稍后重新检查关联")
+			return pageErrorf("office.elevateTimeout", "等待管理员程序完成超时，请稍后重新检查关联")
 		}
 		var code uint32
 		if err := windows.GetExitCodeProcess(st.proc, &code); err != nil {
 			return err
 		}
 		if code != 0 {
-			return fmt.Errorf("移除全电脑关联失败（退出码 %d）", code)
+			return pageErrorf("office.exit", "移除全电脑关联失败（退出码 %d）", code)
 		}
 	} else {
 		// no process to wait for: watch the registry instead
-		for end := time.Now().Add(20 * time.Second); time.Now().Before(end) && !machineGone(oleStatus()); time.Sleep(250 * time.Millisecond) {
+		for end := time.Now().Add(20 * time.Second); time.Now().Before(end) && !machineGone(machineKeyStatus); time.Sleep(250 * time.Millisecond) {
 		}
 	}
-	if machineGone(oleStatus()) {
+	if machineGone(machineKeyStatus) {
 		return nil
 	}
-	return errors.New("没有完成，请再试一次")
+	return pageErrorf("action.retry", "没有完成，请再试一次")
 }

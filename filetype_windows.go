@@ -5,7 +5,7 @@ package main
 import (
 	"bytes"
 	"errors"
-	"fmt"
+
 	"os"
 	"runtime"
 	"strings"
@@ -24,6 +24,9 @@ var assocQueryStringW = windows.NewLazySystemDLL("shlwapi.dll").NewProc("AssocQu
 func registerFileType() error { return configureFileAssociations([]string{".chemdoc"}) }
 
 func configureFileAssociations(extensions []string) error {
+	if windows.GetCurrentProcessToken().IsElevated() && !sameUserAsDesktop() {
+		return registrationIdentityError()
+	}
 	exe, err := os.Executable()
 	if err != nil {
 		return err
@@ -45,9 +48,6 @@ func configureFileAssociations(extensions []string) error {
 // capability entry. Never infer this from elevation/UAC alone or silently
 // broaden a per-user request. Snapshot both scopes before the first write.
 func configureFileAssociationsAllUsers(extensions []string) error {
-	if !windows.GetCurrentProcessToken().IsElevated() {
-		return errors.New("为所有用户登记需要管理员权限，请用管理员权限启动 OpenDraw 后重试")
-	}
 	exe, err := os.Executable()
 	if err != nil {
 		return err
@@ -58,6 +58,11 @@ func configureFileAssociationsAllUsers(extensions []string) error {
 	}
 	fileAssociationMu.Lock()
 	defer fileAssociationMu.Unlock()
+	unpin, err := authorizeRegistration(true, windows.GetCurrentProcessToken().IsElevated(), sameUserAsDesktop, func() (func(), error) { return pinMachineProgram(exe) })
+	if err != nil {
+		return err
+	}
+	defer unpin()
 	writes := scopedFileAssociationPlan(registry.CURRENT_USER, registry.LOCAL_MACHINE, plan)
 	if err = applyFileAssociationWrites(writes); err != nil {
 		return err
@@ -107,7 +112,7 @@ func readAssociationValue(root registry.Key, path, name string) (*regValue, erro
 			return nil, e
 		}
 		if t != typ {
-			return nil, errors.New("注册值在读取期间发生变化")
+			return nil, pageErrorf("fileType.changed", "注册值在读取期间发生变化")
 		}
 		b = b[:got]
 	}
@@ -127,12 +132,60 @@ func applyFileAssociationPlan(root registry.Key, plan []fileAssociationEntry) er
 	return applyFileAssociationWrites(writes)
 }
 func applyFileAssociationWrites(writes []fileAssociationWrite) error {
+	return transactFileAssociations(writes, associationValues{
+		read: readAssociationValue, set: setAssociationValue, restore: restoreAssociationValue,
+	})
+}
+
+// Each call owns its operations. Tests can exercise the complete transaction
+// with memory values, without redirecting a registry hive or changing globals.
+type associationValues struct {
+	read    func(registry.Key, string, string) (*regValue, error)
+	set     func(fileAssociationWrite) (bool, error)
+	restore func(fileAssociationWrite, *regValue) error
+}
+
+// The bool distinguishes CreateKey failure from a potentially changed value.
+func setAssociationValue(w fileAssociationWrite) (bool, error) {
+	p := w.Entry
+	k, _, err := registry.CreateKey(w.Root, p.Path, registry.SET_VALUE|registry.QUERY_VALUE)
+	if err != nil {
+		return false, err
+	}
+	defer k.Close()
+	if err = k.SetStringValue(p.Name, p.Value); err != nil {
+		return true, err
+	}
+	v, _, err := k.GetStringValue(p.Name)
+	if err == nil && v != p.Value {
+		err = pageErrorf("fileType.mismatch", "注册写入核对不一致")
+	}
+	return true, err
+}
+
+func restoreAssociationValue(w fileAssociationWrite, old *regValue) error {
+	p := w.Entry
+	if old != nil {
+		return writeTree(w.Root, p.Path, 0, &regTree{Values: []regValue{*old}})
+	}
+	k, err := registry.OpenKey(w.Root, p.Path, registry.SET_VALUE)
+	if err == nil {
+		err = k.DeleteValue(p.Name)
+		k.Close()
+	}
+	if errors.Is(err, registry.ErrNotExist) {
+		return nil
+	}
+	return err
+}
+
+func transactFileAssociations(writes []fileAssociationWrite, values associationValues) error {
 	old := make([]*regValue, len(writes))
 	for i, w := range writes {
 		root, p := w.Root, w.Entry
-		v, e := readAssociationValue(root, p.Path, p.Name)
+		v, e := values.read(root, p.Path, p.Name)
 		if e != nil {
-			return fmt.Errorf("无法读取文件类型注册：%w", e)
+			return pageErrorf("fileType.read", "无法读取文件类型注册：%w", e)
 		}
 		old[i] = v
 	}
@@ -140,25 +193,12 @@ func applyFileAssociationWrites(writes []fileAssociationWrite) error {
 		var failures []error
 		for i := last; i >= 0; i-- {
 			root, p := writes[i].Root, writes[i].Entry
-			var e error
-			if old[i] != nil {
-				e = writeTree(root, p.Path, 0, &regTree{Values: []regValue{*old[i]}})
-			} else {
-				var k registry.Key
-				k, e = registry.OpenKey(root, p.Path, registry.SET_VALUE)
-				if e == nil {
-					e = k.DeleteValue(p.Name)
-					k.Close()
-				}
-				if errors.Is(e, registry.ErrNotExist) {
-					e = nil
-				}
-			}
+			e := values.restore(writes[i], old[i])
 			if e == nil {
 				var v *regValue
-				v, e = readAssociationValue(root, p.Path, p.Name)
+				v, e = values.read(root, p.Path, p.Name)
 				if e == nil && !equalAssociationValue(v, old[i]) {
-					e = errors.New("恢复核对不一致")
+					e = pageErrorf("fileType.restoreMismatch", "恢复核对不一致")
 				}
 			}
 			if e != nil {
@@ -166,27 +206,18 @@ func applyFileAssociationWrites(writes []fileAssociationWrite) error {
 			}
 		}
 		if len(failures) > 0 {
-			return fmt.Errorf("注册失败：%v；恢复部分注册值失败：%w", cause, errors.Join(failures...))
+			return pageErrorf("fileType.restore", "注册失败：%v；恢复部分注册值失败：%w", cause, errors.Join(failures...))
 		}
-		return fmt.Errorf("注册失败，原有注册值已恢复：%w", cause)
+		return pageErrorf("fileType.restored", "注册失败，原有注册值已恢复：%w", cause)
 	}
 	for i, w := range writes {
-		root, p := w.Root, w.Entry
-		k, _, e := registry.CreateKey(root, p.Path, registry.SET_VALUE|registry.QUERY_VALUE)
-		if e != nil {
-			return rollback(i-1, e)
-		}
-		e = k.SetStringValue(p.Name, p.Value)
-		if e == nil {
-			var v string
-			v, _, e = k.GetStringValue(p.Name)
-			if e == nil && v != p.Value {
-				e = errors.New("注册写入核对不一致")
+		touched, err := values.set(w)
+		if err != nil {
+			last := i
+			if !touched {
+				last--
 			}
-		}
-		k.Close()
-		if e != nil {
-			return rollback(i, e)
+			return rollback(last, err)
 		}
 	}
 	return nil
@@ -211,9 +242,9 @@ func associationExecutable(ext string) (string, error) {
 		if (uint32(hr) == 1 || uint32(hr) == 0x8007007a) && n > uint32(len(buf)) && n <= 32768 {
 			continue
 		}
-		return "", fmt.Errorf("无法确认默认应用（0x%08X）", uint32(hr))
+		return "", pageErrorf("fileType.confirm", "无法确认默认应用（0x%08X）", uint32(hr))
 	}
-	return "", errors.New("默认应用路径过长")
+	return "", pageErrorf("fileType.longPath", "默认应用路径过长")
 }
 
 // AL_EFFECTIVE and AssocQueryString can both return a newly registered
@@ -227,14 +258,14 @@ func associationDefaultIDs(ext string) (effective, user string, err error) {
 	if e == nil || e == syscall.Errno(1) {
 		defer windows.CoUninitialize()
 	} else if e != syscall.Errno(0x80010106) { // already initialized as MTA is usable
-		return "", "", fmt.Errorf("无法检查用户默认应用：%w", e)
+		return "", "", pageErrorf("fileType.query", "无法检查用户默认应用：%w", e)
 	}
 	clsid, _ := windows.GUIDFromString("{591209c7-767b-42b2-9fba-44ee4615f2c7}")
 	iid, _ := windows.GUIDFromString("{4e530b0a-e611-4c77-a3ac-9031d022281b}")
 	var obj uintptr
 	hr := comInvoke(procCoCreateInstance.Addr(), uintptr(unsafe.Pointer(&clsid)), 0, 1, uintptr(unsafe.Pointer(&iid)), uintptr(unsafe.Pointer(&obj)))
 	if failed(hr) {
-		return "", "", fmt.Errorf("无法检查用户默认应用（0x%08X）", uint32(hr))
+		return "", "", pageErrorf("fileType.queryStatus", "无法检查用户默认应用（0x%08X）", uint32(hr))
 	}
 	defer comRelease(obj)
 	p, e := windows.UTF16PtrFromString(ext)
@@ -251,7 +282,7 @@ func associationDefaultIDs(ext string) (effective, user string, err error) {
 			return "", nil
 		}
 		if failed(hr) {
-			return "", fmt.Errorf("无法确认用户默认应用（0x%08X）", uint32(hr))
+			return "", pageErrorf("fileType.userStatus", "无法确认用户默认应用（0x%08X）", uint32(hr))
 		}
 		return windows.UTF16PtrToString(out), nil
 	}
@@ -280,8 +311,14 @@ func fileAssociationStatus() (FileAssociationState, error) {
 		e = errors.Join(e, qe)
 		if e != nil {
 			row.Error = e.Error()
+			problem, ok := asNativeProblem(e)
+			if !ok {
+				problem = nativeProblem{Code: "fileType.query"}
+			}
+			row.Problem = &problem
 		} else if user == "" {
 			row.Error = "尚未确认用户默认选择"
+			row.Problem = &nativeProblem{Code: "fileType.unknown"}
 		}
 		st.Types = append(st.Types, row)
 	}
@@ -296,7 +333,7 @@ func openFileAssociationSettings(allUsers bool) error {
 	uri, _ := windows.UTF16PtrFromString("ms-settings:defaultapps?" + key + "=OpenDraw")
 	r, _, _ := windows.NewLazySystemDLL("shell32.dll").NewProc("ShellExecuteW").Call(0, uintptr(unsafe.Pointer(verb)), uintptr(unsafe.Pointer(uri)), 0, 0, 1)
 	if r <= 32 {
-		return fmt.Errorf("无法打开 Windows 默认应用设置：%w", syscall.Errno(r))
+		return pageErrorf("fileType.settings", "无法打开 Windows 默认应用设置：%w", syscall.Errno(r))
 	}
 	return nil
 }

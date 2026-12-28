@@ -1,0 +1,67 @@
+const assert=require('node:assert/strict'),path=require('node:path');
+const proof=process.env.OD_GUIDE_PROOF;
+require('./browser-local.cjs')(async({p,frame})=>{
+  const dlg=p.locator('.dialog:has(.plan-panel)');
+  const open=async()=>{await p.evaluate(()=>{a.ui.menuActions().find(v=>typeof v.search==='string'&&v.search.includes('route demand')).run();});await dlg.waitFor();await frame();};
+  const shot=async n=>{await frame();if(proof)await dlg.screenshot({path:path.join(proof,'plan-'+n+'.png')});};
+  await p.evaluate(async()=>{
+    const d=a.doc,{readMeasurements}=await import('./js/worksheet-data.js');
+    const add=(s,x)=>[...io.addMolToDoc(d,io.smilesToMol(s),{center:{x,y:0}}).atoms];
+    a.history.run(()=>{
+      const data=[['C=C',-320],['O',-220],['CCO',-50],['CC(=O)O',80],['CCOC(C)=O',330],['O',470]].map(r=>add(...r));
+      const m=d.addArrow(-180,0,-120,0).id,n=d.addArrow(150,0,230,0).id;
+      const row=(step,i,amount,out=false)=>({step,ids:data[i],role:out?'out':'in',coeff:'1',unit:'mmol',amount:String(amount),purity:'100',strength:''});
+      d.measurements=readMeasurements(d,[row(m,0,10),row(m,1,12),row(m,2,8,true),row(n,2,8),row(n,3,12),row(n,4,6,true),row(n,5,'',true)]);
+      d.touch();
+    });
+    a.editor.fit();a.ui.refresh();window.files=[];a.queueFileSave=async v=>{files.push(v);return true;};
+  });
+  const rows=dlg.locator('.plan-steps tbody tr'),values=dlg.locator('.plan-view tbody tr'),save=dlg.locator('.dfoot .primary');
+  await open();
+  assert.equal(await rows.count(),2);
+  await dlg.locator('select[aria-label="单位"]').selectOption('mmol');
+  await dlg.locator('input[aria-label="目标量"]').fill('6');
+  await rows.first().locator('input').first().fill('80');
+  await rows.last().locator('input').first().fill('75');
+  await rows.last().locator('input').last().fill('1.5');
+  await dlg.getByRole('checkbox',{name:'按实投比例'}).check();
+  await shot('external');assert.equal(await values.count(),3);
+  assert.match(await dlg.locator('.plan-total').innerText(),/60%/);
+  await dlg.getByRole('button',{name:'质量指标'}).click();
+  await shot('metrics');assert.equal(await values.count(),2);
+  const pmi=values.last().locator('td').nth(6);
+  assert.equal(await pmi.innerText(),'4.90');
+  assert(Math.abs(Number(await pmi.getAttribute('title'))-4.898)<.001);
+  await dlg.getByRole('button',{name:'产物与中间体'}).click();
+  await dlg.getByRole('button',{name:'导出 TSV…'}).click();await frame();
+  assert.match(await p.evaluate(()=>files[0].data),/PMI/);
+  await rows.first().locator('input').first().fill('0');assert.ok(await save.isDisabled());
+  await rows.first().locator('input').first().fill('80');await save.click();await frame();
+  assert.equal(await p.evaluate(()=>a.doc.routePlans.length),2);
+  await open();assert.match(await dlg.locator('.plan-total').innerText(),/60%/);
+  await p.evaluate(()=>document.documentElement.dataset.theme='dark');
+  await shot('dark');
+  await p.setViewportSize({width:810,height:615});await shot('narrow');
+  await dlg.getByRole('button',{name:'移除方案'}).click();await frame();
+  assert.equal(await p.evaluate(()=>a.doc.routePlans.length),0);await p.evaluate(()=>a.history.undo());await frame();
+  assert.equal(await p.evaluate(()=>a.doc.routePlans.length),2);
+  await p.evaluate(()=>{a.history.run(()=>{a.doc.routePlans=[];a.doc.measurements.clear();a.doc.touch();});a.ui.refresh();});
+  await open();await shot('preview');assert.ok(await save.isDisabled());
+  assert.equal(await dlg.locator('.plan-params:visible').count(),0);
+  await dlg.getByRole('button',{name:'关闭',exact:true}).click();
+  await p.evaluate(()=>{
+    const d=a.doc;
+    a.history.run(()=>{
+      for(const id of [...d.atoms.keys()])d.removeAtom(id);
+      const arrows=[...d.arrows.values()];arrows[0].x2=-74;arrows[1].x1=72;arrows[1].x2=174;
+      for(const [s,x] of [['C=C',-320],['O',-220],['CCO',0],['COC',246]])io.addMolToDoc(d,io.smilesToMol(s),{center:{x,y:0}});
+      d.addText(-270,-5,'+',{align:'center'});d.touch();
+    });
+    a.editor.fit();a.ui.refresh();
+  });
+  await open();await shot('verified');assert.ok(await save.isDisabled());
+  await dlg.getByRole('checkbox',{name:'同时保存计量表'}).check();
+  await save.click();await frame();
+  assert.deepEqual(await p.evaluate(()=>[a.doc.routePlans.length,a.doc.measurements.size]),[2,5]);
+  console.log('Route plan ✓ edit, table, export, save, remove, undo, geometric preview with explicit confirmation');
+});

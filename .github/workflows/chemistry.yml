@@ -32,6 +32,28 @@ jobs:
         run: |
           node tools/test-naming-r20.mjs
           node tools/test-examples-r20.mjs
+      - name: Rule 21 names and analyses
+        run: |
+          node tools/test-naming-r21.mjs
+          node tools/test-examples-r21.mjs
+          node tools/test-analysis-r21.mjs
+          node tools/test-spectra-r21.mjs
+          node tools/test-series-r21.mjs
+      - name: Chinese names, structure lookup and ChEBI regression
+        run: npm run test:r22
+      - name: Calculations, numerical display and structure interchange
+        run: npm run test:analysis
+      - name: Routes, labels, names and drawing objects
+        run: npm run test:drawing
+      - name: Drawing gestures, joining fragments and publication output
+        run: |
+          npm run test:16e
+          npm run test:16f
+      - name: Interface resources and update preferences
+        run: |
+          node tools/test-locales-r21.mjs
+          node tools/test-manual-r21.mjs
+          node tools/test-updates-r21.mjs
       - name: Input integrity and recovery
         run: |
           node tools/test-integrity-r20.mjs

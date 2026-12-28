@@ -12,6 +12,7 @@
 !/.env.example
 *.log
 *.pfx
+*.dpapi
 *.p12
 *.key
 *.pem

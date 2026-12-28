@@ -1,0 +1,100 @@
+/* Standard dialog until a dock button is chosen. Only the editor's viewport
+   is exposed while the source document is locked for review. */
+.dialog.dockable { position:relative; }
+.dialog.dockable > h2 { padding-right:90px; }
+.dock-actions,.dock-zoom { display:flex; gap:2px; align-items:center; }
+.dock-actions { position:absolute; right:14px; top:10px; }
+.dock-actions button,.dock-zoom button {
+  display:grid; place-items:center; width:28px; height:28px; padding:0;
+  border:0; color:var(--muted); background:none; border-radius:var(--radius);
+}
+.dock-actions button:hover,.dock-zoom button:hover { background:var(--control-hover); color:var(--graphite); }
+.dock-actions button[aria-pressed=true] { background:var(--chrome-2); color:var(--graphite); }
+@media (forced-colors:active) {
+  .dock-actions button[aria-pressed=true] { outline:1px solid Highlight; outline-offset:-2px; }
+}
+.dock-actions svg,.dock-zoom svg { width:18px; height:18px; }
+.dock-bottom svg { transform:rotate(90deg); }
+.dock-view[hidden] { display:none; }
+@media (max-height:690px),(max-width:890px) { .dock-actions { top:6px; right:10px; } }
+:root[data-analysis-dock] #app { visibility:hidden; }
+:root[data-analysis-dock] #inspectorFloat { display:none; }
+:root[data-analysis-dock] #canvasWrap,.dock-view {
+  display:block; position:fixed; visibility:visible; left:0; top:0;
+  width:100vw; height:100vh;
+}
+:root[data-analysis-dock=right] :is(#canvasWrap,.dock-view) { width:var(--analysis-cut); }
+:root[data-analysis-dock=bottom] :is(#canvasWrap,.dock-view) { height:var(--analysis-cut); }
+:root[data-analysis-dock] .canvas-svg :is(.layer-over,.layer-screen) { display:none; }
+:root[data-analysis-dock] .modal-back.in-dock {
+  background:transparent; display:block;
+}
+.in-dock .dialog.dockable {
+  position:absolute; inset:0; max-height:none; border-radius:0; box-shadow:none;
+  width:100%; height:100%; min-width:0; min-height:0;
+}
+:root[data-analysis-dock=right] .in-dock .dialog.dockable {
+  left:var(--analysis-cut); width:calc(100% - var(--analysis-cut)); border-left:1px solid var(--rule-strong);
+}
+:root[data-analysis-dock=bottom] .in-dock .dialog.dockable {
+  top:var(--analysis-cut); height:calc(100% - var(--analysis-cut)); border-top:1px solid var(--rule-strong);
+}
+.in-dock .dialog.dockable > h2 { padding:10px 90px 9px 16px; font-size:16px; }
+.in-dock .dock-actions { top:7px; right:11px; }
+.in-dock .dialog.dockable > .dbody { padding:0 16px; overflow:auto; }
+.in-dock .dialog.dockable > .dfoot { padding:9px 16px 10px; }
+.in-dock .lab { gap:7px; min-height:min-content; }
+.in-dock .lab-view { flex:1; min-height:113px; max-height:none; }
+.in-dock .lab-foot { min-height:29px; padding-bottom:6px; }
+.in-dock .rx-work,.in-dock .rx-content { gap:7px; }
+.in-dock .rx-work { min-height:100%; flex:1 0 100%; }
+.in-dock .rx-main { min-height:270px; gap:10px; }
+.in-dock .rx-series .rx-main { min-height:185px; }
+.in-dock .rx-mapping .rx-main { min-height:260px; }
+.in-dock .rx-series .rx-data { min-height:100px; }
+.in-dock .rx-chart { height:clamp(136px,21vh,240px); flex-shrink:1; }
+.in-dock .rx-structure { min-height:101px; }
+.in-dock .rx-bottom { padding-bottom:6px; }
+.in-dock .rx-work .rx-chart { min-height:128px; }
+.in-dock .rx-dialog .sp-line { flex-wrap:wrap; }
+.dock-view { z-index:1; user-select:none; }
+.dock-pan { position:absolute; inset:0; cursor:grab; touch-action:none; }
+.dock-pan:active { cursor:grabbing; }
+.dock-zoom {
+  position:absolute; right:12px; bottom:10px; border-radius:var(--radius);
+  border:1px solid var(--rule); background:var(--chrome); padding:1px;
+}
+.dock-percent { min-width:45px; font-size:13px; font-variant-numeric:tabular-nums; text-align:center; }
+.dock-split { position:absolute; touch-action:none; }
+.dock-split[aria-orientation=vertical] { inset:0 -4px 0 auto; width:9px; cursor:col-resize; }
+.dock-split[aria-orientation=horizontal] { inset:auto 0 -4px; height:9px; cursor:row-resize; }
+.dock-split::before { content:""; position:absolute; background:var(--rule-strong); border-radius:2px; }
+.dock-split[aria-orientation=vertical]::before { width:3px; height:38px; left:3px; top:calc(50% - 19px); }
+.dock-split[aria-orientation=horizontal]::before { height:3px; width:38px; top:3px; left:calc(50% - 19px); }
+.dock-split:hover::before,.dock-split:active::before { background:var(--accent); }
+.dock-mark { fill:none; stroke:#4a90c6; opacity:.37; stroke-linecap:round; pointer-events:none; }
+
+.lab .lab-remember { display:inline-flex; gap:6px; align-items:center; white-space:nowrap; }
+.lab .lab-keep { height:15px; width:15px; margin:0; padding:0; }
+:root[data-analysis-dock=bottom] .lab-reaction .lab-structure img { height:var(--thumb,48px); }
+:root[data-analysis-dock=bottom] .lab-reaction td { padding-block:4px; }
+.lab-reaction .lab-view.more-below::after {
+  content:""; position:sticky; left:0; bottom:0; display:block; z-index:2;
+  height:10px; margin-top:-10px; pointer-events:none;
+  background:linear-gradient(transparent,rgba(44,62,80,.13));
+}
+
+@media(max-width:1100px) {
+  :root[data-analysis-dock=bottom] .lab-reaction :is(th,td) { padding-inline:4px; }
+  :root[data-analysis-dock=bottom] .lab-reaction .lab-structure { width:106px; gap:3px; }
+  :root[data-analysis-dock=bottom] .lab-reaction .lab-structure img { width:76px; }
+  :root[data-analysis-dock=bottom] .lab-reaction th { min-width:42px; overflow-wrap:anywhere; }
+}
+@media(max-height:690px) {
+  :root[data-analysis-dock=bottom] .lab-reaction th { padding-block:5px; }
+  :root[data-analysis-dock=bottom] .lab-reaction td { padding-block:3px; }
+  :root[data-analysis-dock=bottom] .lab-reaction .lab-info { row-gap:2px; }
+  :root[data-analysis-dock=bottom] .lab-reaction .lab { gap:5px; }
+}
+
+:root[data-analysis-dock=bottom] .lab-reaction th:nth-child(5) { overflow-wrap:normal; }

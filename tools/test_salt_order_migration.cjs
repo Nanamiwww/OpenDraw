@@ -11,7 +11,7 @@ const wrong=separator?'四氟硼酸 1-乙基-3-甲基-1H-咪唑-3-正离子':'N,
 const report={scope:'B: local headless real App and saved fixture. Native backend/clipboard/Office intercepted; external network blocked.',makeFixture:make,sourceRoot:root,tests:[],errors:[]};
 let server,browser,context,page,origin,fixture;
 async function fresh(cold=false,data=fixture){
- await context?.close();context=await browser.newContext({viewport:{width:1360,height:900}});await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+ await context?.close();context=await browser.newContext({locale:'zh-CN',viewport:{width:1360,height:900}});await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  await context.addInitScript(()=>{window.go={main:{App:{EmbedState:async()=>({Active:false}),GetStartupFile:async()=>null,OleStatus:async()=>({Supported:true,Registered:true,Current:true,ReadError:''}),CopyOle:async payload=>window.outputs.push({kind:'ole',...payload}),OfficeDiagState:async()=>({}),SetDirty:()=>{}}}};});
  let release;const gate=new Promise(r=>release=r);if(cold)await context.route('**/RDKit_minimal.wasm',async r=>{await gate;try{await r.continue();}catch{}});
  page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));await page.goto(origin);await page.waitForFunction(()=>window.__app?.ui?.toolButtons?.length);

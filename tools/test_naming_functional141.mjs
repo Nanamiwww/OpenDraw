@@ -14,12 +14,12 @@ const cases = [
   ['CS(=Nc1ccccc1)(=O)C','S,S-dimethyl-N-phenylsulfoximide','S,S-二甲基-N-苯基亚砜亚胺'],
   ['CS(=NC)(=O)c1ccccc1','N,S-dimethyl-S-phenylsulfoximide','N,S-二甲基-S-苯基亚砜亚胺'],
   ['CS(=NC(=O)C)(=O)c1ccccc1','N-acetyl-S-methyl-S-phenylsulfoximide','N-乙酰基-S-甲基-S-苯基亚砜亚胺'],
-  ['CS(=NC(=O)OCc1ccccc1)(=O)CC','N-[(benzyloxy)carbonyl]-S-ethyl-S-methylsulfoximide','N-[(苯甲氧基)羰基]-S-乙基-S-甲基亚砜亚胺'],
+  ['CS(=NC(=O)OCc1ccccc1)(=O)CC','N-[(benzyloxy)carbonyl]-S-ethyl-S-methylsulfoximide','N-[(苄氧基)羰基]-S-乙基-S-甲基亚砜亚胺'],
   ['CS(=NC(=O)OC(C)(C)C)(=O)c1ccc(C(=O)N)cc1','N-(tert-butoxycarbonyl)-S-(4-carbamoylphenyl)-S-methylsulfoximide','N-(叔丁氧羰基)-S-[4-(氨基羰基)苯基]-S-甲基亚砜亚胺'],
   ['CS(=Nc1ccc(B(O)O)cc1)(=O)c1ccc(C(=O)N)cc1','N-(4-boronophenyl)-S-(4-carbamoylphenyl)-S-methylsulfoximide','N-(4-硼酸基苯基)-S-[4-(氨基羰基)苯基]-S-甲基亚砜亚胺'],
   ['CS(=Nc1ccc(P(=O)(OCC)OCC)cc1)(=O)c1ccc(C(=O)N)cc1','S-(4-carbamoylphenyl)-N-[4-(diethoxyphosphoryl)phenyl]-S-methylsulfoximide','S-[4-(氨基羰基)苯基]-N-[4-(二乙氧基膦酰基)苯基]-S-甲基亚砜亚胺'],
   ['CC(C)(C)OC(=O)N[C@@H](CCS(C)(=O)=N)C(=O)O','S-{(3S)-3-[(tert-butoxycarbonyl)amino]-3-carboxypropyl}-S-methylsulfoximide','S-{(3S)-3-[(叔丁氧羰基)氨基]-3-羧基丙基}-S-甲基亚砜亚胺'],
-  ['CC(C)(C)OC(=O)N[C@@H](CCS(C)(=NC(=O)OCc1ccccc1)=O)C(=O)N','S-{(3S)-4-amino-3-[(tert-butoxycarbonyl)amino]-4-oxobutyl}-N-[(benzyloxy)carbonyl]-S-methylsulfoximide','S-{(3S)-4-氨基-3-[(叔丁氧羰基)氨基]-4-氧亚基丁基}-N-[(苯甲氧基)羰基]-S-甲基亚砜亚胺'],
+  ['CC(C)(C)OC(=O)N[C@@H](CCS(C)(=NC(=O)OCc1ccccc1)=O)C(=O)N','S-{(3S)-4-amino-3-[(tert-butoxycarbonyl)amino]-4-oxobutyl}-N-[(benzyloxy)carbonyl]-S-methylsulfoximide','S-{(3S)-4-氨基-3-[(叔丁氧羰基)氨基]-4-氧亚基丁基}-N-[(苄氧基)羰基]-S-甲基亚砜亚胺'],
 ];
 
 for (const [halo, en, zh] of [['Br','bromo','溴'],['Cl','chloro','氯'],['F','fluoro','氟']]) {
@@ -35,7 +35,7 @@ for (const [halo, en, zh] of [['Br','bromo','溴'],['Cl','chloro','氯'],['F','f
 // explicit oxo and lambda prefixes when the ring is itself a substituent.
 for (const [bridge, en, zh, site] of [
   ['-', 'dibenzo[b,d]thiophene','二苯并[b,d]噻吩',5],
-  ['O', 'phenoxathiine','吩噁噻',10],
+  ['O', 'phenoxathiine','氧硫杂蒽',10],
   ['N', '10H-phenothiazine','10H-吩噻嗪',5],
   ['C', '9H-thioxanthene','9H-噻吨',10],
   ['[Si](C)(C)', '9,9-dimethyl-9-silathioxanthene','9,9-二甲基-9-硅杂噻吨',10],

@@ -39,7 +39,7 @@
 // Indicated hydrogen is not part of the template (the engine adds it).
 // What is refused (null or { refuse }) is listed in docs/naming-fusion.md.
 
-import { FUSED, LOC, locStr, heteroVec, monoHetero, cmpArr, zhStemN, ringMultiplicity } from './naming-rings.js';
+import { FUSED, LOC, locStr, heteroVec, monoHetero, cmpArr, zhStemN, ringMultiplicity, largeHeterocycle } from './naming-rings.js';
 
 const refusal = (m) => ({ refuse: m });
 
@@ -61,28 +61,28 @@ export const MORE_FUSED_DEF = [
   ['pyrene', '芘', 'C1 C2 C3 C3a C4 C5 C5a C6 C7 C8 C8a C9 C10 C10a', '3a-10b 10a-10b 10b-10c 5a-10c 8a-10c', true, 'C10b C10c'],
   ['fluoranthene', '荧蒽', 'C1 C2 C3 C3a C4 C5 C6 C6a C6b C7 C8 C9 C10 C10a C10b', '6b-10a 3a-10c 6a-10c 10b-10c', true, 'C10c'],
   ['perylene', '苝', 'C1 C2 C3 C3a C4 C5 C6 C6a C6b C7 C8 C9 C9a C10 C11 C12 C12a C12b', '3a-12c 6a-12c 12b-12c 6b-12d 9a-12d 12a-12d', true, 'C12c C12d'],
-  ['phenalene', '萉', 'C1 C2 C3 C3a C4 C5 C6 C6a C7 C8 C9 C9a', '3a-9b 6a-9b 9a-9b', true, 'C9b'],
-  ['acenaphthylene', '苊烯', 'C1 C2 C2a C3 C4 C5 C5a C6 C7 C8 C8a', '2a-8b 5a-8b 8a-8b', true, 'C8b'],
-  ['aceanthrylene', '醋蒽烯', 'C1 C2 C2a C3 C4 C5 C5a C6 C6a C7 C8 C9 C10 C10a C10b', '6a-10a 2a-10c 5a-10c 10b-10c', true, 'C10c'],
-  ['acephenanthrylene', '醋菲烯', 'C1 C2 C3 C3a C4 C5 C5a C6 C6a C7 C8 C9 C10 C10a C10b', '6a-10a 3a-10c 5a-10c 10b-10c', true, 'C10c'],
+  ['phenalene', '莒', 'C1 C2 C3 C3a C4 C5 C6 C6a C7 C8 C9 C9a', '3a-9b 6a-9b 9a-9b', true, 'C9b'],
+  ['acenaphthylene', '苊', 'C1 C2 C2a C3 C4 C5 C5a C6 C7 C8 C8a', '2a-8b 5a-8b 8a-8b', true, 'C8b'],
+  ['aceanthrylene', '苊蒽', 'C1 C2 C2a C3 C4 C5 C5a C6 C6a C7 C8 C9 C10 C10a C10b', '6a-10a 2a-10c 5a-10c 10b-10c', true, 'C10c'],
+  ['acephenanthrylene', '苊菲', 'C1 C2 C3 C3a C4 C5 C5a C6 C6a C7 C8 C9 C10 C10a C10b', '6a-10a 3a-10c 5a-10c 10b-10c', true, 'C10c'],
   ['chrysene', '䓛', 'C1 C2 C3 C4 C4a C4b C5 C6 C6a C7 C8 C9 C10 C10a C10b C11 C12 C12a', '4a-12a 4b-10b 6a-10a', true],
-  ['triphenylene', '三亚苯', 'C1 C2 C3 C4 C4a C4b C5 C6 C7 C8 C8a C8b C9 C10 C11 C12 C12a C12b', '4a-12b 4b-8a 8b-12a', true],
+  ['triphenylene', '联三苯叉', 'C1 C2 C3 C4 C4a C4b C5 C6 C7 C8 C8a C8b C9 C10 C11 C12 C12a C12b', '4a-12b 4b-8a 8b-12a', true],
   ['tetracene', '并四苯', 'C1 C2 C3 C4 C4a C5 C5a C6 C6a C7 C8 C9 C10 C10a C11 C11a C12 C12a', '4a-12a 5a-11a 6a-10a', true],
   ['pentacene', '并五苯', 'C1 C2 C3 C4 C4a C5 C5a C6 C6a C7 C7a C8 C9 C10 C11 C11a C12 C12a C13 C13a C14 C14a', '4a-14a 5a-13a 6a-12a 7a-11a', true],
   ['hexacene', '并六苯', 'C1 C2 C3 C4 C4a C5 C5a C6 C6a C7 C7a C8 C8a C9 C10 C11 C12 C12a C13 C13a C14 C14a C15 C15a C16 C16a', '4a-16a 5a-15a 6a-14a 7a-13a 8a-12a', true],
   ['picene', '苉', 'C1 C2 C3 C4 C4a C5 C6 C6a C6b C7 C8 C8a C9 C10 C11 C12 C12a C12b C13 C14 C14a C14b', '4a-14b 6a-14a 6b-12b 8a-12a', true],
-  ['pleiadene', '七曜烯', 'C1 C2 C3 C3a C4 C5 C6 C6a C7 C7a C8 C9 C10 C11 C11a C12 C12a', '7a-11a 3a-12b 6a-12b 12a-12b', true, 'C12b'],
-  ['coronene', '晕苯', 'C1 C2 C2a C3 C4 C4a C5 C6 C6a C7 C8 C8a C9 C10 C10a C11 C12 C12a', '12a-12b 2a-12c 4a-12d 6a-12e 8a-12f 10a-12g 12b-12c 12c-12d 12d-12e 12e-12f 12f-12g 12g-12b', true, 'C12b C12c C12d C12e C12f C12g'],
-  ['as-indacene', 'as-引达省', 'C1 C2 C3 C3a C4 C5 C5a C6 C7 C8 C8a C8b', '3a-8b 5a-8a', true],
-  ['s-indacene', 's-引达省', 'C1 C2 C3 C3a C4 C4a C5 C6 C7 C7a C8 C8a', '3a-8a 4a-7a', true],
-  ['heptalene', '庚搭烯', 'C1 C2 C3 C4 C5 C5a C6 C7 C8 C9 C10 C10a', '5a-10a', true],
+  ['pleiadene', '昴苯', 'C1 C2 C3 C3a C4 C5 C6 C6a C7 C7a C8 C9 C10 C11 C11a C12 C12a', '7a-11a 3a-12b 6a-12b 12a-12b', true, 'C12b'],
+  ['coronene', '蒄', 'C1 C2 C2a C3 C4 C4a C5 C6 C6a C7 C8 C8a C9 C10 C10a C11 C12 C12a', '12a-12b 2a-12c 4a-12d 6a-12e 8a-12f 10a-12g 12b-12c 12c-12d 12d-12e 12e-12f 12f-12g 12g-12b', true, 'C12b C12c C12d C12e C12f C12g'],
+  ['as-indacene', 'as-二环戊熳并苯', 'C1 C2 C3 C3a C4 C5 C5a C6 C7 C8 C8a C8b', '3a-8b 5a-8a', true],
+  ['s-indacene', 's-二环戊熳并苯', 'C1 C2 C3 C3a C4 C4a C5 C6 C7 C7a C8 C8a', '3a-8a 4a-7a', true],
+  ['heptalene', '并庚轮', 'C1 C2 C3 C4 C5 C5a C6 C7 C8 C9 C10 C10a', '5a-10a', true],
   ['tetraphene', '四芬', 'C1 C2 C3 C4 C4a C5 C6 C6a C7 C7a C8 C9 C10 C11 C11a C12 C12a C12b', '4a-12b 6a-12a 7a-11a', true],
   ['pentaphene', '五芬', 'C1 C2 C3 C4 C4a C5 C5a C6 C7 C7a C8 C8a C9 C10 C11 C12 C12a C13 C13a C13b C14 C14a', '4a-14a 5a-13b 7a-13a 8a-12a', true],
   ['hexaphene', '六芬', 'C1 C2 C3 C4 C4a C5 C5a C6 C7 C7a C8 C8a C9 C9a C10 C11 C12 C13 C13a C14 C14a C15 C15a C15b C16 C16a', '4a-16a 5a-15b 7a-15a 8a-14a 9a-13a', true],
-  ['rubicene', '玉红省', 'C1 C2 C3 C3a C3b C4 C5 C6 C7 C7a C7b C7c C8 C9 C10 C10a C10b C11 C12 C13 C14 C14a C14b C14c', '3b-7a 10a-14e 10b-14a 3a-14d 7b-14d 14c-14d 7c-14e 14b-14e', true, 'C14d C14e'],
-  ['trinaphthylene', '三亚萘', 'C1 C2 C3 C4 C4a C5 C5a C5b C6 C6a C7 C8 C9 C10 C10a C11 C11a C11b C12 C12a C13 C14 C15 C16 C16a C17 C17a C17b C18 C18a', '4a-18a 5a-17b 5b-11a 6a-10a 11b-17a 12a-16a', true],
+  ['rubicene', '荭', 'C1 C2 C3 C3a C3b C4 C5 C6 C7 C7a C7b C7c C8 C9 C10 C10a C10b C11 C12 C13 C14 C14a C14b C14c', '3b-7a 10a-14e 10b-14a 3a-14d 7b-14d 14c-14d 7c-14e 14b-14e', true, 'C14d C14e'],
+  ['trinaphthylene', '联三萘叉', 'C1 C2 C3 C4 C4a C5 C5a C5b C6 C6a C7 C8 C9 C10 C10a C11 C11a C11b C12 C12a C13 C14 C15 C16 C16a C17 C17a C17b C18 C18a', '4a-18a 5a-17b 5b-11a 6a-10a 11b-17a 12a-16a', true],
   ['phenanthridine', '菲啶', 'C1 C2 C3 C4 C4a N5 C6 C6a C7 C8 C9 C10 C10a C10b', '4a-10b 6a-10a', true],
-  ['perimidine', '呸啶', 'N1 C2 N3 C3a C4 C5 C6 C6a C7 C8 C9 C9a', '3a-9b 6a-9b 9a-9b', true, 'C9b'],
+  ['perimidine', '白啶', 'N1 C2 N3 C3a C4 C5 C6 C6a C7 C8 C9 C9a', '3a-9b 6a-9b 9a-9b', true, 'C9b'],
   ['1,7-phenanthroline', '1,7-菲咯啉', 'N1 C2 C3 C4 C4a C5 C6 C6a N7 C8 C9 C10 C10a C10b', '4a-10b 6a-10a', true],
   ['1,8-phenanthroline', '1,8-菲咯啉', 'N1 C2 C3 C4 C4a C5 C6 C6a C7 N8 C9 C10 C10a C10b', '4a-10b 6a-10a', true],
   ['1,9-phenanthroline', '1,9-菲咯啉', 'N1 C2 C3 C4 C4a C5 C6 C6a C7 C8 N9 C10 C10a C10b', '4a-10b 6a-10a', true],
@@ -92,9 +92,9 @@ export const MORE_FUSED_DEF = [
   ['3,7-phenanthroline', '3,7-菲咯啉', 'C1 C2 N3 C4 C4a C5 C6 C6a N7 C8 C9 C10 C10a C10b', '4a-10b 6a-10a', true],
   ['3,8-phenanthroline', '3,8-菲咯啉', 'C1 C2 N3 C4 C4a C5 C6 C6a C7 N8 C9 C10 C10a C10b', '4a-10b 6a-10a', true],
   ['4,7-phenanthroline', '4,7-菲咯啉', 'C1 C2 C3 N4 C4a C5 C6 C6a N7 C8 C9 C10 C10a C10b', '4a-10b 6a-10a', true],
-  ['thianthrene', '噻蒽', 'C1 C2 C3 C4 C4a S5 C5a C6 C7 C8 C9 C9a S10 C10a', '4a-10a 5a-9a', true],
-  ['phenoxathiine', '吩噁噻', 'C1 C2 C3 C4 C4a O5 C5a C6 C7 C8 C9 C9a S10 C10a', '4a-10a 5a-9a', true],
-  ['oxanthrene', null, 'C1 C2 C3 C4 C4a O5 C5a C6 C7 C8 C9 C9a O10 C10a', '4a-10a 5a-9a', true],
+  ['thianthrene', '二硫杂蒽', 'C1 C2 C3 C4 C4a S5 C5a C6 C7 C8 C9 C9a S10 C10a', '4a-10a 5a-9a', true],
+  ['phenoxathiine', '氧硫杂蒽', 'C1 C2 C3 C4 C4a O5 C5a C6 C7 C8 C9 C9a S10 C10a', '4a-10a 5a-9a', true],
+  ['oxanthrene', '二氧杂蒽', 'C1 C2 C3 C4 C4a O5 C5a C6 C7 C8 C9 C9a O10 C10a', '4a-10a 5a-9a', true],
   // the steroid numbering (not a fusion component): rings A 1-2-3-4-5-10,
   // B 5-6-7-8-9-10, C 8-9-11-12-13-14, D 13-14-15-16-17
   ['cyclopenta[a]phenanthrene', '环戊并[a]菲', 'C1 C2 C3 C4 C5 C6 C7 C8 C14 C15 C16 C17 C13 C12 C11 C9 C10', '5-10 8-9 13-14', true],
@@ -124,6 +124,14 @@ function rowTemplate([en, zh, ring, fuse, zhWeak, extra]) {
   return { en, zh, zhWeak: !!zhWeak, atoms, bonds, nb, nPer: per.length };
 }
 export const MORE_FUSED = MORE_FUSED_DEF.map(rowTemplate);
+// The extra side in this central heptagon lies between the two
+// terminal benzenes. Hexagonal projections which put the last peripheral
+// locant there change the constitution. Use the complete perimeter only,
+// not a new retained component when naming still larger systems.
+// CCS 2017 pp. 78–82; compare Org. Lett. 2021, ol1c00520, SI pp. 13–16.
+const tribenzoSeven=rowTemplate(['tribenzo[a,c,e][7]annulene','三苯并[a,c,e][7]轮烯',
+  'C1 C2 C3 C4 C4a C4b C5 C6 C7 C8 C8a C9 C9a C10 C11 C12 C13 C13a C13b',
+  '4a-13b 4b-8a 9a-13a',true]);
 
 // all ways a template maps onto a graph (atoms: ids; nbr: Map id → ids;
 // el: id → element), as Map(template index → atom id); at most `cap`
@@ -170,7 +178,7 @@ function perceive(ids, nbrOf) {
   for (const l of adj) {
     if (l.some((x) => x == null)) return refusal('环系数据不完整');
     if (l.length < 2) return refusal('环系无法识别');
-    if (l.length > 3) return refusal('含连接四个环键的原子（螺原子或桥头），不是邻位或迫位稠合');
+    if (l.length > 4) return refusal('该环系的连接数超出稠合命名范围');
   }
   const edges = [], eOf = new Map();
   const ek = (i, j) => (i < j ? i * 4096 + j : j * 4096 + i);
@@ -275,7 +283,16 @@ function perceive(ids, nbrOf) {
     const d = adj[i].length, k = ringsOf[i].length;
     if (perSet.has(i) ? k !== d - 1 : (d !== 3 || k !== 3)) return refusal('环系无法画成平面稠环');
   }
-  return { ids, ix, n, adj, edges, eOf, ek, rings, ringBonds, edgeRings, per, perSet, ringsOf };
+  // CCS 2017 p. 77, IUPAC FR-4.4. Two components can be fused on adjacent
+  // edges of a linking ring and meet at just one peripheral carbon.
+  // Require three faces there, two distinct fused bonds and one boundary.
+  const corner=adj.findIndex(ns=>ns.length===4);
+  if(corner>=0 && (adj.some((ns,i)=>i!==corner && ns.length===4) || per.length!==n ||
+      rings.some(c=>c.length<5||c.length>6) || ringsOf[corner].length!==3 ||
+      adj[corner].filter(b=>edgeRings[eOf.get(ek(corner,b))].length===2).length!==2)){
+    return refusal('该共顶点环系的稠合方式暂不支持');
+  }
+  return { ids, ix, n, adj, edges, eOf, ek, rings, ringBonds, edgeRings, per, perSet, ringsOf, corner };
 }
 
 // ================================================================ drawing on the hexagonal grid
@@ -373,7 +390,10 @@ function overlaps(S, d) {
   d.cell.forEach((c, r) => {
     for (const h of HEX) {
       const s = at.get((c[0] + h[0]) + ',' + (c[1] + h[1]));
-      if (s != null && s > r && !fused.has(r * 1000 + s)) k++;
+      if (s != null && s > r && !fused.has(r * 1000 + s)) {
+        if(S.corner>=0 && S.rings[r].includes(S.corner) && S.rings[s].includes(S.corner))continue;
+        k++;
+      }
     }
   });
   return k;
@@ -422,15 +442,61 @@ const symPos = ({ m, k }, [x, y]) => {
 
 const ELORD = { O: 0, S: 1, Se: 2, Te: 3, N: 4, P: 5, Si: 6, B: 7 };   // F > Cl > Br > I > O > S > … > N (P-25.3.3.1.2 b)
 
+// CCS 2017 pp. 79–81. Three or four simple outer rings on alternating
+// edges of a regular octagon lie at right angles. Compressing the octagon
+// into one hexagonal cell makes two of them appear to share a bond.
+// Enumerate only horizontal three-ring rows. The other two directions
+// are perpendicular to that row. Use the same axial coordinates as below.
+function octagonRows(S) {
+  const R = S.rings.length;
+  if (R !== 4 && R !== 5) return null;
+  const hub = S.rings.findIndex(r => r.length === 8);
+  if (hub < 0 || S.per.length !== S.n) return null;
+  const side = S.ringBonds[hub].map(e => S.edgeRings[e].find(([r]) => r !== hub)?.[0]);
+  const arms = side.filter(r => r != null);
+  if (arms.length !== R - 1 || new Set(arms).size !== R - 1) return null;
+  for (const r of arms) {
+    if (![5,6].includes(S.rings[r].length) || S.ringBonds[r].filter(e => S.edgeRings[e].length > 1).length !== 1) return null;
+  }
+  const start = side.findIndex(r => r != null);
+  if (side.some((r, i) => r != null && (i - start) % 2 !== 0)) return null;
+  const rows = [];
+  for (let i = 0; i < 8; i++) {
+    const [east, north, west, south] = [0, 2, 4, 6].map(delta => side[(i + delta) % 8]);
+    if (east == null || west == null || north == null) continue;
+    const cell = new Array(R);
+    cell[hub] = [0, 0];
+    cell[east] = [1, 0]; cell[west] = [-1, 0];
+    cell[north] = [-0.5, 1];
+    if (south != null) cell[south] = [0.5, -1];
+    rows.push({cell});
+  }
+  return rows.length ? rows : null;
+}
+
 // Numbers the whole ring system: every preferred orientation (P-25.3.2.3.3,
 // FR-5.2), its peripheral numbering (P-25.3.3.1.1, FR-5.3), the choice
 // between them (P-25.3.3.1.2, FR-5.4 a–d), interior atoms. Returns
 // { list: [{ key: locant keys by atom index, …}] } (equally good numberings)
 // or a refusal.
-function numberSystem(S, el) {
-  const ds = drawings(S);
+function numberSystem(S, el, legacy=false) {
+  const rightAngles = !legacy && octagonRows(S);
+  let ds = rightAngles || drawings(S);
   if (!ds) return refusal('环系含三元、四元环或过大的环，或无法画在六角网格上');
   if (!ds.length) return refusal('环系无法按规定的环形画出（需要变形的环），当前规则无法命名');
+  // CCS 2017 pp. 79–81, 3.5.4. An undistorted octagon has
+  // opposite edges four bonds apart. A hexagonal-grid projection
+  // must not make a b,g pair collinear by collapsing the extra
+  // edges together. Distort only if no ordinary orientation exists.
+  if(!legacy && !rightAngles && S.rings.some(r=>r.length===8)){
+    const standard=ds.filter(d=>S.rings.every((ring,r)=>{
+      if(ring.length!==8)return true;
+      const sides=d.side[r],fused=S.ringBonds[r].map((e,i)=>S.edgeRings[e].length>1?i:-1).filter(i=>i>=0);
+      return fused.every((a,i)=>fused.slice(i+1).every(b=>
+        (b-a===4)===(Math.abs(sides[a]-sides[b])===3)));
+    }));
+    if(standard.length)ds=standard;
+  }
   const ov = ds.map((d) => overlaps(S, d));
   const minOv = Math.min(...ov);
   if (minOv > 0) return refusal('环系画出时有键重叠（如螺旋烃），当前规则无法命名');
@@ -443,6 +509,8 @@ function numberSystem(S, el) {
   ds.forEach((d, di) => {
     if (ov[di] !== minOv) return;
     for (const g of SYM) {
+      // Already oriented above. A reflection still changes the numbering.
+      if (rightAngles && g.k !== 0) continue;
       const cells = d.cell.map((c) => symCell(g, c));
       const sig = cells.map((c) => c.join(',')).join(';') + '|' + di + '|' + g.m;
       if (seenCells.has(sig)) continue;
@@ -488,7 +556,6 @@ function numberSystem(S, el) {
   const seenNum = new Set();
   for (const c of cands) {
     const d = ds[c.di];
-    const pos = atomPositions(S, d).map((p) => symPos(c.g, p));
     // clockwise periphery: the counterclockwise one reversed, unless mirrored
     const cw = c.g.m ? S.per.slice() : S.per.slice().reverse();
     const m = cw.length;
@@ -509,8 +576,12 @@ function numberSystem(S, el) {
       for (let k = 1; k <= m; k++) { const i = (i0 + k) % m; if (!isFusion(cw[i])) { starts = [i]; break; } }
       if (!starts.length) continue;
     }
-    const ymax = Math.max(...starts.map((i) => pos[cw[i]][1]));
-    starts = starts.filter((i) => pos[cw[i]][1] > ymax - 1e-6);
+    // Each outer ring of octagonRows has a single non-fused run.
+    if (starts.length > 1) {
+      const pos = atomPositions(S, d).map((p) => symPos(c.g, p));
+      const ymax = Math.max(...starts.map((i) => pos[cw[i]][1]));
+      starts = starts.filter((i) => pos[cw[i]][1] > ymax - 1e-6);
+    }
     for (const st of starts) {
       const order = [...cw.slice(st), ...cw.slice(0, st)];
       const key = new Array(S.n).fill(null);
@@ -529,14 +600,21 @@ function numberSystem(S, el) {
   // (c) fusion carbon atoms, (d) fusion heteroatoms
   const hetAtoms = [];
   for (let i = 0; i < S.n; i++) if (el(S.ids[i]) !== 'C') hetAtoms.push(i);
-  if (hetAtoms.some((i) => !S.perSet.has(i))) return refusal('环系含内部杂原子，当前规则无法命名');
+  const innerHet=hetAtoms.filter(i=>!S.perSet.has(i));
+  if(legacy&&innerHet.length)return refusal('环系含内部杂原子，当前规则无法命名');
+  for(const nb of nums){
+    const nearest=i=>closestPeripheral(i,S.adj,v=>S.perSet.has(v),v=>nb.key[v]);
+    const near=innerHet.map(i=>({i,...nearest(i)})).sort((a,b)=>a.lo-b.lo||ELORD[el(S.ids[a.i])]-ELORD[el(S.ids[b.i])]);
+    for(let j=0;j<near.length;j++)nb.key[near[j].i]=Math.floor(Math.max(...S.per.map(i=>nb.key[i]))+1e-9)+1+j;
+    nb.heteroDistances=near.map(n=>n.lo);
+  }
   const vec = (nb) => {
     const k = nb.key;
     const a = hetAtoms.map((i) => k[i]).sort((x, y) => x - y);
     const b = [...hetAtoms].sort((x, y) => ELORD[el(S.ids[x])] - ELORD[el(S.ids[y])] || k[x] - k[y]).map((i) => k[i]);
     const c = S.per.filter((i) => isFusion(i) && el(S.ids[i]) === 'C').map((i) => k[i]).sort((x, y) => x - y);
     const dd = S.per.filter((i) => isFusion(i) && el(S.ids[i]) !== 'C').map((i) => k[i]).sort((x, y) => x - y);
-    return [a, b, c, dd];
+    return [a, b, c, dd, nb.heteroDistances];
   };
   const cmpV = (x, y) => { for (let i = 0; i < x.length; i++) { const t = cmpArr(x[i], y[i]); if (t) return t; } return 0; };
   const vs = nums.map((nb) => ({ nb, v: vec(nb) }));
@@ -545,6 +623,96 @@ function numberSystem(S, el) {
   // interior atoms
   for (const nb of win) interiorNumbering(S, nb);
   return { list: win, rows: best[0] };
+}
+
+// CCS 2017 §3.5.4.4, P-25.3.3.2–3. Count bonds, not edges
+// of a particular SSSR. Resolve ties using the lower peripheral
+// number. Both fixed and generated parents use the same path.
+function closestPeripheral(start,adj,isPer,loc) {
+  let front=[start];const seen=new Set(front);
+  for(let d=1;d<=adj.length;d++){
+    const next=[];
+    for(const v of front)for(const w of adj[v]){
+      if(seen.has(w))continue;
+      next.push(w);seen.add(w);
+    }
+    const per=next.filter(isPer);
+    if(per.length)return {d,lo:Math.min(...per.map(loc))};
+    front=next;
+  }
+  throw new Error('Disconnected fused template');
+}
+// Convert the numbering of the complete parent only. Component
+// fusion letters, structural template indexes and the surrounding
+// perimeter stay unchanged. Never mutate the shared template.
+export function interiorLocants(T) {
+  if(!T.nPer||T.nPer===T.atoms.length)return T;
+  const used=new Set();
+  const atoms=T.atoms.map((a,i)=>{
+    if(i<T.nPer||a.el!=='C')return a;
+    const {d,lo}=closestPeripheral(i,T.nb,v=>v<T.nPer,v=>T.atoms[v].key);
+    const key=lo+d/100000;
+    return {...a,key,lab:locStr(key),sup:locStr(key)};
+  });
+  for(const a of atoms){
+    if(used.has(a.lab))return refusal('该稠环的内部位次不能唯一确定');
+    used.add(a.lab);
+  }
+  return {...T,atoms};
+}
+
+// OPSIN 2.10 gives the interiors of some constructed parents
+// the reverse terminal letters from some CAS-indexed sources. Use
+// the sites established from the *connectivity* of each parent.
+// The caller must not guess which numbering an old plain letter uses.
+const readerFused=[
+  ['as-indaceno[3,4-cd]pyran','as-二环戊熳并苯并[3,4-cd]吡喃',{'2a¹':'9c'},true],
+  ['[1]benzopyrano[4,3,2-ij]isoquinoline','[1]苯并吡喃并[4,3,2-ij]异喹啉',{'3a¹':'11c'},true],
+  ['phenanthro[1,10-de][1,3]dioxin','菲并[1,10-de][1,3]二氧杂环己熳',{'3a¹':'11c'},true],
+  ['cyclopenta[cd]indene','环戊熳并[cd]茚',{'2a¹':'7b'},true],
+  ['[1,3]dioxolo[4,5-j]pyrrolo[3,2,1-de]phenanthridin','[1,3]二氧杂环戊熳并[4,5-j]吡咯并[3,2,1-de]菲啶',{'3a¹':'12c'},true],
+  ['dipyrido[2,1-f:3′,2′,1′-ij][1,6]naphthyridine','二吡啶并[2,1-f:3′,2′,1′-ij][1,6]萘啶',{'4¹':'13c'},true],
+  ['phenanthro[10,1-bc]furan','菲并[10,1-bc]呋喃',{'3a¹':'10c'},true],
+  ['phenanthro[10,1-bc]pyran','菲并[10,1-bc]吡喃',{'3a¹':'11c'},true],
+  ['phenanthro[3,2-b:10,1-b′c′]difuran','菲并[3,2-b:10,1-b′c′]二呋喃',{'3b¹':'11b'},true],
+  ['phenanthro[4,5-bcd]furan','菲并[4,5-bcd]呋喃',{'3a¹':'9c'},true],
+  ['cyclohepta[bc]acenaphthylene','环庚熳并[bc]苊',{'3a¹':'10c','4a¹':'10b'}],
+  ['furo[2′,3′,4′:4,5]naphtho[2,1-c]pyran','呋喃并[2′,3′,4′:4,5]萘并[2,1-c]吡喃',{'3a¹':'10c'},true],
+  ['acenaphthyleno[8,1-cd]oxepin','苊并[8,1-cd]氧杂䓬',{'4a¹':'10b','5a¹':'10c'},true],
+  ['naphtho[1,8-bc]furan','萘并[1,8-bc]呋喃',{'2a¹':'8b'},true],
+  ['furo[4′,3′,2′:4,5]naphtho[1,2-b][1,4]dioxine','呋喃并[4′,3′,2′:4,5]萘并[1,2-b][1,4]二氧杂环己熳',{'3a¹':'10c'},true],
+  ['indolo[3,2,1-de]pyrido[3,2,1-ij][1,5]naphthyridine','吲哚并[3,2,1-de]吡啶并[3,2,1-ij][1,5]萘啶',{'4¹':'13c','6a¹':'13b'}]
+];
+export function readerFusionLocants(name){
+  const s=name.toLowerCase().trim();
+  const primed=s.replace(/[’']/g,'′');
+  const special=readerFused.find(([en,zh,,suffix])=>suffix?
+    [en,zh].some(parent=>primed.includes(parent+'-')||primed.endsWith(parent)):s.endsWith(en)||s.endsWith(zh));
+  if(special){
+    const entries=special[2];
+    if(Object.values(entries).some(loc=>s.includes(loc)))return null;
+    let ok=true;
+    const word=name.replace(/\d+[a-z]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,x=>{
+      if(!entries[x])ok=false;
+      return entries[x]||x;
+    });
+    return ok?{word,confirm:!!special[3]}:null;
+  }
+  // An inflected parent (e.g. pyren-4-ol) must not retarget an
+  // interior locant of an unrelated parent in the same name.
+  const pyreneSuffix=/(?:pyren-|芘-)\d/.test(s);
+  const candidates=MORE_FUSED.filter(t=>t.atoms.length>t.nPer && (s.endsWith(t.en)||s.endsWith(t.zh)||pyreneSuffix&&t.en==='pyrene'));
+  const t=candidates.sort((a,b)=>b.atoms.length-a.atoms.length)[0];
+  if(!t||/\b(?:dibenzo|cyclo[a-z]+)\[/.test(s))return null;
+  const modern=interiorLocants(t);
+  if(modern.refuse)return null;
+  const map=new Map(modern.atoms.map((a,i)=>[a.lab,t.atoms[i].lab]));
+  let failed=false;
+  const translated=name.replace(/\d+[a-z][⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,x=>{
+    if(!map.has(x)){failed=true;return x;}
+    return map.get(x);
+  });
+  return failed?null:{word:translated,confirm:pyreneSuffix};
 }
 
 // Interior atoms (CAS style, FR-5.5.2 a–c): from the highest-numbered atom
@@ -574,7 +742,7 @@ function interiorNumbering(S, nb) {
     const lo = Math.min(...found.map((w) => key[w]));
     near.set(v, { d: dist.get(found[0]), lo });
   }
-  const maxKey = Math.max(...S.per.map((i) => key[i]));
+  const maxKey = Math.max(...key.filter(k=>k!=null));
   const base = Math.floor(maxKey + 1e-9);
   let letter = Math.round((maxKey - base) * 100);
   const cmpNear = (a, b) => near.get(a).lo - near.get(b).lo;
@@ -610,6 +778,7 @@ function interiorNumbering(S, nb) {
   // superscript form
   const supTaken = new Set();
   for (const v of [...interior].sort((a, b) => near.get(a).lo - near.get(b).lo || key[a] - key[b])) {
+    if(Number.isInteger(key[v]))continue; // numbered interior heteroatoms
     const { d } = near.get(v);
     // candidates: peripheral atoms at distance d, lowest first
     const dist = new Map([[v, 0]]);
@@ -677,7 +846,7 @@ function enPrefix(stem) {
 }
 // the forms of a component name: as a whole name, as the parent of a fusion
 // name (heteroatom locants in brackets, FR-4.8), as a prefix
-function forms(en, zh) {
+export function forms(en, zh) {
   const [l, s] = splitLoc(en);
   const [zl, zs] = splitLoc(zh);
   return {
@@ -784,7 +953,7 @@ function monoOcc(S, el, r) {
       en: k === 6 ? 'benzene' : k >= 7 ? id : null, enP: k === 6 ? 'benzene' : k >= 7 ? id : null,
       enPre: k === 6 ? 'benzo' : `cyclo${carbonStem(k)}a`,
       zh: k === 6 ? '苯' : k >= 7 ? `[${k}]轮烯` : null, zhP: k === 6 ? '苯' : k >= 7 ? `[${k}]轮烯` : null,
-      zhPre: k === 6 ? '苯并' : `环${zhStemN(k)}并`,
+      zhPre: k === 6 ? '苯并' : `环${zhStemN(k)}${k>10?'碳':''}熳并`,
       sen: seniority(els, [k], 1, [], [], []),
     };
     nums = orders.map(mk);
@@ -804,10 +973,11 @@ function monoOcc(S, el, r) {
       const by = Object.fromEntries(Object.keys(ELORD).map(e=>[e,[]]));
       const o = bestOrders[0];
       o.forEach((a, i) => { if (E(a) !== 'C') by[E(a)].push(i + 1); });
-      const locs = [], pre = [];
-      for (const e of Object.keys(ELORD)) if (by[e].length) { locs.push(...by[e]); pre.push(ringMultiplicity(by[e].length, 6).en + { O: 'oxa', S: 'thia', Se: 'selena', Te: 'tellura', N: 'aza', P: 'phospha', Si: 'sila', B: 'bora' }[e]); }
-      if (!carbonStem(k)) return null;
-      en = `${locs.join(',')}-${pre.join('')}cyclo${carbonStem(k)}ine`; zh = null;
+      if (!carbonStem(k)||k>99) return null;
+      const locs = Object.values(by).flat().join(',');
+      const pre=largeHeterocycle(o.map(E),k);
+      en = `${locs}-${pre.en}cyclo${carbonStem(k)}ine`;
+      zh = `${locs}-${pre.zh}`;
     }
     const o0 = bestOrders[0];
     const hetIdx = o0.map((a, i) => [E(a), i + 1]).filter(([e]) => e !== 'C');
@@ -926,14 +1096,16 @@ function contiguous(per, sh) {
   for (let j = 0; j < sh.size; j++) if (!sh.has(per[(st + j) % m])) return null;
   return st;
 }
-function buildTree(occs, root) {
+function buildTree(occs, root, corner) {
   const n = occs.length;
   const adj = occs.map(() => []);
   const sh = new Map();
   let edges = 0;
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     const s = shared(occs[i], occs[j]);
-    if (s.size === 1) return null;
+    if (s.size === 1 && !(corner>=0 && s.has(corner) && occs.some((link,k)=>
+        k!==i && k!==j && link.atoms.has(corner) &&
+        shared(link,occs[i]).size===2 && shared(link,occs[j]).size===2))) return null;
     if (s.size >= 2) { adj[i].push(j); adj[j].push(i); sh.set(i * 1000 + j, s); sh.set(j * 1000 + i, s); edges++; }
   }
   if (edges !== n - 1) return null;
@@ -948,7 +1120,7 @@ function buildTree(occs, root) {
     if (c.base < 0) continue;
     if (contiguous(c.occ.nums[0].per, c.sh) == null || contiguous(comps[c.base].occ.nums[0].per, c.sh) == null) return null;
   }
-  return { comps, root };
+  return { comps, root, corner };
 }
 
 // identical attached components on one base, without components of their
@@ -1042,13 +1214,27 @@ function nameDecomp(D, cap = 30000) {
   const choice = new Array(n);
   const evalChoice = () => {
     const r = describe(D, choice);
-    if (r && (!best || cmpTuple(r.tuple, best.tuple) < 0)) best = r;
+    if (r && (!best || compareFusion(r,best) < 0)) best = r;
   };
   const go = (i) => { if (i === n) { evalChoice(); return; } for (const nb of cand[i]) { choice[i] = nb; go(i + 1); } };
   go(0);
   return best;
 }
-const cmpTuple = (x, y) => { for (let i = 0; i < x.length; i++) { const t = cmpArr(x[i], y[i]); if (t) return t; } return 0; };
+// Prefer the retained base component when the FR-4.5 locant
+// vectors tie, then make any equivalent spelling deterministic.
+function compareFusion(a,b) {
+  const v=cmpTuple(a.tuple,b.tuple);
+  if(v)return v;
+  const expanded=r=>r.expandedParent?1:0;
+  return expanded(a)-expanded(b)||(a.en<b.en?-1:a.en>b.en?1:0);
+}
+const cmpTuple = (x, y) => {
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const t = cmpArr(x[i], y[i]);
+    if (t) return t;
+  }
+  return x.length - y.length;
+};
 
 function describe(D, choice) {
   const comps = D.comps;
@@ -1103,7 +1289,12 @@ function describe(D, choice) {
     });
   };
   // tuple (P-25.3.4.2.4 a–h) and text, in citation order
-  const T = { a: [], b: [], c: [], d: [], e: [], f: [], g: [], h: [] };
+  const T = { a: [], b: [], c: [], d: [] };
+  // At a shared corner, settle the attachments on the linking ring
+  // before considering the next tier. A primed locant of a remote
+  // attachment must not renumber that ring (CCS p. 77, FR-4.2).
+  const tiers = [];
+  const tier = order => (tiers[D.corner >= 0 ? order - 2 : 0] ??= { e: [], f: [], g: [], h: [] });
   const lab = (k, p) => locStr(k) + PRIME(p);
   const build = (i, zhMode) => {
     let s = '';
@@ -1116,7 +1307,12 @@ function describe(D, choice) {
         const pOwn = m - 1 + j, pBase = Math.max(0, m - 2);
         const kids = build(k, zhMode);
         if (!zhMode) {
-          if (d.letters) { T.b.push(...d.letters); if (cited(k)) T.d.push(...d.own); } else { T.f.push(...d.base); if (cited(k)) T.h.push(...d.own); }
+          if (d.letters) { T.b.push(...d.letters); if (cited(k)) T.d.push(...d.own); }
+          else {
+            const t = tier(m);
+            t.f.push(...d.base);
+            if (cited(k)) t.h.push(...d.own);
+          }
         }
         const ownTxt = cited(k) ? d.own.map((x) => lab(x, pOwn)).join(',') : null;
         if (d.letters) {
@@ -1139,14 +1335,21 @@ function describe(D, choice) {
   for (let i = 0; i < comps.length; i++) {
     const d = desc[i];
     if (!d) continue;
-    if (d.letters) { T.a.push(...d.letters); if (cited(i)) T.c.push(...d.own); } else { T.e.push(...d.base); if (cited(i)) T.g.push(...d.own); }
+    if (d.letters) { T.a.push(...d.letters); if (cited(i)) T.c.push(...d.own); }
+    else {
+      const t = tier(comps[i].order);
+      t.e.push(...d.base);
+      if (cited(i)) t.g.push(...d.own);
+    }
   }
   const en0 = build(D.root, false);
   const zh0 = build(D.root, true);
   const root = comps[D.root].occ.def;
-  for (const k of ['a', 'c', 'e', 'g']) T[k].sort((x, y) => x - y);
+  const asc = (x, y) => x - y;
+  const tuple = [T.a.sort(asc), T.b, T.c.sort(asc), T.d];
+  for (const t of tiers) tuple.push(t.e.sort(asc), t.f, t.g.sort(asc), t.h);
   return {
-    tuple: [T.a, T.b, T.c, T.d, T.e, T.f, T.g, T.h],
+    tuple, expandedParent:root.kind==='unit',
     en: en0 == null || root.enP == null ? null : en0 + root.enP,
     zh: zh0 == null || root.zhP == null ? null : zh0 + root.zhP,
   };
@@ -1157,8 +1360,14 @@ function describe(D, choice) {
 function nameMultiparent(S, el, parents, inter) {
   const n = parents.length;
   let best = null;
-  const perms = n === 2 ? [[0, 1], [1, 0]] : n === 3 ? [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] : null;
-  if (!perms) return null;
+  // A regular octagon can carry four disjoint pyridine parents. Keep
+  // the factorial search bounded to this small single-ring case.
+  if (n > 3 && !(n === 4 && parents[0].def.enP === 'pyridine' &&
+      inter.rings.length === 1 && octagonRows(S))) return null;
+  let perms = [[0, 1], [1, 0]];
+  for (let k = 2; k < n; k++) {
+    perms = perms.flatMap(p => Array.from({length: k + 1}, (_, i) => [...p.slice(0, i), k, ...p.slice(i)]));
+  }
   const shs = parents.map((p) => shared(p, inter));
   const peri = (sh) => sh.size > 2;
   const go = (i, ch) => {
@@ -1250,7 +1459,7 @@ function fusionName(S, el) {
     const cv = rest.length ? covers(occs.filter((o) => o !== P && o.rings.every((r) => rest.includes(r))), rest) : [[]];
     if (!cv) return refusal('环系过于复杂');
     for (const cover of cv) {
-      const D = buildTree([P, ...cover], 0);
+      const D = buildTree([P, ...cover], 0, S.corner);
       if (!D) continue;
       D.info = structInfo(D);
       cands.push(D);
@@ -1292,7 +1501,7 @@ function fusionName(S, el) {
       const top2 = list.reduce((x, y) => (cmpSen(y, x) < 0 ? y : x));
       for (let r = 0; r < list.length; r++) {
         if (cmpSen(list[r], top2) !== 0) continue;
-        const D2 = buildTree(list, r);
+        const D2 = buildTree(list, r, S.corner);
         if (!D2) continue;
         D2.info = structInfo(D2);
         finals.push(D2);
@@ -1310,7 +1519,7 @@ function fusionName(S, el) {
     D.el = E;
     const r = nameDecomp(D);
     if (!r) continue;
-    if (!best || cmpTuple(r.tuple, best.tuple) < 0) best = r;
+    if (!best || compareFusion(r,best)<0) best = r;
   }
   if (!best || !best.en) return refusal('该稠环的组分无法命名');
   return best;
@@ -1320,10 +1529,12 @@ function fusionName(S, el) {
 // fusionTemplate(atoms, rnb, el): the parent of one ring system as a
 // template like the elements of FUSED (built-in and MORE_FUSED parents
 // first), or null / { refuse } when it is not named here.
-export function fusionTemplate(atoms, rnb, el) {
+export function fusionTemplate(atoms, rnb, el, legacy=false) {
   const nbrOf = (a) => rnb.get(a) || [];
   for (const a of atoms) if (!['C', 'N', 'O', 'S', 'Se', 'Te', 'P', 'B'].includes(el(a))) return refusal(`环中含当前规则不支持的元素：${el(a)}`);
   // a parent with a retained name or a fixed numbering
+  if(!legacy&&atoms.length===19&&templateMaps(tribenzoSeven, atoms, new Map(atoms.map(a=>[a,nbrOf(a)])),el,1).length)
+    return tribenzoSeven;
   for (const T of [...FUSED, ...MORE_FUSED]) {
     if (T.sat || T.atoms.length !== atoms.length) continue;
     if (templateMaps(T, atoms, new Map(atoms.map((a) => [a, nbrOf(a)])), el, 1).length) return T;
@@ -1332,7 +1543,8 @@ export function fusionTemplate(atoms, rnb, el) {
   const S = perceive(atoms, nbrOf);
   if (S.refuse) return S;
   for (let i = 0; i < S.n; i++) if (el(S.ids[i]) !== 'C' && el(S.ids[i]) !== 'N' && S.adj[i].length > 2) return refusal('氧或硫原子在稠合位置');
-  const N = numberSystem(S, el);
+  if(S.corner>=0 && (legacy || el(S.ids[S.corner])!=='C'))return refusal('该共顶点环系暂不支持');
+  const N = numberSystem(S, el, legacy);
   if (N.refuse) return N;
   // all remaining numberings must give the same template (else the choice
   // would depend on indicated hydrogen, P-25.3.3.1.2 f)
@@ -1347,3 +1559,51 @@ export function fusionTemplate(atoms, rnb, el) {
 }
 
 export const _internal = { perceive, numberSystem, templateOf, drawings, templateMaps, rowTemplate, fusionName, library };
+
+// CCS 2017 pp.79–81. The structures below have a seven-membered
+// ring in the horizontal row. For several of these templates the
+// reader chooses a different starting atom and, for some annulations,
+// the opposite direction. Translate only peripheral locants using the
+// common edges of the two numberings. Preserve fusion descriptors and
+// branch locants and require the complete original name on re-entry.
+const offsetParents=[
+  ['dibenzo[c,e][1,3]oxazolo[3,4-a]azepine',13,4],
+  ['pyrido[3′,2′:4,5]imidazo[1,2-d][1,2,3]triazolo[1,5-a][1,4]benzodiazepine',15,9,-1],
+  ['[1,3]dioxolo[4,5-h]imidazo[1,2-d][1,2,3]triazolo[1,5-a][1,4]benzodiazepine',14],
+  ['pyrazino[2,1-a]pyrido[2,3-c][2]benzazepine',14],
+  ['pyrrolo[2,1-c]quinazolino[3,2-a][1,4]benzodiazepine',16]
+];
+
+export function readerOuterLocants(word){
+  const primed=word.replace(/[’']/g,'′');
+  const row=offsetParents.find(([parent])=>primed.endsWith(parent)||primed.includes(parent+'-'));
+  if(!row)return null;
+  const [parent,count,start=5,step=1]=row,at=primed.indexOf(parent),tail=word.slice(at+parent.length);
+  if(tail&&!/^-\d+(?:,\d+)*-[a-z]+$/.test(tail))return null;
+  const rotate=digits=>+digits<1||+digits>count?null:String((step*Number(digits)+start-1+count)%count+1);
+  const src=word.slice(0,at);
+  let depth=0,out='';
+  for(let i=0;i<src.length;){
+    const s=src[i];
+    if(!i&&s==='('){
+      const group=/^\(\d+[ab]?[RSrs](?:,\d+[ab]?[RSrs])*\)-/.exec(src);
+      if(group){
+        out+=group[0].replace(/\d+/g,rotate);
+        i+=group[0].length;continue;
+      }
+    }
+    if(!depth&&/\d/.test(s)){
+      const loc=/^(\d+)([ab]?)(?=H?[,-])/.exec(src.slice(i));
+      if(!loc||!rotate(loc[1]))return null;
+      out+=rotate(loc[1])+loc[2];i+=loc[0].length;continue;
+    }
+    if('([{'.includes(s))depth++;
+    if(')]}'.includes(s)){
+      depth--;
+      if(depth<0)return null;
+    }
+    out+=s;i++;
+  }
+  const result=out+parent+tail.replace(/\d+/g,rotate);
+  return depth||result===word||result.includes('null')?null:result;
+}

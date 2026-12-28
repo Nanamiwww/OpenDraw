@@ -131,6 +131,11 @@ export function namePBSIMajor(G, lang, api) {
         const y=a.nb.find(y=>y.to!==b);
         if(a.nb.length===2&&!a.h&&!a.charge&&y.o===1&&at[y.to].el==='C'){subs.push({...api.alkoxyName(fragment(y.to,i)),coord:'O'});continue;}
       }
+      if(HALIDE[a.el]&&a.nb.length===1&&!a.h&&!a.charge){
+        claim(i,'B-uide-halide',[b]);bare(i,'硼负离子上的卤素');
+        const [en,zh]=HALIDE[a.el];
+        subs.push({en:en.replace(/ido$/,'o'),zh:zh[0],st:new Set(),coord:'X'});continue;
+      }
       refuse('该四配位硼负离子的配体组合暂不支持');
     }
     const pre=substituted(subs),ix=centreIso(b),stx=G.cipA.has(b)?'('+G.cipA.get(b)+')-':'';
@@ -140,11 +145,11 @@ export function namePBSIMajor(G, lang, api) {
     // This preserves the B-uide graph; no ligand proton is added. Labelled
     // or stereogenic coordination centres require a separate naming plan.
     let zhAnionSalt=null;
-    if(!A.h&&!G.cipA.size&&!G.cipB.size&&!at.some(isotope)&&subs.length===4&&subs.every(x=>x.zh&&!x.compound&&!x.hasLoc)){
+    if(!A.h&&!G.cipA.size&&!G.cipB.size&&!at.some(isotope)&&subs.length===4&&subs.every(x=>x.zh&&(!x.compound&&!x.hasLoc||x.coord==='C'))){
       const groups=new Map();for(const nm of subs){const g=groups.get(nm.en)||{nm,n:0};g.n++;groups.set(nm.en,g);}
-      const rank={OH:0,C:1,O:2};
+      const rank={X:-1,OH:0,C:1,O:2};
       const words=[...groups.values()].sort((a,b)=>rank[a.nm.coord]-rank[b.nm.coord]||api.alphaCmp(a.nm,b.nm));
-      zhAnionSalt=words.map(({nm,n})=>api.zhMult(n)+nm.zh).join('·')+'合硼(III)酸';
+      zhAnionSalt=words.map(({nm,n})=>api.zhMult(n)+(nm.compound||nm.hasLoc?api.enclose(nm.zh):nm.zh)).join('·')+'合硼(III)酸';
     }
     return finish(stx+isotopeWord(ix,pre.en+'boranuide'),pre.zh===null?null:stx+isotopeWord(ix,pre.zh+'硼负离子'),{anion:true,P:'boranuide',zhAnionSalt,zhSaltUnsupported:!zhAnionSalt});
   }
@@ -432,6 +437,41 @@ export function namePBSIMajor(G, lang, api) {
     // P-42.3 and P-67.3.1 put the principal acid class first, then the
     // greater number of acid groups and higher oxidation state. Homogeneous
     // polyacid partial esters still need their retained-parent O locants.
+    if(allR.length&&sameOxidation&&(!terminalOH||!terminalOM)&&
+       cs.every(q=>q.f===3&&!q.h&&!q.carbon.length&&!isotope(at[q.p]))){
+      // P-67.2.5.2: number every member of P–O–P(–O–P).
+      // Prefer the lowest remaining acid sites, then the O locants
+      // of the alcohol groups in citation order. Never interchange an
+      // OH with an O- or assume that two OR groups are on different P.
+      const kinds=[...new Map(allR.map(r=>[r.en,r])).values()].sort((a,b)=>
+        api.alphaCmp(a,b)||(a.en<b.en?-1:a.en>b.en?1:0));
+      const choices=cs.filter(q=>q.links.length===1).map(first=>{
+        const order=[first];
+        for(let i=1;i<cs.length;i++){
+          const edge=order[i-1].links.find(j=>j.to!==order[i-2]?.p);
+          order.push(C.get(edge.to));
+        }
+        const occupied=order.flatMap((q,i)=>Array(q.oh.length+q.om.length).fill(2*i+1));
+        const groups=kinds.map(r=>{
+          const locs=order.flatMap((q,i)=>q.esters.filter(x=>x.en===r.en).map(()=>2*i+1));
+          return {locs,r};
+        });
+        return {key:occupied.concat(groups.flatMap(g=>g.locs)),groups};
+      });
+      const {groups}=choices.sort((a,b)=>api.cmpArr(a.key,b.key))[0];
+      const words=groups.map(({locs,r})=>{
+        const loc=locs.map(n=>renderLocant(elementLocant('O',{superscript:n}))).join(',')+'-';
+        const org=organyl(Array(locs.length).fill(r));
+        const name=locs.length===1&&(r.compound||r.hasLoc)?api.enclose(r.en):org.en;
+        return {en:loc+name,zh:org.zh?loc+org.zh:null};
+      });
+      const poly=api.enMult(cs.length)+(cs[0].oxo?'phosphate':'phosphite');
+      const zp=api.zhMult(cs.length)+(cs[0].oxo?'磷酸':'亚磷酸')+(terminalOH?api.zhMult(terminalOH)+'氢':'');
+      const zs=words.every(w=>w.zh)?'-'+words.map(w=>w.zh).join('-')+'酯':null;
+      const en=words.map(x=>x.en).join(' ')+(terminalOH?' '+api.enMult(terminalOH)+'hydrogen ':' ')+poly;
+      return finish(en,zs?zp+zs:null,{anion:terminalOM>0,P:'poly-P-located',
+        zhSalt:terminalOM&&zs?{prefix:zp,suffix:zs}:null});
+    }
     if(sameOxidation&&new Set(cs.map(q=>q.f)).size===1)refuse('该多磷偏酯的酯化位次暂不支持');
     const key=q=>[q.om.length?0:q.oh.length?1:2,-(q.om.length||q.oh.length),-(q.f-q.links.length),-q.oxo];
     // Certified PH1 construction: this actual P(V) is derived from the

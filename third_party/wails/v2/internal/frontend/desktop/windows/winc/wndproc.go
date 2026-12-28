@@ -15,10 +15,6 @@ import (
 
 var wmInvokeCallback uint32
 
-func init() {
-	wmInvokeCallback = RegisterWindowMessage("WincV0.InvokeCallback")
-}
-
 func genPoint(p uintptr) (x, y int) {
 	x = int(w32.LOWORD(uint32(p)))
 	y = int(w32.HIWORD(uint32(p)))

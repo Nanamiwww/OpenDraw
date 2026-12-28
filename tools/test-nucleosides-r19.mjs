@@ -88,7 +88,11 @@ function desktop(d) {
   return prepared.input ? biochemicalName(prepared) : { ok: false, reason: prepared.reason };
 }
 const identities = new Set();
+import { readName } from '../frontend/dist/js/opsin.js';
+import { readFile as bytesForReader } from 'node:fs/promises';
+const fromChinese=name=>readName(name,file=>bytesForReader(new URL('../frontend/dist/lib/opsin/'+file,import.meta.url)));
 for (const { s, names, key } of cases) {
+  assert.equal(runtime.canonical((await fromChinese(names.zh)).smiles),runtime.canonical(s),names.zh);
   if (key) assert.equal(inchiInfo(s)?.key, key, names.en);
   identities.add(runtime.canonical(s));
   const d = asDoc(smilesToMol(s)), json = d.toJSON();
@@ -145,6 +149,7 @@ for (const [label, s] of other) {
   const mcp = await callTool(NAME, {format:'smiles', structure:s, mode:'biochemical'});
   if (added20.has(label)) {
     const [en,zh]=added20.get(label);
+    assert.equal(runtime.canonical((await fromChinese(zh)).smiles),runtime.canonical(s),zh);
     assert.deepEqual(r,{ok:true,en,zh},label);
     assert.deepEqual(mcp.structuredContent.names,{en,zh},label);
     continue;

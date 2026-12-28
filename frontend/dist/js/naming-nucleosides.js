@@ -24,6 +24,37 @@ for (const [el,en,zh] of [['F','fluoro','氟'],['Cl','chloro','氯'],['Br','brom
   bases.push(['n2cc('+el+')c(=O)[nH]c2=O','5-'+en+'uridine','5-'+zh+'尿苷',9,2,el],
     ['n2cc('+el+')c(N)nc2=O','5-'+en+'cytidine','5-'+zh+'胞苷',9,3,el]);
 }
+// Modified bases form a complete nucleoside only at the designated N.
+// C and N counts include the five sugar carbons. Halogen positions on
+// purines are explicit; a 2-substituent is not an 8-substituent.
+for (const [el,en,zh] of [['F','fluoro','氟'],['Cl','chloro','氯'],['Br','bromo','溴'],['I','iodo','碘']]) {
+  bases.push(['n2c('+el+')nc3c(N)ncnc32','8-'+en+'adenosine','8-'+zh+'腺苷',10,5,el],
+    ['n2c('+el+')nc3c(=O)[nH]c(N)nc32','8-'+en+'guanosine','8-'+zh+'鸟苷',10,5,el],
+    ['n2c('+el+')nc3c(=O)[nH]cnc32','8-'+en+'inosine','8-'+zh+'肌苷',10,4,el],
+    ['n2cnc3c(N)nc('+el+')nc32','2-'+en+'adenosine','2-'+zh+'腺苷',10,5,el]);
+}
+for (const [arm,e,z,carbons,nitrogen=0] of [
+  ['CC','ethyl','乙基',2],['C=C','vinyl','乙烯基',2],['C#C','ethynyl','乙炔基',2],
+  ['C#N','cyano','氰基',1,1],['C=O','formyl','甲酰',1],['C(=O)O','carboxy','羧基',1],
+  ['C(=O)N','carbamoyl','氨甲酰',1,1],['N','amino','氨基',0,1],
+  ['-c8ccccc8','phenyl','苯基',6],['OC','methoxy','甲氧基',1]
+]) {
+  bases.push(['n2cc('+arm+')c(=O)[nH]c2=O','5-'+e+'uridine','5-'+z+'尿苷',9+carbons,2+nitrogen],
+    ['n2cc('+arm+')c(N)nc2=O','5-'+e+'cytidine','5-'+z+'胞苷',9+carbons,3+nitrogen]);
+}
+for (const [arm,e,z,carbons] of [
+  ['CC','ethyl','乙基',2],['CCC','propyl','丙基',3],['CC=C','allyl','烯丙基',3],
+  ['CC#C','(prop-2-yn-1-yl)','(丙-2-炔-1-基)',3],['Cc8ccccc8','benzyl','苄基',7],
+  ['C(C)=O','acetyl','乙酰',2],['C(=O)c8ccccc8','benzoyl','苯甲酰',7]
+]) {
+  bases.push(['n2cnc3c(N'+arm+')ncnc32','N⁶-'+e+'adenosine','N⁶-'+z+'腺苷',10+carbons,5],
+    ['n2cnc3c(=O)[nH]c(N'+arm+')nc32','N²-'+e+'guanosine','N²-'+z+'鸟苷',10+carbons,5],
+    ['n2ccc(N'+arm+')nc2=O','N⁴-'+e+'cytidine','N⁴-'+z+'胞苷',9+carbons,3]);
+}
+bases.push(['n2cc(CO)c(=O)[nH]c2=O','5-(hydroxymethyl)uridine','5-(羟甲基)尿苷',10,2],
+  ['n2cnc3c(N)nc(N)nc32','2-aminoadenosine','2-氨基腺苷',10,6],
+  ['n2c(C)nc3c(N)ncnc32','8-methyladenosine','8-甲基腺苷',11,5],
+  ['n2c(C)nc3c(=O)[nH]c(N)nc32','8-methylguanosine','8-甲基鸟苷',11,5]);
 const sugars = [
   {sites:[2,3,5]},
   {sites:[3,5],en:'2′-deoxy',zh:'2′-脱氧',d2:true},
@@ -36,16 +67,28 @@ const sugars = [
   {sites:[5],en:'2′,3′-O-isopropylidene',zh:'2′,3′-O-异丙亚基',acetonide:true},
   {sites:[3],en:'2′-deoxy-2′-fluoro-5′-O-methyl',zh:'2′-脱氧-2′-氟-5′-O-甲基',fluoro:true,m5:true},
 ];
+for (const [ether,e,z,extra] of [['CC','ethyl','乙基',2],['CC=C','allyl','烯丙基',3],
+  ['CC#C','(prop-2-yn-1-yl)','(丙-2-炔-1-基)',3],['Cc7ccccc7','benzyl','苄基',7],
+  ['C(C)=O','acetyl','乙酰',2],['C(=O)c7ccccc7','benzoyl','苯甲酰',7]]) {
+  for (const pos of [2,3,5]) {
+    sugars.push({sites:[2,3,5].filter(i=>i!==pos),en:pos+'′-O-'+e,zh:pos+'′-O-'+z,
+      ether:{[pos]:ether},extra});
+  }
+}
+sugars.push({sites:[2,5],en:'3′-O-methyl',zh:'3′-O-甲基',ether:{3:'C'},extra:1},
+  {sites:[5],en:'2′,3′-di-O-methyl',zh:'2′,3′-二-O-甲基',ether:{2:'C',3:'C'},extra:2},
+  {sites:[5],en:'2′,3′-di-O-acetyl',zh:'2′,3′-二-O-乙酰',ether:{2:'C(C)=O',3:'C(C)=O'},extra:4});
 const simple = new Set(['adenosine','guanosine','cytidine','uridine','inosine','xanthosine']);
 const forms=[];
 for (const [base,en,zh,C,N,halogen=''] of bases) {
   for (const sugar of simple.has(en)?sugars:sugars.slice(0,2)) {
     const thymidine=en==='5-methyluridine' && sugar.d2;
     const hyphen=sugar.en && !simple.has(en)?'-':'';
-    const leadingHalo=sugar.d2 && ['Br','Cl'].includes(halogen);
-    forms.push({base,sugar,N,C:C+(sugar.methyl || sugar.m5?1:sugar.acetonide?3:0),halogen:sugar.fluoro?'F':halogen,
-      en:thymidine?'thymidine':leadingHalo?en.replace(/^(5-(?:bromo|chloro))/,'$1-2′-deoxy'):(sugar.en||'')+hyphen+en,
-      zh:thymidine?'胸苷':leadingHalo?zh.replace(/^(5-[溴氯])/,'$1-2′-脱氧'):(sugar.zh||'')+hyphen+zh});
+    const leadingHalo=sugar.d2 && (['Br','Cl'].includes(halogen) || /^5-(?:amino|carbamoyl|carboxy|cyano)/.test(en) || /^2-amino/.test(en) || /^N.-(?:acetyl|allyl|benzyl|benzoyl)/.test(en));
+    const join=(text,affix)=>text.replace(/(adenosine|guanosine|cytidine|uridine|inosine|腺苷|鸟苷|胞苷|尿苷|肌苷)$/, '-'+affix+'$1');
+    forms.push({base,sugar,N,C:C+(sugar.methyl || sugar.m5?1:sugar.acetonide?3:sugar.extra||0),halogen:sugar.fluoro?'F':halogen,
+      en:thymidine?'thymidine':leadingHalo?join(en,'2′-deoxy'):(sugar.en||'')+hyphen+en,
+      zh:thymidine?'胸苷':leadingHalo?join(zh,'2′-脱氧'):(sugar.zh||'')+hyphen+zh});
   }
 }
 // Distinct sites on the sugar and base (CCS 2017 §8.6, printed p. 424).
@@ -59,6 +102,50 @@ for (const [base,stem,zh,N] of [['n2cc(I)c(N)nc2=O','cytidine','胞苷',3],['n2c
 const neutral = [null,['monophosphate','单磷酸'],
   ['(trihydrogen diphosphate)','(二磷酸三氢酯)'],['(tetrahydrogen triphosphate)','(三磷酸四氢酯)']];
 const charged = [null,['monophosphate','单磷酸'],['diphosphate','二磷酸'],['triphosphate','三磷酸']];
+function sugarAssembly(f,groups) {
+  const s=f.sugar;
+  const head = s.d5?'':s.m5?'CO':s.ether?.[5]?'O('+s.ether[5]+')':!groups[5]?'O':groups[5]==='4'?'O4':'O('+groups[5]+')';
+  const c2 = s.d2?'C':'[C@H]('+(s.acetonide?'O6':s.fluoro?'F':s.methyl?'OC':'O'+(s.ether?.[2]||groups[2]||''))+')';
+  const c3 = s.d3?'C1':'[C@@H]1O'+(s.acetonide?'C6(C)C':s.ether?.[3]||groups[3]||'');
+  return head+'C[C@H]1O[C@@H]('+f.base+')'+c2+c3;
+}
+let neutralLookups;
+export function nucleotideStructure(text) {
+  if(!neutralLookups){
+    const words=new Map();
+    for(const f of forms)for(const n of [0,1,2,3]){
+      for(const {pos,groups,suffix} of phosphateSites(f.sugar.sites,n,0)){
+        const loc=pos.map(i=>i+'′').join(',');
+        const name=f.zh+(pos.length?'-'+loc+'-'+suffix[1]:'');
+        const smi=sugarAssembly(f,groups);
+        if(words.has(name)&&words.get(name)!==smi)words.set(name,null);
+        else words.set(name,smi);
+        if(n===1&&pos.length===1&&/^(腺|鸟|肌|胞|尿|胸)苷$/.test(f.zh))words.set(loc+'-'+f.zh+'酸',smi);
+      }
+    }
+    neutralLookups=words;
+  }
+  if(neutralLookups.has(text))return neutralLookups.get(text);
+  // A counterion fixes a total charge, but not which proton was lost.
+  // Only use the sites for which phosphateSites specifies a unique chain.
+  const spec=/^(.+)-([235]′(?:,[235]′)?)-(单|二|三|环|双)磷酸(根\(([1-4])-\)|(氢?)([二三四]?)(钠|钾|锂|镁|钙))$/.exec(text);
+  if(!spec)return null;
+  const p=({单:1,二:2,三:3,环:1,双:2})[spec[3]];
+  const ion=spec[8]&&[...ions].find(([,i])=>i[1]===spec[8]);
+  const n=spec[7]?' 一二三四'.indexOf(spec[7]):1;
+  const q=ion?n*ion[1][2]:+spec[5];
+  if(q>4||ion&&Boolean(spec[6])!==(spec[3]==='单'&&q===1))return null;
+  const host=new Set();
+  for(const f of forms)if(f.zh===spec[1]){
+    for(const {pos,groups,suffix} of phosphateSites(f.sugar.sites,p,q)){
+      if(suffix[1]===spec[3]+'磷酸'&&pos.map(i=>i+'′').join(',')===spec[2])host.add(sugarAssembly(f,groups));
+    }
+  }
+  if(host.size!==1)return null;
+  const counter=ion?('.['+ion[0]+'+'+(ion[1][2]===1?'':'2')+']').repeat(n):'';
+  return [...host][0]+counter;
+}
+
 const references = new Map();
 
 function phosphateSites(sites,p,q) {
@@ -94,10 +181,7 @@ function referenceGroup({C,N,P,halogen,q}) {
     if (C!==f.C || N!==f.N || halogen!==f.halogen) continue;
     const {sugar:s}=f;
     for (const {pos,groups,suffix} of phosphateSites(s.sites,P,q)) {
-      const head = s.d5?'':s.m5?'CO':!groups[5]?'O':groups[5]==='4'?'O4':'O('+groups[5]+')';
-      const c2 = s.d2?'C':'[C@H]('+(s.acetonide?'O6':s.fluoro?'F':s.methyl?'OC':'O'+(groups[2]||''))+')';
-      const c3 = s.d3?'C1':'[C@@H]1O'+(s.acetonide?'C6(C)C':groups[3]||'');
-      const smi=canonicalSmiles(head+'C[C@H]1O[C@@H]('+f.base+')'+c2+c3);
+      const smi=canonicalSmiles(sugarAssembly(f,groups));
       if (!smi || group.has(smi)) return null;
       const locs=pos.map(i=>i+'′').join(',');
       group.set(smi,pos.length ? {en:f.en+' '+locs+'-'+suffix[0],zh:f.zh+'-'+locs+'-'+suffix[1]} :

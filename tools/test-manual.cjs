@@ -1,3 +1,4 @@
+const manual=require('./manual-assets.cjs');
 // Real pointer events on a synthetic canvas. No desktop bridge or network.
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -20,7 +21,7 @@ const dist = path.join(root, 'frontend/dist');
    catch {await route.abort();}
   });
   const page=await context.newPage();
-  await page.goto(origin); await page.waitForFunction(()=>window.__app?.tabs?.items);
+  await page.goto(origin); await page.locator('#menubar button').first().waitFor({state:'attached'});
   await page.evaluate(async()=>{const r=await import('./js/rdkit.js');await r.loadRDKit();});
   page.setDefaultTimeout(5000);
   const errors = [];
@@ -52,24 +53,30 @@ const dist = path.join(root, 'frontend/dist');
       palette:ui.paletteDefs().flatMap(g=>g.items.flatMap(i=>i.variants||[i]).map(i=>i.name)),
       templates:TEMPLATE_GROUPS.flatMap(g=>g.items.map(t=>t.name)),
       styles:PRESETS.map(p=>p.name),
-      structure:structure.items.map(i=>i.label).filter(Boolean)
+      structure:walk(structure.items),
+      secondary:structure.items.find(i=>i.label==='更多命名方式').sub.filter(i=>i?.label).map(i=>i.label)
     };
   });
-  const {structure,...inventory}=coverage;
+  const {structure,secondary,...inventory}=coverage;
   const clean=s=>s.replace(/[\s…`*]/g,'');
-  const source=clean(await fs.readFile(path.join(dist,'guide/manual.md'),'utf8'));
+  const book=await fs.readFile(path.join(dist,'guide/manual.md'),'utf8');
+  const source=clean(book);
+  const atomTools=book.split(/\r?\n/).find(l=>l.startsWith('| 原子 | ')).split('|')[2].match(/[A-Z][a-z]?/g);
   const missing=[];
   for (const [group,labels] of Object.entries(inventory)) {
     console.log(group,labels.length);
     for (const label of labels) {
-      const needle=group==='palette'?label.replace(/ 原子$/,''):label;
+      const atom=group==='palette' && label.match(/^原子 ([A-Z][a-z]?)$/);
+      if(atom){assert(atomTools.includes(atom[1]),label);continue;}
+      const needle=label;
       if(!source.includes(clean(needle))) missing.push(label);
     }
   }
   if(missing.length) console.log('missing',missing);
-  const zh='生成中文名称', en='生成英文名称', more='更多命名';
+  const zh='生成中文名称', en='生成英文名称', more='更多命名方式';
   const sub=['查看离子名称…','查看生化专用名…','命名工作台…'];
   for (const name of [zh,en,...sub]) assert(structure.includes(name),name);
+  for(const name of [zh,en,...sub.slice(0,2)])assert(secondary.includes(name),name);
   const item=name=>page.locator('#popups .mi-label').getByText(name,{exact:true});
   const contextClick=async()=>{
     await page.evaluate(()=>{__app.editor.selectAll();__app.ui.refresh()});
@@ -98,6 +105,22 @@ const dist = path.join(root, 'frontend/dist');
   const guide=page.locator('.od-guide');
   await guide.locator('article:visible').waitFor();
   const search=guide.locator('input');
+  assert.deepEqual(await guide.locator('#guide-88 .od-token sub').allTextContents(),['SV','q']);
+  assert.equal(await guide.locator('#guide-88 .od-token').filter({hasText:'KSV'}).count(),1);
+  const de=await fs.readFile(path.join(dist,'guide/de.md'),'utf8');
+  const check=await page.evaluate(async source=>{
+    const {mountManual}=await import('./guide/reader.js');
+    const host=document.createElement('div');
+    mountManual(host,source,x=>x);
+    const images=host.querySelectorAll('#guide-88 img');
+    const result=[images.length,images[0].alt,images[0].dataset.figure];
+    mountManual(host,'# Test\n## Chapter\n### Title\nKSV kq \x60KSV\x60 kqx <b>plain</b>',x=>x);
+    return [...result,host.querySelectorAll('sub').length,host.querySelector('p code').textContent,
+      host.querySelector('p b')===null,host.querySelector('p').textContent];
+  },de);
+  assert.equal(check[0],1);
+  assert.match(check[1],/\[Q\].*Berechnen$/);
+  assert.deepEqual(check.slice(2),['guide-quenching',2,'KSV',true,'KSV kq KSV kqx <b>plain</b>']);
   await search.fill('更多命名');
   assert.match(await guide.locator('article:visible h2').innerText(),/右键/);
   const jumpBack=guide.getByRole('button',{name:'返回',exact:true});
@@ -132,14 +155,14 @@ const dist = path.join(root, 'frontend/dist');
     return [el.querySelectorAll('article').length,pics.length];
   });
   console.log('chapters, screenshots',counts);
-  assert.equal(counts[1],(await fs.readdir(path.join(dist,'guide/figs'))).length);
-  assert(counts[0]>=41);
+  assert.equal(counts[1],(await fs.readdir(path.join(dist,'guide/figs'),{withFileTypes:true})).filter(f=>f.isFile()&&f.name.endsWith('.webp')).length);
+  assert.equal(counts[0],manual.chapters);
   // Stub only the desktop text bridge. Never write to the tester's clipboard.
   await page.evaluate(()=>{
     window.copies=[];
     window.go={main:{App:{CopyToClipboard:async({Text})=>{window.copies.push(Text)}}}};
   });
-  for(const [query,n] of [['OPENDRAW_SPIN_MULTIPLICITY',8],['opendraw_name_batch',4]]) {
+  for(const [query,n] of [['OPENDRAW_SPIN_MULTIPLICITY',8],['opendraw_name_batch',9]]) {
     await search.fill(query);
     const fields=guide.locator('article:visible .od-identifier');
     assert.equal(await fields.count(),n);
@@ -151,7 +174,15 @@ const dist = path.join(root, 'frontend/dist');
       assert.equal(await guide.locator('.od-notice').innerText(),'已复制 '+value);
     }
   }
-  assert.equal(await page.evaluate(()=>new Set(window.copies).size),12);
+  assert.equal(await page.evaluate(()=>new Set(window.copies).size),17);
+  for(const [query,sample] of [['water.xyz','3\nH2O\nO 0 0 0\nH 0.964 0 0\nH -0.24 0.92 0'],['1e OMe H','ID R1 R2\n1a H H\n1b F H\n1c Cl H\n1d Br H\n1e OMe H\n1f CN H'],
+      ['7.91 2 8.8','7.91 2 8.8\n7.01 2 8.8\n3.82 3']]){
+    await search.fill(query);
+    await guide.locator('article:visible .od-snippet .od-copy').click();
+    assert.equal(await page.evaluate(()=>window.copies.at(-1)),sample);
+    assert.equal(await guide.locator('.od-notice').innerText(),'已复制');
+  }
+  await search.fill('opendraw_name_batch');
   await page.evaluate(()=>{window.go.main.App.CopyToClipboard=async()=>{throw Error('Unavailable')}});
   const first=guide.locator('article:visible .od-identifier').first();
   await first.locator('button').click();

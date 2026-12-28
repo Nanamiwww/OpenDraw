@@ -10,7 +10,7 @@ registerHooks({
   load(candidate, context, nextLoad) {
     const result = nextLoad(candidate, context);
     if (candidate !== url) return result;
-    const startup = /export const app = new App\(\);\s*window\.__app = app;\s*app\.init\(\);/;
+    const startup = /const app = new App\(\);\s*\/\/ The offline browser fixtures[\s\S]*?window\.__app = app;\s*app\.init\(\);/;
     const source = Buffer.from(result.source).toString('utf8');
     assert.match(source, startup);
     return { ...result, source: source.replace(startup, '') };

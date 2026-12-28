@@ -84,5 +84,64 @@ for (const t of [...builtin, ...saved]) {
     }
   }
 }
+// Check the actual placed templates, not just the SMILES in the index.
+// ChEBI:17191 and 16857 are independent checks on the two beta centers.
+{
+  const { identifiers } = await mod('io.js');
+  const keys = new Map([['Ile','AGPKZVBTJJNPAG-WHFBIAKZSA-N'], ['Thr','AYFVYJQAPQTCCC-GBXIJSLDSA-N']]);
+  const entries = TEMPLATE_GROUPS.find(g => g.id === 'bio').items;
+  for (const code of 'Gly Ala Arg Asn Asp Cys Gln Glu His Ile Leu Lys Met Phe Pro Ser Thr Trp Tyr Val'.split(' ')) {
+    const t = entries.find(t => t.kw.includes(code));
+    if (!t) throw Error('Amino acid search: ' + code);
+    const placed = new Doc(), bl = placed.style.bondLength;
+    L.mergeTemplate(placed, t, L.tplOnEmpty(t, {x:0,y:0}, bl), {}, {bondLength:bl});
+    const {key} = identifiers(placed);
+    if (!key || key !== identifiers(fromSmiles(t.smiles)).key || (keys.has(code) && keys.get(code) !== key))
+      throw Error('Amino acid stereochemistry: ' + code + ' ' + key);
+  }
+}
+// Two double bonds at one atom of a saved structure are its own: a sulfonyl
+// group, an azide and an allene keep them, alone and on a carbon of the page.
+{
+  const { identifiers } = await mod('io.js'), smiles = (d) => identifiers(d).smiles;
+  for (const [smi, at, on] of [['CS(=O)(=O)c1ccccc1', 0, 'CCS(=O)(=O)c1ccccc1'], ['CS(=O)(=O)NC', 0, 'CCS(=O)(=O)NC'], ['CN=[N+]=[N-]', 0, 'CCN=[N+]=[N-]'], ['CN=C=O', 0, 'CCN=C=O'], ['CC=C=CC', 0, 'CCC=C=CC']]) {
+    const s = fromSmiles(smi), t = ut.templateFromAtoms(s, [...s.atoms.keys()], [...s.atoms.keys()][at], smi), place = t.atoms.map((a) => ({ x: a.x * 14.4, y: a.y * 14.4 }));
+    const alone = new Doc(); L.mergeTemplate(alone, t, place, {}, { bondLength: 14.4 });
+    const d = new Doc(), c = d.addAtom(place[0].x - 14.4, place[0].y), r = L.mergeTemplate(d, t, place, {}, { bondLength: 14.4 }); d.addBond(c.id, r.map[0], { order: 1 });
+    if (smiles(alone) !== smiles(s) || smiles(d) !== smiles(fromSmiles(on))) { console.log(`自存模板的双键丢失：${smi} → ${smiles(alone)}，${smiles(d)}`); process.exit(1); }
+  }
+}
+// A saved structure comes back with its own abbreviations, lone pairs, colours
+// and ring circles, also after it went through the browser's storage.
+{
+  const store = {};
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const { nicknameFromAtoms, saveNickname } = await mod('nicknames.js');
+  const { applyLabel } = await mod('io.js');
+  const { summarize, formulaText } = await mod('chem.js');
+  const azide = fromSmiles('COCCOCCN=[N+]=[N-]'), chain = [...azide.atoms.keys()];
+  saveNickname('Lnk', nicknameFromAtoms(azide, new Set(chain), chain[0]));
+  const d = fromSmiles('Cc1ccccc1O'), atoms = [...d.atoms.values()], oxygen = atoms.find((a) => a.el === 'O');
+  applyLabel(d, atoms[0], 'Lnk');
+  oxygen.lp = 2; oxygen.color = '#c62828';
+  const ring = atoms.slice(1, 7).map((a) => a.id), bond = d.bondBetween(ring[0], ring[1]);
+  bond.hl = '#ffe39a';
+  d.addGraphic('ring', { atoms: ring, circle: true });
+  d.touch();
+  const facts = (x) => {
+    const at = [...x.atoms.values()], g = [...x.graphics.values()];
+    return [formulaText(summarize(x, new Set(x.atoms.keys())).total), at.filter((a) => a.nick).length, at.filter((a) => a.lp === 2 && a.color === '#c62828').length,
+      [...x.bonds.values()].filter((b) => b.hl === '#ffe39a').length, g.filter((r) => r.circle && r.atoms.length === 6).length].join(' ');
+  };
+  const want = facts(d);
+  ut.addUserTemplate(ut.templateFromAtoms(d, [...d.atoms.keys()], ring[2], '连接臂'));
+  const [tpl] = ut.loadUserTemplates(), e = new Doc(), place = tpl.atoms.map((a) => ({ x: a.x * 14.4, y: a.y * 14.4 }));
+  L.mergeTemplate(e, tpl, place, {}, { bondLength: 14.4 });
+  if (facts(e) !== want || !want.startsWith('C11H15N3O3 1 1 1 1')) { console.log(`自存模板丢失内容：${want} → ${facts(e)}`); process.exit(1); }
+  // placed on itself it changes nothing, and a label of another meaning is not merged
+  L.mergeTemplate(e, tpl, place, {}, { bondLength: 14.4 });
+  const own = [...e.atoms.values()].find((a) => a.nick), same = tpl.atoms.find((a) => a.nick);
+  if (facts(e) !== want || L.tplAtomFits(same, { ...own, nick: { ...own.nick, atoms: own.nick.atoms.slice(1), bonds: [] } })) { console.log('自存模板重叠放置有误：' + facts(e)); process.exit(1); }
+}
 console.log(`${builtin.length} 个内置模板、${saved.length} 个自存模板，${n} 次单击键（稠合 ${fused}，连到键端 ${n - fused}）：丢失原子设置 ${bad.length} 次`);
 if (bad.length) { console.log(bad.slice(0, 40).join('\n')); process.exit(1); }

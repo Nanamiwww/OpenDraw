@@ -1,6 +1,6 @@
 {
   "format": "StructureStudio",
-  "version": 1,
+  "version": 2,
   "style": {
     "id": "acs1996",
     "name": "ACS 1996",
@@ -407,7 +407,7 @@
         "side": "above"
       },
       "x": 79.5,
-      "y": -23,
+      "y": -25.9764,
       "text": "^{13}CH3OH",
       "id": 40
     },
@@ -422,7 +422,7 @@
         "side": "below"
       },
       "x": 79.5,
-      "y": 7,
+      "y": 6.999999999999998,
       "text": "H2SO4, Δ",
       "id": 41
     },

@@ -2,7 +2,7 @@
 // direction and geometry checks as the coordination naming engine. Keep the
 // raw declaration in the document even when an edit temporarily invalidates it.
 import { buildGraph } from './io.js';
-import { dativeComplex } from './naming-coordination.js';
+import { dativeComplex, chelateResonanceOnly } from './naming-coordination.js';
 import { geometryMark, ptGeometryAt } from './pt-geometry.js';
 import { isDeclarationField } from './record-declarations.js';
 
@@ -16,7 +16,7 @@ function checkedMark(doc, atom, fragment, value, analysis) {
       check?.items.some(it=>it.kind==='3d'||(it.kind==='stereo-groups'&&!it.retained)||(!check.done&&!it.retained));
   })) return '';
   const g=buildGraph(doc,fragment);
-  if(g.warnings.length || g.bonds.some(b=>b.stereo)) return '';
+  if(g.warnings.length || (g.bonds.some(b=>b.stereo) && !chelateResonanceOnly(g))) return '';
   // Fold ordinary explicitly drawn hydrogens. Isotopic H and all unsupported
   // stereochemistry must remain visible as limitations, not green-lit marks.
   const map=new Map(), at=[];

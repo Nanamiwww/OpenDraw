@@ -40,3 +40,29 @@ doc.checks.set(100,{done:false,items:[{kind:'nh-guess'}]});
 assert.throws(()=>templateFromAtoms(doc,[a.id],a.id,'fragment'),/导入检查/);
 assert.throws(()=>addUserTemplate({atoms:Array(2001),bonds:[]}),/2,000/);
 console.log('Scientific captions, formula syntax, typography, arrow binding and template preservation passed.');
+
+// Preserve line count, styling, explicit breaks, the actual characters
+// and the horizontal space budget. The comparison uses the same italic
+// runs as the name, with balancing disabled.
+for(const [lang,text] of [
+  ['zh','2-叔丁基-7,10-二氯-8H,9H-8,9-二氮杂-8a-硼杂苯并[fg]并四苯'],
+  ['en','2-tert-butyl-7,10-dichloro-8H,9H-8,9-diaza-8a-borabenzo[fg]tetracene'],
+  ['en','(2R,3S)-2,3-dimethylpentane\nN,N-dimethyl-4-nitroaniline'],
+  ['en','A'.repeat(700)+'-ethyl']
+]){
+  for(const maxWidth of [9,35,92,125,180,230,320]){
+    const input={x:0,y:0,size:8.5,text,chem:false,maxWidth};
+    const named=layoutText(doc,{...input,gen:{lang}});
+    const plain=layoutText(doc,{...input,runs:lang==='en'?nameItalics(text):[]});
+    assert.equal(named.lines.length,plain.lines.length);
+    assert.ok(named.box.x2<=plain.box.x2+1e-6);
+    assert.equal(named.items.map(r=>r.s).join(''),text.replaceAll('\n',''));
+    if(text.includes('\n')){
+      assert.ok(named.lines.some(r=>r.runs.map(x=>x.s).join('').startsWith('N')));
+    }
+    if(maxWidth===180&&text.includes('8H,9H-')){
+      assert.equal(named.lines.length,2);
+      assert.ok(named.lines[1].runs.map(r=>r.s).join('').startsWith('8H,9H-'));
+    }
+  }
+}

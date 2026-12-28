@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Compiles OPSIN (names to structures, Java) to JavaScript with TeaVM.
+     See README.md in this folder. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>opendraw</groupId>
+  <artifactId>opsin-web</artifactId>
+  <version>2.10.0</version>
+  <properties>
+    <opsin.version>2.10.0</opsin.version>
+    <teavm.version>0.14.1</teavm.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency><groupId>org.teavm</groupId><artifactId>teavm-classlib</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
+    <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
+    <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso-apis</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <!-- the sources of OPSIN as published, without the few classes that
+             src/main/java replaces -->
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version>
+        <executions>
+          <execution>
+            <id>sources</id><phase>generate-sources</phase><goals><goal>unpack</goal></goals>
+            <configuration>
+              <artifactItems><artifactItem>
+                <groupId>uk.ac.cam.ch.opsin</groupId><artifactId>opsin-core</artifactId><version>${opsin.version}</version><classifier>sources</classifier>
+                <outputDirectory>${project.build.directory}/opsin</outputDirectory>
+                <includes>**/*.java</includes>
+                <excludes>**/ResourceGetter.java,**/AutomatonInitialiser.java,**/CMLWriter.java,**/IndentingXMLStreamWriter.java</excludes>
+              </artifactItem></artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <!-- javax.* classes have to be part of TeaVM; the XML reader is a small
+             class of this project -->
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-antrun-plugin</artifactId><version>3.1.0</version>
+        <executions><execution>
+          <id>xml</id><phase>generate-sources</phase><goals><goal>run</goal></goals>
+          <configuration><target>
+            <replace dir="${project.build.directory}/opsin" includes="**/*.java" token="import javax.xml.stream." value="import opendraw.opsin.xml." encoding="UTF-8"/>
+          </target></configuration>
+        </execution></executions>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.0</version>
+        <executions><execution>
+          <id>add</id><phase>generate-sources</phase><goals><goal>add-source</goal></goals>
+          <configuration><sources><source>${project.build.directory}/opsin</source></sources></configuration>
+        </execution></executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version>
+        <configuration><release>8</release><compilerArgs><arg>-Xlint:-options</arg></compilerArgs></configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.teavm</groupId><artifactId>teavm-maven-plugin</artifactId><version>${teavm.version}</version>
+        <executions><execution>
+          <id>js</id><phase>process-classes</phase><goals><goal>compile</goal></goals>
+          <configuration>
+            <targetType>JAVASCRIPT</targetType>
+            <jsModuleType>ES2015</jsModuleType>
+            <mainClass>opendraw.opsin.Main</mainClass>
+            <targetDirectory>${project.build.directory}/web</targetDirectory>
+            <targetFileName>opsin.js</targetFileName>
+            <minifying>true</minifying>
+            <optimizationLevel>ADVANCED</optimizationLevel>
+          </configuration>
+        </execution></executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"math"
 	"testing"
 )
 
@@ -63,6 +64,40 @@ func TestPNGDPI(t *testing.T) {
 	_ = png.Encode(&buf, img)
 	if PNGDPI(buf.Bytes()) != 0 {
 		t.Fatal("expected no pHYs")
+	}
+}
+
+func TestPNGDensityLimits(t *testing.T) {
+	var imageData bytes.Buffer
+	if err := png.Encode(&imageData, image.NewGray(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatal(err)
+	}
+	for _, dpi := range []float64{0, -1, math.Inf(1), math.NaN(), 1e50, math.SmallestNonzeroFloat64} {
+		dib, _, _, err := PNGToDIB(imageData.Bytes(), dpi)
+		if err != nil || binary.LittleEndian.Uint32(dib[24:]) != 3780 || binary.LittleEndian.Uint32(dib[28:]) != 3780 {
+			t.Fatalf("fallback for %v: %v", dpi, err)
+		}
+	}
+	b := make([]byte, 29)
+	copy(b, imageData.Bytes()[:8])
+	be := binary.BigEndian
+	be.PutUint32(b[8:], 9)
+	copy(b[12:], "pHYs")
+	be.PutUint32(b[16:], 10000)
+	be.PutUint32(b[20:], 10000)
+	b[24] = 1
+	if PNGDPI(b) != 254 {
+		t.Fatal("physical size lost")
+	}
+	for _, n := range []uint32{0, 1, math.MaxUint32} {
+		be.PutUint32(b[20:], n)
+		if PNGDPI(b) != 0 {
+			t.Fatal("invalid or unequal density")
+		}
+	}
+	be.PutUint32(b[8:], math.MaxUint32)
+	if PNGDPI(b) != 0 {
+		t.Fatal("chunk overflow")
 	}
 }
 

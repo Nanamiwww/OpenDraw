@@ -93,8 +93,9 @@ func TestOlePreviewUnsupportedKeepsOriginal(t *testing.T) {
 			if _, err := convertOlePreview(b); err == nil {
 				t.Fatal("unsupported input converted")
 			}
-			if !bytes.Equal(smoothOlePreview(b), b) {
-				t.Fatal("fallback modified the original")
+			chosen, cause := selectOlePreview(b)
+			if cause == nil || !bytes.Equal(chosen, b) || !bytes.Equal(smoothOlePreview(b), b) {
+				t.Fatalf("missing fallback cause or original data changed: %v", cause)
 			}
 		})
 	}

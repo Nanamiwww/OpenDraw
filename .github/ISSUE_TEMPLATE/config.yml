@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全与隐私 / Security and privacy
+    url: https://github.com/Nanamiwww/OpenDraw/security
+    about: 请先查看私密反馈方式。 For security issues, check private reporting options first.
+  - name: 图文手册 / Illustrated manual
+    url: https://github.com/Nanamiwww/OpenDraw/blob/main/docs/README.md
+    about: 查找操作、格式与示例。 Find commands, file formats and examples.

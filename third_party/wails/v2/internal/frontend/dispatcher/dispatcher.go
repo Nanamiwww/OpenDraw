@@ -43,7 +43,7 @@ func (d *Dispatcher) ProcessMessage(message string, sender frontend.Frontend) (_
 				}
 			}
 			if err != nil {
-				d.log.Error("process message error: %s -> %s", message, err)
+				d.log.Error("rejected application message (%d bytes)", len(message))
 			}
 		}()
 	}
@@ -76,6 +76,6 @@ func (d *Dispatcher) ProcessMessage(message string, sender frontend.Frontend) (_
 		sender.Hide()
 		return "", nil
 	default:
-		return "", errors.New("Unknown message from front end: " + message)
+		return "", errors.New("Unknown message from front end")
 	}
 }

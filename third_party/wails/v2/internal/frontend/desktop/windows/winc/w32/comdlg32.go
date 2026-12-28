@@ -7,12 +7,13 @@
 package w32
 
 import (
-	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
-	modcomdlg32 = syscall.NewLazyDLL("comdlg32.dll")
+	modcomdlg32 = windows.NewLazySystemDLL("comdlg32.dll")
 
 	procGetSaveFileName      = modcomdlg32.NewProc("GetSaveFileNameW")
 	procGetOpenFileName      = modcomdlg32.NewProc("GetOpenFileNameW")

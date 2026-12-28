@@ -2,7 +2,16 @@
 // free space for imported or pasted content; aligning and distributing.
 
 import { itemBBox } from './render.js';
-import { unionBox } from './util.js';
+import { unionBox, deepClone } from './util.js';
+import { ASCENT } from './textmetrics.js';
+import { graphicAtoms, graphicPoints, isBoxed, moveGraphic } from './graphics.js';
+
+// Optical centre of the math plus relative to the top of its text box.
+export const PLUS_CENTRE = ASCENT-.33;
+export const shaftCentre = r => (r.kind==='curved' || r.kind==='fishhook') ? null :
+  {x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2};
+export const separatorCentre = (t,scene) => !t.rotation && t.text.trim()==='+' && scene.textGeom.has(t.id)
+  ? t.y+PLUS_CENTRE*scene.textGeom.get(t.id).size : null;
 
 // drawn box of every object in a scene, keyed like the scene items' ref
 // ('a' + atom id, 'b' + bond id, 't' + text id, 'r' + arrow id)
@@ -45,8 +54,22 @@ export function arrowBox(doc, scene, id) {
   return refBoxes(scene).get('r' + id) || { x1: Math.min(r.x1, r.x2), y1: Math.min(r.y1, r.y2), x2: Math.max(r.x1, r.x2), y2: Math.max(r.y1, r.y2) };
 }
 
+export function graphicBox(doc, scene, id) {
+  return (doc.graphics.has(id) && scene.graphicGeom.get(id)?.box) || null;
+}
+
+// The size readout measures the printed marks. Transform handles keep
+// using their original geometric pivots, independent of label extents.
+export function selectionInk(doc, scene, sel) {
+  let box = atomsBox(doc, scene, sel.atoms);
+  for (const id of doc.outputTextIds(sel.atoms, sel.texts, sel.arrows)) box = unionBox(box, textBox(doc, scene, id));
+  for (const id of sel.arrows) box = unionBox(box, arrowBox(doc, scene, id));
+  for (const id of sel.graphics || []) box = unionBox(box, graphicBox(doc, scene, id));
+  return box;
+}
+
 // Layout units of a selection: whole structures it touches, texts, arrows.
-// sel = {atoms: ids of affected atoms, texts, arrows}
+// sel = {atoms: ids of affected atoms, texts, arrows, graphics?}
 export function layoutUnits(doc, scene, sel) {
   const units = [];
   const seen = new Set();
@@ -56,22 +79,85 @@ export function layoutUnits(doc, scene, sel) {
     f.forEach((x) => seen.add(x));
     units.push({ kind: 'frag', atoms: f, box: atomsBox(doc, scene, f) });
   }
-  for (const id of sel.texts || []) if (doc.texts.has(id)) units.push({ kind: 'text', id, box: textBox(doc, scene, id) });
-  for (const id of sel.arrows || []) if (doc.arrows.has(id)) units.push({ kind: 'arrow', id, box: arrowBox(doc, scene, id) });
+  for (const id of sel.texts || []) if (doc.texts.has(id) && !doc.arrowCaptions.has(id)) {
+    const y=separatorCentre(doc.texts.get(id),scene);
+    units.push({kind:'text',id,box:textBox(doc,scene,id),center:y==null?null:{y}});
+  }
+  const arrows = new Map();
+  for (const id of sel.arrows || []) if (doc.arrows.has(id)) arrows.set(id, arrowBox(doc, scene, id));
+  if (arrows.size) for (const tid of doc.arrowCaptions) {
+    const id = doc.texts.get(tid)?.arrowAnchor?.id;
+    if (arrows.has(id)) arrows.set(id, unionBox(arrows.get(id), textBox(doc, scene, tid)));
+  }
+  for (const [id, box] of arrows) units.push({ kind:'arrow',id,box,center:shaftCentre(doc.arrows.get(id)) });
+  // shapes and brackets are objects of their own; ring fills and links are not
+  for (const id of sel.graphics || []) { const g = doc.graphics.get(id); if (g && !graphicAtoms(g)) units.push({ kind: 'graphic', id, box: graphicBox(doc, scene, id) }); }
   return units.filter((u) => u.box);
+}
+
+// Drawing objects that belong to one block of structures (its bracket, an
+// orbital on an atom) travel with it. One that spans several blocks belongs to
+// none, however small one of them is; one that touches none is an obstacle like
+// any other object.
+export function ownGraphics(doc, scene, boxes) {
+  const own = boxes.map(() => []), apart = [];
+  for (const g of doc.graphics.values()) {
+    const b = !graphicAtoms(g) && graphicBox(doc, scene, g.id);
+    if (!b) continue;
+    let best = -1, most = 0, all = 0;
+    const held = isBoxed(g) ? boxes.filter((q) => q.x1 + q.x2 > 2 * b.x1 && q.x1 + q.x2 < 2 * b.x2 && q.y1 + q.y2 > 2 * b.y1 && q.y1 + q.y2 < 2 * b.y2).length : 0;
+    boxes.forEach((q, i) => {
+      const w = Math.min(b.x2, q.x2) - Math.max(b.x1, q.x1), h = Math.min(b.y2, q.y2) - Math.max(b.y1, q.y1);
+      if (w < 0 || h < 0) return;
+      const part = (w + 0.5) * (h + 0.5);
+      all += part;
+      if (part > most) { most = part; best = i; }
+    });
+    if (best < 0) apart.push(g.id);
+    else if (most > all * 0.8 && held < 2) own[best].push(g.id);
+  }
+  return { own, apart };
+}
+// boxes a generated name has to keep clear of: marks and brackets, but not a
+// frame or background area, which is meant to hold the name as well
+export function markBoxes(doc, scene) {
+  return [...doc.graphics.values()].filter((g) => !graphicAtoms(g) && g.kind !== 'rect' && g.kind !== 'ellipse')
+    .map((g) => graphicBox(doc, scene, g.id)).filter(Boolean);
+}
+// Absolute targets, so that applying a plan twice changes nothing.
+export function movedGraphic(doc, id, dx, dy) {
+  const g = deepClone(doc.graphics.get(id));
+  moveGraphic(g, dx, dy);
+  return g;
+}
+export function placeGraphics(doc, list) {
+  let moved = false;
+  for (const g of list || []) {
+    const now = doc.graphics.get(g.id), a = graphicPoints(now), b = graphicPoints(g);
+    if (!a.some((p, i) => Math.abs(p.x - b[i].x) > 1e-7 || Math.abs(p.y - b[i].y) > 1e-7)) continue;
+    Object.assign(now, deepClone(g));
+    moved = true;
+  }
+  return moved;
 }
 
 // returns whether anything moved (sub-micro-point shifts count as none)
 export function moveUnit(doc, u, dx, dy) {
   if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) return false;
-  if (u.kind === 'frag') {
+  if (u.kind === 'set') {
+    for (const part of u.parts) moveUnit(doc, part, dx, dy);
+  } else if (u.kind === 'frag') {
     for (const id of u.atoms) { const a = doc.atoms.get(id); if (a) { a.x += dx; a.y += dy; } }
   } else if (u.kind === 'text') {
     const t = doc.texts.get(u.id); if (t) { t.x += dx; t.y += dy; }
+  } else if (u.kind === 'graphic') {
+    const g = doc.graphics.get(u.id); if (g) moveGraphic(g, dx, dy);
   } else {
     const r = doc.arrows.get(u.id); if (r) { r.x1 += dx; r.y1 += dy; r.x2 += dx; r.y2 += dy; }
   }
   u.box = { x1: u.box.x1 + dx, y1: u.box.y1 + dy, x2: u.box.x2 + dx, y2: u.box.y2 + dy };
+  if (u.center?.x!=null) u.center.x+=dx;
+  if (u.center?.y!=null) u.center.y+=dy;
   return true;
 }
 
@@ -86,15 +172,29 @@ export function unionOf(boxes) {
 export function alignUnits(doc, units, mode) {
   const U = unionOf(units.map((u) => u.box));
   if (!U) return false;
+  // Use the shaft, not the bounding box of an asymmetrically captioned
+  // arrow. Equal spacing and edge alignment still include all the ink.
+  const axis=mode==='hcenter'?'x':mode==='vcenter'?'y':null;
+  const center=u=>u.center?.[axis]??(u.box[axis+'1']+u.box[axis+'2'])/2;
+  let target;
+  if (axis) {
+    const shafts=units.filter(u=>u.kind==='arrow' && u.center);
+    let lo=Infinity,hi=-Infinity;
+    for(const u of units){
+      const radius=(u.box[axis+'2']-u.box[axis+'1'])/2;
+      lo=Math.min(lo,center(u)-radius); hi=Math.max(hi,center(u)+radius);
+    }
+    target=shafts.length===1?center(shafts[0]):(lo+hi)/2;
+  }
   let moved = false;
   for (const u of units) {
     const b = u.box;
     let dx = 0, dy = 0;
     if (mode === 'left') dx = U.x1 - b.x1;
-    else if (mode === 'hcenter') dx = (U.x1 + U.x2) / 2 - (b.x1 + b.x2) / 2;
+    else if (mode === 'hcenter') dx = target-center(u);
     else if (mode === 'right') dx = U.x2 - b.x2;
     else if (mode === 'top') dy = U.y1 - b.y1;
-    else if (mode === 'vcenter') dy = (U.y1 + U.y2) / 2 - (b.y1 + b.y2) / 2;
+    else if (mode === 'vcenter') dy = target-center(u);
     else if (mode === 'bottom') dy = U.y2 - b.y2;
     if (moveUnit(doc, u, dx, dy)) moved = true;
   }

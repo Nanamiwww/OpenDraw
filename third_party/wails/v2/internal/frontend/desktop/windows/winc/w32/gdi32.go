@@ -7,12 +7,13 @@
 package w32
 
 import (
-	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
-	modgdi32 = syscall.NewLazyDLL("gdi32.dll")
+	modgdi32 = windows.NewLazySystemDLL("gdi32.dll")
 
 	procGetDeviceCaps             = modgdi32.NewProc("GetDeviceCaps")
 	procDeleteObject              = modgdi32.NewProc("DeleteObject")

@@ -3,24 +3,10 @@
 package main
 
 import (
-	"fmt"
 	"os/exec"
 	"strings"
 	"time"
 )
-
-func (r *diagRun) attachHelper(cmd *exec.Cmd, exited <-chan struct{}) error {
-	if err := r.job.add(uint32(cmd.Process.Pid)); err != nil {
-		select {
-		case <-exited:
-			return nil
-		default:
-		}
-		_, why := stopDiagHelper(cmd, exited, diagHelperExitLimit)
-		return fmt.Errorf("无法建立辅助程序退出保护：%v；%s", err, why)
-	}
-	return nil
-}
 
 // A killed child may still be in Wait (or termination can fail). Never replace
 // the diagnostic's timeout with an unbounded wait for that same child.

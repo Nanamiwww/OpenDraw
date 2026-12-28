@@ -9,7 +9,6 @@ package main
 // dialog texts) of a program that stopped responding.
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -50,29 +49,68 @@ func handleCreated(h windows.Handle) (int64, bool) {
 	return int64(c.HighDateTime)<<32 | int64(c.LowDateTime), true
 }
 
-// processCommandLine reads another process's command line ("" if it cannot).
-func processCommandLine(pid uint32) string {
+// Never combine a command line with a PID whose original creation identity
+// is unknown or has changed. An unreadable process remains shared.
+func processCommandLineAt(pid uint32, created int64) string {
+	if pid == 0 || created == 0 {
+		return ""
+	}
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
 	if err != nil {
 		return ""
 	}
 	defer windows.CloseHandle(h)
-	buf := make([]byte, 8192)
-	var n uint32
-	if err := windows.NtQueryInformationProcess(h, processCommandLineInformation, unsafe.Pointer(&buf[0]), uint32(len(buf)), &n); err != nil {
+	if !handleRunning(h, created) {
+		return ""
+	}
+	return readProcessCommand(func(buf []byte) (uint32, error) {
+		var n uint32
+		err := windows.NtQueryInformationProcess(h, processCommandLineInformation, unsafe.Pointer(&buf[0]), uint32(len(buf)), &n)
+		return n, err
+	})
+}
+
+func readProcessCommand(query func([]byte) (uint32, error)) string {
+	// Length in UNICODE_STRING is a USHORT byte count. Allow room for
+	// its header, an optional NUL and alignment. Never use a partial result.
+	const capacity = 65536 + 64
+	size := uint32(8192)
+	for attempt := 0; attempt < 3; attempt++ {
+		buf := make([]byte, size)
+		n, err := query(buf)
+		if err == nil {
+			if n > size || uintptr(n) < unsafe.Sizeof(windows.NTUnicodeString{}) {
+				return ""
+			}
+			return commandUnicode(buf[:n])
+		}
+		if err != windows.STATUS_INFO_LENGTH_MISMATCH && err != windows.STATUS_BUFFER_TOO_SMALL && err != windows.STATUS_BUFFER_OVERFLOW || n <= size || n > capacity {
+			return ""
+		}
+		size = n
+	}
+	return ""
+}
+
+func commandUnicode(buf []byte) string {
+	if uintptr(len(buf)) < unsafe.Sizeof(windows.NTUnicodeString{}) {
 		return ""
 	}
 	// UNICODE_STRING (Length, MaximumLength, Buffer) followed by the text
 	us := (*windows.NTUnicodeString)(unsafe.Pointer(&buf[0]))
-	if us.Buffer == nil || us.Length == 0 {
+	if us.Buffer == nil || us.Length == 0 || us.Length%2 != 0 || us.Length > us.MaximumLength {
 		return ""
 	}
 	start := uintptr(unsafe.Pointer(us.Buffer)) - uintptr(unsafe.Pointer(&buf[0]))
-	end := start + uintptr(us.Length)
-	if start >= uintptr(len(buf)) || end > uintptr(len(buf)) {
+	if start < unsafe.Sizeof(*us) || start%2 != 0 || start >= uintptr(len(buf)) || uintptr(us.Length) > uintptr(len(buf))-start {
 		return ""
 	}
 	u := unsafe.Slice((*uint16)(unsafe.Pointer(&buf[start])), us.Length/2)
+	for _, v := range u {
+		if v == 0 {
+			return ""
+		}
+	}
 	return windows.UTF16ToString(u)
 }
 
@@ -91,7 +129,7 @@ func listProcesses(names ...string) []procInfo {
 		p := procInfo{Pid: pid, Name: name}
 		p.Created, _ = processCreated(pid)
 		p.Exe = processImage(pid)
-		p.Cmd = processCommandLine(pid)
+		p.Cmd = processCommandLineAt(pid, p.Created)
 		out = append(out, p)
 	}
 	return out
@@ -175,26 +213,12 @@ func (j *killJob) close() {
 	}
 }
 
-func (j *killJob) add(pid uint32) error {
-	if j == nil || j.h == 0 {
-		return fmt.Errorf("辅助程序退出保护未建立")
-	}
-	p, err := windows.OpenProcess(windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE, false, pid)
-	if err != nil {
-		return err
-	}
-	defer windows.CloseHandle(p)
-	return windows.AssignProcessToJobObject(j.h, p)
-}
-
 // ---------------------------------------------------------------- windows
 
 var (
 	procEnumWindows              = user2.NewProc("EnumWindows")
-	procEnumChildWindows         = user2.NewProc("EnumChildWindows")
 	procGetWindowThreadProcessId = user2.NewProc("GetWindowThreadProcessId")
 	procGetClassNameW            = user2.NewProc("GetClassNameW")
-	procGetWindowTextW           = user2.NewProc("GetWindowTextW")
 	procIsWindowVisible          = user2.NewProc("IsWindowVisible")
 
 	enumMu   sync.Mutex
@@ -210,8 +234,8 @@ var (
 	})
 )
 
-// winInfo is one top-level window of a program, with the texts inside it (a
-// dialog's message and buttons).
+// Older data may contain titles and controls. Do not collect them or
+// forward those fields from synthetic or historical data.
 type winInfo struct {
 	Class   string
 	Title   string   `json:",omitempty"`
@@ -231,38 +255,20 @@ func windowClass(hwnd uintptr) string {
 	return windows.UTF16ToString(buf[:n])
 }
 
-// windowText: the window's own text; for another program's window Windows
-// hands it over without asking that program (which may not answer).
-func windowText(hwnd uintptr) string {
-	buf := make([]uint16, 512)
-	n, _, _ := procGetWindowTextW.Call(hwnd, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
-	return windows.UTF16ToString(buf[:n])
-}
-
-func enumWindows(parent uintptr) []uintptr {
-	out, _ := enumWindowsAll(parent)
-	return out
-}
-
 // enumWindowsAll also says whether the list is complete.
-func enumWindowsAll(parent uintptr) ([]uintptr, bool) {
+func enumWindowsAll() ([]uintptr, bool) {
 	enumMu.Lock()
 	defer enumMu.Unlock()
 	enumList, enumCut = nil, false
-	var ok uintptr
-	if parent == 0 {
-		ok, _, _ = procEnumWindows.Call(enumCB, 0)
-	} else {
-		ok, _, _ = procEnumChildWindows.Call(parent, enumCB, 0)
-	}
+	ok, _, _ := procEnumWindows.Call(enumCB, 0)
 	out, cut := enumList, enumCut
 	enumList = nil
 	// (EnumWindows reports failure, or the list stopped at its limit)
-	return out, !cut && (ok != 0 || parent != 0)
+	return out, !cut && ok != 0
 }
 
-// windowsOf lists the top-level windows of a process: invisible ones only by
-// class and title, visible ones also with the texts inside (up to 30).
+// Never request titles or control text, even for a process initially
+// identified as ours: it may now host another user's document.
 func windowsOf(pid uint32) []winInfo {
 	out, _ := windowsOfAll(pid)
 	return out
@@ -271,48 +277,29 @@ func windowsOf(pid uint32) []winInfo {
 // windowsOfAll also says whether every window could be looked at.
 func windowsOfAll(pid uint32) ([]winInfo, bool) {
 	var out []winInfo
-	hws, complete := enumWindowsAll(0)
+	hws, complete := enumWindowsAll()
 	for _, hw := range hws {
 		if windowPid(hw) != pid {
 			continue
 		}
 		vis, _, _ := procIsWindowVisible.Call(hw)
-		w := winInfo{Class: windowClass(hw), Title: windowText(hw), Visible: vis != 0}
-		if w.Visible {
-			for _, c := range enumWindows(hw) {
-				if len(w.Texts) >= 30 {
-					break
-				}
-				if t := strings.TrimSpace(windowText(c)); t != "" {
-					w.Texts = append(w.Texts, t)
-				}
-			}
-		}
-		if w.Title == "" && !w.Visible && len(out) > 40 {
-			continue // the many invisible helper windows of Office say nothing
+		w := winInfo{Class: diagnosticWindowClass(windowClass(hw)), Visible: vis != 0}
+		if !w.Visible && len(out) > 40 {
+			continue
 		}
 		out = append(out, w)
 	}
 	return out, complete
 }
 
-// windowsText describes what a program shows: its visible windows with their
-// texts first ("" when it shows nothing).
+// Only fixed classifications reach the live diagnostics.
 func windowsText(ws []winInfo) string {
 	var parts []string
 	for _, w := range ws {
 		if !w.Visible {
 			continue
 		}
-		s := "窗口「" + w.Title + "」（" + w.Class + "）"
-		if len(w.Texts) > 0 {
-			t := strings.Join(w.Texts, " / ")
-			if r := []rune(t); len(r) > 200 {
-				t = string(r[:199]) + "…"
-			}
-			s += "：" + t
-		}
-		parts = append(parts, s)
+		parts = append(parts, diagnosticWindowClass(w.Class))
 		if len(parts) >= 4 {
 			break
 		}
@@ -344,7 +331,7 @@ func embeddedServers(since int64) []procInfo {
 		if !ok || (since != 0 && c < since) {
 			continue
 		}
-		if cmd := processCommandLine(pid); hasEmbeddingArg(cmd) {
+		if cmd := processCommandLineAt(pid, c); hasEmbeddingArg(cmd) {
 			out = append(out, procInfo{Pid: pid, Name: name, Cmd: cmd, Created: c})
 		}
 	}
@@ -353,8 +340,8 @@ func embeddedServers(since int64) []procInfo {
 
 // hasEmbeddingArg: a command line with the flag COM adds for an object.
 func hasEmbeddingArg(cmd string) bool {
-	for _, f := range strings.Fields(cmd) {
-		if isEmbeddingArg(strings.Trim(f, `"`)) {
+	for i, f := range splitArgs(cmd) {
+		if i > 0 && isEmbeddingArg(f) {
 			return true
 		}
 	}

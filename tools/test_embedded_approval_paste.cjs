@@ -13,7 +13,7 @@ const R={scope:'B: local headless browser, real App.paste/pasteFragment/history/
 let server,browser,context,page,origin;
 const plain=()=>{const d=JSON.parse(JSON.stringify(fixture));delete d.texts[0].gen;d.texts[0].text='用户手写说明';return d;};
 async function fresh(data=plain()){
-  await context?.close();context=await browser.newContext({viewport:{width:1346,height:854}});
+  await context?.close();context=await browser.newContext({locale:'zh-CN',viewport:{width:1346,height:854}});
   await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   await context.addInitScript(data=>{window.go={main:{App:{EmbedState:async()=>({Active:true,Doc:JSON.stringify(data),Session:'isolated-129-object',HostApp:'PowerPoint',HostDoc:'background-test.pptx'}),EmbedReady:()=>{},GetStartupFile:async()=>null,OfficeDiagState:async()=>({}),SetDirty:()=>{}}}};},data);
   page=await context.newPage();page.on('pageerror',e=>R.errors.push(e.message));
@@ -31,6 +31,12 @@ async function fresh(data=plain()){
   });
 }
 async function test(name,fn){try{const detail=await fn();R.tests.push({name,status:'pass',detail});console.log('PASS '+name);}catch(e){R.tests.push({name,status:'fail',error:e.stack});console.log('FAIL '+name+': '+e.message);if(out&&page)await page.screenshot({path:path.join(out,'failure-'+R.tests.length+'.png')}).catch(()=>{});}}
+async function settledPaste(){
+  // Preserve the clipboard microtask release order. The final verdict needs
+  // both promises to settle, even on busy machines. A stall must still fail.
+  await page.waitForFunction(()=>operationDone&&pasteDone,null,{timeout:5000});
+  const r=await result();assert(r.done);assert(r.pasteDone);return r;
+}
 async function result(){return page.evaluate(()=>({done:operationDone,pasteDone,outputs,timeline,modal:document.querySelector('.dialog h2')?.textContent||null,locked:__app.ui.editLocked,closing:__app.embed.closing,texts:[...__app.doc.texts.values()].map(t=>({id:t.id,text:t.text,generated:!!t.gen})),dirty:__app.dirty}));}
 function noUnapproved(r,ids=[]){for(const o of r.outputs.filter(x=>x.json)){assert(o.oldIds.every(id=>ids.includes(id)),'unapproved old automatic name sent');assert(JSON.parse(o.json).texts.some(t=>t.text==='用户手写说明'),'ordinary user text lost');}}
 async function pasteNow(){await page.evaluate(async fixture=>{const {backend}=await import('./js/backend.js');backend.paste=async()=>({fragment:JSON.stringify(fixture)});await __app.paste();},fixture);}
@@ -40,7 +46,7 @@ async function pasteNow(){await page.evaluate(async fixture=>{const {backend}=aw
   browser=await chromium.launch({executablePath:process.env.EDGE_EXE||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,chromiumSandbox:true});
   for(let repeat=1;repeat<=5;repeat++)for(const [kind,depth,bad]of[['update',1,true],['close',0,true],['update',0,false],['close',1,false]])await test(`audit real paste ${kind} delay${depth} repeat${repeat}`,async()=>{
     await fresh();await page.evaluate(({kind,depth,fixture})=>{beginPaste();startOperation(kind);const release=()=>{timeline.push({at:'clipboard-resolve'});releaseClipboard({fragment:JSON.stringify(fixture)});};const later=n=>n?queueMicrotask(()=>later(n-1)):release();later(depth);},{kind,depth,fixture});
-    await page.waitForTimeout(90);const r=await result();assert(r.done);assert(r.pasteDone);
+    const r=await settledPaste();
     if(baseline&&bad){assert.equal(r.outputs.filter(x=>x.kind==='update'&&x.oldIds.length===1).length,1);assert.equal(r.modal,null);if(kind==='close')assert(r.outputs.some(x=>x.kind==='close'&&x.save));}
     else{noUnapproved(r);if(bad){assert.equal(r.outputs.length,0);assert(!r.locked);assert(!r.closing);}if(!bad&&kind==='update')assert.equal(r.outputs.length,0);}
     if(out&&repeat===1)await page.screenshot({path:path.join(out,`${baseline?'baseline':'fixed'}-${kind}-delay${depth}.png`)});
@@ -48,7 +54,7 @@ async function pasteNow(){await page.evaluate(async fixture=>{const {backend}=aw
   });
   if(baseline||process.argv.includes('--audit-only'))return;
   for(const kind of ['update','sync','close'])for(const depth of [0,1,2,3])await test(`real paste protected ${kind} delay${depth}`,async()=>{
-    await fresh();await page.evaluate(({kind,depth,fixture})=>{beginPaste();startOperation(kind);const later=n=>n?queueMicrotask(()=>later(n-1)):releaseClipboard({fragment:JSON.stringify(fixture)});later(depth);},{kind,depth,fixture});await page.waitForTimeout(90);const r=await result();noUnapproved(r);assert(r.done);return r;
+    await fresh();await page.evaluate(({kind,depth,fixture})=>{beginPaste();startOperation(kind);const later=n=>n?queueMicrotask(()=>later(n-1)):releaseClipboard({fragment:JSON.stringify(fixture)});later(depth);},{kind,depth,fixture});const r=await settledPaste();noUnapproved(r);return r;
   });
   for(const kind of ['update','sync','close'])await test(`plain user text ${kind} still works`,async()=>{
     await fresh();await page.evaluate(kind=>{startOperation(kind);},kind);await page.waitForFunction(()=>operationDone);const r=await result();noUnapproved(r);if(kind==='close')assert(r.outputs.some(x=>x.kind==='close'&&x.save));else assert.equal(r.outputs.filter(x=>x.kind===kind).length,1);assert.equal(r.modal,null);return r;
@@ -80,6 +86,11 @@ async function pasteNow(){await page.evaluate(async fixture=>{const {backend}=aw
     await fresh();await page.evaluate(()=>{const a=__app,lock=a.ui.lockEditing.bind(a.ui);a.ui.lockEditing=msg=>{lock(msg);a.doc.touch();};startOperation('close');});await page.waitForFunction(()=>operationDone);const r=await result();assert.equal(r.outputs.length,0);assert(!r.locked);assert(!r.closing);return{faultInjection:true,...r};
   });
   await test('fault injection inside queued close cancels latest unapproved drawing',async()=>{
-    await fresh();await page.evaluate(()=>{__app.embedOp=new Promise(r=>window.releaseQueue=r);startOperation('close');});await page.waitForFunction(()=>__app.ui.editLocked);await page.evaluate(()=>{__app.recordEdit(()=>__app.doc.addText(0,0,'late queued edit'));releaseQueue();});await page.waitForFunction(()=>operationDone);const r=await result();assert.equal(r.outputs.length,0);assert(!r.locked);assert(!r.closing);assert(r.dirty);return{faultInjection:true,...r};
+    await fresh();await page.evaluate(()=>{__app.embedOp=new Promise(r=>window.releaseQueue=r);startOperation('close');});await page.waitForFunction(()=>__app.ui.editLocked);await page.evaluate(()=>{__app.recordEdit(()=>__app.doc.addText(0,0,'late queued edit'));releaseQueue();});await page.waitForFunction(()=>operationDone);
+    await page.waitForTimeout(620);
+    const r=await result();assert.equal(r.outputs.length,0);assert(!r.locked);assert(!r.closing);assert(r.dirty);
+    assert.equal(await page.evaluate(()=>__app.updateEmbedded()),true);
+    const retry=await result();assert.deepEqual(retry.outputs.map(x=>x.kind),['update']);assert(!retry.dirty);
+    return{faultInjection:true,...r};
   });
 })().catch(e=>{R.fatal=e.stack;console.error(e);}).finally(async()=>{await browser?.close();if(server)await new Promise(r=>server.close(r));R.mainSha256After=mainHash();R.sourceUnchanged=R.mainSha256Before===R.mainSha256After;R.counts={pass:R.tests.filter(x=>x.status==='pass').length,fail:R.tests.filter(x=>x.status==='fail').length};if(out)fs.writeFileSync(path.join(out,baseline?'approval-paste-baseline.json':'approval-paste-results.json'),JSON.stringify(R,null,2));console.log(JSON.stringify({counts:R.counts,errors:R.errors,fatal:R.fatal,sourceUnchanged:R.sourceUnchanged}));process.exitCode=R.fatal||R.counts.fail||R.errors.length||!R.sourceUnchanged?1:0;});

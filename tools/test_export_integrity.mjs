@@ -43,7 +43,8 @@ test('pasted blocks avoid a spanning obstacle and chain drags retain their ordin
 test('MOL titles and SDF field values survive exact record framing in desktop and MCP', async () => {
   const { callTool } = await import('../mcp/chemistry.mjs');
   const props = [['Batch', '$$$$ sample\n$$$$-2']];
-  for (const name of ['123  0  0  0  0  0            999 V3000', 'M  END', '$$$$ compound']) {
+  for (const name of ['123  0  0  0  0  0            999 V3000', 'M  END', '$$$$ compound',
+     '{rac-(1R)-cis-2-methylcyclohexyl (S)-2-hydroxypropanoate}', 'OpenDraw Query', '<CDXML>', '$RXN']) {
     const doc = new Doc();
     add(doc, 'CO', name, props);
     const mol = makeMol(doc), sdf = makeSdf(doc);

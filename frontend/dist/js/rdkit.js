@@ -1,7 +1,10 @@
+import { tr } from './locale-core.js';
+import {standardInchi,standardKey} from './inchi-identity.js';
 // RDKit (WebAssembly) loader and thin wrappers. Everything degrades
 // gracefully when RDKit is unavailable.
 
 import { parseSmiles } from './smiles.js';
+import { comparisonSmiles } from './comparison-smiles.js';
 
 let RD = null;
 let loading = null;
@@ -39,7 +42,7 @@ export function loadRDKit(base = 'lib/') {
     const s = document.createElement('script');
     s.src = base + 'RDKit_minimal.js';
     s.onload = start;
-    s.onerror = () => { failed = new Error('RDKit 加载失败'); reject(failed); };
+    s.onerror = () => { failed = new Error(tr('化学引擎加载失败')); reject(failed); };
     document.head.appendChild(s);
   }).catch(error => {
     loading = null;
@@ -56,8 +59,8 @@ export function setRDKit(m) { RD = m; try { RD.prefer_coordgen(true); } catch { 
 // Size limit. RDKit (WebAssembly build) walks rings and chains recursively; a
 // long enough path through a structure overflows its stack, and an overflow
 // can leave the whole module unusable until it is loaded again (measured with
-// RDKit 2023.09.2: chains of ~600 atoms fail to write SMILES, a 600-atom fused
-// ring system or an 1100-atom chain breaks the module). So a structure goes to
+// RDKit 2026.09.3: chains and fused ring systems of 600 atoms work, at 800 to
+// 1000 atoms SMILES fail or a call never returns). So a structure goes to
 // RDKit only when the longest path any depth-first walk could take — every
 // atom of each ring system it passes through counted — stays within the limit.
 // Long but branched structures (dendrimers) stay well within it.
@@ -246,7 +249,7 @@ function checkAlive() {
   reloadRDKit();
 }
 
-// Inputs RDKit ran out of memory on (measured with RDKit 2023.09.2: the CIP
+// Inputs RDKit ran out of memory on (seen with RDKit 2023.09.2: the CIP
 // labelling of isotactic polypropylene with 120 stereocentres). The module
 // aborts then and answers only some calls afterwards, so it is loaded again;
 // and such an input is not given to it again this session (a panel showing
@@ -294,10 +297,10 @@ export function readableMol(molblock) {
 export function inchiInfo(molblock) {
   return withMol(molblock, (m) => {
     const inchi = m.get_inchi();
-    if (!inchi) return null;
+    if (!standardInchi(inchi)) return null;
     let key = '';
     try { key = RD.get_inchikey_for_inchi(inchi); } catch { /* ignore */ }
-    return { inchi, key };
+    return { inchi, key:standardKey(key)?key:'' };
   });
 }
 
@@ -308,7 +311,42 @@ export function descriptors(molblock) {
 export function stereoTags(molblock) {
   return withMol(molblock, (m) => {
     const t = JSON.parse(m.get_stereo_tags());
-    return { atoms: t.CIP_atoms || [], bonds: t.CIP_bonds || [] };
+    return { atoms: t.CIP_atoms || [], bonds: withoutChelateRings(m, ringAxes(m, t.CIP_bonds || [])) };
+  });
+}
+
+// P and M belong to the axis between two rings (biaryls, N-aryl lactams). RDKit
+// also reads one from a wedge drawn at the nitrogen of an amide or the oxygen of
+// an ester, whose bonds turn freely.
+function ringAxes(m, bonds) {
+  if (!bonds.some((b) => /[PM]/i.test(b[2]))) return bonds;
+  const rings = JSON.parse(m.get_json()).molecules[0].extensions?.find((x) => x.atomRings)?.atomRings || [];
+  const inRing = (a) => rings.some((r) => r.includes(a));
+  return bonds.filter(([a, b, label]) => !/[PM]/i.test(label) || (inRing(a) && inRing(b) && !rings.some((r) => r.includes(a) && r.includes(b))));
+}
+
+// A double bond in a ring of up to seven atoms has one possible arrangement
+// and no label. RDKit does not count coordinate bonds as part of a ring and
+// would label the double bonds of a chelate ring (acetylacetonate).
+function withoutChelateRings(m, bonds) {
+  if (!bonds.length) return bonds;
+  const all = JSON.parse(m.get_json()).molecules[0].bonds;
+  if (!all.some((b) => b.bo === 17)) return bonds;
+  const next = new Map();
+  for (const { atoms: [a, b] } of all) for (const [p, q] of [[a, b], [b, a]]) next.set(p, [...(next.get(p) || []), q]);
+  return bonds.filter(([a, b]) => {
+    let edge = [a];
+    const seen = new Set(edge);
+    for (let step = 1; step <= 6 && edge.length; step++) {
+      const out = [];
+      for (const p of edge) for (const q of next.get(p) || []) {
+        if (p === a && q === b) continue;
+        if (q === b) return false;
+        if (!seen.has(q)) { seen.add(q); out.push(q); }
+      }
+      edge = out;
+    }
+    return true;
   });
 }
 
@@ -358,8 +396,13 @@ function mappedIdentity(m) {
   const j = JSON.parse(m.get_json()), g = j.molecules[0], da = j.defaults?.atom || {};
   const aromatic = new Set(g.extensions?.find(e => e.name === 'rdkitRepresentation')?.aromaticBonds || []);
   const st = JSON.parse(m.get_stereo_tags());
+  // A terminal CH2 drawn with one explicit H can acquire meaningless
+  // slashes from its coordinates. Normalize only this redundant spelling.
+  // The atom-by-atom comparison still includes the original H, its index,
+  // bonds and isotope, and the original CIP tags on all stereocentres.
+  const terminal = g.atoms.some(a => a.z === 1 && !a.isotope) && hasExplicitTerminalH(g);
   return JSON.stringify({
-    smiles: m.get_smiles(),
+    smiles: terminal ? comparisonSmiles(m) : m.get_smiles(),
     atoms: g.atoms.map(a => ['z', 'impHs', 'chg', 'nRad', 'isotope'].map(k => a[k] ?? da[k] ?? 0)),
     bonds: g.bonds.map((b, i) => b.bo === 17 ? [...b.atoms, b.bo] :
       [Math.min(...b.atoms), Math.max(...b.atoms), aromatic.has(i) ? 1.5 : (b.bo ?? j.defaults?.bond?.bo ?? 1)]).sort((a,b) => a[0]-b[0] || a[1]-b[1]),
@@ -368,14 +411,29 @@ function mappedIdentity(m) {
   });
 }
 
+function hasExplicitTerminalH(g) {
+  const ends = new Set();
+  for (const b of g.bonds) if (b.bo === 2) for (const i of b.atoms) {
+    const a = g.atoms[i];
+    if ((a.z ?? 6) === 6 && a.impHs === 1) ends.add(i);
+  }
+  return g.bonds.some(({ atoms: [a, b] }) => (ends.has(a) && ordinary(b)) || (ends.has(b) && ordinary(a)));
+  function ordinary(i) {
+    const h = g.atoms[i];
+    return h.z === 1 && !h.isotope && !h.chg && !h.nRad;
+  }
+}
+
 export function mappedDepictionIdentity(input) {
   return withMol(input, mappedIdentity, { removeHs: false });
 }
 
 export function smilesToMolblock(smiles, accept = null) {
-  const source = withMol(smiles, m => ({ identity: mappedIdentity(m),
-    given: JSON.parse(m.get_json()).molecules[0].bonds.map(b => !!b.stereo && b.stereo !== 'unspecified'),
-  }), { removeHs: false });
+  const source = withMol(smiles, m => {
+    const g = JSON.parse(m.get_json()).molecules[0];
+    return { identity: mappedIdentity(m), given: g.bonds.map(b => !!b.stereo && b.stereo !== 'unspecified'),
+      labelledH: g.atoms.some(a => a.z === 1 && a.isotope), radicals: g.atoms.map(a => a.nRad || 0) };
+  }, { removeHs: false });
   if (!source) return null;
   // Keep the usual drawing when faithful. Explicit CoordGen is the second
   // layout engine; prefer_coordgen alone does not select it in this build.
@@ -387,15 +445,85 @@ export function smilesToMolblock(smiles, accept = null) {
       return m.get_molblock(JSON.stringify({ kekulize: true }));
     }, { removeHs: false });
     if (!raw) continue;
-    const out = markUnknownDoubleBonds(smiles, raw, source.given);
-    if (mappedDepictionIdentity(out) !== source.identity) continue;
+    const out = markUnknownDoubleBonds(smiles, raw, source.given, source.labelledH);
+    if (!radicalsWritten(out, source.radicals) || mappedDepictionIdentity(out) !== source.identity) continue;
     // The production reader/model/writer must also preserve the source,
     // before anything is inserted into the user's live document.
     if (!accept || accept(out, source.identity)) return out;
   }
-  const e = new Error('无法在二维图中完整保留输入的结构与立体信息，没有导入。请改用保留构型的 MOL 文件。');
+  const e = new Error(tr('无法在二维图中完整保留输入的结构与立体信息，没有导入。请改用保留构型的 MOL 文件。'));
   e.integrity = true;
   throw e;
+}
+
+// A molfile states one or two unpaired electrons of an atom. Three come out as
+// one; RDKit finds the others again from the valence, a drawing does not.
+function radicalsWritten(molblock, radicals) {
+  for (const [, list] of molblock.matchAll(/^M {2}RAD {1,2}\d+(.*)$/gm)) {
+    const v = list.trim().split(/\s+/).map(Number);
+    for (let i = 0; i + 1 < v.length; i += 2) if (radicals[v[i] - 1] !== (v[i + 1] === 2 ? 1 : 2)) return false;
+  }
+  for (const [, index, code] of molblock.matchAll(/^M {2}V30 (\d+) [^\n]*\bRAD=(\d)/gm)) if (radicals[index - 1] !== (code === '2' ? 1 : 2)) return false;
+  return true;
+}
+
+// With an explicit D or T, a terminal alkene can be stereogenic even
+// though the unmarked depiction does not flag an unknown double bond.
+// Identify only assignments introduced by the new coordinates. An input
+// direction always wins, and the final MOL still has to match every atom.
+function inferredHydrogenStereo(molblock, given) {
+  return withMol(molblock, m => {
+    const g = JSON.parse(m.get_json()).molecules[0], attached = new Set();
+    // A cis/trans flag can come just from the projected bonds at an
+    // explicitly drawn terminal CH2. Require an actual assignment at this
+    // particular double bond, not a labelled H somewhere in the molecule.
+    const key = (a,b) => a < b ? a + ',' + b : b + ',' + a;
+    const assigned = new Set((JSON.parse(m.get_stereo_tags()).CIP_bonds || [])
+      .filter(([, ,label]) => /^\(?[EZ]\)?$/.test(label)).map(([a,b]) => key(a,b)));
+    for (const { atoms: [a, b] } of g.bonds) {
+      if (g.atoms[a].z === 1 && g.atoms[a].isotope) attached.add(b);
+      if (g.atoms[b].z === 1 && g.atoms[b].isotope) attached.add(a);
+    }
+    return g.bonds.map((b, i) => !given[i] && b.bo === 2 && (b.stereo === 'cis' || b.stereo === 'trans') &&
+      b.atoms.some(a => attached.has(a)) && assigned.has(key(...b.atoms)));
+  }, { removeHs: false });
+}
+
+// the bond rows of a V2000 or V3000 block (RDKit writes V3000 when the
+// SMILES carries stereo groups): atoms and order, and whether marked unknown
+function bondRows(mb) {
+  const lines = mb.split('\n');
+  const ci = lines.findIndex((l) => /V2000\s*$/.test(l));
+  const rows = [];
+  if (ci >= 0) {
+    const na = parseInt(lines[ci].slice(0, 3), 10), nb = parseInt(lines[ci].slice(3, 6), 10);
+    for (let i = 0; i < nb; i++) {
+      const at = ci + 1 + na + i, l = lines[at];
+      if (l == null) return null;
+      rows.push({ at, key: l.slice(0, 9), double: l.slice(6, 9).trim() === '2', unknown: l.slice(9, 12).trim() === '3', mark: () => { lines[at] = l.slice(0, 9) + '  3' + l.slice(12); } });
+    }
+    return { lines, rows };
+  }
+  const b0 = lines.findIndex((l) => /^M {2}V30 BEGIN BOND/.test(l));
+  if (b0 < 0) return null;
+  for (let at = b0 + 1; at < lines.length && !/^M {2}V30 END BOND/.test(lines[at]); at++) {
+    const l = lines[at];
+    const m = /^M {2}V30 \d+ (\d+) (\d+) (\d+)(.*)$/.exec(l);
+    if (!m || /-\s*$/.test(l)) return null; // (continued lines: left alone)
+    rows.push({ at, key: `${m[1]} ${m[2]} ${m[3]}`, double: m[1] === '2', unknown: /\bCFG=2\b/.test(m[4]), mark: () => { lines[at] = /\bCFG=\d/.test(l) ? l.replace(/\bCFG=\d/, 'CFG=2') : l + ' CFG=2'; } });
+  }
+  return { lines, rows };
+}
+
+// Count possible E/Z sites, including the ones left unspecified by
+// a reader. A terminal methylene, two identical branches or a small
+// ring do not add a second choice. Retain chiral atoms and isotopes.
+export function doubleBondSites(smiles) {
+  const plain = smiles.split(' ')[0].replace(/[\/\\]/g, '');
+  return withMol(plain, m => {
+    const ref = bondRows(m.get_molblock(JSON.stringify({ kekulize: true })));
+    return ref && ref.rows.filter(r => r.double && r.unknown).length;
+  }, { removeHs: false });
 }
 
 // A double bond whose cis / trans the SMILES does not give must not take one
@@ -404,45 +532,22 @@ export function smilesToMolblock(smiles, accept = null) {
 // one, RDKit leaves the others unmarked; the SMILES without its directions
 // tells which of those could have a cis / trans at all (same atom and bond
 // order: the directions are only marks between atoms).
-function markUnknownDoubleBonds(smiles, molblock, given) {
+function markUnknownDoubleBonds(smiles, molblock, given, labelledH) {
   const base = smiles.trim().split(/\s+/, 1)[0];
-  if (!/[\/\\]/.test(base) || !given) return molblock;
+  const directed = /[\/\\]/.test(base);
+  const inferred = labelledH ? inferredHydrogenStereo(molblock, given) : null;
+  if (!directed && !inferred?.some(Boolean)) return molblock;
   // Strip directional marks only from the base SMILES. RDKit must receive
   // the original CX extension intact, including spaces in labels/properties.
   const plain = base.replace(/[\/\\]/g, '') + smiles.trim().slice(base.length);
-  const ref = withMol(plain, (m) => m.get_molblock(JSON.stringify({ kekulize: true })), { removeHs: false });
+  const ref = directed ? withMol(plain, (m) => m.get_molblock(JSON.stringify({ kekulize: true })), { removeHs: false }) : molblock;
   if (!ref) return molblock;
-  // the bond rows of a V2000 or V3000 block (RDKit writes V3000 when the
-  // SMILES carries stereo groups): atoms and order, and whether marked unknown
-  const bondRows = (mb) => {
-    const lines = mb.split('\n');
-    const ci = lines.findIndex((l) => /V2000\s*$/.test(l));
-    const rows = [];
-    if (ci >= 0) {
-      const na = parseInt(lines[ci].slice(0, 3), 10), nb = parseInt(lines[ci].slice(3, 6), 10);
-      for (let i = 0; i < nb; i++) {
-        const at = ci + 1 + na + i, l = lines[at];
-        if (l == null) return null;
-        rows.push({ at, key: l.slice(0, 9), double: l.slice(6, 9).trim() === '2', unknown: l.slice(9, 12).trim() === '3', mark: () => { lines[at] = l.slice(0, 9) + '  3' + l.slice(12); } });
-      }
-      return { lines, rows };
-    }
-    const b0 = lines.findIndex((l) => /^M {2}V30 BEGIN BOND/.test(l));
-    if (b0 < 0) return null;
-    for (let at = b0 + 1; at < lines.length && !/^M {2}V30 END BOND/.test(lines[at]); at++) {
-      const l = lines[at];
-      const m = /^M {2}V30 \d+ (\d+) (\d+) (\d+)(.*)$/.exec(l);
-      if (!m || /-\s*$/.test(l)) return null; // (continued lines: left alone)
-      rows.push({ at, key: `${m[1]} ${m[2]} ${m[3]}`, double: m[1] === '2', unknown: /\bCFG=2\b/.test(m[4]), mark: () => { lines[at] = /\bCFG=\d/.test(l) ? l.replace(/\bCFG=\d/, 'CFG=2') : l + ' CFG=2'; } });
-    }
-    return { lines, rows };
-  };
   const A = bondRows(molblock), R = bondRows(ref);
   if (!A || !R || A.rows.length !== R.rows.length || given.length !== A.rows.length) return molblock;
   A.rows.forEach((row, i) => {
     const r = R.rows[i];
     if (!row.double || given[i]) return;
-    if (r.key === row.key && r.unknown) row.mark();
+    if (r.key === row.key && (r.unknown || inferred?.[i])) row.mark();
   });
   return A.lines.join('\n');
 }

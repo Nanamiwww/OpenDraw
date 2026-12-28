@@ -16,11 +16,19 @@ globalThis.onmessage = async (e) => {
     const {nameStructure, namePreparedStructure, NAMING_VERSION, NAMING_ENGINE} = await engine();
     if (prepare) {
       const {namer,model,identity} = await preparation(),doc=model.Doc.fromJSON(snapshot);
+      if(!biochemical&&doc.repeatUnits?.length){
+        const {polymerPair}=await import('./polymer-identify.js');
+        const ids=group.frags.flat(),names=polymerPair(doc,ids);
+        const result=names?{ok:true,names,name:names[lang],polymer:true,reasons:{},warnings:[],notes:[],
+          source:identity.nameSrc(doc,ids),version:NAMING_VERSION,ruleVersion:NAMING_VERSION,engine:NAMING_ENGINE}:
+          {ok:false,reason:'请先将重复单元展开为确定的链长'};
+        globalThis.postMessage({id,res:result});return;
+      }
       const prepared=namer.namingInputGroup(doc,group,{biochemical});
       if (!prepared.input) res={ok:false,reason:prepared.reason,retry:!!prepared.retry};
       else if (lang==='both') {
         const {bilingualName,formulaAndMass}=await import('./naming-pair.js');
-        const pair=bilingualName(prepared,biochemical);
+        const pair=bilingualName(prepared,biochemical,true);
         const ok=!!(pair.names.zh || pair.names.en);
         // A validated structure can have a complete formula even when
         // the selected naming convention does not cover it.

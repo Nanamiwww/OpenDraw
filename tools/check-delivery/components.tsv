@@ -1,0 +1,48 @@
+id	scope	version	source	changes	distribution	notice	terms	review	marker
+OpenDraw	base	2.0.0+2301	https://github.com/Nanamiwww/OpenDraw	项目代码和资源	源码及 Windows 程序	LICENSE	MIT	核准版权声明、资源权属与正式构建回执	OpenDraw contributors
+wails	base	2.12.0	https://github.com/wailsapp/wails/tree/v2.12.0	本地裁剪与补丁	源码及静态编入	THIRD_PARTY_LICENSES.txt	MIT	复验 patches.json 及上游模块原始 ZIP，保留许可全文	Wails v2.12.0 (third_party/wails/v2)
+rdkit-js	base	2026.9.3	https://www.npmjs.com/package/@rdkit/rdkit/v/2026.9.3	分发预编译文件	嵌入 JS/WASM，MCP 另附文件	THIRD_PARTY_LICENSES.txt	BSD-3-Clause	复核 npm 包来源与 MinimalLib 附带声明	RDKit / RDKit.js MinimalLib 2026.09.3
+inchi-rdkit	base	1.07.3	https://github.com/IUPAC-InChI/InChI/tree/v1.07.3	随 RDKit.js	静态编入 WASM	THIRD_PARTY_LICENSES.txt	MIT	与单独的 inchi-js 版本分开核对	InChI library 1.07.3
+inchi-js	base	0.2.0 / InChI 1.07.5	https://www.npmjs.com/package/inchi-js/v/0.2.0	含上游 JSON 包装器	内联 WASM	THIRD_PARTY_LICENSES.txt	MIT	核对 inchi-js、IUPAC 及 Web Demo 三处声明	inchi-js 0.2.0 (InChI 1.07.5
+coordgen	base	3.0.2	https://github.com/schrodinger/coordgenlibs/tree/v3.0.2	随 RDKit.js	WASM	THIRD_PARTY_LICENSES.txt	BSD-3-Clause	保留坐标生成库声明	CoordGen 3.0.2
+boost	base	1.87.0	https://www.boost.org/	随 RDKit.js	WASM	THIRD_PARTY_LICENSES.txt	BSL-1.0	核对随附 Boost 条款	Boost 1.87.0
+ringdecomposerlib	base	1.1.3	https://github.com/rareylab/RingDecomposerLib	随 RDKit.js	WASM	THIRD_PARTY_LICENSES.txt	BSD-3-Clause	核对环系库上游版本及声明	RingDecomposerLib 1.1.3
+freetype	base	2.13.3	https://gitlab.freedesktop.org/freetype/freetype	随 RDKit.js	WASM	THIRD_PARTY_LICENSES.txt	FTL	保留 FreeType 使用声明和条款	FreeType 2.13.3
+telex	base	RDKit 2026.09.3 所带版本	https://github.com/rdkit/rdkit/tree/Release_2026_09_3/Data/Fonts	随 RDKit.js	嵌入字体	THIRD_PARTY_LICENSES.txt	OFL-1.1	核对字体保留名称及嵌入范围	Telex Regular
+roboto	base	RDKit 2026.09.3 所带版本	https://github.com/rdkit/rdkit/tree/Release_2026_09_3/Data/Fonts	随 RDKit.js	嵌入字体	THIRD_PARTY_LICENSES.txt	Apache-2.0	核对字体来源及版权声明	Roboto Regular
+emscripten	base	RDKit 2026.09.3 所带版本	https://github.com/emscripten-core/emscripten	上游编译产物	运行时	THIRD_PARTY_LICENSES.txt	见 Emscripten 及附属声明	核对工具链版本和随附各许可	Emscripten — RDKit.js runtime
+musl	base	RDKit 2026.09.3 所带版本	https://musl.libc.org/	上游编译产物	WASM C 运行时	THIRD_PARTY_LICENSES.txt	见 musl 及附属声明	核对工具链版本和归属	musl libc — WebAssembly C runtime
+llvm	base	RDKit 2026.09.3 所带版本	https://llvm.org/	上游编译产物	WASM C++ 运行时	THIRD_PARTY_LICENSES.txt	Apache-2.0 WITH LLVM-exception 及附属条款	核对 LLVM、libc++、libc++abi 及历史条款	LLVM libc++ and libc++abi
+opsin	base	2.10.0	https://github.com/dan2097/opsin	按 tools/opsin/README.md 调整并编译	JS 及数据表	THIRD_PARTY_LICENSES.txt	MIT	核对编译来源、修改说明和生成文件	OPSIN 2.10.0
+teavm	base	0.14.1	https://github.com/konsoletyper/teavm	随 OPSIN 编译	嵌入 JS 运行时	THIRD_PARTY_LICENSES.txt	Apache-2.0	确认 NOTICE 及各上游归属	TeaVM 0.14.1
+automaton	base	1.12-4	https://www.brics.dk/automaton/	生成 OPSIN 表	数据表	THIRD_PARTY_LICENSES.txt	见 dk.brics.automaton 声明	复核生成表可分发范围及声明	dk.brics.automaton 1.12-4
+cdx-tables	base	本表按 SHA-256 固定	https://github.com/Glysade/chemdraw	提取对象、属性编号和类型	生成 JS 表	THIRD_PARTY_LICENSES.txt	BSD-3-Clause	补存上游提交号与生成脚本记录	ChemDraw file format tables
+chebi	base	258	https://www.ebi.ac.uk/chebi/	筛选、规范化、中文名称及标识匹配	生成 JS 记录	THIRD_PARTY_LICENSES.txt	CC-BY-4.0	逐条核对 ID、署名及修改说明	ChEBI release 258
+cie1931	base	2019	https://doi.org/10.25039/CIE.DS.xvudnb9b	保留表和元数据，计算色品轨迹	原始 CSV 及衍生图形	THIRD_PARTY_LICENSES.txt	CC-BY-SA-4.0	确认原表、衍生轨迹和图像的署名及相同方式共享边界	CIE.DS.xvudnb9b
+aq1	base	AQ1 / 2019	https://doi.org/10.1186/s13321-019-0384-1	清洗、重新分割和拟合	模型参数	THIRD_PARTY_LICENSES.txt	随附声明指向 CC0-1.0	分别审查论文、数据集及模型授权，核对 docs/aqueous.md	10.1186/s13321-019-0384-1
+aqsoldb	base	2019	https://doi.org/10.7910/DVN/OVHAW8	清洗、重新分割和拟合	AQ1 模型参数	THIRD_PARTY_LICENSES.txt	随附声明指向 CC0-1.0	独立核实数据版本、数据授权和署名	10.7910/DVN/OVHAW8
+nmrshiftdb2	base	随包参数及数据库许可版本	https://svn.code.sf.net/p/nmrshiftdb2/code/trunk/snapshots/nmrshiftdb2datalicense.txt	筛选、聚合、拟合树和误差估计	嵌入及附带模型	nmr/DATABASE-LICENSE.txt	nmrshiftdb2 Database License	由复核人核定第 4 节、软件许可及衍生数据库或成果的提供义务，归档原始快照	4.5 If you build a software
+nmrexp	base	Zenodo 17296666	https://doi.org/10.5281/zenodo.17296666	合并、对齐、拟合、估计耦合	溶剂参数和 JS 耦合表	THIRD_PARTY_LICENSES.txt	CC-BY-4.0	确认数据和衍生参数的署名、修改说明与版本	10.5281/zenodo.17296666
+nmr-residual	base	Fulmer 等 2010	https://doi.org/10.1021/om100106e	采用残余溶剂峰位置	参考数表	THIRD_PARTY_LICENSES.txt	仅见来源引文，待核权利依据	复核数据选取、再分发依据与必要授权	10.1021/om100106e
+node	mcp	24.23.0	https://nodejs.org/dist/v24.23.0/	提取官方 Windows x64 程序及许可	独立进程	runtime/LICENSE-node.txt	Node.js 及其附属许可	复核官方 ZIP、程序及许可摘要、OpenJS 签名和附带依赖	Node.js
+cpython	lab	3.14.11	https://www.python.org/downloads/release/python-31411/	原始嵌入包完整展开	独立进程	OpenDraw-3D/LICENSE.txt	PSF 及附属许可	核对嵌入发行版来源、PSF 签名及所有运行库声明	PYTHON SOFTWARE FOUNDATION
+rdkit-python	lab	2026.9.3	https://pypi.org/project/rdkit/2026.9.3/	官方 wheel 完整展开	仅随 3D 组件	OpenDraw-3D/rdkit/license.txt	BSD-3-Clause 及附属许可	复核 RDKit 核心、二进制依赖与打包层声明	BSD 3-Clause License
+rdkit-wheel	lab	2026.9.3	https://pypi.org/project/rdkit/2026.9.3/	官方 wheel 元数据完整展开	仅随 3D 组件	OpenDraw-3D/rdkit-2026.9.3.dist-info/licenses/LICENSE.md	MIT	分别保留 wheel 打包层与 RDKit 核心声明	Christopher Kuenneth
+go-runtime	base	1.27.3	https://go.dev/src/LICENSE	未修改，使用固定工具链编译	静态编入	THIRD_PARTY_LICENSES.txt	BSD-3-Clause	复查工具链许可与随附 Go Authors 许可正文一致	Copyright 2009 The Go Authors.
+xtb-cpx	lab	1.1.0（同提交构建记录）	https://github.com/grimme-lab/CPCM-X/tree/e7f894c76d41ee1f703cf6f03e931cbcf046bc7f	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/cpx/LICENSE	LGPL 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	GNU LESSER GENERAL PUBLIC LICENSE
+xtb-ddcosmo	lab	xTB 6.8.0 源内模块	https://github.com/grimme-lab/xtb/tree/4b8c987066c7e9bd0c2b727ce026fb9a581c273a/src/solv/ddcosmo	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/ddcosmo/LICENSE	见 ddcosmo 许可	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	Filippo Lipparini
+xtb-ddx	lab	1.0.2（同提交构建记录）	https://github.com/ddsolvation/ddX/tree/4cf6dd6ea9c36108641ee9bbd0dd4e7da8477f1a	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/ddx/LICENSE.txt	LGPL 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	GNU LESSER GENERAL PUBLIC LICENSE
+xtb-dftd4	lab	4.3.1（同提交构建记录）	https://github.com/dftd4/dftd4/tree/1107ea7c7c2131719e306fd57a5f4a1579e2577e	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/dftd4/COPYING.LESSER	GPL 和 LGPL 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	GNU LESSER GENERAL PUBLIC LICENSE
+xtb-gcc-runtime	lab	GCC 16.2.0-6、MinGW-w64 14.0.0.r598.ge3d18511f-1（同提交构建记录）	https://github.com/msys2/MINGW-packages/tree/5c1ca99730b358ba0915fc8eba7a29e6e169c378/mingw-w64-gcc	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/gcc-runtime/gcc-COPYING.RUNTIME	GCC、Fortran、MinGW-w64 及 winpthreads 各条款	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	GCC RUNTIME LIBRARY EXCEPTION
+xtb-libquadmath	lab	GCC 16.2.0（许可来源）	https://github.com/gcc-mirror/gcc/tree/releases/gcc-16.2.0/libquadmath	另附上游 COPYING.LIB	随独立 xTB 组件核验	THIRD_PARTY_LICENSES.txt	GNU LGPL 2.1 文本	另核静态链接、匹配源码和重新链接材料	Additional notice for libquadmath
+xtb-jonquil	lab	0.3.1（同提交构建记录）	https://github.com/toml-f/jonquil/tree/297fb2c2f7344ce4575e5b61b59da071044149bf	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/jonquil/LICENSE-Apache	Apache 与 MIT 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	Apache License
+xtb-mctc-lib	lab	0.7.0（同提交构建记录）	https://github.com/grimme-lab/mctc-lib/tree/aec7f40ccf1b0dceb9156ae6dc6667fd61206916	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/mctc-lib/LICENSE	Apache 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	Apache License
+xtb-multicharge	lab	0.6.0（同提交构建记录）	https://github.com/grimme-lab/multicharge/tree/576f499b49eb57f8c2dc1ba6f7017800f1e332d9	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/multicharge/LICENSE	Apache 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	Apache License
+xtb-numsa	lab	0.2.0（同提交构建记录）	https://github.com/grimme-lab/numsa/tree/3145b756c05883cec9698142b436c057546e2ac7	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/numsa/COPYING.LESSER	GPL 和 LGPL 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	GNU LESSER GENERAL PUBLIC LICENSE
+xtb-openblas	lab	0.3.34-1（MSYS2）（同提交构建记录）	https://github.com/OpenMathLib/OpenBLAS/tree/e0166008be8e466242aa76b2ff75ce3f0fbf574a	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/openblas/LICENSE	见 OpenBLAS 许可	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	The OpenBLAS Project
+xtb-s-dftd3	lab	1.7.0（同提交构建记录）	https://github.com/dftd3/simple-dftd3/tree/84cb7cddd8d6669c4ecd59b06d53e0d373656239	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/s-dftd3/COPYING.LESSER	GPL 和 LGPL 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	GNU LESSER GENERAL PUBLIC LICENSE
+xtb-tblite	lab	0.8.0（同提交构建记录）	https://github.com/tblite/tblite/tree/e14351bfafb38a78715d5fb8f18654a149cfbecf	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/tblite/COPYING.LESSER	GPL 和 LGPL 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	GNU LESSER GENERAL PUBLIC LICENSE
+xtb-toml-f	lab	0.5.1（同提交构建记录）	https://github.com/toml-f/toml-f/tree/51a26158c6d52bbc59cb482bdd13f00d7fd032a3	保留上游随附文件	随独立 xTB 组件	OpenDraw-xTB/stage/share/licenses/toml-f/LICENSE-Apache	Apache 与 MIT 文本	已核上游许可文本。另核发行二进制归属、链接方式、源码和重新链接材料	Apache License
+numpy	lab	2.5.5	https://pypi.org/project/numpy/2.5.5/	官方 wheel 完整展开	仅随 3D 组件	OpenDraw-3D/numpy-2.5.5.dist-info/licenses/LICENSE.txt	BSD-3-Clause 及附属许可	复核 NumPy 分层许可、运行库和所有子目录通知	Redistribution
+pillow	lab	13.0.0	https://pypi.org/project/pillow/13.0.0/	官方 wheel 完整展开	仅随 3D 组件	OpenDraw-3D/pillow-13.0.0.dist-info/licenses/LICENSE	MIT-CMU 及附属许可	即使当前脚本未引用也要复核完整分发依赖	MIT-CMU
+xtb	lab	6.8.0	https://github.com/grimme-lab/xtb/releases/tag/v6.8.0	提取 Windows OpenBLAS 程序及全部随附许可	独立进程	OpenDraw-xTB/stage/share/licenses/xtb/COPYING.LESSER	LGPL-3.0-or-later 及依赖条款	审查对应源码、构建方式、各依赖和未签名程序豁免，保留全部材料	GNU LESSER GENERAL PUBLIC LICENSE

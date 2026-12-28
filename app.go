@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -13,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -21,41 +21,105 @@ import (
 )
 
 // AppVersion is shown in the About dialog and embedded in the exe resources.
-const AppVersion = "1.0.43"
+const AppVersion = "2.0.0"
+
+// AppBuild distinguishes binaries with the same public product version.
+// It is the fourth word of the Windows file version, never a release tag.
+const AppBuild = 2301
 
 type App struct {
-	nameQueryID     uint32
-	nameQueryCtx    context.Context
-	nameQueryCancel context.CancelFunc
-	ctx             context.Context
-	mu              sync.Mutex
-	dirty           bool
-	forceQuit       bool
-	closePending    bool      // close request sent to the page, not yet acknowledged
-	closeAsked      time.Time // when it was sent
-	startupPath     string
-	approved        map[string]bool // files the user chose in this session (see access.go)
-	embedded        bool            // started by Word / PowerPoint to edit an object
+	computationsClosed atomic.Bool
+	dialogs            dialogLocale
+	recovery           recoverySession
+	updates            updateSession
+	nameQueryID        uint32
+	nameQueryCtx       context.Context
+	nameQueryCancel    context.CancelFunc
+	ctx                context.Context
+	mu                 sync.Mutex
+	dirty              bool
+	forceQuit          bool
+	closePending       bool      // close request sent to the page, not yet acknowledged
+	closeAsked         time.Time // when it was sent
+	startupPath        string
+	approved           map[string]bool            // membership grants a read, true marks a fresh native selection
+	observed           map[string]fileObservation // actual identities and revisions, never restored from disk
+	imports            []importSelection          // one-use native selections awaiting the import dialog
+	embedded           bool                       // started by Word / PowerPoint to edit an object
 }
 
 // Page-initiated reads require both a supported type and a native file grant.
-var readableExt = map[string]bool{".chemdoc": true, ".json": true, ".mol": true, ".mdl": true, ".sdf": true, ".sd": true, ".smi": true, ".smiles": true, ".txt": true}
+var readableExt = map[string]bool{
+	".chemdoc": true, ".json": true, ".cdxml": true, ".cdx": true,
+	".mol": true, ".mdl": true, ".sdf": true, ".sd": true, ".rxn": true, ".rdf": true,
+	".smi": true, ".smiles": true, ".rsmi": true, ".inchi": true, ".txt": true,
+}
 
-// readUserFile reads a structure or document file. chosen: the user chose
-// this very path (dialog, start-up argument), which lets it be saved back
-// silently; a read the page asks for grants nothing.
+// A native choice or prior session selection can establish a document
+// observation. Reading by historical permission alone never grants writes.
 func (a *App) readUserFile(p string, chosen bool) (*FileData, error) {
+	return a.readSelection(p, chosen, true)
+}
+
+// The single-file picker inserts data into an existing drawing or query.
+// It must not refresh a document tab's write grant, even for equal bytes.
+func (a *App) readImport(p string) (*FileData, error) {
+	return a.readSelection(p, true, false)
+}
+
+func (a *App) readSelection(p string, chosen, asDocument bool) (*FileData, error) {
 	if !readableExt[strings.ToLower(filepath.Ext(p))] {
-		return nil, errors.New("不支持的文件类型")
+		return nil, pageErrorf("file.type", "不支持的文件类型")
 	}
 	if !chosen && !a.isApproved(p) {
-		return nil, errors.New("请通过“打开文件”重新选择此文件，以授权读取")
+		return nil, pageErrorf("file.grant", "请通过“打开文件”重新选择此文件，以授权读取")
+	}
+	if chosen {
+		p = grantPath(p)
+	} else {
+		p = absoluteFilePath(p)
+	}
+	if p == "" {
+		return nil, errSaveMetadata
+	}
+	unpin, err := holdFileParents(p)
+	if err != nil {
+		return nil, err
+	}
+	defer unpin()
+	info, err := os.Lstat(p)
+	if err != nil {
+		return nil, err
+	}
+	if info.IsDir() {
+		return nil, pageErrorf("file.folder", "这是一个文件夹")
+	}
+	if !info.Mode().IsRegular() {
+		return nil, errSaveMetadata
+	}
+	target, err := resolveSaveTarget(p)
+	if err != nil {
+		return nil, err
 	}
 	fd, err := readFileData(p)
-	if err == nil && chosen {
+	if err != nil {
+		return nil, err
+	}
+	if !unchangedFile(info, fd.source) {
+		return nil, errDocumentChanged
+	}
+	if !asDocument {
+		fd.Revision = ""
+		if fd.digest != "" {
+			fd.ImportID = a.stageImport(target, fd)
+		}
+		return fd, nil
+	}
+	if chosen {
 		a.grant(p)
 	}
-	return fd, err
+	a.observeFile(target, p, fd.Revision, fd.source, chosen)
+	return fd, nil
 }
 
 type FileFilter struct {
@@ -64,14 +128,19 @@ type FileFilter struct {
 }
 
 type FileData struct {
+	source   os.FileInfo
+	digest   string // raw bytes, also for .json when offered for import
+	ImportID string // opaque, not a document receipt
 	Path     string
 	Name     string
 	Text     string
+	Data     string // raw CDX or CDXML bytes for the shared format decoder
 	Size     int64
 	Revision string // SHA-256 of the original document bytes, before text decoding.
 }
 
 type SaveRequest struct {
+	confirmSuffix     bool              // host only: picker did not see the final extension
 	ExpectedRevisions []DocumentReceipt // Files seen by this tab, most recent successful observation first.
 	BlockedPaths      []string          // Other open tabs: never overwrite their backing files.
 	Title             string
@@ -85,6 +154,7 @@ type SaveRequest struct {
 type ClipPayload struct {
 	PNG      string
 	EMF      string
+	CDX      string // ChemDraw's clipboard format, base64
 	Fragment string
 	Text     string
 }
@@ -92,9 +162,12 @@ type ClipPayload struct {
 type ClipData struct {
 	Fragment string
 	Text     string
+	CDX      string // what ChemDraw copied, base64
 }
 
 type Info struct {
+	Build   int
+	Office  []OfficeBinding
 	Version string
 	Exe     string
 	WebView string
@@ -128,8 +201,10 @@ func (a *App) startup(ctx context.Context) {
 	go diagStartupCleanup()
 }
 
-// shutdown: a running diagnosis is stopped and cleaned up before the program ends.
+// A renderer exit may leave Wails' background context alive. Signal the
+// workers before waiting for any Office cleanup or the xTB image lease.
 func (a *App) shutdown(ctx context.Context) {
+	a.stopComputations()
 	diagShutdown(25 * time.Second)
 }
 
@@ -155,12 +230,7 @@ func (a *App) beforeClose(ctx context.Context) bool {
 			return true // the page is still answering the previous request
 		}
 		// the page never answered (it may have crashed): ask natively instead
-		r, _ := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
-			Type:          runtime.QuestionDialog,
-			Title:         "OpenDraw",
-			Message:       "界面没有响应关闭请求。\n仍要退出吗？未保存的更改会丢失。",
-			DefaultButton: "No",
-		})
+		r, _ := runtime.MessageDialog(ctx, nativeQuestion("OpenDraw", a.dialogText().CloseDesktop))
 		if r == "Yes" {
 			return false
 		}
@@ -190,23 +260,13 @@ func (a *App) beforeCloseEmbedded(ctx context.Context) bool {
 		if time.Since(asked) < 3*time.Second {
 			return true
 		}
-		r, _ := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
-			Type:          runtime.QuestionDialog,
-			Title:         "OpenDraw",
-			Message:       "界面没有响应关闭请求。\n仍要关闭吗？最近同步的修改会写回文档。",
-			DefaultButton: "No",
-		})
+		r, _ := runtime.MessageDialog(ctx, nativeQuestion("OpenDraw", a.dialogText().CloseEmbedded))
 		if r == "Yes" {
 			// write back off the window's thread; the program ends once the
 			// object is closed
 			go func() {
 				if err := embedClose(true); err != nil {
-					q, _ := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
-						Type:          runtime.QuestionDialog,
-						Title:         "OpenDraw",
-						Message:       "写回文档失败：" + err.Error() + "\n仍要关闭吗？这次的修改不会写进文档（备份里可以找回）。",
-						DefaultButton: "No",
-					})
+					q, _ := runtime.MessageDialog(ctx, nativeQuestion("OpenDraw", a.dialogText().WritebackFailed))
 					if q != "Yes" {
 						return
 					}
@@ -281,7 +341,7 @@ func (a *App) OpenFile(title string, filters []FileFilter) (*FileData, error) {
 	if p == "" {
 		return nil, nil
 	}
-	return a.readUserFile(p, true)
+	return a.readImport(p)
 }
 
 // OpenFiles only grants paths actually picked in the native multi-select dialog.
@@ -331,32 +391,43 @@ func blockedDocumentSave(path string, paths []string) bool {
 // MatchOpenFile resolves path aliases without treating distinct case-sensitive
 // files as identical. It only compares metadata; it does not grant save access.
 func (a *App) MatchOpenFile(path string, paths []string) string {
-	if !a.isApproved(path) {
+	if !validateFileMetadata(SaveRequest{Path: path, BlockedPaths: paths}) || !a.isApproved(path) {
 		return ""
 	}
+	path = absoluteFilePath(path)
+	unpin, err := holdFileParents(path)
+	if err != nil {
+		return ""
+	}
+	defer unpin()
+	target, err := resolveSaveTarget(path)
+	if err != nil {
+		return ""
+	}
+	info, _ := os.Lstat(path)
 	for _, candidate := range paths {
-		if a.isApproved(candidate) && blockedDocumentSave(path, []string{candidate}) {
+		if v, ok := a.observation(candidate); ok && v.matches(target, info) {
+			return candidate
+		}
+		if absoluteFilePath(candidate) == path {
 			return candidate
 		}
 	}
 	return ""
 }
 
-// ReadFile opens a path the page already knows (recent files, dropped files).
-// It does not make the file one that may be saved back silently: dropped
-// files are granted by the drop itself (access.go), recent ones by the
-// dialog or drop they were first opened with.
+// Drop selection is a session grant. A recent-file read is not.
 func (a *App) ReadFile(path string) (*FileData, error) { return a.readUserFile(path, false) }
 
 // Native documents must remain readable after a successful save. Limits are
 // measured on the encoded bytes, including non-ASCII text and imported fields.
 const maxDocumentBytes = 64 << 20
 
-var errDocumentTooLarge = errors.New("文档超过 64 MiB，无法保存。请分成多个文档后重试")
+var errDocumentTooLarge = pageErrorf("file.largeSave", "文档超过 64 MiB，无法保存。请分成多个文档后重试。")
 
 func checkDocumentPayload(req SaveRequest) error {
 	if req.Base64 || !utf8.ValidString(req.Data) {
-		return errors.New("OpenDraw 文档必须使用 UTF-8 文本")
+		return pageErrorf("file.utf8", "OpenDraw 文档必须使用 UTF-8 文本")
 	}
 	if len(req.Data) > maxDocumentBytes {
 		return errDocumentTooLarge
@@ -376,32 +447,53 @@ func readFileData(p string) (*FileData, error) {
 		return nil, err
 	}
 	if st.IsDir() {
-		return nil, errors.New("这是一个文件夹")
+		return nil, pageErrorf("file.folder", "这是一个文件夹")
+	}
+	if !st.Mode().IsRegular() {
+		return nil, errSaveMetadata
 	}
 	if st.Size() > limit {
-		return nil, errors.New("文件超过 64 MiB，无法打开")
+		return nil, pageErrorf("file.largeOpen", "文件超过 64 MiB，无法打开")
 	}
 	b, err := io.ReadAll(io.LimitReader(f, limit+1))
 	if err != nil {
 		return nil, err
 	}
 	if len(b) > limit {
-		return nil, errors.New("文件超过 64 MiB，无法打开")
+		return nil, pageErrorf("file.largeOpen", "文件超过 64 MiB，无法打开")
+	}
+	after, err := f.Stat()
+	if err != nil || !unchangedFile(st, after) || after.Size() != int64(len(b)) {
+		return nil, errDocumentChanged
+	}
+	// XML may declare a specific single- or multibyte encoding. Use the
+	// same strict decoder as browser imports, never reinterpret native JSON.
+	xmlBytes := strings.EqualFold(filepath.Ext(p), ".cdxml") &&
+		(!utf8.Valid(b) || strings.HasPrefix(strings.TrimSpace(string(b[:min(len(b), 512)])), "<?xml"))
+	if isCDX(b) || xmlBytes {
+		return &FileData{source: st, Path: p, Name: filepath.Base(p), Data: base64.StdEncoding.EncodeToString(b), Size: int64(len(b))}, nil
 	}
 	text, err := decodeText(b)
 	if err != nil {
 		return nil, err
 	}
-	fd := &FileData{Path: p, Name: filepath.Base(p), Text: text, Size: int64(len(b))}
-	if strings.EqualFold(filepath.Ext(p), ".chemdoc") {
-		fd.Revision = fmt.Sprintf("%x", sha256.Sum256(b))
+	fd := &FileData{source: st, Path: p, Name: filepath.Base(p), Text: text, Size: int64(len(b))}
+	ext := strings.ToLower(filepath.Ext(p))
+	if ext == ".chemdoc" || ext == ".json" {
+		fd.digest = fmt.Sprintf("%x", sha256.Sum256(b))
+		if ext == ".chemdoc" {
+			fd.Revision = fd.digest
+		}
 	}
 	return fd, nil
 }
 
+// isCDX recognises ChemDraw's binary format by its signature.
+func isCDX(b []byte) bool { return len(b) > 28 && string(b[:8]) == "VjCD0100" }
+
 // decodeText handles UTF-8 (with or without BOM) and UTF-16 with BOM.
 func decodeText(b []byte) (string, error) {
-	encodingError := errors.New("无法确认文件编码，或文本编码已损坏。请先在原程序中另存为 UTF-8，或带 BOM 的 UTF-16 后再打开。")
+	encodingError := pageErrorf("file.encoding", "无法确认文件编码，或文本编码已损坏。请先在原程序中另存为 UTF-8，或带 BOM 的 UTF-16 后再打开。")
 	switch {
 	case len(b) >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF:
 		b = b[3:]
@@ -462,17 +554,17 @@ type DocumentReceipt struct {
 // A tab records this receipt only after the atomic replacement succeeds.
 func (a *App) SaveDocument(req SaveRequest) (DocumentReceipt, error) {
 	if req.Base64 {
-		return DocumentReceipt{}, errors.New("文档必须为文本")
+		return DocumentReceipt{}, pageErrorf("file.text", "文档必须为文本")
 	}
 	if req.DefaultName == "" {
-		req.DefaultName = "未命名.chemdoc"
+		req.DefaultName = a.dialogText().Untitled + ".chemdoc"
 		if req.Path != "" {
 			name := filepath.Base(req.Path)
 			req.DefaultName = strings.TrimSuffix(name, filepath.Ext(name)) + ".chemdoc"
 		}
 	}
 	if !strings.EqualFold(filepath.Ext(req.DefaultName), ".chemdoc") {
-		return DocumentReceipt{}, errors.New("原生文档须使用 .chemdoc 扩展名")
+		return DocumentReceipt{}, pageErrorf("file.extension", "原生文档须使用 .chemdoc 扩展名")
 	}
 	p, err := a.SaveFile(req)
 	if err != nil || p == "" {
@@ -487,27 +579,26 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 			return "", err
 		}
 	}
-	// Paths supplied as tab metadata may refer to aliases. Only native
-	// selections may cause metadata access to a network/device namespace.
-	allowsComparison := func(p string) bool {
-		return !strings.HasPrefix(filepath.ToSlash(p), "//") || a.isApproved(p)
+	known, err := a.checkedMetadata(&req)
+	if err != nil {
+		return "", err
 	}
-	blocked := req.BlockedPaths[:0]
-	for _, p := range req.BlockedPaths {
-		if allowsComparison(p) {
-			blocked = append(blocked, p)
-		}
+	if req.Path != "" && absoluteFilePath(req.Path) == "" {
+		return "", errSaveMetadata
 	}
-	req.BlockedPaths = blocked
-	receipts := req.ExpectedRevisions[:0]
-	for _, seen := range req.ExpectedRevisions {
-		if allowsComparison(seen.Path) {
-			receipts = append(receipts, seen)
-		}
-	}
-	req.ExpectedRevisions = receipts
 	if req.DefaultName != "" {
 		req.DefaultName = filepath.Base(req.DefaultName)
+	}
+	kind := req.DefaultName
+	if kind == "" {
+		kind = req.Path
+	}
+	if err := checkExportPayload(req, kind); err != nil {
+		return "", err
+	}
+	proof, err := a.silentObservation(req)
+	if err != nil {
+		return "", err
 	}
 	path := req.Path
 	defaultDir := ""
@@ -515,12 +606,12 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 		// silent save (Ctrl+S): only back to a document the user chose
 		// (access.go); any other path is confirmed in the save dialog, which
 		// opens on it
-		if !strings.EqualFold(filepath.Ext(path), ".chemdoc") || !a.isApproved(path) {
+		if proof == nil {
 			if filepath.IsAbs(path) {
-				if a.isApproved(path) {
-					dir := filepath.Dir(path)
-					if info, err := os.Stat(dir); err == nil && info.IsDir() {
-						defaultDir = dir
+				if _, ok := a.observation(path); ok {
+					if release, err := holdFileParents(path); err == nil {
+						defaultDir = filepath.Dir(path)
+						release()
 					}
 				}
 				if req.DefaultName == "" {
@@ -528,11 +619,13 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 				}
 			}
 			path = ""
+		} else {
+			path = proof.path
 		}
 	}
 	if path == "" {
 		if req.DefaultName == "" {
-			req.DefaultName = "未命名.chemdoc"
+			req.DefaultName = a.dialogText().Untitled + ".chemdoc"
 		}
 		if err := validateSaveName(req.DefaultName); err != nil {
 			return "", err
@@ -554,41 +647,34 @@ func (a *App) SaveFile(req SaveRequest) (string, error) {
 		if p == "" {
 			return "", nil
 		}
-		var appended bool
-		path, appended, err = dialogSaveTarget(p, req.DefaultName)
+		path, req.confirmSuffix, err = dialogSaveTarget(p, req.DefaultName)
 		if err != nil {
 			return "", err
 		}
-		if appended {
-			// the dialog's overwrite prompt only saw the name without the extension
-			if _, err := os.Stat(path); err == nil {
-				r, err := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
-					Type:          runtime.QuestionDialog,
-					Title:         "确认另存为",
-					Message:       filepath.Base(path) + " 已存在。\n要替换它吗？",
-					DefaultButton: "No",
-				})
-				if err != nil {
-					return "", err
-				}
-				if r != "Yes" {
-					return "", nil
-				}
-			} else if !os.IsNotExist(err) {
-				return "", err
-			}
-		}
 	}
-	return a.commitSave(path, req)
+	if absoluteFilePath(path) == "" {
+		return "", errSaveMetadata
+	}
+	unpin, err := holdFileParents(path)
+	if err != nil {
+		if proof != nil {
+			return "", errDocumentChanged
+		}
+		return "", err
+	}
+	defer unpin()
+	return a.commitObservedSave(path, req, proof, known)
 }
 
-var errWindowNotReady = errors.New("窗口尚未初始化完成，请稍后重试")
+var errWindowNotReady = pageErrorf("window.ready", "窗口尚未初始化完成，请稍后重试")
 
 func saveFormat(name string) string {
 	ext := strings.ToLower(filepath.Ext(name))
 	switch ext {
-	case ".chemdoc", ".mol", ".sdf", ".smi", ".cdxml", ".png", ".svg", ".emf", ".tsv":
+	case ".chemdoc", ".mol", ".sdf", ".rxn", ".rdf", ".smi", ".cdxml", ".cdx", ".png", ".svg", ".emf", ".pdf", ".tif", ".tsv", ".csv", ".zip", ".xyz", ".cube", ".inp", ".gjf", ".odmo":
 		return ext
+	case ".tiff":
+		return ".tif"
 	case ".sd":
 		return ".sdf"
 	case ".smiles", ".txt":
@@ -599,7 +685,7 @@ func saveFormat(name string) string {
 
 func validateSaveName(name string) error {
 	if strings.ContainsRune(name, ':') || !filepath.IsLocal(name) || saveFormat(name) == "" {
-		return errors.New("请输入有效文件名，并使用所选格式的扩展名")
+		return pageErrorf("file.filename", "请输入有效文件名，并使用所选格式的扩展名")
 	}
 	return nil
 }
@@ -611,7 +697,7 @@ func dialogSaveTarget(path, defaultName string) (string, bool, error) {
 		return "", false, err
 	}
 	if strings.ContainsRune(strings.TrimPrefix(path, filepath.VolumeName(path)), ':') {
-		return "", false, errors.New("请选择普通文件名")
+		return "", false, pageErrorf("file.regular", "请选择普通文件名")
 	}
 	ext := filepath.Ext(defaultName)
 	target, err := resolveSaveTarget(path)
@@ -622,21 +708,43 @@ func dialogSaveTarget(path, defaultName string) (string, bool, error) {
 		return target.path, false, nil
 	}
 	if filepath.Ext(target.path) != "" {
-		return "", false, fmt.Errorf("当前保存格式为 %s，请使用对应扩展名，或在“导出”中选择所需格式", ext)
+		return "", false, pageErrorf("file.exportExtension", "当前保存格式为 %s，请使用对应扩展名，或在“导出”中选择所需格式", ext)
 	}
 	return target.path + ext, true, nil
 }
 
 // path is the final destination after the native dialog and extension handling.
 func (a *App) commitSave(path string, req SaveRequest) (string, error) {
-	if saveFormat(path) == ".chemdoc" {
-		if err := checkDocumentPayload(req); err != nil {
-			return "", err
-		}
+	return a.commitObservedSave(path, req, nil, nil)
+}
+
+func (a *App) commitObservedSave(path string, req SaveRequest, proof *fileObservation, known map[string]fileObservation) (string, error) {
+	if err := checkExportPayload(req, path); err != nil {
+		return "", err
 	}
 	target, err := resolveSaveTarget(path)
 	if err != nil {
 		return "", err
+	}
+	var choice *dialogDestination
+	if proof == nil && known != nil {
+		// Record the final native destination before queuing or waiting
+		// for the extra confirmation on a host-appended extension.
+		choice, err = observeDialogDestination(target.path)
+		if err != nil {
+			return "", err
+		}
+		if req.confirmSuffix && choice.info != nil {
+			ctx := a.windowContext()
+			if ctx == nil {
+				return "", errWindowNotReady
+			}
+			msg := a.dialogText()
+			r, err := runtime.MessageDialog(ctx, nativeQuestion(msg.ReplaceTitle, msg.replaceFile(target.path)))
+			if err != nil || r != "Yes" {
+				return "", err
+			}
+		}
 	}
 	release, err := target.lock()
 	if err != nil {
@@ -644,8 +752,22 @@ func (a *App) commitSave(path string, req SaveRequest) (string, error) {
 	}
 	defer release()
 	path = target.path
-	if blockedDocumentSave(path, req.BlockedPaths) {
-		return "", errors.New("该文件已在其他标签页打开。请切换到对应标签页保存，或另存为新文件")
+	if proof != nil && target.key != proof.key {
+		return "", errDocumentChanged
+	}
+	info, _ := os.Lstat(path)
+	matches := func(other string) bool {
+		if known == nil {
+			// Only internal callers may provide native, pre-confirmed paths.
+			return blockedDocumentSave(path, []string{other})
+		}
+		v, ok := known[other]
+		return ok && v.matches(target, info)
+	}
+	for _, other := range req.BlockedPaths {
+		if matches(other) {
+			return "", pageErrorf("file.inTab", "该文件已在其他标签页打开。请切换到对应标签页保存，或另存为新文件。")
+		}
 	}
 	var data []byte
 	if req.Base64 {
@@ -653,41 +775,59 @@ func (a *App) commitSave(path string, req SaveRequest) (string, error) {
 		if err != nil {
 			return "", err
 		}
+		if len(d) > exportLimit(path) {
+			return "", errExportTooLarge
+		}
 		data = d
 	} else {
 		data = []byte(req.Data)
 	}
 	expected := ""
+	var earlier os.FileInfo
 	for _, seen := range req.ExpectedRevisions {
-		if seen.Revision != "" && blockedDocumentSave(path, []string{seen.Path}) {
+		if seen.Revision != "" && matches(seen.Path) {
 			expected = seen.Revision
+			earlier = known[seen.Path].info
 			break
 		}
 	}
-	if err := writeSaveTransaction(path, data, expected); err != nil {
+	if proof != nil {
+		if expected == "" || expected != proof.revision {
+			return "", errDocumentChanged
+		}
+		earlier = proof.info
+	}
+	if err := writeSelectedSave(path, data, expected, choice, earlier); err != nil {
+		return "", err
+	}
+	var saved os.FileInfo
+	if err := verifySavedFile(path, data, &saved); err != nil {
 		return "", err
 	}
 	// chosen in the save dialog, or saved again (moves to the front of the
 	// remembered list)
 	a.grant(path)
+	if saveFormat(path) == ".chemdoc" {
+		a.observeFile(target, grantPath(path), fmt.Sprintf("%x", sha256.Sum256(data)), saved, true)
+	}
 	return path, nil
 }
 
 // renameRetry replaces `to` with `from`, retrying while a virus scanner,
 // the indexer or a cloud-sync client briefly holds one of the files open.
 func renameRetry(from, to string) error {
-	return replaceChecked(from, to, "")
+	return replaceChecked(from, to, "", nil)
 }
 
-func replaceChecked(from, to, expected string) error {
+func replaceChecked(from, to, expected string, choice *dialogDestination, prior ...os.FileInfo) error {
 	var err error
 	for i := 0; i < 12; i++ {
 		if expected != "" {
-			if err = checkDocumentRevision(to, expected); err != nil {
+			if err = checkDocumentRevision(to, expected, prior...); err != nil {
 				return err
 			}
 		}
-		if err = os.Rename(from, to); err == nil || !isTransientFSError(err) {
+		if err = choice.publish(from, to); err == nil || !isTransientFSError(err) {
 			return err
 		}
 		time.Sleep(time.Duration(40+20*i) * time.Millisecond)
@@ -723,7 +863,7 @@ func pubchemURLOK(u *neturl.URL) bool {
 // most 5 times).
 func pubchemRedirect(req *http.Request, via []*http.Request) error {
 	if len(via) >= 5 || !pubchemURLOK(req.URL) {
-		return errors.New("PubChem 把请求转到了别的地址，已停止")
+		return pageErrorf("pubchem.redirect", "PubChem 把请求转到了别的地址，已停止")
 	}
 	return nil
 }
@@ -772,7 +912,7 @@ func (a *App) FetchNameLookup(id uint32, url string) (string, error) {
 
 func fetchPubChemText(ctx context.Context, url string) (string, error) {
 	if u, err := neturl.Parse(url); err != nil || !pubchemURLOK(u) {
-		return "", errors.New("不支持的地址")
+		return "", pageErrorf("pubchem.address", "不支持的地址")
 	}
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.Proxy = systemProxy
@@ -785,7 +925,7 @@ func fetchPubChemText(ctx context.Context, url string) (string, error) {
 	req.Header.Set("User-Agent", "OpenDraw/"+AppVersion)
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("无法连接 PubChem：%v", err)
+		return "", pageErrorf("pubchem.connect", "无法连接 PubChem：%v", err)
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, (4<<20)+1))
@@ -793,19 +933,22 @@ func fetchPubChemText(ctx context.Context, url string) (string, error) {
 		return "", err
 	}
 	if resp.StatusCode == 404 {
-		return "", errors.New("PubChem 未找到匹配的化合物名称")
+		return "", pageErrorf("pubchem.noMatch", "PubChem 未找到匹配的化合物名称")
 	}
 	if resp.StatusCode != 200 {
-		return "", fmt.Errorf("PubChem 返回 HTTP %d", resp.StatusCode)
+		return "", pageErrorf("pubchem.status", "PubChem 返回 HTTP %d", resp.StatusCode)
 	}
 	if len(body) > 4<<20 {
-		return "", errors.New("PubChem 返回的数据过大")
+		return "", pageErrorf("pubchem.large", "PubChem 返回的数据过大")
 	}
 	return string(body), nil
 }
 
 func (a *App) CopyToClipboard(p ClipPayload) error {
-	var png, emf []byte
+	if err := checkClipboardPayload(p); err != nil {
+		return err
+	}
+	var png, emf, cdx []byte
 	var err error
 	if p.PNG != "" {
 		if png, err = base64.StdEncoding.DecodeString(p.PNG); err != nil {
@@ -817,15 +960,20 @@ func (a *App) CopyToClipboard(p ClipPayload) error {
 			return err
 		}
 	}
-	return setClipboard(png, emf, p.Fragment, p.Text)
+	if p.CDX != "" {
+		if cdx, err = base64.StdEncoding.DecodeString(p.CDX); err != nil {
+			return err
+		}
+	}
+	return setClipboard(png, emf, cdx, p.Fragment, p.Text)
 }
 
 func (a *App) ReadClipboard() (*ClipData, error) {
-	frag, text, err := readClipboard()
+	frag, text, cdx, err := readClipboard()
 	if err != nil {
 		return nil, err
 	}
-	return &ClipData{Fragment: frag, Text: text}, nil
+	return &ClipData{Fragment: frag, Text: text, CDX: base64.StdEncoding.EncodeToString(cdx)}, nil
 }
 
 func (a *App) RegisterFileType() error {
@@ -835,7 +983,7 @@ func (a *App) RegisterFileType() error {
 
 func (a *App) AppInfo() Info {
 	exe, _ := os.Executable()
-	return Info{Version: AppVersion, Exe: exe, WebView: webviewVersion()}
+	return Info{Version: AppVersion, Build: AppBuild, Office: officeBindings(oleStatus()), Exe: exe, WebView: webviewVersion()}
 }
 
 // ---------------------------------------------------------------- Office objects
@@ -843,20 +991,27 @@ func (a *App) AppInfo() Info {
 // CopyOle is Ctrl+J: the drawing as an object Word / PowerPoint can open
 // here again with a double-click.
 func (a *App) CopyOle(p OlePayload) error {
+	if len(p.Fragment) > maxDocumentBytes || len(p.Fragment)+len(p.Doc) > maxClipboardPayload ||
+		len(p.EMF) > base64.StdEncoding.EncodedLen(oleMaxEMF) {
+		return errClipboardTooLarge
+	}
+	if !utf8.ValidString(p.Fragment) || strings.ContainsRune(p.Fragment, 0) {
+		return pageErrorf("clipboard.charset", "剪贴板内容含无效字符")
+	}
 	doc, emf, err := decodeDrawing(p.Doc, p.EMF)
 	if err != nil {
 		return err
 	}
 	if len(emf) == 0 {
-		return errors.New("没有可复制的图片")
+		return pageErrorf("copy.picture", "没有可复制的图片")
 	}
 	return copyOle(doc, emf, []byte(p.Fragment))
 }
 
-func (a *App) OleStatus() OleState { return oleStatus() }
+func (a *App) OleStatus() OleState { return a.pageOleState(oleStatus()) }
 func (a *App) changeOleRegistration(change func() error) error {
 	if a.embedded {
-		return errors.New("请在独立运行的 OpenDraw 窗口中更改 Office 注册")
+		return pageErrorf("office.standalone", "请在独立运行的 OpenDraw 窗口中更改 Office 注册")
 	}
 	return change()
 }
@@ -866,7 +1021,22 @@ func (a *App) OleUnregister() error          { return a.changeOleRegistration(ol
 
 // OleCheck starts, as Word / PowerPoint would, the program a double-click on
 // an object opens, and says which one it is.
-func (a *App) OleCheck() OleCheck { return oleCheck() }
+func (a *App) OleCheck() OleCheck {
+	result := oleCheck()
+	result.State = a.pageOleState(result.State)
+	for i := range result.Probes {
+		p := &result.Probes[i]
+		if p.Error == "" {
+			continue
+		}
+		if p.Problem == nil {
+			p.Problem = &nativeProblem{Code: "probe.failed"}
+		}
+		_ = a.LogError("[" + p.Problem.Code + "] " + p.Error)
+		p.Error = ""
+	}
+	return result
+}
 
 // OleRemoveMachine removes the registration for all users of the computer;
 // Windows asks for administrator rights.
@@ -881,6 +1051,12 @@ func (a *App) EmbedReady() { embedReady() }
 // EmbedDone: after Word / PowerPoint closed the object, the page has kept
 // or dropped its backup copies; the program may end.
 func (a *App) EmbedDone() { embedDone() }
+
+// EmbedAdvance invalidates the previous working copy immediately. It sends
+// only a revision number, never a partially checked drawing or preview.
+func (a *App) EmbedAdvance(session string, seq uint64) error {
+	return embedAdvance(session, seq)
+}
 
 // EmbedSync keeps the object's working copy current while editing.
 func (a *App) EmbedSync(p EmbedPayload) error {

@@ -1,0 +1,307 @@
+{
+  "format": "StructureStudio",
+  "version": 1,
+  "style": {
+    "id": "custom",
+    "name": "OpenDraw",
+    "bondLength": 22,
+    "lineWidth": 0.93,
+    "boldWidth": 2.85,
+    "marginWidth": 1.35,
+    "hashSpacing": 3.1,
+    "bondSpacing": 18,
+    "labelFont": "Arial",
+    "labelSize": 10.7,
+    "captionFont": "Arial",
+    "captionSize": 10,
+    "columns": [
+      8.47,
+      17.78
+    ],
+    "chainAngle": 120
+  },
+  "styles": {},
+  "settings": {
+    "atomColors": false,
+    "showTerminalMethyl": false,
+    "showCarbonLabels": false,
+    "showStereo": false,
+    "showAtomNumbers": false
+  },
+  "nextId": 28,
+  "atoms": [
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -19.0524,
+      "y": 11,
+      "id": 1
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -0.0004,
+      "y": 0,
+      "id": 2
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": -0.0004,
+      "y": -22,
+      "id": 3
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 19.0531,
+      "y": 11,
+      "id": 4
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 122.9476,
+      "y": 3.6666,
+      "id": 8
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 141.9995,
+      "y": -7.3333,
+      "id": 9
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 161.0528,
+      "y": 3.6666,
+      "id": 10
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 357.0704,
+      "y": 9.1667,
+      "id": 13
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 376.1224,
+      "y": -1.8333,
+      "id": 14
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 376.1224,
+      "y": -23.8333,
+      "id": 15
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 395.1758,
+      "y": 9.1667,
+      "id": 16
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 414.2278,
+      "y": -1.8333,
+      "id": 17
+    },
+    {
+      "el": "C",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 433.2813,
+      "y": 9.1667,
+      "id": 18
+    },
+    {
+      "el": "O",
+      "charge": 0,
+      "iso": 0,
+      "rad": 0,
+      "hc": null,
+      "label": null,
+      "x": 532,
+      "y": 0,
+      "id": 24
+    }
+  ],
+  "bonds": [
+    {
+      "id": 5,
+      "a": 1,
+      "b": 2,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 6,
+      "a": 2,
+      "b": 3,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 7,
+      "a": 2,
+      "b": 4,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 11,
+      "a": 8,
+      "b": 9,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 12,
+      "a": 9,
+      "b": 10,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 19,
+      "a": 13,
+      "b": 14,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 20,
+      "a": 14,
+      "b": 15,
+      "order": 2,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 21,
+      "a": 14,
+      "b": 16,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 22,
+      "a": 16,
+      "b": 17,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    },
+    {
+      "id": 23,
+      "a": 17,
+      "b": 18,
+      "order": 1,
+      "stereo": "",
+      "dbl": "auto"
+    }
+  ],
+  "texts": [
+    {
+      "size": 16,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "x": 74,
+      "y": -8,
+      "text": "+",
+      "id": 26
+    },
+    {
+      "size": 16,
+      "align": "center",
+      "chem": false,
+      "bold": false,
+      "italic": false,
+      "x": 472,
+      "y": -8,
+      "text": "+",
+      "id": 27
+    }
+  ],
+  "arrows": [
+    {
+      "kind": "arrow",
+      "curv": 0,
+      "x1": 202,
+      "y1": 0,
+      "x2": 310,
+      "y2": 0,
+      "id": 25
+    }
+  ],
+  "records": [],
+  "checks": []
+}

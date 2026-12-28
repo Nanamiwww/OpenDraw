@@ -3,11 +3,12 @@
 package main
 
 import (
-	"errors"
+	"encoding/binary"
 	goruntime "runtime"
 	"strings"
 	"syscall"
 	"time"
+	"unicode/utf16"
 	"unicode/utf8"
 	"unsafe"
 
@@ -46,6 +47,7 @@ const (
 	gmemMoveable   = 0x0002
 	gmemZeroInit   = 0x0040
 	fragmentFormat = "StructureStudio.Fragment" // internal name kept after the rename to OpenDraw: copy/paste with earlier versions
+	cdxFormat      = "ChemDraw Interchange Format"
 )
 
 func registerFormat(name string) uintptr {
@@ -65,7 +67,7 @@ func openClipboardFor(hwnd uintptr) error {
 		}
 		time.Sleep(15 * time.Millisecond)
 	}
-	return errors.New("剪贴板正被其他程序占用，请稍后再试")
+	return pageErrorf("clipboard.busy", "剪贴板正被其他程序占用，请稍后再试")
 }
 
 // Keep clipboard ownership separate from encoding and global-memory transfer.
@@ -118,32 +120,82 @@ func (cb clipboardDriver) putGlobal(format uintptr, data []byte) error {
 }
 
 func utf16z(s string) []byte {
-	u, _ := syscall.UTF16FromString(s)
-	b := make([]byte, len(u)*2)
-	for i, c := range u {
-		b[2*i] = byte(c)
-		b[2*i+1] = byte(c >> 8)
+	// The caller already rejected invalid UTF-8 and embedded NULs.
+	n := 1
+	for _, r := range s {
+		n += utf16.RuneLen(r)
 	}
-	return b
+	b := make([]byte, 0, n*2)
+	for _, r := range s {
+		if r <= 0xffff {
+			b = binary.LittleEndian.AppendUint16(b, uint16(r))
+		} else {
+			hi, lo := utf16.EncodeRune(r)
+			b = binary.LittleEndian.AppendUint16(b, uint16(hi))
+			b = binary.LittleEndian.AppendUint16(b, uint16(lo))
+		}
+	}
+	return append(b, 0, 0)
 }
 
-func setClipboard(png, emf []byte, fragment, text string) error {
-	return systemClipboard.write(png, emf, fragment, text)
+// Size the UTF-8 result first. A bounded UTF-16 allocation alone would
+// still allow three output bytes for each two-byte code unit, in addition
+// to the HGLOBAL copy and an editable selection already in memory.
+func clipboardText(b []byte, limit int) (string, error) {
+	var out strings.Builder
+	for pass := 0; pass < 2; pass++ {
+		n := 0
+		for i := 0; i+1 < len(b); i += 2 {
+			r := rune(binary.LittleEndian.Uint16(b[i:]))
+			if r == 0 {
+				break
+			}
+			if utf16.IsSurrogate(r) {
+				if i+3 >= len(b) {
+					return "", pageErrorf("clipboard.charset", "剪贴板内容含无效字符")
+				}
+				i += 2
+				r = utf16.DecodeRune(r, rune(binary.LittleEndian.Uint16(b[i:])))
+				if r == utf8.RuneError {
+					return "", pageErrorf("clipboard.charset", "剪贴板内容含无效字符")
+				}
+			}
+			if pass == 0 {
+				n += utf8.RuneLen(r)
+				if n > limit {
+					return "", errClipboardTooLarge
+				}
+			} else {
+				out.WriteRune(r)
+			}
+		}
+		if pass == 0 {
+			out.Grow(n)
+		}
+	}
+	return out.String(), nil
 }
 
-func (cb clipboardDriver) write(png, emf []byte, fragment, text string) error {
+func setClipboard(png, emf, cdx []byte, fragment, text string) error {
+	return systemClipboard.write(png, emf, cdx, fragment, text)
+}
+
+func (cb clipboardDriver) write(png, emf, cdx []byte, fragment, text string) error {
 	if fragment == "" && text == "" && len(png) == 0 && len(emf) == 0 {
-		return errors.New("没有可复制的内容")
+		return pageErrorf("clipboard.empty", "没有可复制的内容")
 	}
 	if !utf8.ValidString(fragment) || !utf8.ValidString(text) || strings.ContainsRune(fragment, 0) || strings.ContainsRune(text, 0) {
-		return errors.New("剪贴板内容含无效字符")
+		return pageErrorf("clipboard.charset", "剪贴板内容含无效字符")
 	}
-	if len(fragment) > maxDocumentBytes || len(text) > maxDocumentBytes {
-		return errors.New("剪贴板内容过大，请缩小选区")
+	if err := checkClipboardTransfer(len(png), len(emf), len(cdx), 0, len(fragment), len(text)); err != nil {
+		return err
+	}
+	if len(emf) > 0 && !validOLEPreview(emf) {
+		return pageErrorf("drawing.emf", "图片不是有效的 EMF")
 	}
 	fragmentID := registerFormat(fragmentFormat)
 	if fragment != "" && fragmentID == 0 {
-		return errors.New("无法注册可编辑结构的剪贴板格式")
+		return pageErrorf("clipboard.register", "无法注册可编辑结构的剪贴板格式")
 	}
 	var firstErr error
 	note := func(err error) {
@@ -156,8 +208,13 @@ func (cb clipboardDriver) write(png, emf []byte, fragment, text string) error {
 	var dib []byte
 	if len(png) > 0 {
 		d, _, _, err := clip.PNGToDIB(png, clip.PNGDPI(png))
-		note(err)
+		if err != nil {
+			return err
+		}
 		dib = d
+	}
+	if err := checkClipboardTransfer(len(png), len(emf), len(cdx), len(dib), len(fragment), len(text)); err != nil {
+		return err
 	}
 
 	goruntime.LockOSThread()
@@ -168,7 +225,7 @@ func (cb clipboardDriver) write(png, emf []byte, fragment, text string) error {
 	const messageOnly = ^uintptr(2)
 	owner, _, _ := procCreateWindowExW.Call(0, uintptr(unsafe.Pointer(class)), 0, 0, 0, 0, 0, 0, messageOnly, 0, 0, 0)
 	if owner == 0 {
-		return errors.New("无法初始化剪贴板窗口")
+		return pageErrorf("clipboard.window", "无法初始化剪贴板窗口")
 	}
 	defer procDestroyClipWindow.Call(owner)
 	if err := cb.open(owner); err != nil {
@@ -176,20 +233,20 @@ func (cb clipboardDriver) write(png, emf []byte, fragment, text string) error {
 	}
 	defer cb.close()
 	if !cb.clear() {
-		return errors.New("无法更新剪贴板，请稍后重试")
+		return pageErrorf("clipboard.update", "无法更新剪贴板，请稍后重试")
 	}
 	placed := 0
 	// A bitmap is not a restorable OpenDraw selection. Require the editable
 	// payload to succeed before copyNow may delete anything for Ctrl+X.
 	if fragment != "" {
 		if err := cb.putGlobal(fragmentID, append([]byte(fragment), 0)); err != nil {
-			return errors.New("无法将可编辑结构写入剪贴板")
+			return pageErrorf("clipboard.structure", "无法将可编辑结构写入剪贴板")
 		}
 		placed++
 	}
 	if text != "" {
 		if err := cb.putGlobal(cfUnicodeText, utf16z(text)); err != nil {
-			return errors.New("无法将文字写入剪贴板")
+			return pageErrorf("clipboard.text", "无法将文字写入剪贴板")
 		}
 		placed++
 	}
@@ -216,11 +273,15 @@ func (cb clipboardDriver) write(png, emf []byte, fragment, text string) error {
 			note(err)
 		}
 	}
+	// editable structures for ChemDraw and programs that read its format
+	if isCDX(cdx) {
+		put(registerFormat(cdxFormat), cdx)
+	}
 	put(registerFormat("PNG"), png)
 	put(cfDIB, dib)
 	if placed == 0 {
 		if firstErr == nil {
-			firstErr = errors.New("没有内容可复制")
+			firstErr = pageErrorf("clipboard.nothing", "没有内容可复制")
 		}
 		return firstErr
 	}
@@ -230,15 +291,15 @@ func (cb clipboardDriver) write(png, emf []byte, fragment, text string) error {
 func (cb clipboardDriver) getGlobal(format, limit uintptr) ([]byte, error) {
 	h := cb.fetch(format)
 	if h == 0 {
-		return nil, errors.New("无法读取剪贴板内容")
+		return nil, pageErrorf("clipboard.read", "无法读取剪贴板内容")
 	}
 	size, _, _ := procGlobalSize.Call(h)
 	if size == 0 || size > limit {
-		return nil, errors.New("剪贴板数据为空或过大，请缩小选区")
+		return nil, pageErrorf("clipboard.size", "剪贴板数据为空或过大，请缩小选区")
 	}
 	p, _, _ := procGlobalLock.Call(h)
 	if p == 0 {
-		return nil, errors.New("无法访问剪贴板内容")
+		return nil, pageErrorf("clipboard.access", "无法访问剪贴板内容")
 	}
 	defer procGlobalUnlock.Call(h)
 	out := make([]byte, size)
@@ -246,15 +307,15 @@ func (cb clipboardDriver) getGlobal(format, limit uintptr) ([]byte, error) {
 	return out, nil
 }
 
-func readClipboard() (string, string, error) {
+func readClipboard() (string, string, []byte, error) {
 	return systemClipboard.read()
 }
 
-func (cb clipboardDriver) read() (string, string, error) {
+func (cb clipboardDriver) read() (string, string, []byte, error) {
 	goruntime.LockOSThread()
 	defer goruntime.UnlockOSThread()
 	if err := cb.open(0); err != nil {
-		return "", "", err
+		return "", "", nil, err
 	}
 	defer cb.close()
 	frag := ""
@@ -263,33 +324,44 @@ func (cb clipboardDriver) read() (string, string, error) {
 			// Allow room for the terminator and global allocator padding.
 			b, err := cb.getGlobal(f, maxDocumentBytes+4096)
 			if err != nil {
-				return "", "", err
+				return "", "", nil, err
 			}
 			for len(b) > 0 && b[len(b)-1] == 0 {
 				b = b[:len(b)-1]
 			}
 			if len(b) > maxDocumentBytes || !utf8.Valid(b) {
-				return "", "", errors.New("剪贴板中的结构数据过大或编码无效")
+				return "", "", nil, pageErrorf("clipboard.encoding", "剪贴板中的结构数据过大或编码无效")
 			}
 			frag = string(b)
 		}
 	}
+	// What ChemDraw copied. Our own fragment says more, so it goes first; a
+	// block that cannot be read leaves the text to be pasted instead.
+	var cdx []byte
+	if f := registerFormat(cdxFormat); f != 0 && frag == "" && cb.has(f) {
+		if b, err := cb.getGlobal(f, maxDocumentBytes); err == nil && isCDX(b) {
+			cdx = b
+		}
+	}
 	text := ""
 	if cb.has(cfUnicodeText) {
-		b, err := cb.getGlobal(cfUnicodeText, 2*maxDocumentBytes+4096)
+		remaining := min(maxDocumentBytes, maxClipboardPayload-len(frag)-len(cdx))
+		b, err := cb.getGlobal(cfUnicodeText, uintptr(2*remaining+4096))
 		if err != nil {
-			if frag != "" {
-				return frag, "", nil
+			if frag != "" || cdx != nil {
+				return frag, "", cdx, nil
 			}
-			return "", "", err
+			return "", "", nil, err
 		}
-		u := make([]uint16, len(b)/2)
-		for i := range u {
-			u[i] = uint16(b[2*i]) | uint16(b[2*i+1])<<8
+		text, err = clipboardText(b, remaining)
+		if err != nil {
+			if frag != "" || cdx != nil {
+				return frag, "", cdx, nil
+			}
+			return "", "", nil, err
 		}
-		text = windows.UTF16ToString(u)
 	}
-	return frag, text, nil
+	return frag, text, cdx, nil
 }
 
 func webviewVersion() string {

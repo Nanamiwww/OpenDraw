@@ -63,7 +63,7 @@ type officeWorker struct {
 	before       map[uint32]string
 	startedAt    int64  // FILETIME when the worker asked for Office
 	alerts       int32  // DisplayAlerts while the check runs
-	alertsOld    *int64 // the value before (restored when Office stays)
+	alertsOld    *int64 // set only after this worker actually changed DisplayAlerts
 	owned        *officeOwned
 	docs         []string // names of its documents open now (see addDoc)
 	exe          string
@@ -339,9 +339,6 @@ func (w *officeWorker) start(progID, exeName string, alerts int32) error {
 		}
 		w.app = d
 		w.alerts = alerts
-		if v, err := axInt(axGet(d, "DisplayAlerts")); err == nil {
-			w.alertsOld = &v
-		}
 		return nil
 	})
 }
@@ -349,15 +346,37 @@ func (w *officeWorker) start(progID, exeName string, alerts int32) error {
 // quiet turns Office's alert boxes off – only in an Office of the check's
 // own (a PowerPoint the user had open stays as it was). On the COM thread.
 func (w *officeWorker) quiet() {
-	if w.owned != nil && !w.owned.Shared {
-		_ = axPut(w.app, "DisplayAlerts", w.alerts)
-	}
+	w.setAlerts(true, w.readAlerts, w.writeAlerts)
 }
 
 // unquiet puts DisplayAlerts back, when Office stays running. On the COM thread.
 func (w *officeWorker) unquiet() {
-	if w.alertsOld != nil {
-		_ = axPut(w.app, "DisplayAlerts", int32(*w.alertsOld))
+	w.setAlerts(false, w.readAlerts, w.writeAlerts)
+}
+
+func (w *officeWorker) readAlerts() (int64, error) {
+	return axInt(axGet(w.app, "DisplayAlerts"))
+}
+
+func (w *officeWorker) writeAlerts(v int32) error {
+	return axPut(w.app, "DisplayAlerts", v)
+}
+
+func (w *officeWorker) setAlerts(quiet bool, read func() (int64, error), write func(int32) error) {
+	if w.owned == nil || w.owned.Shared || quiet == (w.alertsOld != nil) {
+		return
+	}
+	v, err := read()
+	if err != nil || int64(int32(v)) != v {
+		return
+	}
+	if quiet {
+		if v != int64(w.alerts) && write(w.alerts) == nil {
+			w.alertsOld = &v
+		}
+	} else if v != int64(w.alerts) || write(int32(*w.alertsOld)) == nil {
+		// Another client may have changed it since our last call.
+		w.alertsOld = nil
 	}
 }
 
@@ -379,7 +398,7 @@ func (w *officeWorker) own(hwnd int64, exeName string) {
 			if _, old := w.before[p]; old || !strings.EqualFold(name, exeName) {
 				continue
 			}
-			if c, ok := processCreated(p); ok && c >= w.startedAt && byAutomation(processCommandLine(p)) {
+			if c, ok := processCreated(p); ok && c >= w.startedAt && byAutomation(processCommandLineAt(p, c)) {
 				news = append(news, p)
 			}
 		}
@@ -399,7 +418,7 @@ func (w *officeWorker) own(hwnd int64, exeName string) {
 		return
 	}
 	_, shared := w.before[pid]
-	if cmd := processCommandLine(pid); !shared && !byAutomation(cmd) {
+	if !shared && (created < w.startedAt || !byAutomation(processCommandLineAt(pid, created))) {
 		shared = true // started by the user (or that cannot be read): never ended
 	}
 	o := &officeOwned{Name: name, Pid: pid, Created: created, Shared: shared}
@@ -525,12 +544,14 @@ func (w *officeWorker) runSelf(timeout time.Duration, report string, args ...str
 	defer cancel()
 	cmd := exec.Command(w.exe, append(args, report)...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-	if err := cmd.Start(); err != nil {
+	job := newKillJob()
+	defer job.close()
+	if err := startProbeInJob(cmd, job); err != nil {
 		return nil, -1, err
 	}
 	exited := make(chan struct{})
 	var err error
-	go func() { err = cmd.Wait(); close(exited) }()
+	go func() { err = waitJobCommand(cmd); close(exited) }()
 	select {
 	case <-exited:
 	case <-ctx.Done():

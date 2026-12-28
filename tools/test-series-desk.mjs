@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createRuntime} from './naming-major-acceptance/runtime.mjs';
+import {Doc} from '../frontend/dist/js/model.js';
+import {applyLabel} from '../frontend/dist/js/io.js';
+import {recordStates,attachSeries,writeNumbers} from '../frontend/dist/js/compound-records.js';
+import {nativeText,parseDrawingText} from '../frontend/dist/js/native-file.js';
+import {deskIndex,deskTables,moleculeData,curveIndex} from '../frontend/dist/js/series-data.js';
+import {deskPictures,researchFiles} from '../frontend/dist/js/series-figures.js';
+import {seriesProducts} from '../frontend/dist/js/substituents.js';
+import {seriesGrid} from '../frontend/dist/js/series-design.js';
+import {pictureArchive} from '../frontend/dist/js/picture-archive.js';
+import {BATCH_FIELDS,OPTICAL_FIELDS,emptyFields} from '../frontend/dist/js/notebook-data.js';
+import {loadAqueous} from '../frontend/dist/js/aqueous.js';
+await createRuntime();
+const model=await loadAqueous(()=>readFileSync(new URL('../frontend/dist/models/aqueous.json.gz',import.meta.url)));
+const example=name=>new URL('../examples/'+name+'.chemdoc',import.meta.url);
+const open=name=>Doc.fromJSON(parseDrawingText(readFileSync(example(name),'utf8')));
+const d=open('dimethyl-ndi');
+const ends=[...d.atoms.values()].filter(a=>a.el==='C'&&d.neighbors(a.id).length===1);
+assert.equal(ends.length,2);ends.forEach((a,i)=>applyLabel(d,a,'R'+(i+1)));d.touch();
+const ids=[...d.atoms.keys()];
+const products=seriesProducts(d,ids,'ID R1 R2\nNDI-01 Me Me\nNDI-02 Me Et\nNDI-03 Et Et');
+const {assembled}=seriesGrid(products,3);
+const center=assembled.atomBox([...assembled.atoms.keys()]);
+const ins=d.insertFragment(assembled.toJSON(),-(center.x1+center.x2)/2,119);
+attachSeries(d,products,ins);
+const raw=nativeText(d,Doc.fromJSON);
+if(process.argv.includes('--write'))writeFileSync(example('ndi-series'),raw+'\n');
+const demo=open('ndi-series');
+assert.deepEqual(JSON.parse(nativeText(demo,Doc.fromJSON)),JSON.parse(raw));
+const calculate=doc=>deskIndex(doc).rows.map(r=>Object.assign(r,moleculeData(doc,r,model)));
+const rows=calculate(demo);
+assert.deepEqual(rows.map(r=>r.formula),['C16H10N2O4','C17H12N2O4','C18H14N2O4']);
+assert.deepEqual(rows.map(r=>r.exact.toFixed(4)),['294.0641','308.0797','322.0954']);
+assert.deepEqual(rows.map(r=>r.ions[0].mz.toFixed(4)),['295.0713','309.0870','323.1026']);
+assert.deepEqual(rows.map(r=>r.design.groups.map(g=>g[1])),[['Me','Me'],['Me','Et'],['Et','Et']]);
+assert.ok(rows.every(r=>r.seed&&r.design.core.length===20&&r.names.zh&&r.names.en&&r.ions.length===5));
+assert.ok(rows.every(r=>r.properties.NumRings===4&&Number.isFinite(r.properties.CrippenClogP)));
+assert.match(rows[1].names.zh,/乙基-7-甲基/);
+const first=rows[0],record=first.rec,code='NDI-11';
+record.batches.push({...emptyFields(BATCH_FIELDS),batch:'B1',appearance:'solid',amount:'48',unit:'mg',yield:'73',
+  found:'295.0715',ion:'[M + H]+',frequency:'600',solvent:'CDCl3',proton:'8.75 (s, 4H), 3.57 (s, 6H)',carbonMHz:'151',
+  carbon:'162.0, 130.9',notes:'private-note',procedure:'private-procedure',source:'private-source',ionSource:'ESI'},
+  {...emptyFields(BATCH_FIELDS),batch:'B2',yield:'80',unit:'mg'});
+record.optical.push({...emptyFields(OPTICAL_FIELDS),batch:'B1',emission:'411',absorption:'380',medium:'THF',quantum:'9.2',
+  source:'private-raw'});
+record.spectra.push({name:'private-file',medium:'THF',batch:'B1',kind:'em',xy:[350,0,411,1,460,0],digest:''});
+assert.ok(curveIndex(first)[0].peak===411);
+writeNumbers(demo,[{row:first,code,locked:false}],false);
+const revised=calculate(demo);
+assert.equal(revised[0].code,code);
+assert.equal(demo.texts.get(record.caption).text,code);
+assert.equal(demo.records.get(record.seriesRecord).name,code);
+assert.doesNotMatch(JSON.stringify(deskTables(revised)),/private-|NDI-01/);
+const archive=new TextDecoder().decode(await researchFiles(demo,revised,{measurements:true,photo:true,traces:true}));
+assert.match(archive,/NDI-11-S1\.tsv/);
+assert.match(archive,/Wavelength_nm\tEmission\r\n350\t0\r\n411\t1\r\n460\t0/);
+assert.doesNotMatch(archive,/private-|SI-(en|zh)\.|\.docx/);
+const protect=s=>({name:s,data:'x'});
+for(const s of ['../a','word/media/image1.png','word/styles.xml','a/b.tsv'])assert.throws(()=>pictureArchive([protect(s)]));
+const before=nativeText(demo,Doc.fromJSON);
+const a=deskPictures(demo,revised);
+for(const [,id] of revised[1].design.core)assert.ok(a[1].doc.atoms.has(id));
+assert.ok((await researchFiles(demo,revised)).length>2000);
+assert.equal(nativeText(demo,Doc.fromJSON),before);
+const rot=demo.clone();
+for(const id of revised[1].atoms){
+  const a=rot.atoms.get(id);[a.x,a.y]=[a.y,-a.x];
+}
+rot.touchGeometry();
+const b=deskPictures(rot,calculate(rot));
+for(const [,id] of revised[1].design.core)for(const axis of ['x','y'])
+  assert.ok(Math.abs(a[1].doc.atoms.get(id)[axis]-b.find(p=>p.code===a[1].code).doc.atoms.get(id)[axis])<1e-5);
+applyLabel(demo,demo.atoms.get(ends[0].id),'R3');demo.touch();
+assert.ok(deskIndex(demo).rows.every(r=>!r.seed&&r.design));
+const end=revised[0].atoms.map(id=>demo.atoms.get(id)).find(a=>a.el==='C'&&demo.neighbors(a.id).length===1);
+applyLabel(demo,end,'Cl');demo.touch();
+const modified=deskIndex(demo).rows.find(r=>r.atoms.includes(end.id));
+assert.ok(modified.stale&&!modified.rec&&!modified.design);
+await assert.rejects(researchFiles(demo,[modified]));
+const linked=open('allocation'),lab=calculate(linked);
+const arrow=[...linked.arrows.values()][0];
+linked.addText(0,0,'Toluene, 80 °C',{align:'center',arrowAnchor:{id:arrow.id,side:'above'}});
+assert.doesNotMatch(new TextDecoder().decode(await researchFiles(linked,lab)),/Toluene|70 mg/);
+console.log('NDI R1/R2, 3 pairs of names, 15 ions, 20-core alignment, renumbering, archive scope, stale records OK.');

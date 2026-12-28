@@ -8,12 +8,13 @@
 package w32
 
 import (
-	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
-	modcomctl32 = syscall.NewLazyDLL("comctl32.dll")
+	modcomctl32 = windows.NewLazySystemDLL("comctl32.dll")
 
 	procInitCommonControlsEx    = modcomctl32.NewProc("InitCommonControlsEx")
 	procImageList_Create        = modcomctl32.NewProc("ImageList_Create")

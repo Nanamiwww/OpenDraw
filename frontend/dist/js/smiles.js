@@ -1,3 +1,5 @@
+import { tr } from './locale-core.js';
+import {graphBudget,GraphLimitError} from './graph-limits.js';
 // Minimal SMILES parser / writer used for abbreviation expansion, offline
 // fallbacks and tests. Full canonicalisation and stereo come from RDKit.
 
@@ -8,6 +10,13 @@ const AROM_ORGANIC = new Set(['b', 'c', 'n', 'o', 'p', 's']);
 const AROM_BRACKET = new Set(['b', 'c', 'n', 'o', 'p', 's', 'se', 'as', 'te']);
 
 export class SmilesError extends Error {}
+
+// Nonstandard bonding numbers in neutral, single-centre hydrides.
+// Keep this separate from charged, oxo and heterocyclic parents.
+export function hydrideLambda(el,n) {
+  return ['P','As','Sb','Bi'].includes(el)?n===5:
+    ['S','Se','Te'].includes(el)&&(n===4||n===6);
+}
 
 // Default valence (lowest allowed) for an element with a given formal charge.
 export function valenceList(el, charge = 0) {
@@ -33,10 +42,12 @@ export function valenceList(el, charge = 0) {
   return out.sort((a, b) => a - b);
 }
 
-export function parseSmiles(str, { keepAromatic = false } = {}) {
-  if (typeof str !== 'string' || str.length > 200000) throw new SmilesError('SMILES 为空或超出读取长度上限');
+export function parseSmiles(str, { keepAromatic = false, limits, signal } = {}) {
+  if (typeof str !== 'string' || str.length > 200000) throw new SmilesError(tr('SMILES 为空或超出读取长度上限'));
+  const work = graphBudget({limits,signal});
+  work.take('chars', str.length);
   const s = str.trim().split(/\s+/)[0];
-  if (!s) throw new SmilesError('空 SMILES');
+  if (!s) throw new SmilesError(tr('空 SMILES'));
   const atoms = [];
   const bonds = [];
   const ringOpen = new Map();
@@ -49,8 +60,9 @@ export function parseSmiles(str, { keepAromatic = false } = {}) {
 
   const addBond = (a, b, sym) => {
     const pair = a < b ? `${a},${b}` : `${b},${a}`;
-    if (a === b || pairs.has(pair)) throw new SmilesError('环闭合形成自连接或重复键');
-    if (bonds.length >= 20000) throw new SmilesError('SMILES 超出读取键数上限');
+    if (a === b || pairs.has(pair)) throw new SmilesError(tr('环闭合形成自连接或重复键'));
+    if (bonds.length >= 20000) throw new SmilesError(tr('SMILES 超出读取键数上限'));
+    work.take('bonds');
     pairs.add(pair);
     let order = 1, arom = false, dir = null;
     if (sym === '=') order = 2;
@@ -65,32 +77,32 @@ export function parseSmiles(str, { keepAromatic = false } = {}) {
   };
 
   while (i < s.length) {
-    if (i <= lastPosition) throw new SmilesError('SMILES 读取位置无效');
+    if (i <= lastPosition) throw new SmilesError(tr('SMILES 读取位置无效'));
     lastPosition = i;
     const c = s[i];
-    if (c === '(') { if (prev < 0 || pendingBond || stack.length >= 256) throw new SmilesError('分支位置错误或嵌套过深'); stack.push(prev); i++; continue; }
-    if (c === ')') { if (!stack.length || prev < 0 || pendingBond || s[i - 1] === '(') throw new SmilesError('括号不匹配或分支为空'); prev = stack.pop(); i++; continue; }
-    if ('-=#$:/\\'.includes(c)) { if (prev < 0 || pendingBond) throw new SmilesError('键符号位置错误'); pendingBond = c; i++; continue; }
-    if (c === '.') { if (prev < 0 || pendingBond || i === s.length - 1) throw new SmilesError('组分分隔位置错误'); prev = -1; i++; continue; }
+    if (c === '(') { if (prev < 0 || pendingBond || stack.length >= 256) throw new SmilesError(tr('分支位置错误或嵌套过深')); stack.push(prev); i++; continue; }
+    if (c === ')') { if (!stack.length || prev < 0 || pendingBond || s[i - 1] === '(') throw new SmilesError(tr('括号不匹配或分支为空')); prev = stack.pop(); i++; continue; }
+    if ('-=#$:/\\'.includes(c)) { if (prev < 0 || pendingBond) throw new SmilesError(tr('键符号位置错误')); pendingBond = c; i++; continue; }
+    if (c === '.') { if (prev < 0 || pendingBond || i === s.length - 1) throw new SmilesError(tr('组分分隔位置错误')); prev = -1; i++; continue; }
     if (c === '%' || (c >= '0' && c <= '9')) {
       let num;
       if (c === '%') {
         if (s[i + 1] === '(') {
           const j = s.indexOf(')', i + 2);
           const digits = j < 0 ? '' : s.slice(i + 2, j);
-          if (!/^\d{1,5}$/.test(digits)) throw new SmilesError('扩展环号未闭合或无效');
+          if (!/^\d{1,5}$/.test(digits)) throw new SmilesError(tr('扩展环号未闭合或无效'));
           num = Number(digits); i = j + 1;
         } else {
           const digits = s.slice(i + 1, i + 3);
-          if (!/^\d{2}$/.test(digits)) throw new SmilesError('百分号后须为两位环号');
+          if (!/^\d{2}$/.test(digits)) throw new SmilesError(tr('百分号后须为两位环号'));
           num = Number(digits); i += 3;
         }
       } else { num = +c; i++; }
-      if (prev < 0) throw new SmilesError('环闭合位置错误');
+      if (prev < 0) throw new SmilesError(tr('环闭合位置错误'));
       if (ringOpen.has(num)) {
         const { atom, bond } = ringOpen.get(num);
         const bondType = x => '-/\\'.includes(x) ? '-' : x;
-        if (pendingBond && bond && bondType(pendingBond) !== bondType(bond)) throw new SmilesError('环两端的键型不一致');
+        if (pendingBond && bond && bondType(pendingBond) !== bondType(bond)) throw new SmilesError(tr('环两端的键型不一致'));
         ringOpen.delete(num);
         const sym = pendingBond || bond;
         addBond(atom, prev, sym);
@@ -116,7 +128,7 @@ export function parseSmiles(str, { keepAromatic = false } = {}) {
     let atom = null;
     if (c === '[') {
       const j = s.indexOf(']', i);
-      if (j < 0) throw new SmilesError('方括号不匹配');
+      if (j < 0) throw new SmilesError(tr('方括号不匹配'));
       atom = parseBracket(s.slice(i + 1, j));
       i = j + 1;
     } else if (c === '*') {
@@ -129,12 +141,12 @@ export function parseSmiles(str, { keepAromatic = false } = {}) {
         sym = c; i++;
         if (ORGANIC.has(sym)) atom = { el: sym, aromatic: false };
         else if (AROM_ORGANIC.has(sym)) atom = { el: sym.toUpperCase(), aromatic: true };
-        else throw new SmilesError(`无法识别的字符 “${sym}”`);
+        else throw new SmilesError(tr('无法识别的字符“{0}”', sym));
       }
       Object.assign(atom, { charge: 0, iso: 0, hcount: null, bracket: false });
     }
     atom.nbrs = [];
-    if (atoms.length >= 10000) throw new SmilesError('SMILES 超出读取原子数上限');
+    if (atoms.length >= 10000) throw new SmilesError(tr('SMILES 超出读取原子数上限'));
     atom.idx = atoms.length;
     atoms.push(atom);
     const cur = atoms.length - 1;
@@ -142,25 +154,26 @@ export function parseSmiles(str, { keepAromatic = false } = {}) {
     pendingBond = null;
     prev = cur;
   }
-  if (ringOpen.size) throw new SmilesError('环闭合数字未配对');
-  if (stack.length) throw new SmilesError('括号不匹配');
-  if (pendingBond) throw new SmilesError('SMILES 末尾缺少键端原子');
+  if (ringOpen.size) throw new SmilesError(tr('环闭合数字未配对'));
+  if (stack.length) throw new SmilesError(tr('括号不匹配'));
+  if (pendingBond) throw new SmilesError(tr('SMILES 末尾缺少键端原子'));
   // clean placeholders
   for (const a of atoms) a.nbrs = a.nbrs.filter((x) => x >= 0);
   const mol = { atoms, bonds };
-  if (!kekulize(mol, keepAromatic)) throw new SmilesError('芳香键无法形成有效的单双键排列');
+  work.take('atoms', atoms.length);
+  if (!kekulize(mol, keepAromatic, {graphBudget:work})) throw new SmilesError(tr('芳香键无法形成有效的单双键排列'));
   assignImplicitH(mol);
   return mol;
 }
 
 function parseBracket(t) {
   const m = /^(\d+)?(\*|[A-Z][a-z]?|se|as|te|[bcnops])(@@|@(?:TH[12]|AL[12]|SP[123]|TB\d+|OH\d+)?)?(?:H(\d*))?((?:[+-]\d*)|\++|-+)?(?::(\d+))?$/.exec(t);
-  if (!m) throw new SmilesError(`无法解析方括号原子 [${t}]`);
+  if (!m) throw new SmilesError(tr('无法解析方括号原子 [{0}]', t));
   const iso = m[1] ? +m[1] : 0;
   let sym = m[2];
   let aromatic = false;
   if (AROM_BRACKET.has(sym)) { aromatic = true; sym = sym.length === 1 ? sym.toUpperCase() : sym[0].toUpperCase() + sym[1]; }
-  if (sym !== '*' && !ELEMENTS[sym]) throw new SmilesError(`未知元素 ${sym}`);
+  if (sym !== '*' && !ELEMENTS[sym]) throw new SmilesError(tr('未知元素 {0}', sym));
   let hcount = 0;
   if (m[4] !== undefined) hcount = m[4] === '' ? 1 : +m[4];
   let charge = 0;
@@ -174,7 +187,7 @@ function parseBracket(t) {
 }
 
 // Assign Kekulé double bonds to aromatic systems.
-export function kekulize(mol, keepAromatic = false) {
+export function kekulize(mol, keepAromatic = false, options) {
   const { atoms, bonds } = mol;
   const aromBonds = bonds.filter((b) => b.aromatic);
   if (!aromBonds.length) return true;
@@ -207,20 +220,20 @@ export function kekulize(mol, keepAromatic = false) {
   const needed = atoms.flatMap((_, i) => need[i] ? [i] : []);
   for (const i of needed) if (!cand.has(i)) cand.set(i, []);
   mol.nhGuessed = [];
-  let ok;
-  if (mol.guessNH) {
-    const r = guessNH(atoms, bonds, adjB, need, needed, cand, matched);
-    ok = r.ok;
-    mol.nhGuessed = r.nh;
-  } else {
-    ok = solveMatching(needed, cand, matched);
-  }
+  const work = graphBudget(options);
+  // Publish only complete assignments. On a limit error preserve the
+  // source bond flags, so neither a retry nor the UI sees a partial guess.
+  mol.kekuleFailed = true;
+  const r = work.search((tick) => mol.guessNH ?
+    guessNH(atoms, bonds, adjB, need, needed, cand, matched, work, tick) :
+    {ok:solveMatching(needed, cand, matched, tick), nh:[]});
+  if (!r.ok) return false;
+  mol.nhGuessed = r.nh;
   for (const b of aromBonds) { b.order = 1; }
   for (const b of new Set(matched.values())) b.order = 2;
-  // atoms needing a double bond that could not get one: leave as radical-free (H added)
-  mol.kekuleFailed = !ok;
+  mol.kekuleFailed = false;
   if (!keepAromatic) for (const b of aromBonds) b.aromatic = false;
-  return ok;
+  return true;
 }
 
 // Molfiles with aromatic bonds (type 4) carry no hydrogen counts, so which ring N
@@ -241,12 +254,13 @@ export function kekulize(mol, keepAromatic = false) {
 // counting toward the total; when that count gives no Kekulé structure the nearest
 // other count is used (porphycene-type isomers also have direct pyrrole–pyrrole bonds).
 // Returns { ok, nh: [N/P atoms given an H] } and leaves the Kekulé matching in `matched`.
-function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
+function guessNH(atoms, bonds, adjB, need, needed, cand, matched, work, tick) {
   const n = atoms.length;
   const other = (b, u) => (b.a === u ? b.b : b.a);
   const aromSet = atoms.map(() => new Set());
   for (const b of bonds) if (b.aromatic) { aromSet[b.a].add(b.b); aromSet[b.b].add(b.a); }
-  const nbrs = (u) => adjB[u].map((k) => other(bonds[k], u));
+  const neighbors = adjB.map((bs, u) => bs.map((k) => other(bonds[k], u)));
+  const nbrs = (u) => neighbors[u];
   const isNP = (i) => atoms[i].el === 'N' || atoms[i].el === 'P';
   // +1: may keep a lone pair instead of a double bond (N–H, P–H, C⁻); −1: may stay empty (C⁺)
   const delta = atoms.map((a, i) => {
@@ -274,6 +288,7 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
     const onPath = new Set(path);
     const walk = (u) => {
       for (const w of aromSet[u]) {
+        tick();
         if (w < s || onPath.has(w)) continue; // s is the smallest atom of the rings found from it
         let chord = false, closes = false;
         for (const p of path) {
@@ -284,7 +299,7 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
         path.push(w); onPath.add(w);
         if (closes) {
           const key = [...path].sort((x, y) => x - y).join(',');
-          if (!seenRing.has(key)) { seenRing.add(key); rings.push([...path]); }
+          if (!seenRing.has(key)) { work.take('rings'); seenRing.add(key); rings.push([...path]); }
         } else if (path.length < 8) walk(w);
         path.pop(); onPath.delete(w);
       }
@@ -294,11 +309,13 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
 
   // distances through the organic framework only (not through a coordinated metal)
   const ORGANIC = new Set(['C', 'N', 'O', 'S', 'P', 'Se', 'Te', 'B', 'Si', 'H']);
-  const dist = (a, b) => {
+  const dist = (a, b, cutoff = Infinity) => {
     const seen = new Map([[a, 0]]); const q = [a];
-    while (q.length) {
-      const u = q.shift();
+    for (let head = 0; head < q.length; head++) {
+      const u = q[head];
       if (u === b) return seen.get(u);
+      if (seen.get(u) >= cutoff) continue;
+      tick(1 + nbrs(u).length);
       for (const w of nbrs(u)) if (!seen.has(w) && ORGANIC.has(atoms[w].el)) { seen.set(w, seen.get(u) + 1); q.push(w); }
     }
     return 99;
@@ -318,17 +335,23 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
   // 5 across the two-carbon bridges of porphycene-type isomers)
   const ring5 = rings.filter((r) => r.length === 5);
   const ring5N = [...new Set(ring5.flat())].filter((i) => isNP(i) && !atoms[i].charge && aromSet[i].size === 2);
-  const sameRing = (x, y) => ring5.some((r) => r.includes(x) && r.includes(y));
-  const close = new Map(ring5N.map((x) => [x, ring5N.filter((y) => y !== x && compOf[y] === compOf[x] && !sameRing(x, y) && dist(x, y) <= 5)]));
+  const byComponent = comps.map(() => ({five:[], rings:[], macros:[]}));
+  for (const r of rings) byComponent[compOf[r[0]]].rings.push(r);
+  const together = new Map();
+  for (const x of ring5N) { byComponent[compOf[x]].five.push(x); together.set(x, new Set()); }
+  for (const r of ring5) for (const x of r) if (together.has(x)) for (const y of r) together.get(x).add(y);
+  const close = new Map(ring5N.map((x) => [x, byComponent[compOf[x]].five.filter((y) => {
+    tick();
+    return !together.get(x).has(y) && dist(x, y, 5) <= 5;
+  })]));
   const inMacro = new Set();
-  const macros = [];
   for (const x of ring5N) {
     if (inMacro.has(x) || close.get(x).length < 2) continue;
     const comp = []; const st = [x]; const seen = new Set([x]);
     while (st.length) { const u = st.pop(); comp.push(u); for (const w of close.get(u)) if (!seen.has(w) && close.get(w).length >= 2) { seen.add(w); st.push(w); } }
     if (comp.length < 4) continue;
     comp.forEach((c) => inMacro.add(c));
-    const corrole = comp.some((a) => comp.some((b) => a !== b && dist(a, b) === 3));
+    const corrole = comp.some((a) => comp.some((b) => a !== b && dist(a, b, 3) === 3));
     const base = comp.length === 4 ? (corrole ? 3 : 2) : Math.ceil(comp.length / 2);
     const taken = comp.filter((c) => adjB[c].length >= 3).length;
     const free = comp.filter((c) => delta[c] === 1);
@@ -337,13 +360,14 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
     const pref = Math.max(0, Math.min(free.length, base - taken));
     const counts = [pref];
     for (let d = 1; d <= free.length; d++) for (const c of [pref - d, pref + d]) if (c >= 0 && c <= free.length) counts.push(c);
-    macros.push({ all: comp, free, counts });
+    byComponent[compOf[x]].macros.push({ all: comp, free, counts });
   }
 
   // preference among equivalent choices
   const exoDouble = (c) => adjB[c].some((k) => { const b = bonds[k]; return !b.aromatic && b.order === 2 && ['O', 'S', 'Se', 'N'].includes(atoms[other(b, c)].el); });
   const exoAmino = (c) => adjB[c].some((k) => { const b = bonds[k]; const o = other(b, c); return !b.aromatic && b.order === 1 && atoms[o].el === 'N' && !aromSet[o].size; });
   const weight = (x, S) => {
+    tick();
     if (!isNP(x)) return 0;
     let w = 0, nextToN = false;
     for (const y of nbrs(x)) {
@@ -351,6 +375,7 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
       if (isNP(y) && aromSet[y].size) nextToN = true;        // …and next to a ring N (1H-1,2,4-triazole, 1H-indazole)
       if (aromSet[y].size >= 3) {                            // next to a ring fusion
         w += 1;
+        tick(nbrs(y).length);
         const zs = nbrs(y).filter((z) => z !== x);
         if (zs.some((z) => isNP(z) && delta[z] === 1 && !S.has(z))) w += 1; // fusion C next to a pyridine-type N: 9H-purine
         if (zs.some(exoDouble)) w += 1;                      // fusion C next to C=O: 7H-xanthine, theophylline
@@ -372,11 +397,12 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
   };
 
   const matchWithout = (nodes, S, m) => {
+    tick(nodes.length + 1);
     const ns = nodes.filter((i) => !S.has(i));
     if (ns.length % 2) return false;
     const c = new Map();
     for (const i of ns) c.set(i, (cand.get(i) || []).filter((b) => !S.has(b.a) && !S.has(b.b)));
-    return solveMatching(ns, c, m);
+    return solveMatching(ns, c, m, tick);
   };
 
   const neededSet = new Set(needed);
@@ -384,29 +410,34 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
   let ok = true;
   matched.clear();
   for (const comp of comps) {
-    const inComp = new Set(comp);
-    const nodes = needed.filter((i) => inComp.has(i));
+    const {macros:ms, rings:componentRings} = byComponent[compOf[comp[0]]];
+    const nodes = comp.filter((i) => neededSet.has(i)).sort((a,b) => a-b);
     const opt = comp.filter((i) => delta[i] !== 0);
     // an optional atom with no possible double-bond partner keeps its lone pair (N3–H of uracil)
     const forced = opt.filter((i) => !neededSet.has(i));
-    const ms = macros.filter((m) => inComp.has(m.all[0]));
     const macroAtoms = new Set(ms.flatMap((m) => m.all));
     const pool = opt.filter((i) => neededSet.has(i) && !macroAtoms.has(i));
-    const hRings = rings.filter((r) => inComp.has(r[0]) && !r.some((x) => macroAtoms.has(x)));
+    const poolSet = new Set(pool);
+    const hRings = componentRings.filter((r) => !r.some((x) => macroAtoms.has(x)));
     const huckel = (r, S) => {
+      tick();
       const e = r.reduce((s, i) => s + pi0[i] + (S.has(i) ? delta[i] : 0), 0);
       return ((e - 2) % 4 + 4) % 4 === 0;
     };
     // macrocycle N–H choices at a given preference level (0 = preferred count)
-    const levels = Math.max(1, ...ms.map((m) => m.counts.length));
+    const levels = ms.reduce((n,m) => Math.max(n,m.counts.length), 1);
     const macroChoices = (level) => {
       let out = [[]];
       for (const m of ms) {
         const k = m.counts[Math.min(level, m.counts.length - 1)];
         if (!k) continue;
         const next = [];
-        for (const o of out) for (const combo of combinations(m.free, k)) next.push([...o, ...combo]);
-        out = next.slice(0, 5000);
+        for (const o of out) for (const combo of combinations(m.free, k)) {
+          tick(1 + o.length + combo.length);
+          if (next.length >= 5000) throw new GraphLimitError('steps');
+          next.push([...o, ...combo]);
+        }
+        out = next;
       }
       return out;
     };
@@ -416,18 +447,22 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
     // 1) ring by ring: the fewest optional atoms that give each ring 4n+2 π electrons
     let options = [{ on: new Set(forced), off: new Set() }];
     for (const r of hRings) {
-      const cs = r.filter((i) => pool.includes(i));
+      const cs = r.filter((i) => poolSet.has(i));
       if (!cs.length) continue;
       let choices = null;
       for (let k = 0; k <= cs.length && !choices; k++) {
         const fit = [];
-        for (const sub of combinations(cs, k)) if (huckel(r, new Set([...forced, ...sub]))) fit.push(sub);
+        for (const sub of combinations(cs, k)) {
+          tick(1 + forced.length);
+          if (huckel(r, new Set([...forced, ...sub]))) fit.push(sub);
+        }
         if (fit.length) choices = fit;
       }
       if (!choices) continue; // no choice makes this ring 4n+2 (azulene-like); leave it to the matching
       const next = [];
       for (const o of options) {
         for (const sub of choices) {
+          tick(1 + o.on.size + o.off.size);
           const on = new Set(o.on), off = new Set(o.off);
           let clash = false;
           for (const x of cs) {
@@ -435,16 +470,23 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
             if (pick ? off.has(x) : on.has(x)) { clash = true; break; }
             (pick ? on : off).add(x);
           }
-          if (!clash) next.push({ on, off });
+          if (!clash) {
+            if (next.length >= 5000) throw new GraphLimitError('steps');
+            next.push({ on, off });
+          }
         }
       }
-      options = next.slice(0, 5000);
+      options = next;
       if (!options.length) break;
     }
     let tries = 0;
     for (let level = 0; level < levels && !found && tries <= 3000; level++) {
-      const ranked = [];
-      for (const o of options) for (const c of macroChoices(level)) { const S = new Set([...o.on, ...c]); ranked.push([S, score(S, ms)]); }
+      const ranked = [], mc = macroChoices(level);
+      for (const o of options) for (const c of mc) {
+        tick(1 + o.on.size + c.length);
+        if (ranked.length >= 20000) throw new GraphLimitError('steps');
+        const S = new Set([...o.on, ...c]); ranked.push([S, score(S, ms)]);
+      }
       ranked.sort((a, b) => b[1] - a[1]);
       for (const [S] of ranked) { if (++tries > 3000) break; if ((found = attempt(S))) break; }
     }
@@ -460,6 +502,7 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
       outer: for (let k = 0; k <= maxK; k++) {
         for (const sub of combinations(pool, k)) {
           for (const c of mc) {
+            tick(1 + forced.length + sub.length + c.length);
             const S = new Set([...forced, ...sub, ...c]);
             all.push([S, hRings.filter((r) => huckel(r, S)).length, k, score(S, ms)]);
             if (all.length > 20000) break outer;
@@ -476,12 +519,17 @@ function guessNH(atoms, bonds, adjB, need, needed, cand, matched) {
   return { ok, nh };
 }
 
-function* combinations(list, k, start = 0, acc = []) {
-  if (acc.length === k) { yield [...acc]; return; }
-  for (let i = start; i < list.length; i++) {
-    acc.push(list[i]);
-    yield* combinations(list, k, i + 1, acc);
-    acc.pop();
+function* combinations(list, k) {
+  if (k < 0 || k > list.length) return;
+  // Lexicographic order, without recursive prefixes that cannot reach k.
+  const index = Array.from({length:k}, (_,i) => i);
+  for (;;) {
+    yield index.map(i => list[i]);
+    let i = k - 1;
+    while (i >= 0 && index[i] === list.length - k + i) i--;
+    if (i < 0) return;
+    index[i]++;
+    for (let j = i + 1; j < k; j++) index[j] = index[j - 1] + 1;
   }
 }
 
@@ -490,19 +538,51 @@ function* combinations(list, k, start = 0, acc = []) {
 // search budget runs out.
 export function perfectMatching(nodes, cand, matched = new Map()) { return solveMatching(nodes, cand, matched); }
 
-function solveMatching(nodes, cand, matched) {
+function solveMatching(nodes, cand, matched, tick) {
+  // A long list of unconnected aromatic molecules must not consume one
+  // recursive frame per molecule or repeatedly scan all the other rings.
+  if (tick && nodes.length > 256) {
+    const seen = new Set(), components = [];
+    for (const start of nodes) {
+      if (seen.has(start)) continue;
+      const part = [start];
+      seen.add(start);
+      for (const i of part) {
+        const edges = cand.get(i);
+        tick(1 + edges.length);
+        for (const b of edges) {
+          const j = b.a === i ? b.b : b.a;
+          if (!seen.has(j)) { part.push(j); seen.add(j); }
+        }
+      }
+      if (part.length % 2) return false;
+      components.push(part);
+    }
+    if (components.length > 1) {
+      for (const part of components) {
+        part.sort((a,b) => a-b);
+        if (!solveMatching(part, cand, matched, tick)) return false;
+      }
+      return true;
+    }
+  }
   // backtracking with propagation; good enough for organic molecules
   const order = [...nodes];
   let budget = 200000;
   const free = (i) => !matched.has(i);
-  const options = (i) => cand.get(i).filter((b) => free(b.a === i ? b.b : b.a));
+  const options = (i) => {
+    tick?.(cand.get(i).length);
+    return cand.get(i).filter((b) => free(b.a === i ? b.b : b.a));
+  };
   const rec = (depth) => {
+    if (tick && depth > 512) throw new GraphLimitError('steps');
     if (--budget < 0) return false;
     // propagate forced choices
     const forced = [];
     let changed = true;
     while (changed) {
       changed = false;
+      tick?.(order.length);
       for (const i of order) {
         if (!free(i)) continue;
         const op = options(i);
@@ -518,6 +598,7 @@ function solveMatching(nodes, cand, matched) {
     }
     // pick the unmatched node with fewest options
     let best = -1, bestN = Infinity;
+    tick?.(order.length);
     for (const i of order) {
       if (!free(i)) continue;
       const n = options(i).length;
@@ -548,6 +629,9 @@ export function assignImplicitH(mol) {
   });
 }
 
+// Deuterium and tritium are counted apart in a formula.
+export const formulaKey = (a) => (a.el === 'H' && a.iso === 2 ? 'D' : a.el === 'H' && a.iso === 3 ? 'T' : a.el);
+
 // Element composition of a parsed molecule; `attach` lists atom indices that
 // carry one extra external bond (abbreviation attachment points).
 export function composition(mol, attach = []) {
@@ -558,7 +642,8 @@ export function composition(mol, attach = []) {
   for (const b of mol.bonds) { sum[b.a] += b.order; sum[b.b] += b.order; }
   mol.atoms.forEach((a, i) => {
     if (a.el === '*') return;
-    counts[a.el] = (counts[a.el] || 0) + 1;
+    const el = formulaKey(a);
+    counts[el] = (counts[el] || 0) + 1;
     let h;
     if (a.bracket) h = a.hcount || 0;
     else {
@@ -574,9 +659,10 @@ export function composition(mol, attach = []) {
 }
 
 // ------------------------------------------------------------------
-// Simple (non-canonical, Kekulé, no stereo) SMILES writer from a generic
+// Non-canonical Kekulé SMILES writer. Optional stereo callbacks see the
+// exact DFS neighbor order used for an atom or a directed bond. Generic
 // graph {atoms:[{el,charge,iso,h,dummy}], bonds:[{a,b,order}]}.
-export function writeSmiles(graph) {
+export function writeSmiles(graph, stereo = null) {
   const n = graph.atoms.length;
   const adj = Array.from({ length: n }, () => []);
   graph.bonds.forEach((b, k) => { adj[b.a].push(k); adj[b.b].push(k); });
@@ -587,7 +673,7 @@ export function writeSmiles(graph) {
   const ringLabel = n => n < 10 ? String(n) : n < 100 ? '%' + n : '%(' + n + ')';
   const takeNum = () => (freeNums.length ? freeNums.sort((a, b) => a - b).shift() : ++ringNum);
 
-  const atomStr = (i) => {
+  const atomStr = (i, tag) => {
     const a = graph.atoms[i];
     if (a.dummy || a.el === '*') return '*';
     let bondSum = 0;
@@ -596,15 +682,18 @@ export function writeSmiles(graph) {
     let implicit = null;
     if (vl) for (const v of vl) if (v >= bondSum) { implicit = v - bondSum; break; }
     const organic = ORGANIC.has(a.el) && !a.charge && !a.iso && implicit === a.h && (valenceList(a.el, 0) || []).length;
-    if (organic && !a.rad) return a.el;
+    if (organic && !a.rad && !tag) return a.el;
     let t = '[';
     if (a.iso) t += a.iso;
-    t += a.el;
+    t += a.el + tag;
     if (a.h) t += 'H' + (a.h > 1 ? a.h : '');
     if (a.charge) t += (a.charge > 0 ? '+' : '-') + (Math.abs(a.charge) > 1 ? Math.abs(a.charge) : '');
     return t + ']';
   };
-  const bondStr = (o) => (o === 2 ? '=' : o === 3 ? '#' : '');
+  const bondStr = (k, from) => {
+    const b = graph.bonds[k];
+    return b.order === 2 ? '=' : b.order === 3 ? '#' : stereo?.direction(k, from) || '';
+  };
 
   // find ring-closure bonds via DFS tree
   for (let start = 0; start < n; start++) {
@@ -639,18 +728,22 @@ export function writeSmiles(graph) {
     const out = [];
     const dfs2 = (u, pb) => {
       visited[u] = true;
-      if (pb >= 0) out.push(bondStr(graph.bonds[pb].order));
-      out.push(atomStr(u));
+      const other = k => graph.bonds[k].a === u ? graph.bonds[k].b : graph.bonds[k].a;
+      const kids = adj[u].filter(k => treeParent.get(other(k)) === k && k !== pb);
+      if (pb >= 0) out.push(bondStr(pb, other(pb)));
+      const tag = stereo ? stereo.atom(u, [
+        ...(pb < 0 ? [] : [other(pb)]), ...(closures.get(u) || []).map(r => other(r.bond)), ...kids.map(other)
+      ]) : '';
+      out.push(atomStr(u, tag));
       for (const rec of closures.get(u) || []) {
         if (rec.opener === u && rec.num == null) {
           rec.num = takeNum();
-          out.push(bondStr(graph.bonds[rec.bond].order) + ringLabel(rec.num));
+          out.push(bondStr(rec.bond, u) + ringLabel(rec.num));
         } else if (rec.opener !== u && rec.num != null) {
           out.push(ringLabel(rec.num));
           freeNums.push(rec.num);
         }
       }
-      const kids = adj[u].filter((k) => treeParent.get(graph.bonds[k].a === u ? graph.bonds[k].b : graph.bonds[k].a) === k && k !== pb);
       kids.forEach((k, idx) => {
         const b = graph.bonds[k];
         const w = b.a === u ? b.b : b.a;

@@ -29,7 +29,7 @@ func namingPayloadSHA(b []byte) string { s := sha256.Sum256(b); return hex.Encod
 func TestNamingFrontendPayloadInMemory(t *testing.T) {
 	input := os.Getenv("OPENDRAW_NAMING_PAYLOAD_INPUT")
 	if input == "" {
-		input = "testdata/ole/naming-major-payload.json"
+		input = "testdata/ole/naming-workspace-payload-c14.json"
 	}
 	b, err := os.ReadFile(input)
 	if err != nil {
@@ -74,6 +74,12 @@ func TestNamingFrontendPayloadInMemory(t *testing.T) {
 		wantCases[id] = false
 	}
 	for _, id := range []string{"20-platinum", "20-silole", "20-phosphonate", "20-dithio", "20-iodocytidine", "20-cAMP", "20-cyclic-peptide", "20-Cbz-alanine"} {
+		wantCases[id] = false
+	}
+	for _, id := range []string{"21-coordination-1459", "21-materials-60", "21-ureas-3406", "21-rings-151", "21-biochemical-0", "21-biochemical-791", "21-biochemical-942", "21-lipids-20"} {
+		wantCases[id] = false
+	}
+	for _, id := range []string{"22-rhb", "22-thio-pdi", "22-porphyrin", "22-dipyrrolizine"} {
 		wantCases[id] = false
 	}
 	if len(captured.Rows) != len(wantCases) {
@@ -127,18 +133,23 @@ func TestNamingFrontendPayloadInMemory(t *testing.T) {
 			// byte-exact classic fallback are distinct successful storage paths.
 			// A fallback must never be reported as a smoothing pass.
 			probe, conversionErr := convertOlePreview(emf)
-			converted := smoothOlePreview(emf)
+			converted, selectedErr := selectOlePreview(emf)
 			mode, reason := "emfplus-dual", ""
-			if conversionErr != nil {
-				mode, reason = "classic-fallback", conversionErr.Error()
+			if selectedErr != nil {
+				mode, reason = "classic-fallback", selectedErr.Error()
 				if !bytes.Equal(converted, emf) || emfPlusDual(converted) {
-					t.Fatal("unsupported preview did not retain exact classic fallback")
+					t.Fatalf("unsupported preview did not retain exact classic fallback: %v", selectedErr)
 				}
 			} else {
-				if !bytes.Equal(probe, converted) {
-					t.Fatal("product wrapper differs from successful conversion")
-				}
 				assertPreviewPreserved(t, emf, converted)
+			}
+			// Independently check repeatability. Still exercise storage on
+			// the actual selected bytes if the direct probe was different.
+			if (conversionErr == nil) != (selectedErr == nil) {
+				t.Errorf("preview conversions disagreed: direct=%v, selected=%v, source=%d, result=%d, original preserved=%t",
+					conversionErr, selectedErr, len(emf), len(converted), bytes.Equal(emf, converted))
+			} else if selectedErr == nil && !bytes.Equal(probe, converted) {
+				t.Errorf("product wrapper differs from successful conversion: direct=%d, selected=%d", len(probe), len(converted))
 			}
 			stg, e := buildObjectStorage(doc, converted)
 			if e != nil {

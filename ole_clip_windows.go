@@ -8,7 +8,7 @@ package main
 // the pasted object does not depend on this window staying open.
 
 import (
-	"errors"
+	"sync/atomic"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -20,6 +20,21 @@ type clipObject struct {
 	emf    []byte
 	cx, cy int32
 	frag   []byte // OpenDraw's own fragment format, for pasting back into OpenDraw
+}
+
+var clipStorageReleases, clipPreviewReleases atomic.Uint64
+
+func (c *clipObject) release() {
+	stg := c.stg
+	c.stg = 0
+	if len(c.emf) != 0 {
+		clipPreviewReleases.Add(1)
+	}
+	c.emf, c.desc, c.frag = nil, nil, nil
+	if stg != 0 {
+		comRelease(stg)
+		clipStorageReleases.Add(1)
+	}
 }
 
 func (c *clipObject) formats() []formatEtc {
@@ -102,7 +117,10 @@ func buildObjectStorage(doc, emf []byte) (uintptr, error) {
 		comRelease(stg)
 		return 0, err
 	}
-	stgCommit(stg)
+	if hr := stgCommit(stg); failed(hr) {
+		comRelease(stg)
+		return 0, hrErr("Commit", hr)
+	}
 	return stg, nil
 }
 
@@ -112,7 +130,7 @@ func copyOleOnSTA(doc, emf, frag []byte) error {
 	emf = smoothOlePreview(emf)
 	cx, cy, ok := emfFrame(emf)
 	if !ok {
-		return errors.New("没有可用的图片")
+		return pageErrorf("copy.unavailable", "没有可用的图片")
 	}
 	stg, err := buildObjectStorage(doc, emf)
 	if err != nil {
@@ -120,9 +138,9 @@ func copyOleOnSTA(doc, emf, frag []byte) error {
 	}
 	c := &clipObject{stg: stg, emf: emf, cx: cx, cy: cy, frag: frag}
 	c.desc = objectDescriptor(guidBytesOf(clsidOpenDraw), cx, cy, oleMiscStatus, oleUserType, oleShortType)
-	o, err := newComObject(c, []*uintptr{vtDataObject}, [][]windows.GUID{{iidIUnknown, iidIDataObject}}, func() { comRelease(stg) })
+	o, err := newComObject(c, []*uintptr{vtDataObject}, [][]windows.GUID{{iidIUnknown, iidIDataObject}}, c.release)
 	if err != nil {
-		comRelease(stg)
+		c.release()
 		return err
 	}
 	defer comRelease(o.unknown())

@@ -7,7 +7,7 @@
 package winc
 
 import (
-	"runtime"
+	"errors"
 	"unsafe"
 
 	"github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc/w32"
@@ -19,12 +19,11 @@ var (
 	AppIconID = 3
 )
 
-func init() {
-	runtime.LockOSThread()
-
+func initApp() error {
+	// w32 keeps the original main OS thread pinned during package init.
 	gAppInstance = w32.GetModuleHandle("")
 	if gAppInstance == 0 {
-		panic("Error occurred in App.Init")
+		return errors.New("cannot determine application instance")
 	}
 
 	// Initialize the common controls
@@ -34,7 +33,10 @@ func init() {
 		w32.ICC_LISTVIEW_CLASSES | w32.ICC_PROGRESS_CLASS | w32.ICC_TAB_CLASSES |
 			w32.ICC_TREEVIEW_CLASSES | w32.ICC_BAR_CLASSES
 
-	w32.InitCommonControlsEx(&initCtrls)
+	if !w32.InitCommonControlsEx(&initCtrls) {
+		return errors.New("cannot initialize Windows common controls")
+	}
+	return nil
 }
 
 // SetAppIcon sets resource icon ID for the apps windows.

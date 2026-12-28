@@ -9,6 +9,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"math"
 )
 
 // PNGToDIB returns a CF_DIB payload (BITMAPINFOHEADER + 24-bit bottom-up
@@ -33,9 +34,9 @@ func PNGToDIB(data []byte, dpi float64) ([]byte, int, int, error) {
 	row := (w*3 + 3) &^ 3
 	size := row * h
 	out := make([]byte, 40+size)
-	ppm := int32(dpi/0.0254 + 0.5)
-	if dpi <= 0 {
-		ppm = 3780 // 96 dpi
+	ppm := int32(3780) // 96 dpi for unknown or out-of-range density
+	if density := math.Round(dpi / 0.0254); density >= 1 && density <= math.MaxInt32 {
+		ppm = int32(density)
 	}
 	hdr := out[:40]
 	binary.LittleEndian.PutUint32(hdr[0:], 40)
@@ -96,16 +97,19 @@ func PNGToDIB(data []byte, dpi float64) ([]byte, int, int, error) {
 
 // PNGDPI reads the physical resolution stored in a PNG pHYs chunk (0 if absent).
 func PNGDPI(data []byte) float64 {
-	if len(data) < 8 {
+	if len(data) < 8 || string(data[:8]) != "\x89PNG\r\n\x1a\n" {
 		return 0
 	}
 	o := 8
-	for o+12 <= len(data) {
-		n := int(binary.BigEndian.Uint32(data[o:]))
+	for len(data)-o >= 12 {
+		n := binary.BigEndian.Uint32(data[o:])
+		if uint64(n) > uint64(len(data)-o-12) {
+			return 0
+		}
 		typ := string(data[o+4 : o+8])
-		if typ == "pHYs" && n == 9 && o+8+9 <= len(data) {
+		if typ == "pHYs" && n == 9 {
 			ppu := binary.BigEndian.Uint32(data[o+8:])
-			if data[o+16] == 1 {
+			if data[o+16] == 1 && ppu > 0 && ppu <= math.MaxInt32 && ppu == binary.BigEndian.Uint32(data[o+12:]) {
 				return float64(ppu) * 0.0254
 			}
 			return 0
@@ -113,7 +117,7 @@ func PNGDPI(data []byte) float64 {
 		if typ == "IDAT" || typ == "IEND" {
 			return 0
 		}
-		o += 12 + n
+		o += 12 + int(n)
 	}
 	return 0
 }

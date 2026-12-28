@@ -10,7 +10,7 @@ import { inchiInfo } from '../frontend/dist/js/rdkit.js';
 import { NAMING_VERSION } from '../frontend/dist/js/naming.js';
 
 const {values} = parseArgs({options:{baseline:{type:'string'},opsin:{type:'string'},only:{type:'string'}}});
-assert.equal(NAMING_VERSION,20);
+assert.ok(NAMING_VERSION>=20);
 const tests=['materials','organic','inorganic','nucleotides','peptides'];
 if (values.only && !tests.includes(values.only)) throw Error('Unknown suite');
 async function load(root) {
@@ -44,6 +44,15 @@ async function load(root) {
 }
 const current=await load(), old=values.baseline?await load(values.baseline):null;
 if (old) assert.equal(old.version,19,'The comparison requires a rule 19 source tree');
+// Preserve the original rule-20 fixtures. Table 8-1 continues on
+// p. 413 and includes selenocysteine. Under CCS §8.5.3.3 the Chinese
+// peptide name omits L here. Both the old and the current spelling
+// must read back to the same stereochemical graph.
+const secNames=new Map([
+  ['O=C(O)CNC(=O)[C@H](C[SeH])N',['L-硒代半胱氨酰甘氨酸','硒代半胱氨酰甘氨酸']],
+  ['OC(=O)[C@H](C[SeH])NC(=O)CN',['甘氨酰-L-硒代半胱氨酸','甘氨酰硒代半胱氨酸']]
+]);
+const secChecked=new Set();
 const unique=new Set(), reverse=[], failures=[];
 let total=0, mismatches=0, oldNeither=0, oldMissingZh=0, oldBoth=0, rejected=0, keys=0;
 function check(condition,...issue) {
@@ -63,9 +72,21 @@ for (const group of tests) {
       unique.add(canon);
       const bio=!!opts.bio, prepared=current.prepare(s,bio);
       if (opts.key) { keys++; check(inchiInfo(s)?.key===opts.key,'InChIKey',s,opts.key,inchiInfo(s)?.key); }
+      let expectedZh=zh;
+      if(group==='peptides'&&secNames.has(s)){
+        const [oldZh,newZh]=secNames.get(s);
+        assert.equal(zh,oldZh);
+        expectedZh=newZh;
+        const {readName}=await import('../frontend/dist/js/opsin.js');
+        for(const word of [oldZh,newZh]){
+          const hit=await readName(word);
+          check(hit.smiles&&!hit.ambiguous&&current.rt.canonical(hit.smiles)===canon,'Sec',word,s,hit);
+        }
+        secChecked.add(s);
+      }
       const assertPair=(p,b,label)=>{
         const r=current.name(p,b);
-        check(r.zh===zh && r.en===en,label,s,{en,zh},r);
+        check(r.zh===expectedZh && r.en===en,label,s,{en,zh:expectedZh},r);
       };
       assertPair(prepared,bio,'name');
       if (prepared.input) assertPair({...prepared,input:permuteInput(prepared.input,0x2043+total)},bio,'reindex');
@@ -79,7 +100,20 @@ for (const group of tests) {
       if (opts.opsin) reverse.push([s,en,canon]);
     } catch (error) { check(false,'exception',s,error.message); }
   }
+  // Previously unsupported structures now covered by additional
+  // nomenclature. Keep the original inputs and check the exact promotion.
+  const promoted = new Map([
+    ['C[TeH]',['methanetellurol','甲碲醇']],
+    ['O=[Se]1c2ccccc2C(=O)c2ccccc21',['9H-selenoxanthen-9-one 10-oxide','9H-硒杂蒽-9-酮 10-氧化物']],
+    ['C[Zn]OC',['methoxy(methyl)zinc','甲氧基(甲基)锌']],
+    ['C[Sn](C)(C)OCC',['ethoxytrimethylstannane','乙氧基(三甲基)锡烷']]
+  ]);
   for (const [s,bio=false] of negatives) {
+    if (promoted.has(s) && NAMING_VERSION>=21) {
+      const r=current.name(current.prepare(s,bio),bio);
+      assert.deepEqual([r.en,r.zh],promoted.get(s));
+      continue;
+    }
     rejected++;
     try {
       const ready=current.prepare(s,bio);
@@ -109,4 +143,5 @@ for (const f of failures) console.error(JSON.stringify(f));
 const counts={total,unique:unique.size,rejected,keys,...(old && {oldNeither,oldMissingZh,oldBoth}),
   ...(values.opsin && {opsin:reverse.length}),mismatches};
 console.log(JSON.stringify(counts));
+if(!values.only||values.only==='peptides')assert.equal(secChecked.size,2);
 assert.equal(mismatches,0,'Rule 20 regression');

@@ -1,59 +1,38 @@
 // node tools/gen_templates.mjs  — regenerates frontend/dist/js/templates.js
+// node tools/gen_templates.mjs --check  — validates without writing
 import { createRequire } from 'module';
+import { Doc } from '../frontend/dist/js/model.js';
+import { implicitH } from '../frontend/dist/js/chem.js';
+import { addMolToDoc, docToMolfile, smilesToMol } from '../frontend/dist/js/io.js';
+import { cleanDocument } from '../frontend/dist/js/cleanup.js';
+import { mappedDepictionIdentity, setRDKit } from '../frontend/dist/js/rdkit.js';
+import { inkQuality } from '../frontend/dist/js/depiction-ink.js';
 import path from 'path';
 import fs from 'fs';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const require = createRequire(import.meta.url);
 const lib = path.join(root, 'frontend/dist/lib');
 const { GROUPS, KEYWORDS } = await import('./templates_def.mjs');
-const { parseMolfile } = await import(pathToFileURL(path.join(root, 'frontend/dist/js/molfile.js')).href); // file URL: plain paths fail on Windows
 const RD = await require(path.join(lib, 'RDKit_minimal.js'))({ locateFile: () => path.join(lib, 'RDKit_minimal.wasm') });
-const MACRO = new Set(['18-冠-6', '卟啉', '荧光素', '罗丹明 B']);
+setRDKit(RD);
 const NOFUSE = new Set(['金刚烷', '降冰片烷']);
 // attach through the outermost bridgehead (1-adamantyl, "Ad") instead of atom 0,
 // which RDKit draws inside the cage, so a linked atom would land on the drawing
 const OUTER_BRIDGEHEAD = new Set(['金刚烷']);
-// Textbook porphyrin layout: four regular pyrroles (N inward) on the square's sides,
-// meso carbons on the diagonals, every bond length 1 and every angle 108–129°.
-function porphyrinCoords(mol) {
-  const nb = mol.atoms.map(() => []);
-  for (const b of mol.bonds) { nb[b.a].push(b.b); nb[b.b].push(b.a); }
-  const Ns = mol.atoms.map((_, i) => i).filter((i) => mol.atoms[i].el === 'N');
-  if (Ns.length !== 4) return false;
-  const info = new Map(); // alpha -> { n, beta, meso, other }
-  for (const n of Ns) {
-    const [a1, a2] = nb[n];
-    for (const [a, o] of [[a1, a2], [a2, a1]]) {
-      const rest = nb[a].filter((x) => x !== n);
-      const beta = rest.find((x) => nb[x].some((z) => z !== a && nb[o].includes(z)));
-      const meso = rest.find((x) => x !== beta);
-      info.set(a, { n, beta, meso, other: o });
-    }
-  }
-  const R = 1 / (2 * Math.sin(Math.PI / 5));
-  const q = R * Math.sin((108 * Math.PI) / 180), p = q + Math.sqrt(1.5);
-  const cc = p + R * Math.cos((72 * Math.PI) / 180); // pyrrole centre distance
-  const mr = Math.SQRT2 * ((p + q) / 2 + 0.5 / Math.SQRT2);
-  const set = (i, x, y) => { mol.atoms[i].x = x; mol.atoms[i].y = y; };
-  let aMinus = nb[Ns[0]][0];
-  for (let k = 0; k < 4; k++) {
-    const th = (k * Math.PI) / 2, ux = Math.cos(th), uy = Math.sin(th), vx = -uy, vy = ux;
-    const P = (r, t) => [r * ux + t * vx, r * uy + t * vy];
-    const im = info.get(aMinus), aPlus = im.other, ip = info.get(aPlus);
-    set(im.n, ...P(cc - R, 0));
-    set(aMinus, ...P(p, -q)); set(aPlus, ...P(p, q));
-    set(im.beta, ...P(cc + R * Math.cos(Math.PI / 5), -0.5)); set(ip.beta, ...P(cc + R * Math.cos(Math.PI / 5), 0.5));
-    const tm = th + Math.PI / 4;
-    set(ip.meso, mr * Math.cos(tm), mr * Math.sin(tm));
-    aMinus = nb[ip.meso].find((x) => x !== aPlus);
-  }
-  return true;
-}
+// Indices in the authored SMILES. These structures start at a filled N,
+// a carbonyl O or a charged O. Use a carbon bearing H for substitution,
+// keeping all drawn charges, heteroatoms and the published fusion edges.
+const SUBSTITUTION_SITE = new Map([
+  ['1,10-菲咯啉', 1],            // C2, equivalent to C9
+  ['蒽醌', 4],                   // C2 on the outer ring
+  ['吡咯并吡咯二酮 (DPP)', 3],    // C3, equivalent to C6
+  ['荧光素（二负离子）', 21],     // same benzoate ring site as the lactone
+]);
 // Bond used when the template is clicked onto an existing bond (ring fusion).
 // Prefer a ring edge whose two atoms both carry H (degree 2), both carbon, close
-// to the attachment atom — e.g. the 2,3-bond of furan, C4–C5 of imidazole, a
+// to source atom 0 — e.g. the 2,3-bond of furan, C4–C5 of imidazole, a
 // C–H edge of NDI — so fusion never swallows a heteroatom or a carbonyl.
 function fusionBond(atoms, bonds) {
   const nb = atoms.map(() => []);
@@ -80,52 +59,56 @@ function fusionBond(atoms, bonds) {
   return b01 ? [0, 1] : [bonds[0].a, bonds[0].b];
 }
 
+// Published template drawings also define orientation and the displayed
+// Kekulé form. Preserve those choices across cleanup-engine updates.
+const geometry = JSON.parse(fs.readFileSync(path.join(here, 'template-geometry.json'), 'utf8'));
 const out = [];
 for (const g of GROUPS) {
   const items = [];
   for (const [name, smi] of g.items) {
-    RD.prefer_coordgen(MACRO.has(name));
-    const m = RD.get_mol(smi);
-    if (!m) { console.error('bad smiles', name, smi); continue; }
-    if (['荧光素', '罗丹明 B'].includes(name)) m.set_new_coords(true);
-    else m.set_new_coords();
-    try { m.straighten_depiction(); } catch {}
-    const nRings = JSON.parse(m.get_descriptors()).NumRings || 0;
-    const mol = parseMolfile(m.get_molblock(JSON.stringify({ kekulize: true })));
-    m.delete();
-    if (name === '卟啉' && !porphyrinCoords(mol)) console.error('porphyrin layout failed');
-    const ls = mol.bonds.map((b) => Math.hypot(mol.atoms[b.a].x - mol.atoms[b.b].x, mol.atoms[b.a].y - mol.atoms[b.b].y)).sort((a, b) => a - b);
-    const bl = ls[ls.length >> 1] || 1.5;
-    let cx = 0, cy = 0;
-    for (const a of mol.atoms) { cx += a.x; cy += a.y; }
-    cx /= mol.atoms.length; cy /= mol.atoms.length;
-    // orient multi-ring systems with their long axis horizontal (only if clearly better)
-    const ext = (th) => {
-      const c = Math.cos(th), s = Math.sin(th);
-      let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity;
-      for (const a of mol.atoms) { const x = (a.x - cx) * c - (a.y - cy) * s, y = (a.x - cx) * s + (a.y - cy) * c; x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y); }
-      return (x2 - x1) / Math.max(1e-6, y2 - y1);
-    };
-    let best = 0, bestR = ext(0);
-    if (nRings >= 2) for (const deg of [30, 60, 90, 120, 150]) { const r = ext((deg * Math.PI) / 180); if (r > bestR * 1.25 && r > bestR + 0.15) { bestR = r; best = (deg * Math.PI) / 180; } }
-    const cs = Math.cos(best), sn = Math.sin(best);
-    const atoms = mol.atoms.map((a) => {
-      const rx = (a.x - cx) * cs - (a.y - cy) * sn, ry = (a.x - cx) * sn + (a.y - cy) * cs;
-      const o = { el: a.el, x: +(rx / bl).toFixed(4), y: +(ry / bl).toFixed(4) };
-      if (a.charge) o.charge = a.charge;
+    // Freeze the same drawing that import + Clean Up places on the canvas.
+    // Reconstruct in source index order, including the directed wedge end.
+    const scratch=new Doc();
+    const ids=addMolToDoc(scratch,smilesToMol(smi));
+    const r=cleanDocument(scratch,scratch.fragments());
+    if(r.failed.length)throw Error('Template cleanup failed: '+name);
+    const bl=scratch.style.bondLength;
+    const index=new Map(ids.atoms.map((id,i)=>[id,i]));
+    const atoms=ids.atoms.map(id=>{
+      const a=scratch.atoms.get(id);
+      const o={el:a.el,x:+(a.x/bl).toFixed(4),y:+(a.y/bl).toFixed(4)};
+      if(a.charge)o.charge=a.charge;
       return o;
     });
-    // (RDKit marks ring double bonds of 8+ rings, e.g. porphyrin meso bonds, as
-    // cis / trans unknown; a template is a drawing aid: plain double bonds)
-    const bonds = mol.bonds.map((b) => { const o = { a: b.a, b: b.b, order: b.order }; if (b.stereo && b.stereo !== 'either') o.stereo = b.stereo; return o; });
-    let attach = 0;
+    const bonds=ids.bonds.map(id=>{
+      const b=scratch.bonds.get(id);
+      const o={a:index.get(b.a),b:index.get(b.b),order:b.order};
+      if(b.stereo&&b.stereo!=='either')o.stereo=b.stereo;
+      return o;
+    });
+    const saved = geometry[name];
+    if (saved?.smiles === smi) {
+      if (saved.xy.length !== atoms.length || (saved.orders && saved.orders.length !== bonds.length)) throw Error('Template geometry: ' + name);
+      atoms.forEach((a,i) => { [a.x, a.y] = saved.xy[i]; });
+      if (saved.orders) bonds.forEach((b,i) => { b.order = saved.orders[i]; });
+    }
+    const check=new Doc();
+    const placed=addMolToDoc(check,structuredClone({atoms,bonds}));
+    const ref=mappedDepictionIdentity(smi),q=inkQuality(check,bl);
+    if(!ref||mappedDepictionIdentity(docToMolfile(check).molblock)!==ref)throw Error('Template identity: '+name);
+    if(q.hidden||q.collisions||q.short)throw Error('Template readability: '+name);
+    let attach = SUBSTITUTION_SITE.get(name) ?? 0;
     if (OUTER_BRIDGEHEAD.has(name)) {
       const deg = atoms.map(() => 0);
       for (const b of bonds) { deg[b.a]++; deg[b.b]++; }
       let far = -1;
       atoms.forEach((a, i) => { const r = Math.hypot(a.x, a.y); if (deg[i] === 3 && r > far + 1e-6) { far = r; attach = i; } });
     }
+    if (!atoms[attach] || !(implicitH(check,placed.atoms[attach])>0)) throw Error('No replaceable H at the default attachment: '+name);
     const it = { name, smiles: smi, atoms, bonds, attach, attachBond: fusionBond(atoms, bonds) };
+    // Keep existing favourites and recent picks tied to the original
+    // lactone when adding the open forms as separate choices.
+    if (name.endsWith('（内酯）')) it.key = name.slice(0, -4);
     if (KEYWORDS[name]) it.kw = KEYWORDS[name].split('|'); else console.error('no search keywords for', name);
     if (NOFUSE.has(name)) it.fuse = false; // cage drawings overlap when fused onto a bond
     items.push(it);
@@ -133,5 +116,8 @@ for (const g of GROUPS) {
   out.push({ id: g.id, name: g.name, items });
 }
 const js = '// Generated by tools/gen_templates.mjs (RDKit 2D coordinates, bond length 1).\nexport const TEMPLATE_GROUPS = ' + JSON.stringify(out) + ';\n';
-fs.writeFileSync(path.join(root, 'frontend/dist/js/templates.js'), js);
-console.log('templates', out.reduce((s, g) => s + g.items.length, 0), 'bytes', js.length);
+const destination=path.join(root,'frontend/dist/js/templates.js');
+if(process.argv.includes('--check')) {
+  if(fs.readFileSync(destination,'utf8').replace(/\r\n/g,'\n')!==js)throw Error('Generated templates differ from the checked-in library');
+} else fs.writeFileSync(destination,js);
+console.log('templates', out.reduce((s, g) => s + g.items.length, 0), 'bytes', Buffer.byteLength(js));

@@ -23,7 +23,7 @@ const dist = path.join(root, 'frontend/dist');
   const errors=[];
   page.on('pageerror',e=>{console.error(e.message);errors.push(e.message);});
   page.setDefaultTimeout(13000);
-  await page.goto(origin); await page.waitForFunction(()=>window.__app?.tabs?.items);
+  await page.goto(origin); await page.locator('#menubar button').first().waitFor({state:'attached'});
   await page.evaluate(async()=>{const r=await import('./js/rdkit.js');await r.loadRDKit();});
 
   const q=s=>page.locator(s);
@@ -88,7 +88,26 @@ const dist = path.join(root, 'frontend/dist');
   assert.equal(await q('.nw-row[tabindex="0"]').count(),1);
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(()=>document.activeElement.matches('.nw-row')),false);
-  await q('.nw-tab').nth(1).click();assert.equal(await rows.count(),2);
+  // Rule 21 no longer turns internal Chinese terminology flags into notes.
+  const noteFilter=q('.nw-tab').nth(1);
+  assert(await noteFilter.isHidden());
+  assert.equal(await rows.count(),4);
+  assert.equal(await q('.nw-note').count(),0);
+  // Exercise the filter with two explicit, actionable structure notes.
+  await page.evaluate(()=>{
+    const n=__app.namer, old=n.nameGroup;
+    let index=0;
+    n.nameGroup=async(...args)=>{
+      const row=await old(...args);
+      if(++index===4)n.nameGroup=old;
+      return index<=2 ? {...row,warnings:['复查结构 '+index]} : row;
+    };
+  });
+  await q('.nw-stop').click();await ready();
+  await noteFilter.click();assert.equal(await rows.count(),2);
+  assert.match(await q('.nw-note').innerText(),/复查结构/);
+  await q('.nw-stop').click();await ready();
+  assert(await noteFilter.isHidden());assert.equal(await rows.count(),4);
   await q('.nw-tab').first().click();
   await page.setViewportSize({width:815,height:575});
   await rows.last().click();

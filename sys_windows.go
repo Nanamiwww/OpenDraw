@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"os"
 	"path"
 	"strings"
 	"syscall"
@@ -52,7 +53,9 @@ func isTransientFSError(err error) bool {
 // systemProxy uses HTTP(S)_PROXY when set, otherwise the manual proxy from
 // Windows "Internet Options" (the one browsers and WebView2 use).
 func systemProxy(req *http.Request) (*url.URL, error) {
-	if u, err := http.ProxyFromEnvironment(req); u != nil || err != nil {
+	if u, err := http.ProxyFromEnvironment(req); u != nil || err != nil || hasEnvironmentProxy(req.URL.Scheme) {
+		// With an explicit proxy, nil can mean a NO_PROXY exception. Do
+		// not override that decision with a second Windows proxy.
 		return u, err
 	}
 	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Internet Settings`, registry.QUERY_VALUE)
@@ -71,6 +74,16 @@ func systemProxy(req *http.Request) (*url.URL, error) {
 		return nil, nil
 	}
 	return parseProxyServer(server, req.URL.Scheme), nil
+}
+
+func hasEnvironmentProxy(scheme string) bool {
+	switch scheme {
+	case "http":
+		return os.Getenv("HTTP_PROXY") != ""
+	case "https":
+		return os.Getenv("HTTPS_PROXY") != ""
+	}
+	return false
 }
 
 // parseProxyServer understands "host:port" and "http=h:p;https=h:p;socks=h:p".

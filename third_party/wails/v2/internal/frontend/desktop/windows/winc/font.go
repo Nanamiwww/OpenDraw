@@ -20,10 +20,6 @@ const (
 	FontStrikeOut byte = 0x08
 )
 
-func init() {
-	DefaultFont = NewFont("MS Shell Dlg 2", 8, 0)
-}
-
 type Font struct {
 	hfont     w32.HFONT
 	family    string

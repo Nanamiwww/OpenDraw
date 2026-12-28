@@ -2,10 +2,10 @@
 
 package w32
 
-import "syscall"
+import "golang.org/x/sys/windows"
 
 var (
-	moddwmapi = syscall.NewLazyDLL("dwmapi.dll")
+	moddwmapi = windows.NewLazySystemDLL("dwmapi.dll")
 
 	procDwmSetWindowAttribute = moddwmapi.NewProc("DwmSetWindowAttribute")
 )

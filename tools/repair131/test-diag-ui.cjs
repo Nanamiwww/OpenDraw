@@ -10,7 +10,7 @@ const hashes = () => Object.fromEntries(fs.readdirSync(path.join(dist, 'js')).fi
 const R = { scope: 'Actual product headless Edge DOM. Synthetic bridge states and controllable async gates; no native EXE, Office, registry, real clipboard, user files, or Windows scaling test.', source, tests: [], pageErrors: [], sourceModulesBefore: hashes() };
 let browser, context, page, server, origin;
 async function fresh() {
-  await context?.close(); context = await browser.newContext({ viewport: { width: 1024, height: 720 } });
+  await context?.close(); context = await browser.newContext({locale:'zh-CN', viewport: { width: 1024, height: 720 } });
   await context.route('**/*', r => r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
   await context.addInitScript(() => {
     window.go = { main: { App: { EmbedState: async () => ({ Active: false }), GetStartupFile: async () => null, OfficeDiagState: async () => ({}), SetDirty: () => {} } } };
@@ -117,7 +117,7 @@ async function test(name, fn) {
   });
   await test('running-stage-shows-wait-age-and-allows-close', async () => {
     await page.evaluate(() => { diag.value = stateOf('A'); }); await show(); await button('停止').waitFor();
-    const r = await details(); assert.match(r.body, /Word：等待双击测试结构/); assert.match(r.body, /已 6\d 秒/); await button('关闭窗口').click(); assert.equal(await page.getByRole('dialog').count(), 0); assert.equal(r.calls.legacyStop, 0); assert.equal(r.calls.stop.length, 0); return r;
+    const r = await details(); assert.match(r.body, /Word：等待双击测试结构/); assert.match(r.body, /已 6\d 秒/); assert.equal(await button('关闭窗口').count(),0); await button('在后台继续').click(); assert.equal(await page.getByRole('dialog').count(), 0); assert.equal(r.calls.legacyStop, 0); assert.equal(r.calls.stop.length, 0); return r;
   });
   await test('stop-request-during-start-waits-for-the-owned-run', async () => {
     await show(); await button('开始诊断').waitFor(); await page.evaluate(() => { diag.start = () => new Promise(r => diag.gate = r); document.querySelector('.dfoot button.primary').click(); });

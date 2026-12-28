@@ -13,7 +13,7 @@ const alias = 'C:/test/linked-original.chemdoc';
 const observed = (Path, Revision) => ({ Path, Revision });
 
 async function run(browser) {
-  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const context = await browser.newContext({locale:'zh-CN', serviceWorkers: 'block' });
   try {
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
@@ -181,6 +181,28 @@ async function run(browser) {
     }), source), { dirty: true, disk: 'external rollback', receipts: 10 });
     assert.deepEqual(errors, []);
     console.log('PASS the latest observation across aliases rejects an external rollback to older bytes');
+    const boundary=await page.evaluate(async()=>{
+      const app=window.__app,owner=app.tabs.active,other=app.tabs.items.find(t=>t!==owner);
+      const {saveReceipts}=await import('./js/backend.js');
+      const current=owner.filePath, initial=owner.fileRevisions.get(current);
+      const v=new Map([[current,initial]]);
+      for(let i=1;i<512;i++)v.set('C:/test/old-'+i+'.chemdoc','a'.repeat(64));
+      const at=saveReceipts(v,current).length;
+      v.set('C:/test/extra.chemdoc','b'.repeat(64));
+      owner.fileRevisions=v;
+      const next='C:/test/fresh-after-boundary.chemdoc';
+      window.saveHost.dialogTarget=next;
+      await app.queueFileSave({documentSave:true,defaultName:'draft.chemdoc',data:'{}'});
+      const req=window.saveHost.requests.at(-1),receipts=req.ExpectedRevisions;
+      const big=new Map([[current,initial]]);
+      for(let i=1;i<=512;i++)big.set('C:/'+('水'.repeat(1950))+i+'.chemdoc','a'.repeat(64));
+      const paths=[other.filePath],saved=saveReceipts(big,current,{defaultName:next,filters:[{DisplayName:'结构',Pattern:'*.chemdoc'}]},paths);
+      return [at,receipts.length,receipts.at(-1).Path===current,req.BlockedPaths.includes(other.filePath),
+        v.size,v.has(next),saved.length<512,saved.at(-1).Path===current,
+        new TextEncoder().encode(saved.map(r=>r.Path+r.Revision).join('')+paths.join('')+next).length<2*1024*1024];
+    });
+    assert.deepEqual(boundary,[512,512,true,true,512,true,true,true,true]);
+    console.log('PASS 512/513 receipts and UTF-8 byte budget preserve active targets and other tabs');
   } finally {
     await context.close();
   }

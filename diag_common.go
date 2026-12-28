@@ -250,40 +250,40 @@ func parseOlePres(b []byte) (p olePres, ok bool) {
 	case 0:
 		return p, false
 	default: // a registered format, by name (not ours)
-		if int(marker) > len(b)-off {
+		if uint64(marker) > uint64(len(b)-off) {
 			return p, false
 		}
 		off += int(marker)
 	}
-	if len(b) < off+4 {
+	if len(b)-off < 4 {
 		return p, false
 	}
-	tds := int(le.Uint32(b[off:]))
-	if tds < 4 || tds > len(b)-off {
+	tds := le.Uint32(b[off:])
+	if tds < 4 || uint64(tds) > uint64(len(b)-off) {
 		return p, false
 	}
-	off += tds
-	if len(b) < off+28 {
+	off += int(tds)
+	if len(b)-off < 28 {
 		return p, false
 	}
 	// aspect, lindex, advf, reserved, width, height, size
 	p.Width = int32(le.Uint32(b[off+16:]))
 	p.Height = int32(le.Uint32(b[off+20:]))
-	size := int(le.Uint32(b[off+24:]))
+	size := le.Uint32(b[off+24:])
 	off += 28
-	if size < 0 || size > len(b)-off {
+	if uint64(size) > uint64(len(b)-off) {
 		return p, true // the header alone
 	}
-	data := b[off : off+size]
+	data := b[off : off+int(size)]
 	switch {
 	case len(data) >= 4 && le.Uint32(data) == 1: // EMR_HEADER
 		p.Data = "EMF"
 	case len(data) >= 18 && (le.Uint16(data) == 1 || le.Uint16(data) == 2) && le.Uint16(data[2:]) == 9:
 		p.Data = "WMF"
 		// records follow the 18-byte header: size (words), function, parameters
-		for q := 18; q+6 <= len(data); {
-			n := int(le.Uint32(data[q:]))
-			if n < 3 || q+2*n > len(data) {
+		for q := 18; len(data)-q >= 6; {
+			n := le.Uint32(data[q:])
+			if n < 3 || uint64(n) > uint64(len(data)-q)/2 {
 				break
 			}
 			if le.Uint16(data[q+4:]) == 0x020C && n >= 5 { // META_SETWINDOWEXT: y, x
@@ -291,7 +291,7 @@ func parseOlePres(b []byte) (p olePres, ok bool) {
 				p.ExtX = int32(int16(le.Uint16(data[q+8:])))
 				break
 			}
-			q += 2 * n
+			q += 2 * int(n)
 		}
 	case len(data) >= 40 && le.Uint32(data) == 40:
 		p.Data = "DIB"
@@ -318,7 +318,11 @@ func predictCacheExtent(cx, cy int32, m screenMetrics) (int32, int32, bool) {
 	}
 	px := math.Floor(float64(cx) / 100 * float64(m.HorzRes) / float64(m.HorzSize))
 	py := math.Floor(float64(cy) / 100 * float64(m.VertRes) / float64(m.VertSize))
-	return int32(math.Round(px * 2540 / float64(m.LogPixX))), int32(math.Round(py * 2540 / float64(m.LogPixY))), true
+	x, y := math.Round(px*2540/float64(m.LogPixX)), math.Round(py*2540/float64(m.LogPixY))
+	if x <= 0 || y <= 0 || x > math.MaxInt32 || y > math.MaxInt32 {
+		return 0, 0, false
+	}
+	return int32(x), int32(y), true
 }
 
 func (m screenMetrics) String() string {
@@ -446,23 +450,58 @@ func ownWindow(title string, docs []string) bool {
 // (whole arguments, quotes respected: a file path that merely contains the
 // word does not count).
 func byAutomation(cmd string) bool {
-	for _, f := range splitArgs(cmd) {
+	args := splitArgs(cmd)
+	if len(args) < 2 || args[0] == "" {
+		return false
+	}
+	for _, f := range args[1:] {
 		switch strings.ToLower(f) {
 		case "/automation", "-automation", "/embedding", "-embedding":
-			return true
+			continue
+		default:
+			// A document or any unknown option means we cannot prove
+			// this is an isolated application started for automation.
+			return false
 		}
 	}
-	return false
+	return true
 }
 
-// splitArgs splits a Windows command line into arguments (quotes group).
+// Split flags using Windows quote and backslash rules. Unclosed quotes or
+// embedded control characters are ambiguous, never signs of ownership.
 func splitArgs(cmd string) []string {
+	if strings.ContainsAny(cmd, "\x00\r\n") {
+		return nil
+	}
 	var out []string
 	var cur strings.Builder
 	in, has := false, false
-	for _, r := range cmd {
+	for i := 0; i < len(cmd); i++ {
+		r := cmd[i]
 		switch {
+		case r == '\\':
+			start := i
+			for i < len(cmd) && cmd[i] == '\\' {
+				i++
+			}
+			n := i - start
+			has = true
+			if i < len(cmd) && cmd[i] == '"' {
+				cur.WriteString(cmd[start : start+n/2])
+				if n%2 == 1 {
+					cur.WriteByte('"')
+					continue
+				}
+			} else {
+				cur.WriteString(cmd[start:i])
+			}
+			i--
 		case r == '"':
+			if in && i+1 < len(cmd) && cmd[i+1] == '"' {
+				cur.WriteByte('"')
+				i++
+				continue
+			}
 			in, has = !in, true
 		case (r == ' ' || r == '\t') && !in:
 			if has {
@@ -471,9 +510,12 @@ func splitArgs(cmd string) []string {
 				has = false
 			}
 		default:
-			cur.WriteRune(r)
+			cur.WriteByte(r)
 			has = true
 		}
+	}
+	if in {
+		return nil
 	}
 	if has {
 		out = append(out, cur.String())

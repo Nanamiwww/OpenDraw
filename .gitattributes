@@ -3,8 +3,32 @@
 *.go text eol=lf
 go.mod text eol=lf
 go.sum text eol=lf
+.gitattributes text eol=lf
+# Preserve the original license and the exact portable archive inputs.
+LICENSE -text
+QUICKSTART.md text eol=lf
+docs/*.md -text
+mcp/*.mjs text eol=lf
+python/*.py text eol=lf
+tools/windows-setup/* text eol=lf
+THIRD_PARTY_LICENSES.txt text eol=lf
+tools/check-delivery/components.tsv text eol=lf
+internal/conformer/engine.py -text
+.github/workflows/*.yml text eol=lf
+native_dialogs.json text eol=lf
+internal/distribution/key.pub text eol=lf
 diag_privacy_windows_test.go -text
 ole_preview_windows_test.go -text
 third_party/wails/v2/** -text
 ole_samples/** -text
+testdata/ole/naming-major-payload.json -text
+testdata/ole/naming-workspace-payload.json -text
+testdata/ole/naming-workspace-payload-c14.json -text
 frontend/dist/** -text
+# Website examples are identified by the original drawing bytes.
+examples/** -text
+tools/site/structures.json text eol=lf
+docs/images/*.svg text eol=lf
+tools/rule22/chebi-258.json -text
+# Preserve the upstream database license verbatim, including its spacing.
+frontend/dist/nmr/DATABASE-LICENSE.txt -whitespace

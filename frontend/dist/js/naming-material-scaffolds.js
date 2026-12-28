@@ -94,7 +94,7 @@ export const materialScaffolds = [
    "0-1 1-2 2-3 3-4 4-5 5-6 6-7 0-7 4-0 2=8 6=9"],
   ["5,9-dihydro-5,9-diaza-13b-boranaphtho[3,2,1-de]anthracene",
    "5,9-二氢-5,9-二氮杂-13b-硼杂萘并[3,2,1-de]蒽",
-   "",
+   "optoelectronic",
    "C/1/0/1/1 C/1/0/2/1 C/1/0/3/1 C/1/0/4/1 C/0/0/4a/1 N/1/0/5 C/0/0/5a/1 C/1/0/6/1 C/1/0/7/1 C/1/0/8/1 C/0/0/8a/1 N/1/0/9 C/0/0/9a/1 C/1/0/10/1 C/1/0/11/1 C/1/0/12/1 C/1/0/13/1 C/0/0/13a/1 B/0/0/13b C/0/0/13c/1 C/0/0/13d/1",
    "9~8 8~7 7~6 6~20 20-18 18-17 17~16 16~15 15~14 14~13 13~12 17~12 12-11 11-10 9~10 20~10 5-4 4~3 3~2 2~1 1~0 0~19 4~19 6-5 18-19"],
   ["12,18,22,28-tetraaza-1,5-diboranonacyclo[21.11.1.1^5,13.0^2,21.0^4,19.0^6,11.0^27,35.0^29,34.0^17,36]hexatriaconta-2(21),3,6,8,10,13(36),14,16,19,23,25,27(35),29,31,33-pentadecaene",
@@ -238,3 +238,16 @@ export const materialScaffolds = [
    "C/3/0/- N/0/0/- C/3/0/- N/0/1/- C/1/0/- C/1/0/- C/0/0/- C/1/0/- C/0/0/- O/0/0/- C/0/0/-/1 C/1/0/-/1 C/0/0/-/1 C/1/0/-/1 C/1/0/-/1 C/0/0/-/1 C/0/0/- C/0/0/- C/0/0/- C/0/0/-/1 C/0/0/-/1 C/1/0/-/1 C/1/0/-/1 C/1/0/-/1 C/1/0/-/1 O/0/0/- O/1/0/- C/3/0/- C/3/0/-",
    "0-1 1-12 28-1 2-3 3=6 27-3 4=5 5-6 6-7 7=8 8-9 9-10 10~11 11~12 12~13 13~14 14~15 10~15 15-16 16=17 4-17 8-17 16-20 18-19 19~20 20~21 21~22 22~23 23~24 19~24 18=25 18-26"],
 ];
+
+// Mixed bridges on the 13b-boranaphthoanthracene skeleton. The more
+// senior replacement atom is at 5. Only a pyrrolic 9-N carries a hydrogen
+// available for N-substitution. The two N parent is already tabulated.
+const [, , ,mraNodes,mraBonds]=materialScaffolds.find(r=>r[0]==='5,9-dihydro-5,9-diaza-13b-boranaphtho[3,2,1-de]anthracene');
+const bridges=[['O','oxa','氧杂'],['S','thia','硫杂'],['Se','selena','硒杂'],['Te','tellura','碲杂'],['N','aza','氮杂']];
+for(let i=0;i<bridges.length-1;i++)for(let j=i;j<bridges.length;j++){
+  const [x,a,zh]=bridges[i],[y,b,zh2]=bridges[j],h=y==='N'?'9H-':'';
+  const enPrefix=i===j?'5,9-di'+a:'5-'+a+'-9-'+b;
+  const zhPrefix=i===j?'5,9-二'+zh:'5-'+zh+'-9-'+zh2;
+  materialScaffolds.push([h+enPrefix+'-13b-boranaphtho[3,2,1-de]anthracene',h+zhPrefix+'-13b-硼杂萘并[3,2,1-de]蒽','optoelectronic',
+    mraNodes.replace('N/1/0/5',x+'/0/0/5').replace('N/1/0/9',y+(h?'/1':'/0')+'/0/9'),mraBonds]);
+}

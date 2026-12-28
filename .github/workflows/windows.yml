@@ -1,0 +1,164 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v2.0.0']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Sign OpenDraw.exe with SignPath (needs the repository settings described in docs/BUILD.md)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build and Go tests
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify module cache and release inputs
+        run: |
+          go mod download
+          go mod verify
+          go run ./tools/check-delivery -root . -edition source > "$RUNNER_TEMP/inputs.json"
+      - name: Vet
+        run: go vet -tags desktop,production ./...
+      - name: Go tests
+        run: |
+          go test -count=1 ./...
+          go test -count=1 -tags desktop,production ./...
+          go test -count=1 -tags desktop,production github.com/wailsapp/wails/v2/internal/frontend/desktop/windows
+      - name: Build OpenDraw.exe
+        env:
+          CGO_ENABLED: '0'
+          GOOS: windows
+          GOARCH: amd64
+          GOAMD64: v1
+        run: |
+          mkdir -p .build/unsigned
+          go build -buildvcs=false -tags desktop,production -trimpath -ldflags '-H windowsgui -s -w' -o .build/unsigned/OpenDraw.exe .
+          sha256sum .build/unsigned/OpenDraw.exe | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Package, verify and exercise the Windows installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = '.build\package\OpenDraw-2.0.0-windows-x64.zip'
+          .\tools\package-mcp-windows.ps1 -DesktopOnly -Executable .\.build\unsigned\OpenDraw.exe -OutputZip $zip
+          $sha = (Get-FileHash -LiteralPath $zip).Hash.ToLowerInvariant()
+          Expand-Archive -LiteralPath $zip -DestinationPath .build\check
+          go run ./tools/check-delivery -root . -edition desktop -archive $zip -tree .build\check\OpenDraw-2.0.0 -sha256 $sha > .build\desktop-check.json
+          if ($LASTEXITCODE) { throw 'Package verification failed.' }
+          node tools/test-portable-docs.mjs .build\check\OpenDraw-2.0.0
+          if ($LASTEXITCODE) { throw 'Check the offline manual.' }
+          $compiler = Join-Path $env:RUNNER_TEMP 'nsis-3.13.zip'
+          Invoke-WebRequest -Uri 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip' -OutFile $compiler
+          .\tools\windows-setup\build.ps1 -DesktopZip $zip -DesktopSHA256 $sha -NSISZip $compiler -OutputDirectory .build\setup
+          $target = '.build\package\OpenDraw-2.0.0-windows-x64-setup.exe'
+          Copy-Item -LiteralPath .build\setup\OpenDraw-2.0.0-windows-x64-setup.exe -Destination $target
+          $child = Start-Process -FilePath $target -ArgumentList '/S','/CHECK' -WindowStyle Hidden -PassThru -Wait
+          if ($child.ExitCode -ne 0) { throw "Self-check failed with $($child.ExitCode)" }
+          Get-ChildItem -File .build\package | Sort-Object Name | ForEach-Object {
+            (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant() + '  ' + $_.Name
+          } | Set-Content -Encoding utf8NoBOM .build\candidate.sha256
+          Copy-Item -LiteralPath .build\candidate.sha256 -Destination .build\package\
+          Get-Content .build\candidate.sha256 | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+      - name: Stage internal release draft for a matching tag
+        if: github.event_name == 'push' && github.ref == 'refs/tags/v2.0.0'
+        shell: pwsh
+        run: |
+          if ('v' + (Get-Content -Raw package.json | ConvertFrom-Json).version -ne $env:GITHUB_REF_NAME) { throw 'Tag mismatch' }
+          'DRAFT ONLY. Unsigned Windows checks. See docs/RELEASE.md for the complete package and signature requirements.' | Set-Content .build\package\DRAFT.md
+          Get-Content docs\releases\v2.0.0.md | Add-Content .build\package\DRAFT.md
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: OpenDraw-windows-x64-candidate
+          path: .build/package/
+          compression-level: 0
+          if-no-files-found: error
+      # Only the bare executable goes to the signing service.
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: unsigned
+        if: github.event_name == 'workflow_dispatch' && inputs.sign
+        with:
+          name: OpenDraw-unsigned
+          path: .build/unsigned/OpenDraw.exe
+          if-no-files-found: error
+    outputs:
+      unsigned: ${{ steps.unsigned.outputs.artifact-id }}
+
+  interface:
+    name: Window tests
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      # The runner image has Chrome and Edge, so no browser is downloaded.
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check website and tour
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/site/check-docs.mjs
+          node tools/site/showcase.mjs --check
+          node tools/site/test-assets.mjs
+          node tools/site/build.mjs .build/web
+          node tools/site/test.cjs .build/web .build/web-check --http
+      - run: npm run test:ui
+
+  # Runs when started by hand with "sign", from the main branch, in a repository
+  # that has SignPath settings. The signed file is packaged and given its update
+  # manifest on the maintainer's computer; that key never comes here.
+  sign:
+    name: Authenticode signature
+    needs: [build, interface]
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.sign &&
+      github.ref == 'refs/heads/main' && vars.SIGNPATH_ORGANIZATION_ID != ''
+    runs-on: ubuntu-latest
+    environment: signing
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_SLUG }}
+          github-artifact-id: ${{ needs.build.outputs.unsigned }}
+          output-artifact-directory: signed
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: OpenDraw-signed
+          path: signed/OpenDraw.exe
+          if-no-files-found: error

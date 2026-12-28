@@ -12,7 +12,7 @@ if(out)fs.mkdirSync(out,{recursive:true});
 const R={scope:'B: isolated headless Edge frontend, backend/clipboard/Office calls intercepted, external network blocked. Real 1.0.25 Windows-saved fixture and separately recorded unmodified 1.0.26 frontend-generated acid salt fixtures. Not native EXE/Office verification.',tests:[],errors:[]};
 let server,browser,ctx,page,origin;
 async function fresh(data=native,{cold=false}={}){
- if(ctx)await ctx.close();ctx=await browser.newContext({viewport:{width:1360,height:900}});
+ if(ctx)await ctx.close();ctx=await browser.newContext({locale:'zh-CN',viewport:{width:1360,height:900}});
  await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  let release;
  if(cold){let gate=new Promise(r=>release=r);await ctx.route('**/RDKit_minimal.wasm',async r=>{const action=await gate;if(action==='fail')await r.abort();else await r.continue();});}
@@ -25,6 +25,21 @@ async function fresh(data=native,{cold=false}={}){
  });
  if(cold){await page.waitForTimeout(80);assert.equal(await page.evaluate(async()=>await(await import('./js/rdkit.js')).rdkitReady()),false);}
  return release;
+}
+// Loading a v1.0.25 document schedules a separate RDKit identity pass.
+// Wait for its observable result, not an arbitrary number of frames.
+// These two ethanol captions in the real fixture retain their old source
+// because the former explicit isotope geometry does not match as drawn.
+async function legacyReady(){
+  const tag=await page.evaluate(async()=>{
+    const rd=await import('./js/rdkit.js');await rd.loadRDKit('lib/');
+    return 'id2/'+rd.rdkitVersion();
+  });
+  await page.waitForFunction(tag=>{
+    const labels=[...__app.doc.texts.values()].filter(t=>t.id!==273&&t.id!==289);
+    return labels.length===30&&labels.every(t=>t.gen?.src?.rd===tag);
+  },tag,{timeout:12000});
+  return tag;
 }
 const names=()=>page.evaluate(async()=>{const {nameStale,nameRuleCheckPending}=await import('./js/identity.js');return [...__app.doc.texts.values()].map(t=>({id:t.id,text:t.text,gen:t.gen,stale:nameStale(__app.doc,t),pending:nameRuleCheckPending(t,__app.doc)}));});
 const targets=async()=>(await names()).filter(t=>badName.test(t.text));
@@ -56,7 +71,7 @@ async function test(name,fn){const filter=process.argv.find(a=>a.startsWith('--o
  await test('real Windows 1.0.25 file: four known bad salt names expire, 28 adjacent names remain valid',async()=>{const all=await names(),bad=all.filter(t=>badName.test(t.text));assert.equal(all.length,32);assert.equal(bad.length,4);assert(bad.every(t=>t.stale==='rules'&&t.gen.ver===5&&t.gen.eng==='OpenDraw 1.0.25'));assert(all.filter(t=>!badName.test(t.text)).every(t=>t.stale===null));if(out)await page.screenshot({path:path.join(out,'legacy-salts-marked.png')});return {bad,correctOldControls:28};});
  await test('failed OO-nitrate regeneration keeps the exact old texts expired',async()=>{const before=(await targets()).filter(t=>/nitrate|硝酸/.test(t.text));await refusedRegeneration(before.map(t=>t.id));const after=(await targets()).filter(t=>/nitrate|硝酸/.test(t.text));assert.deepEqual(after.map(t=>t.text),before.map(t=>t.text));assert(after.every(t=>t.stale==='rules'));const toast=await page.locator('#toasts').textContent();assert(toast.includes('未生成'));return {after,toast};});
  await test('supported C13 cyanide regenerates with its nuclide; OO-nitrate stays expired',async()=>{const before=(await targets()).filter(t=>/cyanide|氰化/.test(t.text));await page.evaluate(ids=>__app.regenerateNames(ids),before.map(t=>t.id));await page.waitForFunction(()=>!__app._naming&&[...__app.doc.texts.values()].some(t=>t.text==='(¹³C)氰化四甲基铵')&&[...__app.doc.texts.values()].some(t=>t.text==='N,N,N-trimethylmethanaminium (¹³C)cyanide'));const after=await names(),correct=after.filter(t=>t.text==='(¹³C)氰化四甲基铵'||t.text==='N,N,N-trimethylmethanaminium (¹³C)cyanide');assert.equal(correct.length,2);assert(correct.every(t=>t.stale===null));assert.equal((await targets()).length,2);assert((await targets()).every(t=>t.stale==='rules'));return{correct,unsupportedStillExpired:await targets()};});
- for(const op of ['export:svg','export:png','export:emf','export:cdxml','copy','cut','svg','ole'])await test(op+' asks for old salt names; cancel emits nothing',async()=>{const before=await page.evaluate(()=>__app.doc.toJSON());await start(op);const text=await warning();assert.equal(await page.evaluate(()=>outputs.length),0);await choose('取消');assert.equal(await page.evaluate(()=>outputs.length),0);assert.deepEqual(await page.evaluate(()=>__app.doc.toJSON()),before);return {dialog:text};});
+ for(const op of ['export:svg','export:png','export:emf','export:cdxml','copy','cut','svg','ole'])await test(op+' asks for old salt names; cancel emits nothing',async()=>{await legacyReady();const before=await page.evaluate(()=>__app.doc.toJSON());await start(op);const text=await warning();assert.equal(await page.evaluate(()=>outputs.length),0);await choose('取消');assert.equal(await page.evaluate(()=>outputs.length),0);assert.deepEqual(await page.evaluate(()=>__app.doc.toJSON()),before);return {dialog:text};});
  await test('omitting old salts removes only four generated wrong names from SVG',async()=>{await start('export:svg');await warning();await choose('不含旧名称');const text=await page.evaluate(()=>outputs[0].data);const labels=await svgLabels();for(const n of native.texts.filter(t=>badName.test(t.text)))assert(!labels.includes(n.text));assert(labels.includes('sodium acetate'));assert((await targets()).every(t=>t.stale==='rules'));if(out)fs.writeFileSync(path.join(out,'known-salt-names-omitted.svg'),text);return {noSilentBadNames:true};});
  await test('explicit inclusion requires the old-name warning',async()=>{await start('export:svg');await warning();await choose('包含旧名称');const labels=await svgLabels();for(const n of native.texts.filter(t=>badName.test(t.text)))assert(labels.includes(n.text));return {explicitUserChoice:true};});
  await test('failed regeneration, movement undo/redo and saved reload keep rule status',async()=>{const bad=await targets();await refusedRegeneration(bad.map(t=>t.id));await page.evaluate(()=>{const a=__app;a.history.begin();[...a.doc.atoms.values()][0].x+=1;a.doc.touch();a.history.commit();});assert((await targets()).every(t=>t.stale==='rules'));await page.evaluate(()=>__app.history.undo());assert((await targets()).every(t=>t.stale==='rules'));await page.evaluate(()=>__app.history.redo());assert((await targets()).every(t=>t.stale==='rules'));const data=await page.evaluate(()=>__app.doc.toJSON());if(out)fs.writeFileSync(path.join(out,'failed-regeneration-saved.chemdoc'),JSON.stringify(data,null,2));await fresh(data);assert((await targets()).every(t=>t.stale==='rules'));await start('export:svg');await warning();await choose('取消');return {survivesUndoRedoReload:true};});
@@ -68,7 +83,29 @@ async function test(name,fn){const filter=process.argv.find(a=>a.startsWith('--o
  for(const [fixture,expected] of [['actual126-calcium-hydrogen-carbonate','calcium bis(hydrogen carbonate)'],['actual126-calcium-hydrogen-sulfate','calcium bis(hydrogen sulfate)'],['actual126-calcium-dihydrogen-phosphate','calcium bis(dihydrogen phosphate)']])await test(fixture+' targets only wrong English, regenerates with current rules',async()=>{await fresh(read(fixture));const old=await names(),en=old.find(t=>t.gen.lang==='en'),zh=old.find(t=>t.gen.lang==='zh');assert.equal(en.stale,'rules');assert.equal(zh.stale,null);await page.evaluate(id=>__app.regenerateNames([id]),en.id);await page.waitForFunction(expected=>!__app._naming&&[...__app.doc.texts.values()].some(t=>t.gen?.lang==='en'&&t.text===expected),expected);const after=await names(),now=after.find(t=>t.gen.lang==='en');assert.equal(now.text,expected);assert.equal(now.stale,null);assert.equal(now.gen.ver,await page.evaluate(async()=>(await import('./js/naming.js')).NAMING_VERSION));await page.evaluate(()=>__app.history.undo());assert.equal((await names()).find(t=>t.gen.lang==='en').stale,'rules');await page.evaluate(()=>__app.history.redo());const saved=await page.evaluate(()=>__app.doc.toJSON());await fresh(saved);assert.equal((await names()).find(t=>t.gen.lang==='en').stale,null);return {oldEnglish:en.text,corrected:now.text,ChinesePreserved:zh.text};});
  await test('one hydrogen carbonate component remains valid in both languages',async()=>{await fresh(read('actual126-sodium-hydrogen-carbonate'));const all=await names();assert(all.every(t=>t.stale===null));return all;});
  await test('already grouped English with old provenance remains valid',async()=>{const data=read('actual126-calcium-hydrogen-carbonate');data.texts.find(t=>t.gen.lang==='en').text='calcium bis(hydrogen carbonate)';await fresh(data);assert((await names()).every(t=>t.stale===null));return {correctGroupingPreserved:true};});
- await test('cold pending predicate keeps its one-argument Array.some callback form safe',async()=>{const release=await fresh(native,{cold:true});const result=await page.evaluate(async()=>{const {nameRuleCheckPending}=await import('./js/identity.js');return {callback:[...__app.doc.texts.values()].some(nameRuleCheckPending),scoped:[...__app.doc.texts.values()].some(t=>nameRuleCheckPending(t,__app.doc))};});assert.equal(result.callback,true);assert.equal(result.scoped,true);release();await page.waitForFunction(async()=>await(await import('./js/rdkit.js')).rdkitReady());return result;});
+ await test('cold CDXML cancel leaves exactly the same document as an idle open',async()=>{
+   const state=()=>page.evaluate(()=>({doc:__app.doc.toJSON(),history:__app.history.position(),outputs:outputs.length}));
+   let idle;
+   for(const op of ['idle','export:cdxml']){
+     const release=await fresh(native,{cold:true});
+     const before=await state();
+     if(op!=='idle')await start(op);
+     release('ready');
+     if(op!=='idle'){await warning();await choose('取消');}
+     const tag=await legacyReady(),after=await state();
+     // Permit only the precise version tag changes observed on idle load.
+     // Keep the old texts, molecule, SMILES, history and all other fields.
+     for(const t of before.doc.texts){
+       assert.equal(t.gen.src.rd,'id2/2023.09.2');
+       if(t.id!==273&&t.id!==289)t.gen.src.rd=tag;
+     }
+     assert.deepEqual(after,before);
+     assert.equal(after.outputs,0);
+     if(op==='idle')idle=after;else assert.deepEqual(after,idle);
+   }
+   return {idleMatchesCancel:true,emitted:0};
+ });
+ await test('cold pending predicate keeps its one-argument Array.some callback form safe',async()=>{const release=await fresh(native,{cold:true});const result=await page.evaluate(async()=>{const {nameRuleCheckPending}=await import('./js/identity.js');return {callback:[...__app.doc.texts.values()].some(nameRuleCheckPending),scoped:[...__app.doc.texts.values()].some(t=>nameRuleCheckPending(t,__app.doc))};});assert.equal(result.callback,true);assert.equal(result.scoped,true);release();await require('./browser-local.cjs').until(page,async()=>await(await import('./js/rdkit.js')).rdkitReady());return result;});
  await test('cold real old salts draw four rule markers on ready without a gesture',async()=>{const release=await fresh(native,{cold:true});assert((await targets()).every(t=>t.pending&&t.stale===null));release();await page.waitForFunction(()=>document.querySelectorAll('.name-stale').length===4);assert((await targets()).every(t=>t.stale==='rules'));return {coldKnownSaltsMarked:true};});
  for(const op of ['export:svg','copy','ole'])await test('cold '+op+' waits and asks for the known old salt names',async()=>{const release=await fresh(native,{cold:true});await start(op);await page.waitForTimeout(80);assert.equal(await page.evaluate(()=>outputs.length),0);assert.equal(await page.evaluate(()=>done),false);release();await warning();await choose('取消');assert.equal(await page.evaluate(()=>outputs.length),0);return {waitedThenAsked:true};});
  await test('cold salt checking failure emits nothing',async()=>{const release=await fresh(native,{cold:true});await start('export:svg');release('fail');await page.waitForFunction(()=>done);assert.equal(await page.evaluate(()=>outputs.length),0);assert((await targets()).every(t=>t.stale===null));return {unverifiedOutputBlocked:true};});

@@ -1,4 +1,5 @@
 // Offline application-input ring development checks; no browser/Office.
+import {ringRevisions} from './rule22/revisions.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -23,7 +24,8 @@ const bridge137 = new Map([
  ['C1=CC2NC1c1ccccc12',{en:'1,4-dihydro-1,4-epiminonaphthalene',zh:'1,4-二氢-1,4-亚氨桥萘'}],
  ['C1=CC2SC1c1ccccc12',{en:'1,4-dihydro-1,4-epithionaphthalene',zh:'1,4-二氢-1,4-硫桥萘'}],
 ]);
-const newerReference = smiles => NAMING_VERSION >= 13 ? bridge137.get(smiles) : null;
+const newerReference = smiles => (NAMING_VERSION >= 22 && ringRevisions.get(smiles)) ||
+  (NAMING_VERSION >= 13 ? bridge137.get(smiles) : null);
 // Chinese names derived from CCS 2017 sections 2.3, 3.3.3.1 (table 3-5),
 // 3.5 and 5.4.3. English names were separately parsed by OPSIN 2.10.0.
 const r18 = new Map([
@@ -42,6 +44,8 @@ for(const r of rows){
  const inp=namer.namingInputGroup(d,group[0]);
  const result={id:r.id,smiles:r.smiles,input:!!inp.input,languages:{}};
  const reference18=NAMING_VERSION>=18&&r18.get(r.id);
+ if(NAMING_VERSION>=22 && ringRevisions.has(r.smiles))
+  check(sameStructure(r.smiles,ringRevisions.get(r.smiles).parsed),r.id+' OPSIN structural identity');
  if(reference18)check(sameStructure(r.smiles,reference18.parsed),r.id+' OPSIN structure');
  for(const l of ['en','zh']){
   const a=inp.input?nameStructure(inp.input,l):{ok:false,reason:inp.reason};
@@ -66,6 +70,18 @@ for(const s of['P1C=CC=CC=CC1','B1C=CC=CC=CC1','[SiH2]1C=CC=CC=CC1','P1C=CPCC=C1
  try{io.addMolToDoc(d,io.smilesToMol(s),{});const g=namer.namingGroups(d,[...d.atoms.keys()]);inp=namer.namingInputGroup(d,g[0]);}catch(e){check(false,'boundary valid input '+s+': '+e.message);continue;}
  const later=newerReference(s);
  for(const l of['en','zh']){const a=inp.input?nameStructure(inp.input,l):{ok:false,reason:inp.reason};check(later?a.ok&&a.name===later[l]:!a.ok&&!a.error,'adjacent graph '+(later?'literal ':'refusal ')+l+' '+s);}
+}
+// Rebuild the supported Chinese and English names through the same offline path as
+// Ctrl+Shift+N and compare molecular graphs with the original inputs.
+if(NAMING_VERSION>=22){
+ const {readName}=await mod('opsin.js');
+ const read=async f=>fs.readFileSync(path.join(root,'frontend/dist/lib/opsin',f));
+ const named=results.filter(r=>r.languages.zh.ok&&r.languages.en.ok);
+ check(named.length>=167,'development ring coverage');
+ for(const r of named)for(const lang of ['zh','en']){
+  const rev=await readName(r.languages[lang].name,read);
+  check(!!rev.smiles&&!rev.ambiguous&&sameStructure(r.smiles,rev.smiles),r.id+' '+lang+' structural round trip');
+ }
 }
 const failures=checks.filter(c=>!c.ok),report={scope:'Development checks, not a holdout result or PIN proof',source:root,rows:results,checks,summary:{cases:results.length,checks:checks.length,failed:failures.length}};
 const out=process.argv[2];if(out)fs.writeFileSync(out,JSON.stringify(report,null,2));

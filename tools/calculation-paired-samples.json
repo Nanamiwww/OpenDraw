@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pair-0",
+    "file": "pair-0.out",
+    "label": "isobutene",
+    "url": "https://github.com/miroi/open-collection/blob/9ca6dfcbe8ffce200d233419344f042ecad2f695/theoretical_chemistry/software/orca/runs/thermodynamics/gem-butene/gem-butene_b3lyp-d4_opt_freq.log_out_SAVED",
+    "blob": "f3bd178ebb64149855bc012fa95d3ba8581a0232",
+    "bytes": 152587,
+    "sha256": "0f3a10be1f5617ed286fdc63de5497592ab102e36c810c82eda03fd05df44f16",
+    "lines": {
+      "geometry": 1469,
+      "orbitals": 1933,
+      "energy": 2370,
+      "gibbs": 3031,
+      "orbitalHeader": 1936
+    }
+  },
+  {
+    "id": "pair-1",
+    "file": "pair-1.out",
+    "label": "isobutene PAL4",
+    "url": "https://github.com/miroi/open-collection/blob/9ca6dfcbe8ffce200d233419344f042ecad2f695/theoretical_chemistry/software/orca/runs/thermodynamics/gem-butene/gem-butene_b3lyp-d4_opt_freqN4.log_out_SAVED",
+    "blob": "8a726a7b3adc8d56693cb16da99af6776b5a1225",
+    "bytes": 169909,
+    "sha256": "cfbb2922653358dcac1d5b6e744f2755f9d0c0e29637acca813861024a646d40",
+    "lines": {
+      "geometry": 1627,
+      "orbitals": 2169,
+      "energy": 2632,
+      "gibbs": 3348,
+      "orbitalHeader": 2172
+    }
+  },
+  {
+    "id": "pair-2",
+    "file": "pair-2.out",
+    "label": "n-pentane TT",
+    "url": "https://github.com/patonlab/Kinisot/blob/b1969d5164b1ef69a5a51d46c60bea8b952925a2/tests/data/orca/pentane_TT.out",
+    "blob": "04d21d8e5db0a973ff345301ada29fd1ebc0a837",
+    "bytes": 304517,
+    "sha256": "892f83c823a7ddda1d38e02324973a8cff7ef532cfdeb66674c667840f460be3",
+    "lines": {
+      "geometry": 3909,
+      "orbitals": 4364,
+      "energy": 4835,
+      "gibbs": 5803,
+      "orbitalHeader": 4367
+    }
+  },
+  {
+    "id": "pair-3",
+    "file": "pair-3.out",
+    "label": "n-pentane GG",
+    "url": "https://github.com/patonlab/Kinisot/blob/b1969d5164b1ef69a5a51d46c60bea8b952925a2/tests/data/orca/pentane_GG.out",
+    "blob": "8e263dac8c7edab1acd9ad806a80064fb35d4631",
+    "bytes": 336859,
+    "sha256": "c9219a01e50392121dc732c3e5491ac2c263f313937d6a0b799ff40edc1f6d4c",
+    "lines": {
+      "geometry": 4514,
+      "orbitals": 4968,
+      "energy": 5439,
+      "gibbs": 6407,
+      "orbitalHeader": 4971
+    }
+  }
+]

@@ -2,7 +2,7 @@
 // Keep each structure and its labels together; expand spacing between selected
 // structures when necessary. Only translations are added to the user's edit.
 // Spelling, provenance and manual text are untouched, in the same undo step.
-import { atomsBox, arrowBox, textBox } from './arrange.js';
+import { atomsBox, arrowBox, textBox, markBoxes } from './arrange.js';
 import { layoutText } from './render.js';
 import { unionBox } from './util.js';
 
@@ -23,6 +23,7 @@ export function placementBatch(doc, placed, getScene) {
     const b=arrowBox(doc,scene,id);
     if (b) fixed.push(b);
   }
+  fixed.push(...markBoxes(doc,scene));
   for (const [id,g] of scene.textGeom) if (doc.texts.has(id) && g.box) labels.set(id,g.box);
   const batch = {
     doc,version:doc.version,
@@ -104,6 +105,7 @@ export function reflowTransformedNames(doc, scene, movedAtoms) {
     if (!movingTexts.has(id)) { const b = textBox(doc, scene, id); if (b) obstacles.push(b); }
   }
   for (const id of doc.arrows.keys()) { const b = arrowBox(doc, scene, id); if (b) obstacles.push(b); }
+  obstacles.push(...markBoxes(doc, scene));
   let changed = false;
   for (const g of ordered) {
     const bl = doc.styleOf(doc.atoms.get(g.ids[0])).bondLength, gap = bl * .2;

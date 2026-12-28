@@ -1,0 +1,28 @@
+name: 功能建议 / Feature request
+description: 描述一个希望改进的科研任务 / Describe a workflow to improve
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开表单。请使用合成示例，移除个人信息和未发表的研究内容。
+        Use synthetic examples. Remove personal information and unpublished data.
+  - type: textarea
+    id: goal
+    attributes:
+      label: 希望完成的任务 / Goal
+      description: 简述场景和需要的结果。 Describe the task and its expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 目前如何操作 / Current workflow
+      description: 哪一步最费时或最容易出错？ Which step is slow or error prone?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 参考示例 / Example
+      description: 可提供公开结构、示意图或文献链接。 A public sample or reference is helpful.

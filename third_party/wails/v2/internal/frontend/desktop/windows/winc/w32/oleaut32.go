@@ -9,10 +9,12 @@ package w32
 import (
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
-	modoleaut32 = syscall.NewLazyDLL("oleaut32")
+	modoleaut32 = windows.NewLazySystemDLL("oleaut32.dll")
 
 	procVariantInit        = modoleaut32.NewProc("VariantInit")
 	procSysAllocString     = modoleaut32.NewProc("SysAllocString")

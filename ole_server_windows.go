@@ -5,10 +5,11 @@ package main
 // The OLE server: when Word or PowerPoint opens an OpenDraw object, COM
 // starts "OpenDraw.exe -Embedding"; we register a class factory, the
 // container creates the object, hands over its storage and asks to show it.
-// The drawing is edited in the normal window. The object keeps two copies:
-// the committed drawing – what the document has – and the window's working
-// copy. "更新文档" and save-close publish a fixed approved snapshot through
-// the container's client site. A direct container Save also publishes the
+// The drawing is edited in the normal window. The object distinguishes the
+// active storage's last confirmed drawing, the fixed snapshot being offered
+// to the container, and the window's working copy. "更新文档" and save-close
+// publish a fixed approved snapshot through the container's client site.
+// A direct container Save also publishes the
 // approved working state responsible for IsDirty; an explicit discard does
 // not publish pending working data.
 
@@ -77,8 +78,9 @@ func startOLEServer(host embedHost) error {
 // revoke takes the class factory back (COM thread).
 func (s *oleServer) revoke() {
 	if s.cookie != 0 {
-		procCoRevokeClassObject.Call(uintptr(s.cookie))
+		cookie := s.cookie
 		s.cookie = 0
+		procCoRevokeClassObject.Call(uintptr(cookie))
 	}
 }
 
@@ -106,7 +108,11 @@ var vtClassFactory = vtable(5, func(v []uintptr) {
 		if outer != 0 {
 			return classENOAGGREGATION
 		}
-		s, _ := objOf(this).impl.(*oleServer)
+		factory := objOf(this)
+		if factory == nil {
+			return eUNEXPECTED
+		}
+		s, _ := factory.impl.(*oleServer)
 		if s == nil {
 			return eUNEXPECTED
 		}
@@ -150,22 +156,28 @@ type oleEmbed struct {
 	o    *comObject
 
 	// container side (COM thread only)
-	site          uintptr // IOleClientSite
-	stg           uintptr // IStorage between InitNew/Load and HandsOffStorage
-	oleAH         uintptr // IOleAdviseHolder
-	dataAH        uintptr // IDataAdviseHolder
-	shown         bool
+	site          uintptr      // IOleClientSite
+	stg           uintptr      // IStorage between InitNew/Load and HandsOffStorage
+	oleAH         uintptr      // IOleAdviseHolder
+	dataAH        uintptr      // IDataAdviseHolder
+	shown         bool         // writes also hold mu for the async sync path
+	preview       *oleSnapshot // approved, reversible presentation on the COM thread
 	closed        bool
-	publishedEdit bool // a changed working copy reached the site or a host-supplied storage
+	publishedEdit bool             // a changed working copy reached the site or a host-supplied storage
+	persisting    bool             // reject recursive IStorage transitions during calls out
+	remnants      []storageRemnant // own failed-cleanup names only, never borrowed storage pointers
 
-	mu                 sync.Mutex // the drawing; the working copy is also set from the window's goroutines
-	doc                []byte     // committed drawing (what the document has, or gets on the next save)
+	mu                 sync.Mutex      // the drawing; the working copy is also set from the window's goroutines
+	active             *committedState // confirmed pair while doc/emf are staged, nil when they are the baseline
+	doc                []byte          // committed snapshot offered to the container
 	emf                []byte
 	cx, cy             int32  // committed picture size (HIMETRIC)
 	wdoc               []byte // working copy from the window
 	wemf               []byte
 	edited             bool // the working copy differs from the committed drawing
 	unsaved            bool // the committed drawing is not yet in the container's storage
+	storageUncertain   bool // a provider also failed to restore its old streams
+	handoffDue         bool // the client has not synchronously confirmed the final transfer
 	ended              bool // closing or closed: the window's copies are no longer taken
 	closing            bool // a save-close has frozen the last accepted working snapshot
 	commits            int  // how often the committed drawing changed
@@ -173,6 +185,7 @@ type oleEmbed struct {
 	workingRevision    uint64
 	workingSeq         uint64
 	workingVersioned   bool
+	announcedSeq       uint64 // latest committed UI edit, even while its preview is pending
 	lastSourceSeq      uint64
 	lastSourceHash     [32]byte
 	hasSourceSeq       bool
@@ -182,6 +195,7 @@ type oleEmbed struct {
 	// the last IPersistStorage::Save: it succeeded, went to our own storage,
 	// and saved the committed drawing of that moment (commits)
 	saveOK, saveSame bool
+	saveAlias        bool // a same-storage Save used a different interface
 	saveCommit       int
 	handsOff         bool
 }
@@ -225,23 +239,58 @@ func payloadHash(doc, emf []byte) (sum [32]byte) {
 	return
 }
 
+// The window announces a committed edit before a potentially slow name
+// check, preview or dialog. Save/Close must not publish a superseded
+// working copy in this interval. Never block a COM thread on the window.
+func (e *oleEmbed) advance(session string, seq uint64) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.ended || e.closing {
+		return pageErrorf("object.closing", "对象已经关闭或正在关闭")
+	}
+	if session == "" || session != e.session || seq == 0 || seq > (1<<53)-1 {
+		return pageErrorf("object.session", "对象会话或编辑序号无效")
+	}
+	// Wails calls can arrive out of order, including after the full payload.
+	if seq > e.announcedSeq {
+		e.announcedSeq = seq
+	}
+	return nil
+}
+
+func (e *oleEmbed) pendingLocked() bool {
+	return e.announcedSeq > e.lastSourceSeq
+}
+
 func (e *oleEmbed) checkRevisionLocked(p *EmbedPayload, hash [32]byte) error {
 	if e.ended || e.closing {
-		return errors.New("对象已经关闭或正在关闭")
+		return pageErrorf("object.closing", "对象已经关闭或正在关闭")
 	}
 	if p == nil {
 		return nil
 	} // internal, trusted legacy/test entry points only
 	if p.Session == "" || p.Session != e.session || p.EditSeq == nil || *p.EditSeq > (1<<53)-1 {
-		return errors.New("对象会话或编辑序号无效")
+		return pageErrorf("object.session", "对象会话或编辑序号无效")
 	}
-	if e.hasSourceSeq && (*p.EditSeq < e.lastSourceSeq || (*p.EditSeq == e.lastSourceSeq && hash != e.lastSourceHash)) {
-		return errors.New("对象已有更新的修改，本次旧载荷未写入")
+	if *p.EditSeq < e.announcedSeq || e.hasSourceSeq && (*p.EditSeq < e.lastSourceSeq || (*p.EditSeq == e.lastSourceSeq && hash != e.lastSourceHash)) {
+		return pageErrorf("object.stale", "对象已有更新的修改，本次旧载荷未写入")
 	}
 	return nil
 }
 
+type oleDelivery uint8
+
+const (
+	stageWorking oleDelivery = iota
+	syncPreview
+	updateObject
+)
+
 func (e *oleEmbed) acceptWorking(doc, emf []byte, p *EmbedPayload) (oleSnapshot, error) {
+	return e.prepareWorking(doc, emf, p, stageWorking)
+}
+
+func (e *oleEmbed) prepareWorking(doc, emf []byte, p *EmbedPayload, action oleDelivery) (oleSnapshot, error) {
 	if p != nil {
 		metadata := *p
 		if p.EditSeq != nil {
@@ -260,9 +309,48 @@ func (e *oleEmbed) acceptWorking(doc, emf []byte, p *EmbedPayload) (oleSnapshot,
 	// Conversion may take time; recheck after it, before publishing anything.
 	doc = bytes.Clone(doc)
 	emf = bytes.Clone(smoothOlePreview(emf))
+	// Check visibility after conversion. A hidden update and DoVerb's
+	// snapshot must have a single order, or a concurrent show can lose it.
+	e.mu.Lock()
+	if action == stageWorking || !e.shown {
+		next, err := e.publishWorkingLocked(doc, emf, p, hash)
+		e.mu.Unlock()
+		if err == nil && action == updateObject {
+			err = e.srv.t.call(func() error { return e.writeBackSnapshot(&next) })
+		}
+		return next, err
+	}
+	e.mu.Unlock()
+	// Office may capture the page image BEFORE asking IPersistStorage to
+	// save. Make the checked working copy and its reversible picture visible
+	// in one STA turn. Preparing the metafile above stays off that thread.
+	var next oleSnapshot
+	err = e.srv.t.call(func() error {
+		if writeBackDepth != 0 {
+			return pageErrorf("object.busy", "正在写回文档，请稍后再试")
+		}
+		var publishErr error
+		next, publishErr = e.publishWorking(doc, emf, p, hash)
+		if publishErr != nil {
+			return publishErr
+		}
+		if action == updateObject {
+			return e.writeBackSnapshot(&next)
+		}
+		e.showWorkingPicture(next)
+		return nil
+	})
+	return next, err
+}
+
+func (e *oleEmbed) publishWorking(doc, emf []byte, p *EmbedPayload, hash [32]byte) (oleSnapshot, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if err = e.checkRevisionLocked(p, hash); err != nil {
+	return e.publishWorkingLocked(doc, emf, p, hash)
+}
+
+func (e *oleEmbed) publishWorkingLocked(doc, emf []byte, p *EmbedPayload, hash [32]byte) (oleSnapshot, error) {
+	if err := e.checkRevisionLocked(p, hash); err != nil {
 		return oleSnapshot{}, err
 	}
 	if p != nil && e.hasSourceSeq && *p.EditSeq == e.lastSourceSeq {
@@ -279,8 +367,51 @@ func (e *oleEmbed) acceptWorking(doc, emf []byte, p *EmbedPayload) (oleSnapshot,
 	return oleSnapshot{doc, emf, e.workingRevision, e.workingSeq, e.workingVersioned}, nil
 }
 
-// committed: the drawing the document has, and the picture it shows (the
-// placeholder while there is no drawing)
+// The live picture follows a checked working revision, but the stored
+// drawing changes only at Save or Update. A discard must restore the
+// committed picture even for a container that caches it independently.
+// Called only on the COM thread. Do not hold mu during an advise callback.
+func (e *oleEmbed) showWorkingPicture(s oleSnapshot) {
+	e.mu.Lock()
+	ok := !e.ended && !e.closing && !e.pendingLocked() && s.revision == e.workingRevision
+	edited := e.edited
+	e.mu.Unlock()
+	if !ok || e.closed || !e.shown || e.preview != nil && e.preview.revision == s.revision {
+		return
+	}
+	if !edited && e.preview == nil {
+		return
+	}
+	e.preview = nil
+	if edited {
+		e.preview = &s
+	}
+	e.signalPicture()
+}
+
+func (e *oleEmbed) signalPicture() {
+	if e.dataAH == 0 {
+		return
+	}
+	// The sink can release a reference or call us back while copying data.
+	holder, unk := e.dataAH, e.o.unknown()
+	comAddRef(unk)
+	defer comRelease(unk)
+	comAddRef(holder)
+	defer comRelease(holder)
+	comInvoke(comMethod(holder, 6), holder, e.o.faces[1], 0, 0)
+}
+
+func (e *oleEmbed) picture() ([]byte, int32, int32) {
+	if p := e.preview; p != nil {
+		cx, cy, _ := emfFrame(p.emf)
+		return pictureOrPlaceholder(p.emf, cx, cy)
+	}
+	_, emf, cx, cy := e.committed()
+	return emf, cx, cy
+}
+
+// committed returns the staged pair, which can still await a storage receipt.
 func (e *oleEmbed) committed() (doc, emf []byte, cx, cy int32) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -305,7 +436,7 @@ func (e *oleEmbed) markEnded() {
 func (e *oleEmbed) hasEdits() bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return e.edited
+	return e.edited || e.pendingLocked()
 }
 
 // dirty: edits not committed yet, or a committed drawing that has not
@@ -314,23 +445,26 @@ func (e *oleEmbed) hasEdits() bool {
 func (e *oleEmbed) dirty() bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return e.edited || e.unsaved
+	return e.edited || e.unsaved || e.storageUncertain || e.handoffDue || e.pendingLocked()
 }
 
 // commit makes the working copy the drawing the document gets; prev is
 // what was committed before.
-func (e *oleEmbed) commit() (prev committedState, changed bool) {
+func (e *oleEmbed) commit() (prev committedState, changed bool, err error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	prev = e.committedStateLocked()
+	if e.pendingLocked() {
+		return prev, false, pageErrorf("object.busy", "正在写回文档，请稍后再试")
+	}
 	if !e.edited {
 		if e.workingVersioned && (!e.committedVersioned || e.workingSeq > e.committedSeq) {
 			e.committedSeq, e.committedVersioned = e.workingSeq, true
 		}
-		return prev, false
+		return prev, false, nil
 	}
 	e.commitLocked(oleSnapshot{e.wdoc, e.wemf, e.workingRevision, e.workingSeq, e.workingVersioned})
-	return prev, true
+	return prev, true, nil
 }
 
 func (e *oleEmbed) committedStateLocked() committedState {
@@ -338,6 +472,13 @@ func (e *oleEmbed) committedStateLocked() committedState {
 }
 
 func (e *oleEmbed) commitLocked(s oleSnapshot) {
+	// Retain the active storage's immutable slices and exact extent once,
+	// across any number of SaveCopyAs, retries and intervening edits. A
+	// blank drawing is a real baseline too. No borrowed IStorage is kept.
+	if e.active == nil {
+		before := e.committedStateLocked()
+		e.active = &before
+	}
 	e.doc, e.emf = s.doc, s.emf
 	e.committedSeq, e.committedVersioned = s.sourceSeq, s.versioned
 	if cx, cy, ok := emfFrame(e.emf); ok {
@@ -355,10 +496,10 @@ func (e *oleEmbed) commitSnapshot(s oleSnapshot) (prev committedState, changed b
 	defer e.mu.Unlock()
 	prev = e.committedStateLocked()
 	if e.ended {
-		return prev, false, errors.New("对象已经关闭")
+		return prev, false, pageErrorf("object.closed", "对象已经关闭")
 	}
 	if s.versioned && e.committedVersioned && s.sourceSeq < e.committedSeq {
-		return prev, false, errors.New("对象已提交较新的修改")
+		return prev, false, pageErrorf("object.newer", "对象已提交较新的修改")
 	}
 	if bytes.Equal(e.doc, s.doc) && bytes.Equal(e.emf, s.emf) {
 		if s.versioned {
@@ -379,13 +520,23 @@ func (e *oleEmbed) rollback(prev committedState) {
 	if !e.edited {
 		e.wdoc, e.wemf = e.doc, e.emf
 	}
+	e.restoreCommittedLocked(prev)
+}
+
+func (e *oleEmbed) restoreCommittedLocked(prev committedState) {
 	e.doc, e.emf, e.cx, e.cy, e.unsaved = prev.doc, prev.emf, prev.cx, prev.cy, prev.unsaved
 	e.committedSeq, e.committedVersioned = prev.sourceSeq, prev.versioned
 	e.edited = !bytes.Equal(e.doc, e.wdoc) || !bytes.Equal(e.emf, e.wemf)
+	if !prev.unsaved {
+		e.active = nil
+	}
 	e.commits++
 }
 
 func (e *oleEmbed) ensureHolders() {
+	if e.closed {
+		return
+	}
 	if e.oleAH == 0 {
 		procCreateOleAdviseHolder.Call(uintptr(unsafe.Pointer(&e.oleAH)))
 	}
@@ -394,63 +545,109 @@ func (e *oleEmbed) ensureHolders() {
 	}
 }
 
+// Hold the outgoing interface until a reentrant callback has returned.
+// Never fetch it from e again to balance this reference.
+//
+//go:uintptrescapes
+func callContainer(target uintptr, method int, args ...uintptr) uintptr {
+	if target == 0 {
+		return ePOINTER
+	}
+	comAddRef(target)
+	defer comRelease(target)
+	return comInvoke(comMethod(target, method), append([]uintptr{target}, args...)...)
+}
+
 // writeBack commits pending edits and writes them into the document: the
 // container's cache fetches the new picture, then the container saves us.
 // While it runs, a new Close from the container is asked to retry (see the
 // message filter), so it cannot cut the connection under it. If the
-// container refuses to save, the commit is undone and its picture put back,
-// so picture and stored drawing never disagree. COM thread only.
+// container refuses before persisting, restore the previous picture. Keep
+// both a confirmed save and a still-pending receipt intact. COM thread only.
 func (e *oleEmbed) writeBack() error {
 	return e.writeBackSnapshot(nil)
 }
 
 func (e *oleEmbed) writeBackSnapshot(snapshot *oleSnapshot) error {
 	if writeBackDepth > 0 {
-		return errors.New("正在写回文档，请稍后再试")
+		return pageErrorf("object.busy", "正在写回文档，请稍后再试")
 	}
 	if e.closed {
-		return errors.New("对象已经关闭")
+		return pageErrorf("object.closed", "对象已经关闭")
 	}
 	if e.site == 0 {
-		return errors.New("没有连着文档")
+		return pageErrorf("object.unlinked", "没有连着文档")
 	}
 	e.mu.Lock()
 	storageBusy := e.saveOK || e.handsOff
 	e.mu.Unlock()
-	if storageBusy {
-		return errors.New("文档正在完成保存，请稍后更新")
+	if storageBusy || e.persisting {
+		return pageErrorf("object.saving", "文档正在完成保存，请稍后更新")
 	}
 	writeBackDepth++
 	defer func() { writeBackDepth-- }()
+	if e.o.retain() == 0 {
+		return errNoObject
+	}
+	defer e.o.release()
 	site := e.site
 	comAddRef(site) // ours for the call, whatever happens to e.site meanwhile
 	defer comRelease(site)
 	var prev committedState
 	var changed bool
+	var err error
 	if snapshot == nil {
-		prev, changed = e.commit()
+		prev, changed, err = e.commit()
 	} else {
-		var err error
 		prev, changed, err = e.commitSnapshot(*snapshot)
-		if err != nil {
-			return err
-		}
 	}
-	if e.dataAH != 0 {
-		comInvoke(comMethod(e.dataAH, 6), e.dataAH, e.o.faces[1], 0, 0) // SendOnDataChange
+	if err != nil {
+		return err
 	}
-	if hr := comInvoke(comMethod(site, 3), site); failed(hr) { // IOleClientSite::SaveObject
-		oleLog("SaveObject 0x%08X", uint32(hr))
-		if changed {
+	e.mu.Lock()
+	at := e.commits
+	e.mu.Unlock()
+	e.preview = nil
+	e.signalPicture()
+	// SaveObject is synchronous. A successful result is specifically S_OK.
+	// A new snapshot also needs SaveCompleted for the active storage. The
+	// same already-acknowledged snapshot need not be persisted a second time.
+	hr := uintptr(eUNEXPECTED)
+	if !e.closed && e.site == site {
+		hr = comInvoke(comMethod(site, 3), site)
+	}
+	e.mu.Lock()
+	pending := e.saveOK && e.saveCommit == at
+	confirmed := e.commits == at && !e.unsaved && !e.storageUncertain && !e.saveOK && !e.handsOff
+	detached := e.closed || e.site != site
+	accepted := uint32(hr) == sOK && confirmed && !detached
+	// An unpersisted edit already remains dirty after rollback. A separate
+	// receipt is required only if the client refused after storage accepted
+	// the data (or while its acknowledgement was still pending).
+	if accepted {
+		e.handoffDue = false
+	} else if confirmed || pending {
+		e.handoffDue = true
+	}
+	e.mu.Unlock()
+	if !accepted {
+		oleLog("SaveObject 0x%08X confirmed=%v pending=%v detached=%v", uint32(hr), confirmed, pending, detached)
+		// Do not roll a confirmed store (or its pending NoScribble receipt)
+		// back in memory merely because the *outer* handoff failed.
+		if changed && !confirmed && !pending {
 			e.rollback(prev)
-			if e.dataAH != 0 {
-				comInvoke(comMethod(e.dataAH, 6), e.dataAH, e.o.faces[1], 0, 0) // the picture the document has
-			}
+			e.signalPicture()
+		}
+		if detached {
+			return pageErrorf("object.unlinked", "没有连着文档")
+		}
+		if !failed(hr) {
+			hr = eFAIL
 		}
 		return hrErr("写回文档", hr)
 	}
 	if e.oleAH != 0 {
-		comInvoke(comMethod(e.oleAH, 7), e.oleAH) // SendOnSave
+		callContainer(e.oleAH, 7) // SendOnSave
 	}
 	if changed {
 		e.publishedEdit = true
@@ -471,6 +668,35 @@ const (
 	closeDiscarded = "discarded" // the container closed it without the pending edits
 )
 
+// A direct Save may have retired the reversible preview even when only a
+// copy was written. Select one final pair before either kind of data advise
+// can reenter GetData/GetExtent. Called on the COM thread after marking the
+// object closed, with its own references held until shutdown finishes.
+func (e *oleEmbed) finishPresentation() bool {
+	notify := e.preview != nil
+	e.preview = nil
+	e.mu.Lock()
+	e.ended = true
+	active := e.active
+	e.active = nil
+	pendingSame := e.saveOK && e.saveSame && !e.handsOff && e.stg != 0
+	doc, emf := e.doc, e.emf
+	e.mu.Unlock()
+	if active == nil {
+		return notify
+	}
+	// A direct-mode in-place write can already be visible if a host
+	// discards before SaveCompleted. Verify both streams read-only; do
+	// not promote a copy, assume transaction commit, or clear IsDirty.
+	if pendingSame && directStorage(e.stg) && verifyStoragePair(e.stg, doc, emf) == nil {
+		return notify
+	}
+	e.mu.Lock()
+	e.restoreCommittedLocked(*active)
+	e.mu.Unlock()
+	return true
+}
+
 // shutdown tells the container the object is closed and lets go of it.
 // COM thread only.
 func (e *oleEmbed) shutdown(reason string) {
@@ -484,15 +710,17 @@ func (e *oleEmbed) shutdown(reason string) {
 	comAddRef(unk)
 	defer comRelease(unk)
 	e.closed = true
-	e.markEnded()
+	if e.finishPresentation() {
+		e.signalPicture()
+	}
 	if e.dataAH != 0 {
-		comInvoke(comMethod(e.dataAH, 6), e.dataAH, e.o.faces[1], 0, advfDataOnStop) // last picture for ADVF_DATAONSTOP sinks
+		callContainer(e.dataAH, 6, e.o.faces[1], 0, advfDataOnStop) // last picture for ADVF_DATAONSTOP sinks
 	}
 	if e.shown && e.site != 0 {
-		comInvoke(comMethod(e.site, 7), e.site, 0) // OnShowWindow(FALSE)
+		callContainer(e.site, 7, 0) // OnShowWindow(FALSE)
 	}
 	if e.oleAH != 0 {
-		comInvoke(comMethod(e.oleAH, 8), e.oleAH) // SendOnClose
+		callContainer(e.oleAH, 8) // SendOnClose
 	}
 	e.srv.revoke()
 	procCoDisconnectObject.Call(unk, 0)
@@ -502,14 +730,12 @@ func (e *oleEmbed) shutdown(reason string) {
 }
 
 func (e *oleEmbed) releaseContainer() {
-	comRelease(e.site)
-	e.site = 0
-	comRelease(e.stg)
-	e.stg = 0
-	comRelease(e.oleAH)
-	e.oleAH = 0
-	comRelease(e.dataAH)
-	e.dataAH = 0
+	site, stg, ole, data := e.site, e.stg, e.oleAH, e.dataAH
+	e.site, e.stg, e.oleAH, e.dataAH = 0, 0, 0, 0
+	comRelease(site)
+	comRelease(stg)
+	comRelease(ole)
+	comRelease(data)
 }
 
 // final runs when the last reference is gone.
@@ -552,12 +778,18 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 	v[3] = syscall.NewCallback(func(this, site uintptr) (ret uintptr) { // SetClientSite
 		defer guard(&ret, "SetClientSite")
 		e := embedOf(this)
-		if e == nil {
+		if e == nil || e.closed && site != 0 || e.o.retain() == 0 {
 			return eUNEXPECTED
 		}
+		defer e.o.release()
 		comAddRef(site)
-		comRelease(e.site)
+		if e.closed && site != 0 {
+			comRelease(site)
+			return eUNEXPECTED
+		}
+		old := e.site
 		e.site = site
+		comRelease(old)
 		return sOK
 	})
 	v[4] = syscall.NewCallback(func(this, pp uintptr) (ret uintptr) { // GetClientSite
@@ -566,8 +798,9 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 		if e == nil || pp == 0 {
 			return ePOINTER
 		}
-		comAddRef(e.site)
-		writePtr(pp, e.site)
+		site := e.site
+		comAddRef(site)
+		writePtr(pp, site)
 		return sOK
 	})
 	v[5] = syscall.NewCallback(func(this, app, obj uintptr) (ret uintptr) { // SetHostNames
@@ -585,7 +818,7 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 		if e == nil {
 			return eUNEXPECTED
 		}
-		if writeBackDepth > 0 {
+		if writeBackDepth > 0 || e.persisting {
 			return rpcEServerCallRetryLater
 		}
 		oleLog("Close(%d)", uint32(opt))
@@ -593,6 +826,10 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 			return sOK
 		}
 		e.mu.Lock()
+		if uint32(opt) != oleCloseNoSave && e.pendingLocked() {
+			e.mu.Unlock()
+			return eFAIL // keep the object open and accept the pending revision
+		}
 		e.closing = true // freeze the accepted state while save/close runs
 		e.mu.Unlock()
 		// "saved" only when the document has everything the window had
@@ -638,20 +875,30 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 		}
 		vb := int32(uint32(verb))
 		oleLog("DoVerb(%d)", vb)
-		if e.closed {
+		if e.closed || e.o.retain() == 0 {
 			return eUNEXPECTED
 		}
+		defer e.o.release()
 		if e.site == 0 && site != 0 {
 			comAddRef(site)
-			e.site = site
+			if e.closed || e.site != 0 {
+				comRelease(site)
+				if e.closed {
+					return eUNEXPECTED
+				}
+			} else {
+				e.site = site
+			}
 		}
 		switch {
 		case vb == verbHide:
 			if e.shown {
+				e.mu.Lock()
 				e.shown = false
+				e.mu.Unlock()
 				e.host.hide()
 				if e.site != 0 {
-					comInvoke(comMethod(e.site, 7), e.site, 0) // OnShowWindow(FALSE)
+					callContainer(e.site, 7, 0) // OnShowWindow(FALSE)
 				}
 			}
 			return sOK
@@ -663,11 +910,19 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 			return eNOTIMPL
 		}
 		// primary, "打开", show, open: edit in our own window
+		e.mu.Lock()
 		e.shown = true
+		next := oleSnapshot{e.wdoc, e.wemf, e.workingRevision, e.workingSeq, e.workingVersioned}
+		e.mu.Unlock()
 		e.host.show()
-		if e.site != 0 {
-			comInvoke(comMethod(e.site, 6), e.site)    // ShowObject
-			comInvoke(comMethod(e.site, 7), e.site, 1) // OnShowWindow(TRUE)
+		e.showWorkingPicture(next)
+		if current := e.site; current != 0 && !e.closed && e.shown {
+			comAddRef(current)
+			defer comRelease(current)
+			comInvoke(comMethod(current, 6), current) // ShowObject
+			if current == e.site && !e.closed && e.shown {
+				comInvoke(comMethod(current, 7), current, 1) // OnShowWindow(TRUE)
+			}
 		}
 		if vb > verbOpen1 {
 			return oleobjSINVALIDVERB // did the primary verb instead
@@ -706,7 +961,7 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 		if uint32(aspect) != dvaspectContent {
 			return eINVALIDARG
 		}
-		_, _, cx, cy := e.committed()
+		_, cx, cy := e.picture()
 		writeU32(psizel, uint32(cx))
 		writeU32(psizel+4, uint32(cy))
 		return sOK
@@ -721,7 +976,7 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 		if e.oleAH == 0 {
 			return eOUTOFMEMORY
 		}
-		return comInvoke(comMethod(e.oleAH, 3), e.oleAH, sink, pconn)
+		return callContainer(e.oleAH, 3, sink, pconn)
 	})
 	v[20] = syscall.NewCallback(func(this, conn uintptr) (ret uintptr) { // Unadvise
 		defer guard(&ret, "Unadvise")
@@ -729,7 +984,7 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 		if e == nil || e.oleAH == 0 {
 			return oleENOCONNECTION
 		}
-		return comInvoke(comMethod(e.oleAH, 4), e.oleAH, conn)
+		return callContainer(e.oleAH, 4, conn)
 	})
 	v[21] = syscall.NewCallback(func(this, pp uintptr) (ret uintptr) { // EnumAdvise
 		defer guard(&ret, "EnumAdvise")
@@ -740,7 +995,7 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 			}
 			return eNOTIMPL
 		}
-		return comInvoke(comMethod(e.oleAH, 5), e.oleAH, pp)
+		return callContainer(e.oleAH, 5, pp)
 	})
 	v[22] = syscall.NewCallback(func(this, aspect, pstatus uintptr) uintptr { // GetMiscStatus
 		if pstatus == 0 {
@@ -753,6 +1008,17 @@ var vtOleObject = vtable(24, func(v []uintptr) {
 })
 
 // ---------------------------------------------------------------- IPersistStorage
+
+func verifyStoragePair(stg uintptr, doc, emf []byte) error {
+	env, err := makeEnvelope(doc)
+	if err != nil {
+		return err
+	}
+	if err := (storageImage{env, true}).verify(stg, oleStreamDoc); err != nil {
+		return err
+	}
+	return (storageImage{emf, len(emf) > 0}).verify(stg, oleStreamEMF)
+}
 
 var vtPersistStorage = vtable(10, func(v []uintptr) {
 	v[3] = syscall.NewCallback(func(this, p uintptr) uintptr { // GetClassID
@@ -773,13 +1039,22 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 	})
 	v[5] = syscall.NewCallback(func(this, stg uintptr) (ret uintptr) { // InitNew
 		defer guard(&ret, "InitNew")
+		if stg == 0 {
+			return eINVALIDARG
+		}
 		e := embedOf(this)
-		if e == nil {
+		if e == nil || e.closed || e.persisting {
 			return eUNEXPECTED
 		}
 		if e.stg != 0 || e.handsOff {
 			return coEALREADYINITIALIZED
 		}
+		if e.o.retain() == 0 {
+			return eUNEXPECTED
+		}
+		defer e.o.release()
+		e.persisting = true
+		defer func() { e.persisting = false }()
 		comAddRef(stg)
 		e.stg = stg
 		e.mu.Lock()
@@ -792,27 +1067,34 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 	})
 	v[6] = syscall.NewCallback(func(this, stg uintptr) (ret uintptr) { // Load
 		defer guard(&ret, "Load")
+		if stg == 0 {
+			return eINVALIDARG
+		}
 		e := embedOf(this)
-		if e == nil {
+		if e == nil || e.closed || e.persisting {
 			return eUNEXPECTED
 		}
 		if e.stg != 0 || e.handsOff {
 			return coEALREADYINITIALIZED
 		}
+		if e.o.retain() == 0 {
+			return eUNEXPECTED
+		}
+		defer e.o.release()
+		e.persisting = true
+		defer func() { e.persisting = false }()
 		doc, emf, err := readObjectStorage(stg)
 		if err != nil {
 			// never open an empty drawing in place of one we could not read
 			oleLog("Load failed: %v", err)
 			return eFAIL
 		}
-		e.mu.Lock()
-		e.doc, e.emf = doc, emf
-		if cx, cy, ok := emfFrame(emf); ok {
-			e.cx, e.cy = cx, cy
-		}
-		e.mu.Unlock()
 		comAddRef(stg)
 		e.stg = stg
+		e.mu.Lock()
+		e.doc, e.emf = doc, emf
+		e.cx, e.cy, _ = emfFrame(emf)
+		e.mu.Unlock()
 		e.ensureHolders()
 		oleLog("Load (%d bytes)", len(doc))
 		e.host.loaded(doc, false)
@@ -821,7 +1103,7 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 	v[7] = syscall.NewCallback(func(this, stg, same uintptr) (ret uintptr) { // Save
 		defer guard(&ret, "Save")
 		e := embedOf(this)
-		if e == nil || stg == 0 {
+		if e == nil || stg == 0 || e.closed || e.persisting {
 			return eUNEXPECTED
 		}
 		e.mu.Lock()
@@ -830,6 +1112,12 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 		if storageBusy {
 			return eUNEXPECTED
 		} // NoScribble/HandsOff: do not overwrite a pending Save receipt
+		if e.o.retain() == 0 {
+			return eUNEXPECTED
+		}
+		defer e.o.release()
+		e.persisting = true
+		defer func() { e.persisting = false }()
 		// A direct host Save must persist the approved working copy that made
 		// IsDirty true. A nested SaveObject during explicit write-back must
 		// keep that operation's fixed committed snapshot, even if a later
@@ -840,34 +1128,46 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 		var prev committedState
 		var changed bool
 		if !outerWrite {
-			prev, changed = e.commit()
+			var err error
+			if prev, changed, err = e.commit(); err != nil {
+				return eFAIL // no stale storage, SaveCompleted receipt or preview
+			}
 		}
 		e.mu.Lock()
-		e.saveOK, e.saveSame = false, false
+		e.saveOK, e.saveSame, e.saveAlias = false, false, false
 		// (the drawing's own picture, none for an empty drawing: the
 		// placeholder is what GetData hands the container's cache, it is
 		// never stored as if it were a drawing)
 		doc, emf, at := e.doc, e.emf, e.commits
 		e.mu.Unlock()
-		if changed && e.dataAH != 0 {
-			comInvoke(comMethod(e.dataAH, 6), e.dataAH, e.o.faces[1], 0, 0)
+		if changed || e.preview != nil {
+			e.preview = nil
+			e.signalPicture()
 		}
 		env, err := makeEnvelope(doc)
 		if err == nil {
-			err = writeObjectStorage(stg, env, emf)
+			err = saveObjectStorage(stg, env, emf, &e.remnants)
 		}
 		if err != nil {
 			oleLog("Save: %v", err)
+			if errors.Is(err, errStorageRecovery) {
+				e.mu.Lock()
+				e.storageUncertain = true
+				e.mu.Unlock()
+			}
 			if changed {
 				e.rollback(prev)
-				if e.dataAH != 0 {
-					comInvoke(comMethod(e.dataAH, 6), e.dataAH, e.o.faces[1], 0, 0)
-				}
+				e.signalPicture()
+			}
+			var cause hrError
+			if !errors.Is(err, errStorageRecovery) && errors.As(err, &cause) && uint32(cause.hr) == stgEMediumFull {
+				return stgEMediumFull
 			}
 			return eFAIL
 		}
 		e.mu.Lock()
 		e.saveOK, e.saveSame, e.saveCommit = true, uint32(same) != 0, at
+		e.saveAlias = e.saveSame && stg != e.stg
 		e.mu.Unlock()
 		if changed {
 			e.publishedEdit = true // a direct host Save committed the working copy
@@ -878,11 +1178,12 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 	v[8] = syscall.NewCallback(func(this, stgNew uintptr) (ret uintptr) { // SaveCompleted
 		defer guard(&ret, "SaveCompleted")
 		e := embedOf(this)
-		if e == nil {
+		if e == nil || e.closed || e.persisting {
 			return eUNEXPECTED
 		}
 		e.mu.Lock()
 		pending, handsOff := e.saveOK, e.handsOff
+		same, alias, doc, emf := e.saveSame, e.saveAlias, e.doc, e.emf
 		e.mu.Unlock()
 		if handsOff && stgNew == 0 {
 			return eINVALIDARG
@@ -890,9 +1191,32 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 		if !pending && !handsOff {
 			return eUNEXPECTED
 		}
+		if e.o.retain() == 0 {
+			return eUNEXPECTED
+		}
+		defer e.o.release()
+		e.persisting = true
+		defer func() { e.persisting = false }()
+		// A successful Save As may be followed by a fresh interface on
+		// the same bytes. Validate the actual destination before switching
+		// or clearing dirty. Do not pin a borrowed IStorage across HandsOff.
+		if pending && (stgNew != 0 || same && (alias || !directStorage(e.stg))) {
+			target := stgNew
+			if target == 0 {
+				target = e.stg
+			}
+			if target == 0 || comMethod(target, 4) == 0 {
+				return eINVALIDARG
+			}
+			if err := verifyStoragePair(target, doc, emf); err != nil {
+				oleLog("SaveCompleted: target verification failed: %v", err)
+				return eFAIL
+			}
+		}
+		var old uintptr
 		if stgNew != 0 {
 			comAddRef(stgNew)
-			comRelease(e.stg)
+			old = e.stg
 			e.stg = stgNew
 		}
 		// up to date when the last Save went into our own storage (or we now
@@ -901,21 +1225,30 @@ var vtPersistStorage = vtable(10, func(v []uintptr) {
 		e.mu.Lock()
 		if e.saveOK && (stgNew != 0 || e.saveSame) && e.commits == e.saveCommit {
 			e.unsaved = false
+			e.storageUncertain = false
+			e.active = nil // the staged drawing and picture now form the active baseline
 		}
-		e.saveOK, e.saveSame = false, false
+		e.saveOK, e.saveSame, e.saveAlias = false, false, false
 		e.handsOff = false
 		e.mu.Unlock()
+		comRelease(old)
 		return sOK
 	})
 	v[9] = syscall.NewCallback(func(this uintptr) (ret uintptr) { // HandsOffStorage
 		defer guard(&ret, "HandsOffStorage")
-		if e := embedOf(this); e != nil {
-			comRelease(e.stg)
-			e.stg = 0
-			e.mu.Lock()
-			e.handsOff = true
-			e.mu.Unlock()
+		e := embedOf(this)
+		if e == nil || e.closed || e.persisting || e.o.retain() == 0 {
+			return eUNEXPECTED
 		}
+		defer e.o.release()
+		e.persisting = true
+		defer func() { e.persisting = false }()
+		old := e.stg
+		e.stg = 0
+		e.mu.Lock()
+		e.handsOff = true
+		e.mu.Unlock()
+		comRelease(old)
 		return sOK
 	})
 })
@@ -1053,7 +1386,7 @@ var pictureFormats = []formatEtc{
 func (e *oleEmbed) formats() []formatEtc { return pictureFormats }
 
 func (e *oleEmbed) getData(fe formatEtc) (stgMedium, uintptr) {
-	_, emf, cx, cy := e.committed()
+	emf, cx, cy := e.picture()
 	return pictureMedium(fe.cf, emf, cx, cy)
 }
 
@@ -1084,17 +1417,17 @@ func (e *oleEmbed) advise(pfe, advf, sink, pconn uintptr) uintptr {
 		if fe := readFormatEtc(pfe); fe.cf == 0 && fe.aspect == dvaspectContent {
 			// a cache asking for "any picture" of the content: give it the vector one
 			fe.cf, fe.tymed = cfENHMETAFILE, tymedENHMF
-			return comInvoke(comMethod(e.dataAH, 3), e.dataAH, e.o.faces[1], uintptr(unsafe.Pointer(&fe)), advf, sink, pconn)
+			return callContainer(e.dataAH, 3, e.o.faces[1], uintptr(unsafe.Pointer(&fe)), advf, sink, pconn)
 		}
 	}
-	return comInvoke(comMethod(e.dataAH, 3), e.dataAH, e.o.faces[1], pfe, advf, sink, pconn)
+	return callContainer(e.dataAH, 3, e.o.faces[1], pfe, advf, sink, pconn)
 }
 
 func (e *oleEmbed) unadvise(conn uintptr) uintptr {
 	if e.dataAH == 0 {
 		return oleENOCONNECTION
 	}
-	return comInvoke(comMethod(e.dataAH, 4), e.dataAH, conn)
+	return callContainer(e.dataAH, 4, conn)
 }
 
 func (e *oleEmbed) enumAdvise(pp uintptr) uintptr {
@@ -1104,12 +1437,12 @@ func (e *oleEmbed) enumAdvise(pp uintptr) uintptr {
 		}
 		return eNOTIMPL
 	}
-	return comInvoke(comMethod(e.dataAH, 5), e.dataAH, pp)
+	return callContainer(e.dataAH, 5, pp)
 }
 
 // ---------------------------------------------------------------- from the window
 
-var errNoObject = errors.New("没有正在编辑的对象")
+var errNoObject = pageErrorf("object.none", "没有正在编辑的对象")
 
 // oleSync keeps the object's working copy up to date while editing, so a
 // close requested by the container can write back the latest state.
@@ -1140,7 +1473,7 @@ func oleSyncRevision(doc, emf []byte, p EmbedPayload) error {
 	if s == nil || s.current() == nil {
 		return errNoObject
 	}
-	_, err := s.current().acceptWorking(doc, emf, &p)
+	_, err := s.current().prepareWorking(doc, emf, &p, syncPreview)
 	return err
 }
 
@@ -1149,12 +1482,8 @@ func oleUpdateRevision(doc, emf []byte, p EmbedPayload) error {
 	if s == nil || s.current() == nil {
 		return errNoObject
 	}
-	e := s.current()
-	snapshot, err := e.acceptWorking(doc, emf, &p)
-	if err != nil {
-		return err
-	}
-	return s.t.call(func() error { return e.writeBackSnapshot(&snapshot) })
+	_, err := s.current().prepareWorking(doc, emf, &p, updateObject)
+	return err
 }
 
 // oleFinish ends editing; with save, pending edits are written back first.
@@ -1172,19 +1501,24 @@ func (e *oleEmbed) finishFromWindow(save bool) error {
 	if e.closed {
 		return nil
 	}
+	if writeBackDepth != 0 || e.persisting {
+		return pageErrorf("object.busy", "正在写回文档，请稍后再试")
+	}
 	unk := e.o.unknown()
 	comAddRef(unk)
 	defer comRelease(unk)
 	e.mu.Lock()
+	if save && e.pendingLocked() {
+		e.mu.Unlock()
+		return pageErrorf("object.busy", "正在写回文档，请稍后再试")
+	}
 	e.closing = true
 	// SaveCompleted acknowledges the embedded storage. At the end of an
 	// edited session, ask the container to take the final drawing and
 	// presentation together before we send the stop/close notifications.
-	if save && e.publishedEdit && !e.edited {
-		e.unsaved = true
-	}
+	askAgain := save && e.publishedEdit && !e.edited
 	e.mu.Unlock()
-	if save && e.dirty() {
+	if save && (askAgain || e.dirty()) {
 		if err := e.writeBack(); err != nil {
 			e.mu.Lock()
 			e.closing = false

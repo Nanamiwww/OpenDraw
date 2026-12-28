@@ -112,6 +112,9 @@ func clipboardDescriptorSize(dobj uintptr) (int32, int32, bool) {
 		return 0, 0, false
 	}
 	defer procReleaseStgMedium.Call(uintptr(unsafe.Pointer(&med)))
+	if med.tymed != tymedHGLOBAL {
+		return 0, 0, false
+	}
 	return objectDescriptorSize(bytesFromGlobal(med.data))
 }
 
@@ -224,7 +227,11 @@ func fillCache(stg uintptr, emf []byte, cx, cy int32, formats []uint16) error {
 	if hr = comInvoke(comMethod(ps, 7), ps, stg, 1); failed(hr) {
 		return hrErr("cache Save", hr)
 	}
-	comInvoke(comMethod(ps, 8), ps, 0)
-	stgCommit(stg)
+	if hr = comInvoke(comMethod(ps, 8), ps, 0); failed(hr) {
+		return hrErr("cache SaveCompleted", hr)
+	}
+	if hr = stgCommit(stg); failed(hr) {
+		return hrErr("cache Commit", hr)
+	}
 	return nil
 }

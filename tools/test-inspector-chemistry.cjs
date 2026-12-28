@@ -8,7 +8,7 @@ const dist = path.resolve(__dirname, '../frontend/dist');
 (async () => {
   const { GROUPS, KEYWORDS } = await import('./templates_def.mjs');
   const { TEMPLATE_GROUPS } = await import('../frontend/dist/js/templates.js');
-  assert.deepEqual(TEMPLATE_GROUPS.map(g => g.items.length), [14, 10, 20, 11, 13, 8]);
+  assert.deepEqual(TEMPLATE_GROUPS.map(g => g.items.length), [14, 10, 26, 17, 25, 8]);
   assert.deepEqual(TEMPLATE_GROUPS.map(g => [g.id, g.name, g.items.map(t => [t.name,t.smiles,t.kw])]),
     GROUPS.map(g => [g.id, g.name, g.items.map(([name,smi]) => [name,smi,KEYWORDS[name].split('|')])]));
   const browser = await chromium.launch({ channel: 'chrome', headless: true, chromiumSandbox: true });
@@ -60,8 +60,10 @@ const dist = path.resolve(__dirname, '../frontend/dist');
     assert.equal(await inspector.locator('.ins-mw sub').innerText(),'r');
     assert.doesNotMatch(await inspector.locator('.ins-mw').innerText(),/Da/);
     assert.match(await masses.innerText(), /32\.0262 Da/);
+    assert.equal(await masses.locator('[title="32.026215 Da"]').count(),1);
     await page.keyboard.press('Control+k');
-    await page.locator('.nw-meta').getByText(/精确质量 32\.026215 Da/).waitFor();
+    await page.locator('.nw-meta').getByText(/精确质量 32\.0262 Da/).waitFor();
+    assert.match(await page.locator('.nw-meta').getByText(/精确质量 32\.0262 Da/).getAttribute('title'),/32\.026215 Da/);
     await page.keyboard.press('Escape');
     await load(13);
     assert.match(await inspector.innerText(), /质量计算已计入 13C/);
@@ -69,8 +71,16 @@ const dist = path.resolve(__dirname, '../frontend/dist');
     assert.match(await inspector.innerText(), /未收录 500C/);
     assert.doesNotMatch(await masses.innerText(),/Da|NaN/);
     await load(0,true);
-    assert.match(await masses.innerText(),/相对分子质量/);
-    assert.equal(await page.locator('.fraglist li > :last-child sub').count(),2);
+    assert.equal(await masses.count(),0);
+    assert.equal(await page.locator('.fraglist').count(),0);
+    await inspector.getByText('分子性质对比…',{exact:true}).waitFor();
+    await inspector.getByText('按比例计算…',{exact:true}).click();
+    await page.locator('.unit-dialog input').last().fill('2');
+    assert.match(await page.locator('.unit-result').innerText(),/CH₈O₃/);
+    await page.keyboard.press('Escape');
+    await page.evaluate(()=>{__app.editor.clearSelection();__app.ui.refresh();});
+    await inspector.getByText('选中一个结构查看化学信息。').waitFor();
+    assert.doesNotMatch(await inspector.innerText(),/SMILES|相对分子质量|元素分析|更多化学信息/);
     assert.ok(await inspector.evaluate(el => el.scrollWidth <= el.clientWidth));
 
     await load();
@@ -97,7 +107,7 @@ const dist = path.resolve(__dirname, '../frontend/dist');
       await radical.selectOption(String(n));
       assert.equal(await page.evaluate(() => __app.doc.atoms.values().next().value.rad),n);
       if (n) assert.equal(await radical.locator('option:checked').innerText(),n+' 个未成对电子');
-      if (n===2) assert.match(await inspector.innerText(),/RAD=3.*孤对电子或单重态/);
+      if (n===2) assert.match(await inspector.innerText(),/同一原子上的 2 个点表示三重态，不表示孤对电子或单重态/);
       const rad = await page.evaluate(async () => {
         const { makeMol } = await import('./js/exporter.js');
         return makeMol(__app.doc,null,{version:'V3000'}).match(/RAD=(\d)/)?.[1];
@@ -122,7 +132,7 @@ const dist = path.resolve(__dirname, '../frontend/dist');
       a.replaceDoc(d);
       if (partial) { a.editor.sel.atoms.add(na.id); a.editor.selectionChanged(); }
       a.settings.lastExport = 'sdf'; a.settings.sdfBy = 'record'; a.ui.showExport();
-      const modal = document.querySelector('.xdlg'), mode = modal.querySelector('option[value=fragment]').parentElement;
+      const modal = document.querySelector('.xdlg'), mode = modal.querySelector('option[value=fragment]').closest('select');
       mode.value = by; mode.dispatchEvent(new Event('change'));
       const result = { size:modal.querySelector('.xsize').textContent, info:modal.querySelector('.hint').textContent };
       try {
@@ -182,8 +192,9 @@ const dist = path.resolve(__dirname, '../frontend/dist');
         a.settings.lastExport='sdf'; a.settings.sdfBy='record'; a.ui.showExport();
         const dlg=document.querySelector('.xdlg'), submit=dlg.closest('.dialog')._primary;
         const choose=value=>{
-          const sel=dlg.querySelector('option[value="'+value+'"]').parentElement;
-          sel.value=value; sel.dispatchEvent(new Event('change'));
+          const sel=dlg.querySelector('option[value="'+value+'"]').closest('select');
+          sel.value=value; if(sel.value!==value)throw Error('format selection failed: '+value);
+          sel.dispatchEvent(new Event('change'));
         };
         for(const kind of ['sdf','mol']) {
           choose(kind);

@@ -33,7 +33,7 @@ func TestAudit131UnclaimedShutdownPreservesOtherRunMode(t *testing.T){
  diagShutdown(time.Second)
  control:=oleTestModeActive()
  if !control{t.Fatal("idle control removed foreign mode")}
- st,e:=diagStart();if e!=nil||!st.Running{t.Fatalf("prepare did not start: %+v %v",st,e)}
+ st,e:=prepareDiagnosticOnly(t);if e!=nil||!st.Running{t.Fatalf("prepare did not start: %+v %v",st,e)}
  // Claim cannot have been acquired: the lock is held and the foreign owner
  // record is unchanged/alive. Cancellation must not clean that owner's mode.
  diagShutdown(2*time.Second)
